@@ -13,11 +13,14 @@ from requests.exceptions import HTTPError
 import requests
 import os
 import urllib.parse
+from django.http import HttpResponseRedirect
+
+
 class SignUpView(APIView):
     serializer_class = UsersSignUpSerializer
     def post(self, request):
         if User.objects.filter(email=request.data['email']).exists():
-            return Response({"error": "Email already exists"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Email already exists"}, status=status.HTTP_409_CONFLICT)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -37,7 +40,8 @@ class SignInView(APIView):
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
             }, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.errors, status=status.HTTP_401_UNAUTHORIZED)
+
 
 class SignOutView(APIView):
     def post(self, request):
@@ -48,13 +52,15 @@ class SignOutView(APIView):
         token.blacklist()
         return Response({'message:', 'Successfully logged out'}, status=status.HTTP_200_OK)
 
+
 # send the access token to the front-end
 class SocialAuthExchangeView(APIView):
+    serializer_class = SocialAuthSerializer
     def get(self, request, platform):
         code = request.GET.get('code')
         platform = platform.lower()
         if not code :
-            return Response({"error": "No code provided"}, status=400)
+            return Response({"error": "No code provided"}, status=status.HTTP_400_BAD_REQUEST)
         if platform == 'github':
             data = {
                 'client_id': settings.GITHUB_CLIENT_ID,
@@ -87,11 +93,25 @@ class SocialAuthExchangeView(APIView):
             response = requests.post(url, data=data, headers=headers)
             response.raise_for_status()
         except HTTPError as e:
-            return Response({"error": str(e)}, status=400)
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         access_token = response.json().get('access_token')
-        if not access_token:
-            return Response({"error": "No access token returned"}, status=400)
-        return Response({"access_token": access_token})
+        serializer = self.serializer_class(data=request.data, context={"platform": platform, "access_token": access_token})
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data.get('email')
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+        if user and user.is_active:
+            refresh = RefreshToken.for_user(user)
+            access_token = str(refresh.access_token)
+            response = HttpResponseRedirect(settings.FRONTEND_HOST)
+            response.set_cookie('access_token', access_token, httponly=True, samesite='Lax', secure=True)
+            response.set_cookie('refresh_token', refresh, httponly=True, samesite='Lax', secure=True)
+            return response
+        else:
+            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
+        
         
 
 class SocialAuthRedirectView(APIView):
@@ -111,26 +131,3 @@ class SocialAuthRedirectView(APIView):
             REDIRECT_URI = settings.FORTYTWO_REDIRECT_URI
             SCOPE = "public"
             return redirect(f'https://api.intra.42.fr/oauth/authorize?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&scope={SCOPE}&response_type=code')
-
-class SocialAuthView(APIView):
-    serializer_class = SocialAuthSerializer
-    def post(self, request, platform):
-        platform = platform.lower()
-        print(platform, file=sys.stderr)
-        if platform not in ['github', 'google', '42']:
-            return Response({"error": "Invalid platform"}, status=400)
-        serializer = self.serializer_class(data=request.data, context={"platform": platform})
-        serializer.is_valid(raise_exception=True)
-        email = serializer.validated_data.get('email')
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
-        if user and user.is_active:
-            refresh = RefreshToken.for_user(user)
-            return Response({
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-            }, status=status.HTTP_200_OK)
-        else:
-            return Response({'error': 'Invalid credentials'}, status=status.HTTP_400_BAD_REQUEST)
