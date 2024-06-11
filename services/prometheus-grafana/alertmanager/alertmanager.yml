@@ -1,0 +1,20 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: "gmail-notifications"
+  group_by: ["alertname"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+
+receivers:
+  - name: "gmail-notifications"
+    email_configs:
+      - to: "REMOVED"
+        from: "REMOVED"
+        smarthost: "smtp.gmail.com:587"
+        auth_username: "REMOVED"
+        auth_identity: "REMOVED"
+        auth_password: "REMOVED"
+        send_resolved: true
