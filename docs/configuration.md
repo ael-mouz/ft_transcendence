@@ -82,7 +82,7 @@ On Linux, Elasticsearch may also need `sudo sysctl -w vm.max_map_count=262144`.
 | `NEXT_PUBLIC_BACKEND_WS_HOST` | `wss://localhost` |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | `<cloud name>` |
 | `NEXT_PUBLIC_CLOUDINARY_API_KEY` | `<API key>` |
-| `NEXT_PUBLIC_CLOUDINARY_API_SECRET` | `<API secret>` |
+| `CLOUDINARY_API_SECRET` | `<API secret>` |
 
 Cloudinary is needed only for avatar uploads, and uses the upload preset named `ml_default`. The same variables also appear in the root `.env.example`, but Docker Compose does not pass them to the front end.
 
