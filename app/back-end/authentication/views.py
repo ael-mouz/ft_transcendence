@@ -5,7 +5,7 @@ import pyotp
 from django.conf import settings
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
-from requests.exceptions import HTTPError
+from requests.exceptions import RequestException
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -23,6 +23,8 @@ from .serializer import (
     UserSignInSerializer,
     User2FASerializer,
     SocialAuthSerializer,
+    make_two_fa_token,
+    OAUTH_TIMEOUT,
 )
 
 
@@ -111,7 +113,7 @@ class SignInView(APIView):
                 response_data["refresh"] = str(refresh)
                 response_data["access"] = str(refresh.access_token)
             else:
-                response_data["url_code"] = str(data["url_code"])
+                response_data["two_fa_token"] = make_two_fa_token(data["user"])
             return Response(response_data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_401_UNAUTHORIZED)
 
@@ -124,9 +126,11 @@ class SignIn2Fa(APIView):
         """
         Post function
         """
-        serializer = self.serializer_class(data=request.data)
+        serializer = self.serializer_class(
+            data=request.data, context={"request": request}
+        )
         if serializer.is_valid():
-            user = serializer.validated_data
+            user = serializer.validated_data["user"]
             refresh = RefreshToken.for_user(user)
             res_message = {
                 "refresh": str(refresh),
@@ -145,8 +149,14 @@ class Control2Fa(APIView):
         user = request.user
         try:
             user_obj = User.objects.get(id=user.id)
+            if user_obj.is_2fa_enabled:
+                # A new secret here would lock the user out of their account.
+                return Response(
+                    {"error": {"2FA is already enabled"}},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             user_obj.two_fa_secret_key = pyotp.random_base32()
-            user_obj.save()
+            user_obj.save(update_fields=["two_fa_secret_key"])
             url_code = pyotp.totp.TOTP(user_obj.two_fa_secret_key).provisioning_uri(
                 name=user_obj.email, issuer_name="ft_transcendence"
             )
@@ -222,9 +232,9 @@ class SocialAuthExchangeView(APIView):
             url = "https://api.intra.42.fr/oauth/token"
         headers = {"Accept": "application/json"}
         try:
-            response = requests.post(url, data=data, headers=headers, timeout=20000)
+            response = requests.post(url, data=data, headers=headers, timeout=OAUTH_TIMEOUT)
             response.raise_for_status()
-        except HTTPError as e:
+        except RequestException as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         access_token = response.json().get("access_token")
         context_ = {"platform": platform, "access_token": access_token}
@@ -236,7 +246,11 @@ class SocialAuthExchangeView(APIView):
         except User.objects.model.DoesNotExist:
             res_message = {"error": {"User does not exist"}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
-        if user and user.is_active:
+        if user.is_active and user.is_2fa_enabled:
+            # The provider replaces the password, not the second factor.
+            query = urllib.parse.urlencode({"two_fa_token": make_two_fa_token(user)})
+            return HttpResponseRedirect(f"{settings.FRONTEND_HOST}/sign-in?{query}")
+        if user.is_active:
             refresh = RefreshToken.for_user(user)
             access_token = refresh.access_token
             response = HttpResponseRedirect(settings.FRONTEND_HOST + "/dashboard")
