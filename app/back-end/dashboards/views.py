@@ -69,8 +69,9 @@ class UserSearchView(APIView):
     serializer_class = UserSerializer
 
     def post(self, request):
-        user = request.data['username_search']
-        queryset = User.objects.filter(username__startswith=user)
+        search = request.data.get('username_search') or ''
+        queryset = (User.objects.filter(username__istartswith=search)
+                    .exclude(id=request.user.id).order_by('username')[:50])
         serializer = self.serializer_class(queryset, many=True)
         return Response(serializer.data)
 
@@ -112,11 +113,14 @@ class AcceptFriendshipView(APIView):
         try:
             friendship = Friendship.objects.get(Q(user_from=user_from, user_to=user_accept)|
                                                 Q(user_from=user_accept, user_to=user_from))
+            if friendship.user_from == user_from and not friendship.is_accepted:
+                return Response({'error': 'Waiting for the other player to accept'},
+                                status=status.HTTP_400_BAD_REQUEST)
             if friendship.is_accepted == True:
                 return Response({'error': 'Friendship already accepted'}, status=status.HTTP_400_BAD_REQUEST)
             elif friendship.u_one_is_blocked_u_two == True or friendship.u_two_is_blocked_u_one == True:
                 return Response({'error': 'Friendship blocked'}, status=status.HTTP_400_BAD_REQUEST)
-            friendship.is_accepted = True;
+            friendship.is_accepted = True
             friendship.save()
             return Response({'success': 'Friendship accepted'}, status=status.HTTP_200_OK)
         except Friendship.DoesNotExist:
@@ -138,7 +142,7 @@ class AddFriendshipView(APIView):
             return Response({'error': 'wach nta wa7id t ajoute rassk?'}, status=status.HTTP_400_BAD_REQUEST)
         elif Friendship.objects.filter(Q(user_from=user_from, user_to=user_add) |
                                      Q(user_from=user_add, user_to=user_from)).exists():
-            return Response({'error': 'Friendship alrady exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Friendship already exists'}, status=status.HTTP_400_BAD_REQUEST)
         try:
 
             friendship = Friendship.objects.create(user_from=user_from, user_to=user_add,
@@ -149,7 +153,7 @@ class AddFriendshipView(APIView):
                 user=user_add,
                 title="New friend !",
                 message=f"{user_from.username} sent you a friend request.",
-                image_url=user_from.image_url,
+                image_url=user_from.image_url or User.dft_img,
                 link=f"{settings.FRONTEND_HOST}/profile/{user_from.username}",
                 is_friend_notif=True,
                 action_by=user_from.username,
@@ -293,7 +297,7 @@ class NotificationDetailView(APIView):
                 f"user_{user.id}",
                 {
                     "type": "send_notification",
-                    "notification_id": notification.notification_id,
+                    "notification_id": notification_id,
                     "count": Notification.objects.filter(user = user).count(),
                     "is_chat_notif": notification.is_chat_notif,
                     "is_friend_notif": notification.is_friend_notif,
