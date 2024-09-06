@@ -47,6 +47,13 @@ class Tournaments(models.Model):
     tournament_start = models.DateTimeField()
     tournament_end = models.DateTimeField(blank=True, null=True)
     crated_by_me = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        "authentication.User",
+        models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name="created_tournaments",
+    )
     image_url = models.URLField(max_length=350)
     game_difficulty = models.IntegerField(default=1)
     participantsJoined = models.IntegerField(default=0)
