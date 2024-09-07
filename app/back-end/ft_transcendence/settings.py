@@ -257,7 +257,14 @@ else:
         "default": {
             "BACKEND": "channels_redis.core.RedisChannelLayer",
             "CONFIG": {
-                "hosts": [os.environ.get('REDIS_URL', 'redis://redis:6379')],
+                # Recent redis clients give up on a read after 5 seconds, which is exactly
+                # how long channels_redis waits for a message, so idle sockets were dropped.
+                "hosts": [
+                    {
+                        "address": os.environ.get('REDIS_URL', 'redis://redis:6379'),
+                        "socket_timeout": 30,
+                    }
+                ],
             },
         },
     }
