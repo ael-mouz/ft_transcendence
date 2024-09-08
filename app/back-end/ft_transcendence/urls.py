@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include, re_path
 from rest_framework_simplejwt.views import (
@@ -31,7 +32,11 @@ from django.http import JsonResponse
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
 
+def health(request):
+    return JsonResponse({"status": "ok"})
+
 urlpatterns = [
+    path("api/health", health, name="health"),
     path("admin/", admin.site.urls),
     path("api/", include("authentication.urls")),
     path("api/", include("dashboards.urls")),
@@ -43,7 +48,9 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),
     path( "api/schema/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
-    path("", include("django_prometheus.urls")),
-    # re_path(r"^.*$", default_handler),
-    re_path(r'^(?!admin).*$', default_handler),
 ]
+
+if settings.METRICS_ENABLED:
+    urlpatterns.append(path("", include("django_prometheus.urls")))
+
+urlpatterns.append(re_path(r'^(?!admin).*$', default_handler))
