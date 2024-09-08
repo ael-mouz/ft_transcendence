@@ -18,6 +18,7 @@ interface PostFormDataTypes {
   valuesToPost: SettingsProps['currentAccoutValues'];
   isFormChanged: MutableRefObject<boolean>;
   setOldAccountValues: SettingsProps['setCurrentAccoutValues'];
+  setCurrentAccoutValues: SettingsProps['setCurrentAccoutValues'];
   currentAccoutValues: SettingsProps['currentAccoutValues'];
 }
 /* Submits the form */
@@ -25,6 +26,7 @@ const postFormData = async ({
   valuesToPost,
   isFormChanged,
   setOldAccountValues,
+  setCurrentAccoutValues,
   currentAccoutValues,
 }: PostFormDataTypes) => {
   const changeImageURL = async () => {
@@ -32,14 +34,15 @@ const postFormData = async ({
       const promise = await handleImageUpload(valuesToPost['image_url']);
       if (promise !== null && typeof promise === 'string') {
         valuesToPost['image_url'] = promise;
+      } else {
+        toast.error('Cannot upload the image', notificationStyle);
+        return false;
       }
     }
   };
 
   const postData = async () => {
-    if ('image_url' in valuesToPost) {
-      await changeImageURL();
-    }
+    if ('image_url' in valuesToPost && (await changeImageURL()) === false) return;
     isFormChanged.current = false;
     const access = Cookies.get('access');
     const csrftoken = Cookies.get('csrftoken') || '';
@@ -58,7 +61,9 @@ const postFormData = async ({
         Object.entries(data).map(([key, value]) => {
           toast.success(`${key} ${value}`, notificationStyle);
         });
-        setOldAccountValues(currentAccoutValues);
+        const saved = { ...currentAccoutValues, new_password: '', repeat_password: '' };
+        setOldAccountValues(saved);
+        setCurrentAccoutValues(saved);
         if ('table_color' in valuesToPost) {
           Cookies.set('table_color', valuesToPost['table_color'] as string);
         }
@@ -182,7 +187,13 @@ function SettingsPage() {
                                 e.preventDefault()
                                 if (isFormChanged.current && validateInput(currentAccoutValues)
                                         && Object.entries(valuesToPost).length > 0) {
-                                    postFormData({ valuesToPost, isFormChanged, setOldAccountValues, currentAccoutValues });
+                                    postFormData({
+                                        valuesToPost,
+                                        isFormChanged,
+                                        setOldAccountValues,
+                                        setCurrentAccoutValues,
+                                        currentAccoutValues,
+                                    });
                                 }
                             }}>
                             SAVE

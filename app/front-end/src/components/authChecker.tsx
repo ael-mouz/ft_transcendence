@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
+import { toast } from 'react-toastify';
 import Spinner from 'react-bootstrap/Spinner';
 import styles from './styles/authChecker.module.css';
 import MainContainer from './mainContainer';
@@ -49,21 +50,14 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
           if (response.ok) {
             setIsAuthenticated(true);
           } else {
-            if (response.status === 401) {
-              const refresh = Cookies.get('refresh');
-              if (refresh) {
-                const newAccess = await refreshAccessToken(refresh);
-                if (newAccess) {
-                  Cookies.set('access', newAccess, { path: '/' });
-                  setIsAuthenticated(true);
-                } else {
-                  setIsAuthenticated(false);
-                  router.push('/sign-in');
-                }
-              } else {
-                setIsAuthenticated(false);
-                router.push('/sign-in');
-              }
+            const refresh = Cookies.get('refresh');
+            const newAccess = refresh && (await refreshAccessToken(refresh));
+            if (newAccess) {
+              Cookies.set('access', newAccess, { path: '/' });
+              setIsAuthenticated(true);
+            } else {
+              setIsAuthenticated(false);
+              router.push('/sign-in');
             }
           }
         } else {
@@ -71,7 +65,9 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
           router.push('/sign-in');
         }
       } catch (error: any) {
-        // console.error(`Error : ${error}`);
+        toast.error('Cannot reach the server, please try again');
+        setIsAuthenticated(false);
+        router.push('/sign-in');
       }
     };
     authentication();

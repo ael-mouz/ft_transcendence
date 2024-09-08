@@ -100,7 +100,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       }
     };
     return () => {
-      socket.close();
+      socket.onmessage = null;
     };
   }, [socket]);
   useEffect(() => {
@@ -171,7 +171,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       }
     };
     fetchNotifications();
-  }, [webSocketNotifications, userStatus]);
+  }, [webSocketNotifications, userStatus, friendModal]);
 
   const memoizedSideBar = useMemo(() => <SideBar />, []);
 

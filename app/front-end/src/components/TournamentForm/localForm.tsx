@@ -73,7 +73,7 @@ function GetInput({ type, id, label, updatePlayersList, inputClassName, inputLen
                         className={`${inputClassName} ${styles.input_text} p-3`}
                         maxLength={inputLength}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => updatePlayersList(id, e.target.value)}
-                        onKeyDown={(e) => { !/[a-zA-Z]/i.test(e.key) && e.preventDefault(); }}
+                        onKeyDown={(e) => { !/^([\w ]|\w{2,})$/.test(e.key) && e.preventDefault(); }}
                         required
                     />
                 </div>
@@ -194,7 +194,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
   };
 
   const updatePlayersList: (key: string, val: string) => void = (key: string, val: string) => {
-    if ((key.match(/player_\d+/) || key.match(/tournament_name/)) && typeof val === 'string') {
+    if ((key.match(/player_\d+/) || key.match(/tournament_name|difficulty/)) && typeof val === 'string') {
       setPlayers((prevPlayers) => ({
         ...prevPlayers,
         [key]: val,

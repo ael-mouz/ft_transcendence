@@ -27,6 +27,10 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
     newSocket.onopen = () => {
       setIsLoading(false);
     };
+    // Live updates are optional: never keep the page behind the loading screen.
+    newSocket.onclose = () => {
+      setIsLoading(false);
+    };
     setSocket(newSocket);
 
     return () => {

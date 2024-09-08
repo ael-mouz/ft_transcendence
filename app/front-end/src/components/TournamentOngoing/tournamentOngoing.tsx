@@ -13,7 +13,6 @@ import {
   FinalMatchTypes,
 } from '@/lib/tournament-ongoing-type/ongoingTypes';
 import React from 'react';
-import { toast } from 'react-toastify';
 
 interface connectSocketTypes {
   pageUrl: string;
@@ -60,58 +59,33 @@ const initData = {
   },
 };
 
-let wss: WebSocket | null = null;
-let oldpg = '';
+/* Follows a tournament and returns the function that stops following it */
 function connectToSocket({ pageUrl, setData }: connectSocketTypes) {
-  let tmpData: LiveMatchesTypes = initData;
-  const tournamentID: string = pageUrl;
   const access: string | undefined = Cookies.get('access');
+  setData(initData);
+  if (!pageUrl || !access) return;
 
-  const reinitializeData = () => {
-    oldpg = '';
-    setData(initData);
-    tmpData = initData;
+  const socket = new WebSocket(
+    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/tournament/${pageUrl}/?token=${access}&watch=true`,
+  );
+  socket.onmessage = (event) => {
+    const { message } = JSON.parse(event.data);
+    if (message.action === 'TournamentData') {
+      setData({
+        ...initData,
+        data: {
+          quarter_final: message.tournamentdata.quarter_final as QuarterFinalMatchTypes,
+          semi_final: message.tournamentdata.semi_final as SemiFinalMatchTypes,
+          final: message.tournamentdata.final as FinalMatchTypes,
+        },
+      });
+    }
   };
 
-    if (tournamentID && access) {
-        try {
-            if (wss && oldpg !== tournamentID) {
-                reinitializeData();
-                wss.close();
-                wss = null;
-            }
-            wss = new WebSocket(
-                `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/tournament/${tournamentID}/?token=${access}&watch=true`,
-            );
-
-            wss.onopen = () => {
-                setData(initData);
-                tmpData = initData
-                oldpg = tournamentID;
-                if (wss) {
-                    wss.onmessage = (event) => {
-                        const dt = JSON.parse(event.data);
-                        if(dt.message.action === 'TournamentData'){
-                            tmpData = initData;
-                            tmpData.data.quarter_final = dt.message.tournamentdata.quarter_final as QuarterFinalMatchTypes;
-                            tmpData.data.semi_final = dt.message.tournamentdata.semi_final as SemiFinalMatchTypes;
-                            tmpData.data.final = dt.message.tournamentdata.final as FinalMatchTypes;
-                            setData(tmpData);
-                        }
-                    };
-                }
-            };
-
-            wss.onerror = (error) => {
-                reinitializeData();
-            };
-            wss.onclose = () => {
-                reinitializeData();
-            };
-        } catch (error) {
-            // console.error(`Error : ${error}`);
-        }
-    }
+  return () => {
+    socket.onmessage = null;
+    socket.close();
+  };
 }
 
 function UpcomingMatch({ p1, p2 }: { p1: UserInfoTypes; p2: UserInfoTypes }) {
@@ -168,9 +142,7 @@ function TournamentOngoing({ pageUrl }: { pageUrl: string }): JSX.Element {
 
   const [data, setData] = useState<LiveMatchesTypes>(initData);
   // Disconnect from old socket endpoint and connect to a new one
-  useEffect(() => {
-    connectToSocket({ pageUrl, setData });
-  }, [pageUrl]);
+  useEffect(() => connectToSocket({ pageUrl, setData }), [pageUrl]);
 
   return (
     <>
