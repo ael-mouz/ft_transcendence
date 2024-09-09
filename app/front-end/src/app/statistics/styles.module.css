@@ -1,142 +1,172 @@
-.page_container {
-  height: 100vh;
-  width: 98%;
-  overflow: auto;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: var(--gap);
 }
 
-.table_container {
-  background-color: var(--clr-ldark);
-  border-radius: 25px;
-  height: 100%;
+.column {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
 }
 
-.table_title {
-  color: #a6a0a0;
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 28px;
 }
 
-.graph_container {
-  background-color: var(--clr-ldark);
-  border-radius: 25px;
+.rate h2,
+.cardText h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
-.canvas_container {
-  display: relative;
-  width: 100vw;
-  height: 30vh;
-  min-width: 300px;
+.rate p {
+  margin: 4px 0 0;
+  color: #f0dba6;
+  font-size: 5rem;
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 0.9;
 }
 
-.outter_player_card_container {
+.breakdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.split {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 20px;
+  background: var(--surface-3);
+}
+
+.winBar,
+.winKey dt::before {
+  background: #17a79f;
+}
+
+.lossBar,
+.lossKey dt::before {
+  background: var(--red);
+}
+
+.winBar,
+.lossBar {
+  flex-basis: 0;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.figures dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.winKey dt::before,
+.lossKey dt::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.chart {
   position: relative;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 24px;
-  height: 100%;
-}
-
-.player_card_container {
-  scroll-snap-align: start;
-  position: relative;
-  height: 100%;
-}
-
-.player_card {
-  background-color: var(--clr-ldark);
-  border-radius: 25px;
-  width: 31%;
   height: 260px;
-  min-width: 300px;
-  max-width: 390px;
 }
 
-.player_card_title {
-  height: 25%;
-  z-index: 2;
-  color: #a6a0a0;
+.cards > * {
+  container-type: inline-size;
 }
 
-.player_card_body {
-  position: absolute;
-  font-size: 2.5rem;
-  z-index: 2;
-  height: 100%;
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
 }
 
-.card_image {
-  /* max-width: 95%; */
-  max-height: 100%;
-  filter: drop-shadow(0px 0px 15px #dddd);
-  z-index: 0;
+.card {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  height: 168px;
+  overflow: hidden;
 }
 
-.image_container,
-.image_container_player,
-.image_container_hits,
-.image_container_achiv {
-  position: absolute;
-  bottom: 0%;
+.cardText {
+  min-width: 0;
 }
 
-.image_container_player {
-  top: 0%;
-  left: 0%;
-  /* transform: translate( +10%,0); */
-  height: 100%;
-  width: 100%;
+.cardText p {
+  margin: 8px 0 0;
+  font-size: 1.5rem;
+  font-stretch: 62%;
+  font-weight: 750;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.image_container_hits {
-  top: 0%;
-  left: 0%;
-  transform: translate(+90%, 0);
-  height: 100%;
-  width: 50%;
+.card img {
+  flex: none;
+  align-self: flex-end;
+  max-width: 36%;
+  height: 84px;
+  object-fit: contain;
 }
 
-.image_container_achiv {
-  top: 0%;
-  left: 0%;
-  transform: translate(+90%, 0);
-  height: 100%;
-  width: 50%;
-}
-
-.stats_container {
-  background-color: var(--clr-ldark);
-  border-radius: 25px;
-  height: auto;
-  min-width: 300px;
-}
-
-.rectangle_text {
-  max-width: 300px;
-  box-shadow: inset 0px 0px 70px 2px var(--clr-ldark);
-  border-radius: 25px;
-  height: 70px;
-}
-
-.doughnut_chart_container {
-  position: relative;
-  height: 24vh;
-  min-width: 300px;
-}
-
-.win_rate_text {
-  font-size: 100%;
-  position: absolute;
-  top: 45%;
-  height: 25%;
-  width: 200px;
-  z-index: 10;
-}
-
-@media screen and (max-width: 776px) {
-  .player_card {
-    width: 300px;
+/* A narrow card keeps the words and drops the picture */
+@container (max-width: 210px) {
+  .card img {
+    display: none;
   }
 }
 
-@media screen and (max-width: 1700px) {
-  .outter_player_card_container {
-    overflow-x: auto;
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .figures {
+    grid-template-columns: 1fr 1fr;
+    justify-content: stretch;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    height: 130px;
   }
 }

@@ -1,41 +1,68 @@
-.friend_modal {
-  background-color: #2c3143;
-}
-.form_control {
-  font-family: 'itim';
+.body {
+  padding: 0 0 12px;
 }
 
-.form_control:focus {
-  color: #bebebe;
+.body .tabs {
+  gap: 4px;
+  padding: 0 12px;
+  border-color: var(--line);
 }
 
-.form_control::placeholder {
-  color: #7c7c7c;
+.body .tabs :global(.nav-link) {
+  min-height: 46px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 1.15rem;
+  font-stretch: 70%;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-.edit_btn {
-  border-radius: 25px;
-  background-color: #ff4755;
-  cursor: pointer;
+.body .tabs :global(.nav-link:hover) {
+  color: var(--text);
 }
 
-.edit_btn button {
-  border: none;
-  background-color: transparent;
+.body .tabs :global(.nav-link.active) {
+  border-color: var(--yellow);
+  color: var(--yellow);
 }
 
-.tabs {
-  color: #ffebeb;
+.search {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px 8px;
 }
 
-.tabs_friend:hover {
-  color: #27b299;
+.search input {
+  flex: 1;
 }
 
-.tabs_pending:hover {
-  color: #6d6f76;
+.list {
+  height: 320px;
+  padding: 0 20px;
+  overflow-y: auto;
 }
 
-.tabs_blocked:hover {
-  color: #ff4755;
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.name {
+  flex: 1;
+  padding-left: 4px;
+  font-weight: 600;
+}
+
+.waiting {
+  color: var(--muted);
+  font-size: 0.9rem;
 }

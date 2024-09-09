@@ -1,12 +1,13 @@
 'use client';
 
-import styles from './remoteForm.module.css';
+import styles from './form.module.css';
 import React, { ChangeEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { notificationStyle } from '../ToastProvider';
 import handleImageUpload from '../UploadImageBase64ToCloudinary/uploadToCloudinary';
 import Cookies from 'js-cookie';
+import { IoImageOutline } from 'react-icons/io5';
 
 interface InputEventProps {
   e: ChangeEvent<HTMLInputElement>;
@@ -15,8 +16,6 @@ interface InputEventProps {
 interface Props {
   inputType?: string;
   placeholder?: string;
-  className?: string;
-  inputClassName?: string;
   inputId?: string;
   labelText?: string;
   inputLength?: number;
@@ -29,8 +28,6 @@ interface InputValuesProps {
 }
 
 function GetInput({
-  className = 'col',
-  inputClassName = '',
   inputType = 'text',
   placeholder = '',
   inputId = '',
@@ -46,28 +43,19 @@ function GetInput({
   };
 
   return (
-    <>
-      <div className={`${className}`}>
-        <label
-          htmlFor={inputId}
-          className={`col-9 itim-font text-left p-0 m-0 ${styles.inputTitle} ${styles.labelClass}`}
-        >
-          {labelText}
-        </label>
-        <div className={`col-9 ${styles.inputHolder} row justify-content-center p-0 m-2`}>
-          <input
-            type={inputType}
-            placeholder={placeholder}
-            className={`${styles.input} ${inputClassName} ps-4`}
-            id={inputId}
-            maxLength={inputLength}
-            onChange={handleInputChange}
-            autoComplete="off"
-            required
-          />
-        </div>
-      </div>
-    </>
+    <div className="field">
+      <label htmlFor={inputId}>{labelText}</label>
+      <input
+        type={inputType}
+        placeholder={placeholder}
+        className="text-input"
+        id={inputId}
+        maxLength={inputLength}
+        onChange={handleInputChange}
+        autoComplete="off"
+        required
+      />
+    </div>
   );
 }
 
@@ -104,33 +92,23 @@ function GetImageInput({ handleChange = () => {}, index = 0 }: Props) {
     }
   };
 
+  const fileName = imageName.split('\\').pop();
+
   return (
-    <>
-      <div className={`p-2 mt-2 row justify-content-center`}>
-        <label className={`col-9 ${styles.inputTitle} itim-font mb-2 p-0`} htmlFor="imageInput">
-          Tournament Image
-        </label>
-        <div className={`${styles.inputHolder} row justify-content-center p-0 m-2`}>
-          <label
-            className={`col-9 itim-font text-end d-flex justify-content-between ${styles.input} ${styles.imageFile}`}
-            htmlFor="imageInput"
-          >
-            <marquee className={`text-nowrap ms-2`}>{imageName.split('\\').pop()}</marquee>
-            <div className="ps-2">
-              <img src="/assets/images/icons/imageUpload.png" height="15px" />
-            </div>
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            placeholder="upload an image"
-            className={`imageInput`}
-            id="imageInput"
-            onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange(e)}
-          />
-        </div>
-      </div>
-    </>
+    <div className="field">
+      <span>Cover image</span>
+      <label className={`text-input ${styles.file}`} htmlFor="imageInput">
+        <span className="truncate">{fileName || 'Choose an image'}</span>
+        <IoImageOutline aria-hidden />
+      </label>
+      <input
+        type="file"
+        accept="image/*"
+        className="visually-hidden"
+        id="imageInput"
+        onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange(e)}
+      />
+    </div>
   );
 }
 
@@ -140,35 +118,15 @@ function InputRange({ handleChange = () => {}, index = 0 }: Props) {
   };
 
   return (
-    <>
-      <div className={`row justify-content-center ${styles.slidecontainer} p-0 mt-2`}>
-        <label className={`col-9 itim-font text-left p-1 ${styles.inputTitle}`} htmlFor="myRange">
-          Ball Speed
-        </label>
-        <div className={`col-9 d-flex justify-content-center p-0 my-3 ${styles.inputTitle}`}>
-          <input
-            type="range"
-            min="0"
-            max="2"
-            step="1"
-            className={`${styles.slider}`}
-            onChange={handleRangeChange}
-            id="myRange"
-          />
-        </div>
-        <div className={`row justify-content-between p-0 mb-2 ${styles.inputTitle}`}>
-          <div className="col">
-            <p className={`itim-font`}>Slow</p>
-          </div>
-          <div className="col d-flex justify-content-center">
-            <p className={`itim-font`}>Medium</p>
-          </div>
-          <div className="col d-flex justify-content-end">
-            <p className={`itim-font`}>Fast</p>
-          </div>
-        </div>
+    <div className="field">
+      <label htmlFor="myRange">Ball speed</label>
+      <input type="range" min="0" max="2" step="1" className="range" onChange={handleRangeChange} id="myRange" />
+      <div className="range-labels">
+        <span>Slow</span>
+        <span>Medium</span>
+        <span>Fast</span>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -176,7 +134,6 @@ function RenderInputFields({ handleChange = () => {} }: Props) {
   return (
     <>
       <GetInput
-        className="p-2 mt-2 row justify-content-center"
         inputType="text"
         inputId="Tournament_name"
         labelText="Tournament name"
@@ -257,25 +214,12 @@ function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
   };
 
   return (
-    <form
-      className={`${styles.formWrapper} row justify-content-center p-0 m-0`}
-      onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}
-    >
-      <fieldset className={`row justify-content-center p-0 m-0`}>
-        <div className="row">
-          <div className="col text-center p-4 mt-2">
-            <legend className={`valo-font text ${styles.formTitle}`}>CREATE TOURNAMENT</legend>
-          </div>
-        </div>
-        <div className="row justify-content-center">
-          <RenderInputFields handleChange={handleChange}></RenderInputFields>
-        </div>
-      </fieldset>
-      <div className="row p-0 my-2">
-        <div className="col d-flex justify-content-center">
-          <button className={`valo-font mb-3 ${styles.create_button}`}>CREATE</button>
-        </div>
-      </div>
+    <form className={`panel ${styles.form}`} onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}>
+      <h2 className="panel-title">New online tournament</h2>
+      <RenderInputFields handleChange={handleChange} />
+      <button type="submit" className="button">
+        Create tournament
+      </button>
     </form>
   );
 }

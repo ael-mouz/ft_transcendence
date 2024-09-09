@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import Chart from 'chart.js/auto';
+import 'chart.js/auto';
+import { Line } from 'react-chartjs-2';
+import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 
 import { FuturePredictionsTypes } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 import styles from '@/app/statistics/styles.module.css';
@@ -20,60 +21,28 @@ function rearrangeValues({ futurePredictions }: { futurePredictions: FuturePredi
   return { dataArray, labelArray };
 }
 
-function FuturePredictionGraph({ futurePredictions }: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
-  useEffect(() => {
-    const { dataArray, labelArray } = rearrangeValues({ futurePredictions });
-    Chart.defaults.color = '#FFEBEB';
-    Chart.defaults.font.family = 'Itim';
-    Chart.defaults.font.size = 11;
-    const chart = new Chart('playerChart', {
-      type: 'line',
-      data: {
-        labels: labelArray,
-        datasets: [
-          {
-            label: 'Future score predictions',
-            fill: true,
-            data: dataArray,
-            borderWidth: 1,
-            backgroundColor: '#222A38',
-            pointStyle: 'circle',
-            pointBorderColor: '#ff4755',
-            pointBackgroundColor: '#ff4755',
-            pointHoverRadius: 15,
-          },
-        ],
-      },
-      options: {
-        maintainAspectRatio: false,
-        scales: {
-          x: {
-            grid: {
-              drawOnChartArea: false,
-            },
-          },
-          y: {
-            grid: {
-              drawOnChartArea: false,
-            },
-          },
-        },
-      },
-    });
-    return () => chart.destroy();
-  }, [futurePredictions]);
+function FuturePredictionGraph(futurePredictions: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
+  const { dataArray, labelArray } = rearrangeValues(futurePredictions);
 
   return (
-    <>
-      <div className={`row ${styles.graph_container} p-3`}>
-        <div className={`col-12`}>
-          <h3 className={`itim-font ps-4 font-color ${styles.table_title}`}>Future prediction for scores</h3>
-        </div>
-        <div className={`${styles.canvas_container}`}>
-          <canvas id="playerChart"></canvas>
-        </div>
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">Predicted score, next matches</h2>
       </div>
-    </>
+      {dataArray.length > 0 ? (
+        <div className={styles.chart}>
+          <Line
+            options={lineOptions()}
+            data={{
+              labels: labelArray,
+              datasets: [{ label: 'Predicted score', data: dataArray, ...lineStyle(chartColors.win) }],
+            }}
+          />
+        </div>
+      ) : (
+        <p className="empty">Play a few more matches to get a prediction.</p>
+      )}
+    </section>
   );
 }
 

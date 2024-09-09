@@ -1,8 +1,6 @@
 import React from 'react';
 
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis } from 'recharts';
-
-import './PlayerCard.css';
+import styles from './PlayerCard.module.css';
 
 interface Player {
   name: string;
@@ -19,33 +17,35 @@ interface Player {
 }
 
 const PlayerCard: React.FC<Player> = ({ name, imageUrl, stats, index, boxShadowsWinner }: Player) => {
-  const data = [
-    { subject: 'Win', A: stats.win_games },
-    { subject: 'Lose', A: stats.lose_games },
-    { subject: 'Total game', A: stats.total_games },
-    { subject: 'Scores', A: stats.scores },
-    { subject: 'Time', A: stats.total_minutes },
+  const figures = [
+    ['Wins', stats.win_games],
+    ['Losses', stats.lose_games],
+    ['Matches', stats.total_games],
+    ['Points', stats.scores],
+    ['Minutes', stats.total_minutes],
   ];
-  const isNameTooLong = name.length > 10;
-  const class_ = index === 1 ? 'left' : index === 2 ? 'right' : '';
-  const class__ = boxShadowsWinner ? 'box_shadow' : '';
+  const side = index === 1 ? styles.left : index === 2 ? styles.right : '';
 
   return (
-    <div className={`PlayerCard ${class_} ${class__}`}>
-      <img className="image" src={imageUrl} alt={name} />
-      <div className="chart">
-        {isNameTooLong ? (
-          <marquee className="name">{name || 'player'}</marquee>
-        ) : (
-          <h2 className="name">{name || 'player'}</h2>
-        )}
-        <RadarChart outerRadius={60} width={250} height={250} data={data}>
-          <PolarGrid />
-          <PolarAngleAxis dataKey="subject" />
-          <Radar name={name} dataKey="A" stroke="#DF3D4B" fill="#DF3D4B" fillOpacity={0.6} />
-        </RadarChart>
+    <article className={`${styles.card} ${side} ${boxShadowsWinner ? styles.winner : ''}`}>
+      <div className={styles.inner}>
+        {imageUrl && <img src={imageUrl} alt="" />}
+        <div className={styles.info}>
+          <h2 title={name}>{name || 'Player'}</h2>
+          {/* Local players have no saved record */}
+          {stats.total_games > 0 && (
+            <dl>
+              {figures.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   );
 };
 

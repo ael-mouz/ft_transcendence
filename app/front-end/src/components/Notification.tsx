@@ -1,6 +1,5 @@
-import Toast from 'react-bootstrap/Toast';
-import { Button } from 'react-bootstrap';
-import { FaCheck, FaTimes } from 'react-icons/fa';
+import { IoClose } from 'react-icons/io5';
+import styles from './styles/notification.module.css';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
@@ -142,91 +141,63 @@ function Notification({ notification }: Props) {
     }
   };
 
-  return (
-    <Toast className="border" onClose={() => deleteNotification(notification.notification_id)}>
-      <Toast.Header style={{ color: 'white', borderBottom: '1px solid white' }}>
-        <img
-          src={notification.image_url}
-          width={30}
-          height={30}
-          className="rounded me-2"
-          alt=""
-          style={{ height: '30px', width: '30px' }}
-          onClick={goToLink}
-        />
-        <strong className="me-auto link-secondary" onClick={goToLink} style={{ fontFamily: 'Itim' }}>
-          {notification.title}
-        </strong>
-      </Toast.Header>
-      <Toast.Body
-        className="d-flex justify-content-between align-items-center"
-        style={{ background: '#161625', borderRadius: '0 0 5px 5px' }}
-      >
-        <div style={{ fontFamily: 'Itim', width: '200px', height: 'auto', textWrap: 'wrap' }}>
-          <p className="text-white me-2 mt-3">{notification.message}</p>
-        </div>
-        {notification.is_friend_notif == true && (
-          <>
-            <Button
-              variant="success"
-              className="me-2"
-              onClick={() =>
-                fetchUserState(
-                  'friends-accept',
-                  'Added to friends',
-                  notification.action_by,
-                  notification.notification_id,
-                )
-              }
-            >
-              <FaCheck />
-            </Button>
-            <Button
-              variant="danger"
-              onClick={
-                () => deleteNotification(notification.notification_id)
-              }
-            >
-              <FaTimes />
-            </Button>
-          </>
-        )}
-        {notification.is_match_notif == true && (
-          <div className="d-flex justify-content-center align-items-center flex-column">
-            <Button
-              style={{ width: '100px', fontFamily: 'Itim' }}
-              variant="success"
-              className="mb-1"
-              onClick={() => {
-                goToLink();
-                deleteNotification(notification.notification_id);
-              }}
-            >
-              Accept
-            </Button>
-            <Button
-              style={{ width: '100px', fontFamily: 'Itim' }}
-              variant="danger"
-              onClick={() => deleteNotification(notification.notification_id)}
-            >
-              Reject
-            </Button>
-          </div>
-        )}
+  const dismiss = () => deleteNotification(notification.notification_id);
+  const open = () => {
+    goToLink();
+    dismiss();
+  };
 
-        {(notification.is_chat_notif == true || notification.is_tourn_notif) && (
-          <Button
-            variant="success"
-            onClick={() => {
-              goToLink();
-              deleteNotification(notification.notification_id);
-            }}
-          >
-            {notification.is_chat_notif == true ? 'Chat' : 'Go'}
-          </Button>
-        )}
-      </Toast.Body>
-    </Toast>
+  return (
+    <article className={styles.item}>
+      <img className="avatar" src={notification.image_url} width={40} height={40} alt="" onClick={goToLink} />
+      <div className={styles.body}>
+        <p className={styles.title} onClick={goToLink}>
+          {notification.title}
+        </p>
+        <p className={styles.message}>{notification.message}</p>
+        <div className={styles.actions}>
+          {notification.is_friend_notif == true && (
+            <>
+              <button
+                type="button"
+                className="button small"
+                onClick={() =>
+                  fetchUserState(
+                    'friends-accept',
+                    'Added to friends',
+                    notification.action_by,
+                    notification.notification_id,
+                  )
+                }
+              >
+                Accept
+              </button>
+              <button type="button" className="button quiet small" onClick={dismiss}>
+                Decline
+              </button>
+            </>
+          )}
+          {notification.is_match_notif == true && (
+            <>
+              <button type="button" className="button small" onClick={open}>
+                Accept
+              </button>
+              <button type="button" className="button quiet small" onClick={dismiss}>
+                Decline
+              </button>
+            </>
+          )}
+          {(notification.is_chat_notif == true || notification.is_tourn_notif) && (
+            <button type="button" className="button small" onClick={open}>
+              {notification.is_chat_notif == true ? 'Open chat' : 'Open tournament'}
+            </button>
+          )}
+        </div>
+      </div>
+      <button type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}>
+        <IoClose />
+      </button>
+    </article>
   );
 }
 

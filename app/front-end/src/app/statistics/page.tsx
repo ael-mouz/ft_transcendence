@@ -26,6 +26,15 @@ const achivImage: { [key: string]: string } = {
   king: '/assets/images/achievement/achiv_match3.png',
 };
 
+const achivName: { [key: string]: string } = {
+  early: 'Early bird',
+  unstoppable: 'Unstoppable force',
+  front: 'Frontrunner',
+  speedy: 'Speedy victory',
+  win20: 'Twenty wins',
+  king: 'Table king / queen',
+};
+
 async function getData(): Promise<StatisticsDataTypes> {
   let data: Partial<Promise<StatisticsDataTypes>> = {};
   const access = Cookies.get('access');
@@ -88,49 +97,25 @@ function StatisticsPage() {
   }, []);
 
   return (
-    <div className={`container-fluid ${styles.page_container}`}>
-      <div className={`row`}>
-        {/* Page Title */}
-        <div className={`col-12`}>
-          <h1 className={`valo-font mt-5`}>STATISTICS</h1>
-        </div>
-        <div className="row flex-xxl-nowrap">
-          {/*  Left Side */}
-          <div className={`col-12 col-xxl-8 order-1 order-xxl-0 m-2 row`}>
-            <section className={`col-12 m-2 order-0`}>
-              <FuturePredictionGraph futurePredictions={futurePredictions} />
-            </section>
-
-            <section className="col-12 m-2 order-1 order-xxl-1 ">
-              <div className={`row mt-3 flex-nowrap justify-content-around ${styles.outter_player_card_container}`}>
-                <div className={`col-3 mt-3 mx-1 ${styles.player_card} `}>
-                  <StatisticCard title="Top Player" body={topPlayer} imgSrc="/assets/images/Top_Player.png" />
-                </div>
-                <div className={`col-3 mt-3 mx-1 ${styles.player_card} `}>
-                  <StatisticCard title="Average Score" body={avgScore} imgSrc="/assets/images/Average_Score.png" />
-                </div>
-                <div className={`col-3 mt-3 mx-1 ${styles.player_card} `}>
-                  <StatisticCard
-                    title="Last Achivement"
-                    body={lastAchiv && lastAchiv.achievement_name ? lastAchiv.achievement_name : ''}
-                    imgSrc={lastAchiv && lastAchiv.achievement_name ? achivImage[lastAchiv.achievement_name] : ''}
-                  />
-                </div>
-              </div>
-            </section>
-
-            <section className="col-12 m-2 order-2 order-xxl-1 align-items-center">
-              <div className={`row ${styles.stats_container} mt-3 `}>
-                <PlayerStats stats={playerStats as PlayerStatsTypes} />
-              </div>
-            </section>
-          </div>
-
-          {/*  Right Side */}
-          <div className={`col-12 col-xxl-4 order-0 order-xxl-2 m-2`}>
-            <GameHistoryTable playerMatches={playerMatches} image_url={image_url} />
+    <div className="page">
+      <div className="page-head">
+        <h1 className="page-title">Statistics</h1>
+      </div>
+      <div className={styles.layout}>
+        <div className={styles.column}>
+          <PlayerStats stats={playerStats as PlayerStatsTypes} />
+          <FuturePredictionGraph futurePredictions={futurePredictions} />
+          <div className={styles.cards}>
+            <StatisticCard title="Top player" body={topPlayer} imgSrc="/assets/images/Top_Player.png" />
+            <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/Average_Score.png" />
+            <StatisticCard
+              title="Latest achievement"
+              body={(lastAchiv?.achievement_name && achivName[lastAchiv.achievement_name]) || ''}
+              imgSrc={(lastAchiv?.achievement_name && achivImage[lastAchiv.achievement_name]) || ''}
+            />
           </div>
         </div>
+        <GameHistoryTable playerMatches={playerMatches} image_url={image_url} />
       </div>
     </div>
   );

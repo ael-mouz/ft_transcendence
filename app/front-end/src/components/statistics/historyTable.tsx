@@ -1,4 +1,3 @@
-import styles from '@/app/statistics/styles.module.css';
 import GameHistoryCard from '@/components/table';
 import { PlayerMatchesTypes } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 
@@ -16,7 +15,7 @@ interface GameHistoryTableTypes {
 }
 
 function prepareDataForTable({ playerMatches, image_url }: GameHistoryTableTypes): GameData[] {
-  const shit: GameData[] = [];
+  const rows: GameData[] = [];
   let data: GameData = {
     image: '',
     player: '',
@@ -34,28 +33,21 @@ function prepareDataForTable({ playerMatches, image_url }: GameHistoryTableTypes
       result: value.result,
     };
 
-    shit.push(data);
+    rows.push(data);
   });
-  return shit;
+  return rows;
 }
 
 // take a prop, and adapt keys
 function GameHistoryTable({ playerMatches, image_url }: GameHistoryTableTypes) {
-  const shit = prepareDataForTable({ playerMatches, image_url });
+  const rows = prepareDataForTable({ playerMatches, image_url });
 
   return (
-    <section className={`${styles.table_container}`}>
-      <div className="p-3">
-        <h2 className={`itim-font ${styles.table_title}`}>My game history</h2>
-        <hr
-          style={{
-            color: '#FFEBEB',
-            backgroundColor: '#FFEBEB',
-            height: 1,
-          }}
-        />
-        <GameHistoryCard data={shit} />
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">Match history</h2>
       </div>
+      <GameHistoryCard data={rows} />
     </section>
   );
 }

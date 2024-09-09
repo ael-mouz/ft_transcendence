@@ -6,42 +6,41 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import styles from './styles/LandingPage.module.css';
-import { toast } from 'react-toastify';
 
 const ThreeScene = () => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const mount = mountRef.current;
+    if (!mount) return;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(75, mount.clientWidth / mount.clientHeight, 0.1, 1000);
     camera.position.z = 30;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    mount?.appendChild(renderer.domElement);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    mount.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.25;
-    controls.enableZoom = true;
-    controls.minDistance = 10;
-    controls.maxDistance = 100;
+    // The page scrolls on phones, so the wheel and pinch stay with the page
+    controls.enableZoom = false;
+    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.autoRotateSpeed = 0.8;
     const ambientLight = new THREE.AmbientLight(0xffffff, 1);
     scene.add(ambientLight);
     const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
     directionalLight.position.set(0, 0, 1);
     scene.add(directionalLight);
-
-    const starGeometry = new THREE.SphereGeometry(0.1, 24, 24);
-    const starMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    for (let i = 0; i < 1000; i++) {
-      const star = new THREE.Mesh(starGeometry, starMaterial);
-      star.position.x = THREE.MathUtils.randFloatSpread(200);
-      star.position.y = THREE.MathUtils.randFloatSpread(200);
-      star.position.z = THREE.MathUtils.randFloatSpread(200);
-      scene.add(star);
-    }
+    // Red and cyan rim lights, like the rest of the interface
+    const redLight = new THREE.DirectionalLight(0xff4655, 5);
+    redLight.position.set(-8, 4, 2);
+    scene.add(redLight);
+    const cyanLight = new THREE.DirectionalLight(0x4fe3da, 5);
+    cyanLight.position.set(8, 6, -2);
+    scene.add(cyanLight);
 
     const loader = new GLTFLoader();
     loader.load(
@@ -89,49 +88,63 @@ const ThreeScene = () => {
     animate();
 
     const handleResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
 
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      mount?.removeChild(renderer.domElement);
+      mount.removeChild(renderer.domElement);
       renderer.dispose();
       controls.dispose();
     };
   }, []);
 
-  return <div ref={mountRef} className={`${styles.threeScene}`} />;
+  return <div ref={mountRef} className={styles.scene} aria-hidden />;
 };
 
 const LandingPage = () => {
   return (
-    <div className={styles.container}>
-      <ThreeScene />
-      <div className={styles.content}>
-        <div className={styles.buttonContainer}>
-          <Link className={`${styles.button} valo-font`} href="sign-in">
-            SIGN IN
-          </Link>
-          <Link className={`${styles.button} valo-font`} href="sign-up">
-            SIGN UP
-          </Link>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <span className="wordmark">VAL-PONG</span>
+        <Link className="button quiet small" href="/sign-in">
+          Sign in
+        </Link>
+      </header>
+      <main className={styles.hero}>
+        <ThreeScene />
+        <div className={styles.copy}>
+          <h1 className={styles.headline}>
+            First to
+            <br />
+            <em>seven</em>
+            <br />
+            wins
+          </h1>
+          <p className={styles.lead}>
+            3D ping pong in your browser. Play a friend on one keyboard, find an opponent online, or fight through an
+            eight-player knockout.
+          </p>
+          <div className={styles.actions}>
+            <Link className={`button ${styles.cta}`} href="/sign-up">
+              Create account
+            </Link>
+            <Link className={`button quiet ${styles.cta}`} href="/sign-in">
+              Sign in
+            </Link>
+          </div>
         </div>
-      </div>
-      <div className={styles.footer}>
-        <p className={styles.copyright}>© 2024 ft_transcendence. All rights reserved.</p>
-        <a
-          className={styles.githubLink}
-          href="https://github.com/zakarm/ft_transcendence"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Created by @zmrabet @ael-mouz @mfouadi @onouakch
+      </main>
+      <footer className={styles.footer}>
+        <span>© 2024 ft_transcendence</span>
+        <a href="https://github.com/zakarm/ft_transcendence" target="_blank" rel="noopener noreferrer">
+          Made by zmrabet, ael-mouz, mfouadi and onouakch
         </a>
-      </div>
+      </footer>
     </div>
   );
 };

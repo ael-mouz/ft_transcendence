@@ -1,11 +1,11 @@
 'use client';
-import { FaAngleLeft } from 'react-icons/fa';
+import { FaUserFriends } from 'react-icons/fa';
+import { IoMenu } from 'react-icons/io5';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import React, { useState, useEffect, useMemo } from 'react';
 import SideBar from './sideBar';
 import RightBar from './rightBar';
 import SrightBar from './srightBar';
-import Togglebar from './toggleBar';
 import styles from './styles/mainContainer.module.css';
 import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
@@ -79,9 +79,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
 
   const spinner = useMemo(
     () => (
-      <div className={`${styles.spinnerContainer} ${styles.spinnerOverlay}`}>
+      <div className={styles.loading} role="status">
         <Spinner animation="border" variant="danger" />
-        <p className={`${styles.loadingMessage} valo-font`}>LOADING ...</p>
+        <p>Connecting…</p>
       </div>
     ),
     [],
@@ -207,74 +207,27 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   );
 
   return (
-    <div
-      className={`container-fluid p-0 vh-100 ${styles.mainContainer}`}
-      style={{ backgroundColor: '#000000', overflow: 'hidden' }}
-    >
+    <div className={styles.shell}>
       {isLoading && spinner}
-      <div className="row">
-        <div className={`col-1 ${styles.toglle} p-0`}>
-          <img
-            src="/assets/images/icons/LOGO.svg"
-            width={60}
-            height={60}
-            style={{ width: 'auto', height: 'auto' }}
-            className={`${styles.logo} img-fluid rounded rounded-circle`}
-            alt="ying"
-            onClick={showToggle}
-          />
-          <Offcanvas show={showSide} placement="start" onHide={handleToggle} scroll={false} backdrop={true}>
-            <div className={`${styles.sidebar_toggle} vh-100`}>
-              <Offcanvas.Header closeButton closeVariant="white">
-                <Offcanvas.Title>
-                  <img
-                    src="/assets/images/icons/LOGO.svg"
-                    width={60}
-                    height={60}
-                    style={{ width: 'auto', height: 'auto' }}
-                    className={`${styles.logo} img-fluid rounded rounded-circle`}
-                    alt="ying"
-                  />
-                </Offcanvas.Title>
-              </Offcanvas.Header>
-              <Offcanvas.Body className="pt-0 d-flex justify-content-center" style={{ height: '93%' }}>
-                <Togglebar handleToggle={handleToggle} />
-              </Offcanvas.Body>
-            </div>
-          </Offcanvas>
-          <div
-            className={`col-1 ${styles.slider} d-flex align-items-center justify-content-center`}
-            onClick={toggleShow}
-          >
-            <FaAngleLeft color="#FFEBEB" />
-          </div>
-        </div>
-        <div className="sidebar col-md-1 d-none d-sm-none d-md-block" style={{ backgroundColor: '#000000' }}>
-          {memoizedSideBar}
-        </div>
-        <div className="col-md-10 col-sm-12 p-0" style={{ backgroundColor: '#000000' }}>
-          {children}
-        </div>
-        <div className="rightbar col-md-1 d-none d-sm-none d-md-block p-0" style={{ backgroundColor: '#161625' }}>
-          <div className="row-fluid d-flex flex-row align-items-center p-0 vh-100" style={{ zIndex: '50' }}>
-            <div
-              className="col-1 vh-100 d-flex justify-content-end align-items-center text-center"
-              style={{ backgroundColor: '#000000' }}
-            >
-              <div
-                className={`${styles.drag_class} pt-3 pb-3`}
-                style={{ backgroundColor: '#161625', borderRadius: '15px 0 0 15px', cursor: 'pointer' }}
-                onClick={toggleShow}
-              >
-                <FaAngleLeft color="#FFEBEB" size="1.2em" />
-                {memorizedRightBar}
-              </div>
-            </div>
-            <div className="col-11">{memorizedSrightBar}</div>
-            <InviteFriend show={friendModal} close={() => setFriendModal(false)} />
-          </div>
-        </div>
-      </div>
+      <header className={styles.topbar}>
+        <button type="button" className="icon-button" aria-label="Open menu" onClick={showToggle}>
+          <IoMenu />
+        </button>
+        <span className="wordmark">VAL-PONG</span>
+        <button type="button" className="icon-button" aria-label="Open friends" onClick={toggleShow}>
+          <FaUserFriends />
+        </button>
+      </header>
+      <div className={styles.sidebar}>{memoizedSideBar}</div>
+      <main className={styles.main}>{children}</main>
+      <aside className={styles.rail} aria-label="Friends">
+        {memorizedSrightBar}
+      </aside>
+      <Offcanvas className={styles.menu} show={showSide} placement="start" onHide={handleToggle} aria-label="Menu">
+        <SideBar expanded onNavigate={handleToggle} />
+      </Offcanvas>
+      {memorizedRightBar}
+      <InviteFriend show={friendModal} close={() => setFriendModal(false)} />
     </div>
   );
 }

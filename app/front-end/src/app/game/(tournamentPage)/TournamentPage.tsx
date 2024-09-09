@@ -2,12 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import Web_Socket from '../../../components/webSoket/WebSocketTournament';
 import Cookies from 'js-cookie';
-import './TournamentPage.css';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import { usePathname } from 'next/navigation';
 import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
 import Link from 'next/link';
+import styles from '@/app/game/game.module.css';
 
 interface Player {
   name: string;
@@ -68,11 +68,11 @@ const TournamentPage: React.FC = () => {
         name: connectionInfo.username1,
         imageUrl: connectionInfo.user1_image,
         stats: {
-            win_games: connectionInfo.win_games,
-            lose_games: connectionInfo.lose_games,
-            total_games: connectionInfo.total_games,
-            scores: connectionInfo.scores,
-            total_minutes: connectionInfo.total_minutes,
+          win_games: connectionInfo.win_games,
+          lose_games: connectionInfo.lose_games,
+          total_games: connectionInfo.total_games,
+          scores: connectionInfo.scores,
+          total_minutes: connectionInfo.total_minutes,
         },
         index: 1,
         boxShadowsWinner: false,
@@ -82,11 +82,11 @@ const TournamentPage: React.FC = () => {
         name: connectionInfo.username2,
         imageUrl: connectionInfo.user2_image,
         stats: {
-            win_games: connectionInfo.win_games2,
-            lose_games: connectionInfo.lose_games2,
-            total_games: connectionInfo.total_games2,
-            scores: connectionInfo.scores2,
-            total_minutes: connectionInfo.total_minutes2,
+          win_games: connectionInfo.win_games2,
+          lose_games: connectionInfo.lose_games2,
+          total_games: connectionInfo.total_games2,
+          scores: connectionInfo.scores2,
+          total_minutes: connectionInfo.total_minutes2,
         },
         index: 2,
         boxShadowsWinner: false,
@@ -95,28 +95,23 @@ const TournamentPage: React.FC = () => {
   }, [connectionInfo]);
 
   return (
-    <div className="Lobby_container">
+    <div className={styles.arena}>
       {(gameState === 'TournamentLobby' || gameState === 'winnerpage' || gameState === 'lobby') && (
         <>
           <TournamentLobby {...filteredTournamentData} />
           {gameState === 'lobby' && (
-            <>
-              <div className="blurred-background"></div>
-              <div className="t-text">
-                <div className="search-text">SEARCHING...</div>
-              </div>
-            </>
+            <div className={styles.overlay} role="status">
+              <p className={styles.overlayTitle}>Finding opponent</p>
+              <p className={styles.note}>You play when your bracket match is ready.</p>
+            </div>
           )}
           {gameState === 'winnerpage' && (
-            <div className="winner_page">
-              <div className="winner_container">
-                <PlayerCard {...winner} />
-                <div className="winner_btn">
-                  <Link href="/game/Tournament" style={{ textDecoration: 'none' }}>
-                    <div className="go_back">go back</div>
-                  </Link>
-                </div>
-              </div>
+            <div className={styles.overlay}>
+              <p className={`${styles.overlayTitle} ${styles.victory}`}>Champion</p>
+              <PlayerCard {...winner} />
+              <Link href="/game/Tournament" className="button">
+                Back to tournaments
+              </Link>
             </div>
           )}
         </>
@@ -124,7 +119,7 @@ const TournamentPage: React.FC = () => {
       {gameState === 'opponentFound' && (
         <>
           <PlayerCard {...opponents[0]} />
-          <h1 className="vs_key">VS</h1>
+          <p className={styles.versus}>VS</p>
           <PlayerCard {...opponents[1]} />
         </>
       )}
@@ -137,46 +132,32 @@ const TournamentPage: React.FC = () => {
         webSocket && (
           <>
             {gameState === 'load_game' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="load-text">LOADING...</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Get ready</p>
+              </div>
             )}
             {gameState === 'winner' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="winner-text">WINNER</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={`${styles.overlayTitle} ${styles.victory}`}>Victory</p>
+                <p className={styles.note}>Back to the bracket in a moment.</p>
+              </div>
             )}
             {gameState === 'loser' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="loser-text">LOSER</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={`${styles.overlayTitle} ${styles.defeat}`}>Defeat</p>
+              </div>
             )}
             {gameState === 'pause' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="pause-text">PAUSED</div>
-                  <div className="pause-text">{countDown}</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Paused</p>
+                <p className={styles.count}>{countDown}</p>
+              </div>
             )}
             {gameState === 'reconnecting' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="reconnect-text">RECONNECTING...</div>
-                  <div className="reconnect-text">{countDown}</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Reconnecting</p>
+                <p className={styles.count}>{countDown}</p>
+              </div>
             )}
             <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
           </>

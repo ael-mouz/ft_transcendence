@@ -1,83 +1,46 @@
-.usr_class1:hover {
-  border: 1px solid #ffebeb;
-  background-color: #2c3143;
-  border-radius: 15px;
-  cursor: pointer;
+.friend {
+  display: block;
+  width: 100%;
+  padding: 6px 4px;
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  text-align: center;
+  text-decoration: none;
 }
 
-.img_usr_class1 {
-  width: 65px;
-  height: 65px;
-  border-radius: 25px;
-  overflow: hidden; /* Hide overflowing parts of the image */
+.friend:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.opt-class1:hover {
-  cursor: pointer;
+.avatar {
+  position: relative;
+  display: inline-block;
 }
 
-@media (min-width: 1200px) {
-  .hold {
-    font-size: 10px;
-    font-family: itim;
-    color: #ffebeb;
-    background-color: transparent;
-  }
-  .img_usr_class1 {
-    width: 65px;
-    height: 65px;
-  }
+.avatar img {
+  width: 44px;
+  height: 44px;
 }
 
-@media (min-width: 992px) and (max-width: 1199px) {
-  .hold {
-    font-size: 7px;
-    font-family: itim;
-    color: #ffebeb;
-    background-color: transparent;
-  }
-
-  .img_usr_class1 {
-    width: 55px;
-    height: 55px;
-  }
+.avatar:not(.online) img {
+  opacity: 0.45;
 }
 
-@media (min-width: 768px) and (max-width: 991px) {
-  .hold {
-    font-size: 5px;
-    font-family: itim;
-    color: #ffebeb;
-    background-color: transparent;
-  }
-  .img_usr_class1 {
-    width: 41px;
-    height: 41px;
-  }
+.online::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--green);
 }
 
-@media (min-width: 576px) and (max-width: 767px) {
-  .hold {
-    font-size: 40%;
-    font-family: itim;
-    color: #ffebeb;
-    background-color: transparent;
-  }
-  .img_usr_class1 {
-    width: 55px;
-    height: 55px;
-  }
-}
-
-@media (max-width: 575px) {
-  .hold {
-    font-size: 30%;
-    font-family: itim;
-    color: #ffebeb;
-    background-color: transparent;
-  }
-  .img_usr_class1 {
-    width: 55px;
-    height: 55px;
-  }
+.name {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
 }

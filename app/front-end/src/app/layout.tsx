@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-bs-theme="dark">
       <head>
         <link rel="icon" href="/assets/images/icons/LOGO.svg" sizes="any" />
       </head>

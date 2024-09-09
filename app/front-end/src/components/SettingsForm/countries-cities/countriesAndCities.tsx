@@ -1,4 +1,3 @@
-import styles from '@/app/settings/styles.module.css';
 import React, { ChangeEvent, useEffect, useState, useContext, useRef, MutableRefObject } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 
@@ -12,7 +11,7 @@ interface Props {
   renderCountries?: boolean;
 }
 
-function CountriesAndCities({ className = '', labelText1 = '', labelText2 = '', id = 'country' }: Props) {
+function CountriesAndCities({ labelText1 = '', labelText2 = '', id = 'country' }: Props) {
   const { currentAccoutValues, updateField } = useContext<SettingsProps>(FormContext);
 
   const [selectedCountry, setselectedCountry] = useState<string>(currentAccoutValues['country'] as string);
@@ -75,60 +74,43 @@ function CountriesAndCities({ className = '', labelText1 = '', labelText2 = '', 
 
   return (
     <>
-      <div className={`${className} flex-wrap flex-xl-nowrap`}>
-        <label
-          className={`col-8 col-sm-3  itim-font d-flex align-items-center p-0 m-0 ${styles.inputTitle}`}
-          htmlFor={id}
+      <div className="field">
+        <label htmlFor={id}>{labelText1}</label>
+        <select
+          className="text-input"
+          name="countries"
+          autoComplete="off"
+          id={id}
+          data-testid={id}
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+            setselectedCountry(e.target.value);
+            updateField('country', e.target.value);
+          }}
         >
-          {labelText1}
-        </label>
-        <div className={`${styles.inputHolder} row p-0 m-1`}>
-          <div className={`col d-flex align-items-center  ${styles.inputContainer}`}>
-            <select
-              className={`itim-font ${styles.input} ps-4`}
-              name="countries"
-              autoComplete="off"
-              id={id}
-              data-testid={id}
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                setselectedCountry(e.target.value);
-                updateField('country', e.target.value);
-              }}
-            >
-              <option className={`itim-font ${styles.input}`} hidden value={selectedCountry as string}>
-                {selectedCountry || 'Choose a country'}
-              </option>
-
-              {countryOptions}
-            </select>
-          </div>
-        </div>
+          <option hidden value={selectedCountry as string}>
+            {selectedCountry || 'Choose a country'}
+          </option>
+          {countryOptions}
+        </select>
       </div>
-      <div className={`${className} flex-wrap flex-xl-nowrap align-items-center`}>
-        <label className={`col-8 col-sm-3 itim-font d-flex  p-0 m-0 ${styles.inputTitle}`} htmlFor={id}>
-          {labelText2}
-        </label>
-        <div className={`${styles.inputHolder} row p-0 m-1`}>
-          <div className={`col d-flex align-items-center  ${styles.inputContainer}`}>
-            <select
-              className={`itim-font ${styles.input} ps-4`}
-              name="city"
-              id="city"
-              data-testid="city"
-              autoComplete="off"
-              onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                setSelectedCity(e.target.value);
-                updateField('city', e.target.value);
-              }}
-            >
-              <option className={`itim-font`} hidden value={selectedCity as string}>
-                {(selectedCity as string) || '--'}
-              </option>
-
-              {citiesOptions}
-            </select>
-          </div>
-        </div>
+      <div className="field">
+        <label htmlFor="city">{labelText2}</label>
+        <select
+          className="text-input"
+          name="city"
+          id="city"
+          data-testid="city"
+          autoComplete="off"
+          onChange={(e: ChangeEvent<HTMLSelectElement>) => {
+            setSelectedCity(e.target.value);
+            updateField('city', e.target.value);
+          }}
+        >
+          <option hidden value={selectedCity as string}>
+            {(selectedCity as string) || '--'}
+          </option>
+          {citiesOptions}
+        </select>
       </div>
     </>
   );
