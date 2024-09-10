@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import fitTable from '@/lib/game/fitTable';
+import styles from './PongGame.module.css';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import Surface from './Surface';
 import Boundary from './Boundary';
@@ -7,7 +9,6 @@ import Wall from './Wall';
 import Ball from './Ball';
 import Paddle from './Paddle';
 import gsap from 'gsap';
-import './PongGame.css';
 
 interface Props {
   paddleColor: number;
@@ -64,18 +65,14 @@ const GameContainer: React.FC<Props> = ({
     const width = container.clientWidth;
     const height = container.clientHeight;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
+    scene.background = new THREE.Color(0x070b14);
 
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    const maxWidth = 2500;
-    const fraction = (width - 300) / (maxWidth - 300);
-    const minFOV = 100;
-    const maxFOV = 30;
-    camera.fov = minFOV - fraction * (minFOV - maxFOV);
-    camera.updateProjectionMatrix();
     camera.position.set(25, 15, 16);
 
     const targetPosition = new THREE.Vector3(Gameposition_x, Gameposition_y, Gameposition_z);
+    camera.fov = fitTable(targetPosition, width / height);
+    camera.updateProjectionMatrix();
     gsap.to(camera.position, {
       x: targetPosition.x,
       y: targetPosition.y,
@@ -150,11 +147,7 @@ const GameContainer: React.FC<Props> = ({
     const handleResize = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
-      const maxWidth = 2500;
-      const fraction = (width - 300) / (maxWidth - 300);
-      const minFOV = 100;
-      const maxFOV = 30;
-      camera.fov = minFOV - fraction * (minFOV - maxFOV);
+      camera.fov = fitTable(targetPosition, width / height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -196,7 +189,7 @@ const GameContainer: React.FC<Props> = ({
     };
   }, [BallColor, Gameposition_x, Gameposition_y, Gameposition_z, TableColor, paddleColor]);
 
-  return <div className="canvas-div1" ref={containerRef} />;
+  return <div className={styles.preview} ref={containerRef} />;
 };
 
 export default GameContainer;

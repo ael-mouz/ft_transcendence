@@ -1,13 +1,14 @@
 'use client';
 import React, { useState, useEffect, useRef, use } from 'react';
 import * as THREE from 'three';
+import fitTable from '@/lib/game/fitTable';
+import styles from './PongGame.module.css';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import Surface from './Surface';
 import Boundary from './Boundary';
 import Wall from './Wall';
 import Ball from './Ball';
 import Paddle from './Paddle';
-import './PongGame.css';
 import BoardItem from '../BoardItem/BoardItem';
 import gsap from 'gsap';
 import Cookies from 'js-cookie';
@@ -101,17 +102,13 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     const width = container.clientWidth;
     const height = container.clientHeight;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
+    scene.background = new THREE.Color(0x070b14);
 
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    const maxWidth = 2500;
-    const fraction = (width - 300) / (maxWidth - 300);
-    const minFOV = 120;
-    const maxFOV = 65;
-    camera.fov = minFOV - fraction * (minFOV - maxFOV);
-    camera.updateProjectionMatrix();
     camera.position.set(0, 25, 0);
     const targetPosition = new THREE.Vector3(0, 10, 0);
+    camera.fov = fitTable(targetPosition, width / height);
+    camera.updateProjectionMatrix();
     gsap.to(camera.position, {
       x: targetPosition.x,
       y: targetPosition.y,
@@ -142,7 +139,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
 
     const table_color = Cookies.get('table_color') ?? '#161625';
     const paddle_color = Cookies.get('paddle_color') ?? '#ff4655';
-      const ball_color = Cookies.get('ball_color') ?? '#ffffff';
+    const ball_color = Cookies.get('ball_color') ?? '#ffffff';
 
     const surface = new Surface(10, 5, 1, 1, convertHexColor(table_color));
     surface.addToScene(scene);
@@ -198,13 +195,13 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
         case 'KeyW':
           paddle1.move(-0.1);
           break;
-          case 'ArrowDown':
+        case 'ArrowDown':
           paddle2.move(0.1);
           break;
-          case 'ArrowUp':
+        case 'ArrowUp':
           paddle2.move(-0.1);
           break;
-          case 'Space':
+        case 'Space':
           if (gameStatus === 'playing') gameStatus = 'paused';
           else if (gameStatus === 'paused') gameStatus = 'playing';
           break;
@@ -231,11 +228,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     const handleResize = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
-      const maxWidth = 2500;
-      const fraction = (width - 300) / (maxWidth - 300);
-      const minFOV = 120;
-      const maxFOV = 65;
-      camera.fov = minFOV - fraction * (minFOV - maxFOV);
+      camera.fov = fitTable(targetPosition, width / height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -385,22 +378,12 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
   }, [user1score, user2score]);
 
   return (
-    <div className="Pong_Game_container">
-      <div className="board">
-        <BoardItem
-          championName={data.user2name}
-          hashtag="#TheHacker007"
-          score={user2score}
-          imageSrc={data.user2image}
-        />
-        <BoardItem
-          championName={data.user1name}
-          hashtag="#TheHacker007"
-          score={user1score}
-          imageSrc={data.user1image}
-        />
+    <div className={styles.table}>
+      <div className={styles.scoreboard}>
+        <BoardItem championName={data.user2name} score={user2score} imageSrc={data.user2image} />
+        <BoardItem championName={data.user1name} score={user1score} imageSrc={data.user1image} />
       </div>
-      <div className="canvas_div" ref={containerRef} />
+      <div className={styles.canvas} ref={containerRef} />
     </div>
   );
 };

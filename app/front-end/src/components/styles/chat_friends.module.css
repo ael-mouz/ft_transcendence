@@ -1,39 +1,19 @@
-.welcome {
-  position: relative;
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+  padding: 32px 16px 0;
 }
 
-.welcome_img {
-  position: absolute;
-  top: 0;
-  right: 0;
+.friends > :global(.text-input) {
+  flex: none;
 }
 
-.form_control {
-  font-family: 'itim';
-}
-
-.form_control:focus {
-  color: #bebebe;
-}
-
-.form_control::placeholder {
-  color: #7c7c7c;
-}
-
-.usr_container {
-  width: 100%;
-  overflow: auto;
-  padding: 15px;
-  -ms-overflow-style: none;
-}
-
-.chat_container {
-  width: 100%;
-  overflow: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.chat_container::-webkit-scrollbar {
-  display: none;
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -16px;
+  overflow-y: auto;
 }

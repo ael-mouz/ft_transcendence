@@ -1,78 +1,45 @@
-import { useEffect } from 'react';
-
 import styles from '@/app/statistics/styles.module.css';
 import { PlayerStatsTypes } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
-import Chart from 'chart.js/auto';
-
-function doughnutChart(stats: PlayerStatsTypes) {
-  const chart = Chart.getChart('doughnut_chart');
-
-  chart?.destroy();
-  const data = {
-    labels: ['wins'],
-    datasets: [
-      {
-        label: 'Dataset',
-        data: [stats.wins, stats.loses],
-        backgroundColor: ['rgb(39, 178, 153)', 'rgb(22, 22, 37)'],
-        borderColor: '#161625',
-        hoverOffset: 4,
-      },
-    ],
-    options: {
-      elements: {
-        arc: {
-          borderWidth: 0,
-        },
-      },
-    },
-  };
-
-  new Chart('doughnut_chart', {
-    type: 'doughnut',
-    data: data,
-    options: {
-      maintainAspectRatio: false,
-    },
-  });
-}
-
-function RectangleText({ text, backgroundColor }: { text: string; backgroundColor: string }) {
-  return (
-    <>
-      <h3
-        className={`col-12 col-xxl-5 d-flex align-item-center  justify-content-center ${styles.rectangle_text}`}
-        style={{ backgroundColor: `${backgroundColor}` }}
-      >
-        <div className="align-self-center itim-font font-color">{text}</div>
-      </h3>
-    </>
-  );
-}
 
 function PlayerStats({ stats }: { stats: PlayerStatsTypes }) {
-  useEffect(() => {
-    doughnutChart(stats);
-  }, [stats]);
+  const { wins = 0, loses = 0, tackles = 0, scores = 0, win_rate = 0 } = stats;
+  const total = wins + loses;
 
   return (
-    <>
-      <div className={`col-12 col-xxl-4 d-flex justify-content-center m-1 p-1  ${styles.doughnut_chart_container}`}>
-        <div className={`row ${styles.win_rate_text} itim-font font-color`}>
-          <h4 className="text-center w-100" style={{ width: '110px' }}>
-            Win Rate
-          </h4>
-          <h4 className="text-center">{stats && stats.win_rate ? stats.win_rate.toFixed(2) : '0'}%</h4>
+    <section className={`panel gilded ${styles.summary}`}>
+      <div className={styles.rate}>
+        <h2>Win rate</h2>
+        <p>{win_rate.toFixed(1)}%</p>
+      </div>
+      <div className={styles.breakdown}>
+        <div className={styles.split} aria-hidden>
+          {total > 0 && (
+            <>
+              <span className={styles.winBar} style={{ flexGrow: wins }} />
+              <span className={styles.lossBar} style={{ flexGrow: loses }} />
+            </>
+          )}
         </div>
-        <canvas id="doughnut_chart"></canvas>
+        <dl className={styles.figures}>
+          <div className={styles.winKey}>
+            <dt>Wins</dt>
+            <dd>{wins}</dd>
+          </div>
+          <div className={styles.lossKey}>
+            <dt>Losses</dt>
+            <dd>{loses}</dd>
+          </div>
+          <div>
+            <dt>Points scored</dt>
+            <dd>{scores}</dd>
+          </div>
+          <div>
+            <dt>Ball hits</dt>
+            <dd>{tackles}</dd>
+          </div>
+        </dl>
       </div>
-      <div className="col-12 col-xxl-7 d-flex flex-wrap justify-content-around align-items-center m-1 p-1">
-        <RectangleText text={`${stats.loses} LOSSES`} backgroundColor="#FF4755" />
-        <RectangleText text={`${stats.tackles} TACKLES`} backgroundColor="#39397C" />
-        <RectangleText text={`${stats.wins} WINS`} backgroundColor="#27B299" />
-        <RectangleText text={`${stats.scores} SCORES`} backgroundColor="#39397C" />
-      </div>
-    </>
+    </section>
   );
 }
 

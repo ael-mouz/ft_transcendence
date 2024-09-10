@@ -1,0 +1,51 @@
+import React from 'react';
+import styles from './Bracket.module.css';
+import SafeImage from '@/components/SafeImage/SafeImage';
+import { TournamentData, TournamentData_User } from '@/lib/game/Tournament';
+
+const Player = ({ user }: { user?: TournamentData_User }) => {
+  const known = Boolean(user?.name);
+  return (
+    <div className={`${styles.player} ${known && !user?.status ? styles.out : ''}`}>
+      <span className={styles.picture}>{user?.photoUrl && <SafeImage src={user.photoUrl} alt="" />}</span>
+      <span className={`truncate ${styles.name}`} title={user?.name}>
+        {user?.name || 'To be decided'}
+      </span>
+      <span className={styles.score}>{known ? user?.score : ''}</span>
+    </div>
+  );
+};
+
+const Match = ({ user1, user2 }: { user1?: TournamentData_User; user2?: TournamentData_User }) => (
+  <div className={styles.match}>
+    <Player user={user1} />
+    <Player user={user2} />
+  </div>
+);
+
+/** Quarterfinals on the outside, semifinals next to them, the final in the middle. */
+const Bracket: React.FC<TournamentData> = ({ TournamentName, side1, side2 }: TournamentData) => {
+  const round = (title: string, area: string, children: React.ReactNode) => (
+    <section className={`${styles.round} ${styles[area]}`}>
+      <h2>{title}</h2>
+      <div className={styles.matches}>{children}</div>
+    </section>
+  );
+  const matches = (list: TournamentData['side1']['quarterfinals']) =>
+    list.map((match, index) => <Match key={index} user1={match?.user1} user2={match?.user2} />);
+
+  return (
+    <div className={styles.page}>
+      <h1 className="page-title">{TournamentName || 'Tournament'}</h1>
+      <div className={styles.bracket}>
+        {round('Quarterfinals', 'quarterLeft', matches(side1.quarterfinals))}
+        {round('Semifinal', 'semiLeft', matches(side1.semifinals))}
+        {round('Final', 'final', <Match user1={side1.finals[0]?.user1} user2={side2.finals[0]?.user1} />)}
+        {round('Semifinal', 'semiRight', matches(side2.semifinals))}
+        {round('Quarterfinals', 'quarterRight', matches(side2.quarterfinals))}
+      </div>
+    </div>
+  );
+};
+
+export default Bracket;

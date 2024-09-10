@@ -1,13 +1,9 @@
 'use client';
 import styles from './styles/chat_friends.module.css';
-import { InputGroup } from 'react-bootstrap';
-import Form from 'react-bootstrap/Form';
 import { useEffect, useState } from 'react';
-import User from './user';
 import { CiSearch } from 'react-icons/ci';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import UserChatResp from './user_chat_resp';
 import UserChat from './user_chat';
 
 interface Users {
@@ -52,6 +48,7 @@ interface Props {
   setChatUsers: React.Dispatch<React.SetStateAction<Users[]>>;
   fullscreen: boolean;
   chatUsers: Users[];
+  selectedChat: string;
   messages: Message[];
 }
 
@@ -62,10 +59,9 @@ export default function ChatFriends({
   setChatUsers,
   fullscreen,
   chatUsers,
+  selectedChat,
   messages,
 }: Props) {
-  const [friendsData, setFriendsData] = useState<JSX.Element[]>([]);
-  const [friendsChat, setFriendsChat] = useState<JSX.Element[]>([]);
   const [usersLastMessage, setUsersLastMessage] = useState<LastMesg[]>([]);
   const [search, setSearch] = useState<string>('');
 
@@ -101,31 +97,6 @@ export default function ChatFriends({
     } else {
       toast.error('Access token is undefined or falsy');
     }
-  };
-
-  const generateUserComponents = (users: User[]) => {
-    return users.map((friend: User) => (
-      <div key={friend.id}>
-        <User
-          id={friend.id}
-          src={friend.image_url}
-          isConnected={true}
-          username={friend.username}
-          handleChat={handleChat}
-          setFriendsChat={setFriendsChat}
-          handleAbout={handleAbout}
-          handleShow={handleShow}
-          fullscreen={fullscreen}
-          waiting_msg={friend.message_waiting}
-          setChatUsers={setChatUsers}
-          last_message={
-            usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.message ??
-            'Start Chatting :}'
-          }
-          time={usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.time ?? 'now'}
-        />
-      </div>
-    ));
   };
 
   const formatDate = (timestamp: string): string => {
@@ -170,96 +141,42 @@ export default function ChatFriends({
     setUsersLastMessage(newMessages);
   }, [messages, chatUsers]);
 
-  useEffect(() => {
-    if (search.length > 2) {
-      const filteredUsers = chatUsers.filter((friend: User) =>
-        friend.username.toLowerCase().includes(search.toLowerCase()),
-      );
-      setFriendsData(generateUserComponents(filteredUsers));
-    } else {
-      setFriendsData(generateUserComponents(chatUsers));
-    }
-  }, [search, usersLastMessage]);
+  const visibleUsers = chatUsers.filter((friend: User) => friend.username.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <>
-      <div className="d-flex flex-column vh-100">
-        <div className="">
-          <div className={`${styles.welcome}`}>
-            <span className={`d-flex flex-column p-2 text-center valo-font`}>
-              <span className="display-5" style={{ color: '#FF4755' }}>
-                GAME HUB
-              </span>
-              <span className="h2" style={{ color: '#FFEBEB' }}>
-                LET'S CHAT
-              </span>
-              <span className="h2" style={{ color: '#FFEBEB' }}>
-                & PLAY
-              </span>
-            </span>
-          </div>
-          <div className={`mx-3 mb-2`}>
-            <InputGroup size="lg">
-              <InputGroup.Text style={{ backgroundColor: '#2C3143' }}>
-                <CiSearch color="#FFEBEB" />
-              </InputGroup.Text>
-              <Form.Control
-                className={`${styles.form_control}`}
-                type="text"
-                color="red"
-                aria-label="search"
-                id="search"
-                placeholder="Enter for search..."
-                style={{ backgroundColor: '#2C3143' }}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </InputGroup>
-          </div>
-          <div className={`${styles.usr_container} d-flex overflow-auto`}>{friendsData}</div>
-          <hr className="mt-1" style={{ color: '#FFEBEB', borderWidth: '2px' }} />
-        </div>
-        <div className={`${styles.chat_container} p-2 flex-grow-1`}>
-          {chatUsers &&
-            chatUsers.map((friend: User) => (
-              <div key={friend.id}>
-                {fullscreen ? (
-                  <UserChat
-                    username={friend.username}
-                    image_url={friend.image_url}
-                    waiting_msg={friend.message_waiting}
-                    handleChat={handleChat}
-                    handleShow={handleShow}
-                    handleAbout={handleAbout}
-                    setChatUsers={setChatUsers}
-                    last_message={
-                      usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.message ??
-                      'Start Chatting :}'
-                    }
-                    time={formatDate(
-                      usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.time ?? 'now',
-                    )}
-                  />
-                ) : (
-                  <UserChatResp
-                    username={friend.username}
-                    image_url={friend.image_url}
-                    waiting_msg={friend.message_waiting}
-                    handleChat={handleChat}
-                    handleAbout={handleAbout}
-                    setChatUsers={setChatUsers}
-                    last_message={
-                      usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.message ??
-                      'Start Chatting :}'
-                    }
-                    time={formatDate(
-                      usersLastMessage.filter((msg: LastMesg) => msg.username === friend.username).at(0)?.time ?? 'now',
-                    )}
-                  />
-                )}
-              </div>
-            ))}
-        </div>
+    <section className={styles.friends}>
+      <h1 className="page-title">Chat</h1>
+      <input
+        className="text-input"
+        type="search"
+        aria-label="Search friends"
+        placeholder="Search friends"
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <div className={styles.list}>
+        {visibleUsers.map((friend: User) => {
+          const last = usersLastMessage.find((msg: LastMesg) => msg.username === friend.username);
+          return (
+            <UserChat
+              key={friend.id}
+              username={friend.username}
+              image_url={friend.image_url}
+              waiting_msg={friend.message_waiting}
+              selected={friend.username === selectedChat}
+              fullscreen={fullscreen}
+              handleChat={handleChat}
+              handleShow={handleShow}
+              handleAbout={handleAbout}
+              setChatUsers={setChatUsers}
+              last_message={last?.message ?? 'No messages yet'}
+              time={last ? formatDate(last.time) : ''}
+            />
+          );
+        })}
+        {visibleUsers.length === 0 && (
+          <p className="empty">{search ? 'No friend matches that name.' : 'Add a friend to start chatting.'}</p>
+        )}
       </div>
-    </>
+    </section>
   );
 }

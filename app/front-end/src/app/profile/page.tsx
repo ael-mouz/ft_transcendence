@@ -1,30 +1,11 @@
 'use client';
 
-import styles from './style.module.css';
-import ProgressBar from 'react-bootstrap/ProgressBar';
+import ProfileView from '@/components/profileView';
 import Form from 'react-bootstrap/Form';
-import InputGroup from 'react-bootstrap/InputGroup';
-import { Line } from 'react-chartjs-2';
-import Chart from 'chart.js/auto';
-import { CategoryScale, LinearScale, Title, Legend, Tooltip, PointElement, LineElement } from 'chart.js';
 import Modal from 'react-bootstrap/Modal';
 import { useEffect, useState } from 'react';
-
-import { FaUserEdit } from 'react-icons/fa';
-import { SlUser } from 'react-icons/sl';
-import { GrFlag } from 'react-icons/gr';
-import { CiUser } from 'react-icons/ci';
-import { GiPodiumWinner, GiLaurelsTrophy } from 'react-icons/gi';
-import { FaFileInvoice } from 'react-icons/fa6';
-import { ImUsers } from 'react-icons/im';
-import { SiRepublicofgamers } from 'react-icons/si';
-import { BsFillChatLeftQuoteFill } from 'react-icons/bs';
-import { MdRoundaboutRight } from 'react-icons/md';
-import { ChartOptions, ChartData } from 'chart.js';
-import { LineController } from 'chart.js/auto';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
-import { RiProgress1Line } from 'react-icons/ri';
 import { toast } from 'react-toastify';
 import showErrors from '@/utils/showErrors';
 
@@ -142,9 +123,9 @@ export default function () {
         },
         body: JSON.stringify({ username, email, quote, intro }),
       });
-      
-      const data = await res.json()
-      if (res.ok){
+
+      const data = await res.json();
+      if (res.ok) {
         toast.success('Data updated');
         fetchProfileData();
         setModalShow(false);
@@ -156,325 +137,73 @@ export default function () {
     }
   };
 
-  Chart.register(CategoryScale, LinearScale, Title, Legend, Tooltip, LineController, PointElement, LineElement);
-  Chart.defaults.font.family = 'Itim';
-  Chart.defaults.font.size = 14;
-
-  const data: ChartData<'line'> = {
-    labels: profile?.monthly_stats?.months || ['January', 'February', 'March', 'April', 'May', 'June'],
-    datasets: [
-      {
-        label: 'WIN',
-        data: profile?.monthly_stats?.win || [],
-        borderColor: 'rgba(116,206,151, 0.5)',
-        backgroundColor: 'green',
-        fill: false,
-        tension: 0.1,
-      },
-      {
-        label: 'LOSS',
-        data: profile?.monthly_stats?.lose || [],
-        borderColor: 'rgba(181,55,49, 0.5)',
-        backgroundColor: 'red',
-        fill: false,
-        tension: 0.1,
-      },
-    ],
-  };
-  const options: ChartOptions<'line'> = {
-    responsive: true,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-      title: {
-        display: true,
-        text: `Win/Loss for ${profile?.username ?? 'Unknown'}`,
-      },
-    },
-  };
-
   return (
     <>
       {profile && (
-        <div className={`${styles.container} vh-100 border border-dark`}>
-          <div className={`${styles.flag}`}>
-            <img className={`${styles.eagle}`} width={200} height={200} src="/assets/images/eagle2.png" alt="flag" />
-            <div className={`${styles.square}`}></div>
-            <div className={`${styles.triangle} my-1`}></div>
-          </div>
-          <div className={`${styles.bg_holder}`}></div>
-          <div className={`${styles.holder}`}>
-            <div className="text-center">
-              <div className="row m-0 p-0">
-                <div className="col-xl-2 order-xl-2 my-3 text-center">
-                  <img
-                    className={`${styles.profile_img}`}
-                    width={200}
-                    height={200}
-                    src={profile?.image_url ?? '/assets/images/gameProfiles/default_profile.png'}
-                    alt="Profile"
-                  />
-                  <div>
-                    <span className="valo-font" style={{ color: '#FFEBEB', fontSize: '1.5em' }}>
-                    {
-                        profile.username.length > 8 ?
-                            <marquee className="valo-font w-50" style={{ color: '#FFEBEB', fontSize: '1.5em' }}>
-                                {profile.username}
-                            </marquee>
-                        :
-                            <span className="valo-font" style={{ color: '#FFEBEB', fontSize: '1.5em' }}>
-                                {profile.username}
-                            </span>
-
-                    }
-                    </span>
-                  </div>
-                  <div className={`${styles.action} row d-flex justify-content-center`}>
-                    <div className={`col-md-5 col-8 ${styles.btn}`}>
-                      <button onClick={() => router.push('/game')}>Play</button>
-                    </div>
-                    <div className={`col-md-5 col-8 ${styles.btn_delete}`} onClick={() => router.push('/settings')}>
-                      <button>Settings</button>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-xl-4 order-xl-3 my-3">
-                  <div className={`${styles.info} d-flex`}>
-                    <div className="col-xl-5 col-6 d-flex flex-column justify-content-end">
-                      <div>
-                        <SlUser size="1.9em" color="#FFEBEB" />
-                      </div>
-                      <span style={{ fontSize: '1.2em' }}>
-                      {
-                            profile.first_name && profile.first_name.length < 15 ?
-                                <span style={{ fontSize: '1.2em' }}>
-                                    {profile.first_name + " "}
-                                </span>
-                            :
-                                <div>
-                                    <marquee className='w-75' style={{ fontSize: '1.2em' , color : '#ffebeb'}}>
-                                        <div>{profile.first_name + " "}</div>
-                                    </marquee>
-                                </div>
-                        }
-                                                                    {
-                            profile.last_name && profile.last_name.length < 15 ?
-                                <span style={{ fontSize: '1.2em' }}>
-                                    {profile.last_name}
-                                </span>
-                            :
-                                <div>
-                                    <marquee className='w-75' style={{ fontSize: '1.2em' , color : '#ffebeb'}}>
-                                        <div>{profile.last_name}</div>
-                                    </marquee>
-                                </div>
-                        }
-                      </span>
-                    </div>
-                    <div className="col-xl-5 col-6 d-flex flex-column justify-content-end ">
-                      <div>
-                        <GrFlag size="1.9em" color="#FFEBEB" />
-                      </div>
-                      <span style={{ fontSize: '1.2em' }}>{profile.location}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-xl-5 order-xl-1 my-3">
-                  <div className={`${styles.info} d-flex `}>
-                    <div className="col d-flex flex-column justify-content-end ">
-                      <h4>Total game</h4>
-                      <span>{profile.total_games}</span>
-                    </div>
-                    <div className="col d-flex flex-column justify-content-end ">
-                      <h4
-                        style={{
-                          borderLeft: '1px solid #61627C',
-                          borderRight: '1px solid #61627C',
-                        }}
-                      >
-                        Win
-                      </h4>
-                      <span
-                        style={{
-                          borderLeft: '1px solid #61627C',
-                          borderRight: '1px solid #61627C',
-                        }}
-                      >
-                        {profile.total_games !== 0
-                          ? ((profile.win_games / profile.total_games) * 100).toFixed(1)
-                          : '0.0'}
-                        %
-                      </span>
-                    </div>
-                    <div className="col d-flex flex-column justify-content-end ">
-                      <h4>Lose</h4>
-                      <span>
-                        {profile.total_games !== 0
-                          ? ((profile.lose_games / profile.total_games) * 100).toFixed(1)
-                          : '0.0'}
-                        %
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <hr className="mx-4" style={{ color: '#61627C', borderWidth: '2px' }} />
-            <div className={`row justify-content-evenly m-0 p-0 p-4`}>
-              <div className={`${styles.data_holder} col-xl-4 col-lg-12 p-4 my-1`}>
-                <div className="d-flex align-items-center">
-                  <CiUser size="2em" color="#FFEBEB" />
-                  <span style={{ color: '#FFEBEB', fontFamily: 'itim', fontSize: '1.8em' }}>About</span>
-                </div>
-                <hr className=" my-3" style={{ color: '#61627C', borderWidth: '2px' }} />
-                <p
-                  className="text-center px-3 py-3"
-                  style={{ color: '#61627C', fontSize: '1.2em', fontFamily: 'itim' }}
-                >
-                  {profile.intro}
-                </p>
-                <h2 className="text-center" style={{ color: '#ACACAC', fontFamily: 'itim' }}>
-                  {profile.quote}
-                </h2>
-                <div>
-                  <p style={{ fontFamily: 'Valorax', color: 'white' }}> level : {profile.level + '%'}</p>
-                  <ProgressBar
-                    className={`${styles.progres_bar}`}
-                    now={((profile?.level ?? 0) % 1) * 100}
-                    striped
-                    variant="danger"
-                    animated
-                  />
-                </div>
-                <hr className=" my-2 mx-2" style={{ color: '#61627C', borderWidth: '2px' }} />
-                <span style={{ color: '#61627C', fontFamily: 'itim' }}>Rank</span>
-                <div className="d-flex flex-row my-4">
-                  <div className="col-3 d-flex flex-column text-center">
-                    <span>
-                      <GiPodiumWinner size="2em" color="#7aa6d6" />
-                    </span>
-                    <span style={{ color: '#FFEBEB', fontFamily: 'itim' }}>{profile.rank}</span>
-                  </div>
-                  <div className="col-3 d-flex flex-column text-center">
-                    <span>
-                      <GiLaurelsTrophy size="2em" color="#7aa6d6" />
-                    </span>
-                    <span style={{ color: '#FFEBEB', fontFamily: 'itim' }}>{profile.score}</span>
-                  </div>
-                </div>
-                <img className={`${styles.rank}`} width={200} height={200} src="/assets/images/rank.png" alt="rank" />
-                <div
-                  className={`col-6 ${styles.edit_btn} valo-font text-center p-2 m-2`}
-                  onClick={() => {
-                    setModalShow(true);
-                  }}
-                >
-                  <button
-                    onClick={() => {
-                      setModalShow(true);
-                    }}
-                  >
-                    EDIT BIO
-                  </button>
-                </div>
-                <div>
-                  <Modal
-                    contentClassName={`${styles.edit_modal}`}
-                    show={modalShow}
-                    onHide={() => {
-                      setModalShow(false);
-                    }}
-                    size="lg"
-                    aria-labelledby="contained-modal-title-vcenter"
-                    centered
-                    backdrop="static"
-                    scrollable
-                    animation
-                  >
-                    <Modal.Header closeButton closeVariant="white">
-                      <Modal.Title id="contained-modal-title-vcenter">
-                        <span style={{ color: '#FFEBEB', fontFamily: 'itim' }}>
-                          <FaUserEdit color="#7aa6d6" /> Edit Bio
-                        </span>
-                      </Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>
-                      <Form noValidate validated={validated} onSubmit={handleSubmit}>
-                        <InputGroup hasValidation className="mb-3">
-                          <InputGroup.Text style={{ backgroundColor: '#2C3143' }}>
-                            <BsFillChatLeftQuoteFill color="#FFEBEB" />
-                          </InputGroup.Text>
-                          <Form.Control
-                            className={`${styles.form_control}`}
-                            required
-                            type="text"
-                            placeholder="Quote"
-                            aria-label="Quote"
-                            id="quote"
-                            onChange={(e) => setQuote(e.target.value)}
-                            defaultValue={profile.quote || ''}
-                            style={{ backgroundColor: '#2C3143' }}
-                          />
-                          <Form.Control.Feedback type="invalid">Please choose a Quote.</Form.Control.Feedback>
-                        </InputGroup>
-                        <InputGroup hasValidation className="mb-3">
-                          <InputGroup.Text style={{ backgroundColor: '#2C3143' }}>
-                            <MdRoundaboutRight color="#FFEBEB" />
-                          </InputGroup.Text>
-                          <Form.Control
-                            className={`${styles.form_control}`}
-                            required
-                            type="textarea"
-                            placeholder="Intro"
-                            aria-label="Intro"
-                            id="intro"
-                            onChange={(e) => setIntro(e.target.value)}
-                            defaultValue={profile.intro || ''}
-                            style={{ backgroundColor: '#2C3143' }}
-                          />
-                          <Form.Control.Feedback type="invalid">Please talk about yourslef.</Form.Control.Feedback>
-                        </InputGroup>
-                        <div className="row d-flex justify-content-center pb-1 m-0">
-                          <div
-                            className={`${styles.edit_btn} col-md-3 col-sm-5 valo-font text-center m-2 px-2`}
-                            onClick={() => {
-                              setModalShow(false);
-                            }}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setModalShow(false);
-                              }}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                          <div className={`${styles.edit_btn} col-md-3 col-sm-5 valo-font text-center m-2 px-2`}>
-                            <button type="submit">Save</button>
-                          </div>
-                        </div>
-                      </Form>
-                    </Modal.Body>
-                  </Modal>
-                </div>
-              </div>
-              <div className={`${styles.data_holder} col-xl-6 col-lg-12 p-4 my-1`}>
-                <div className="d-flex align-items-center">
-                  <FaFileInvoice size="2em" color="#FFEBEB" />
-                  <span style={{ color: '#FFEBEB', fontFamily: 'itim', fontSize: '1.8em' }}>Summary</span>
-                </div>
-                <hr className=" my-3" style={{ color: '#61627C', borderWidth: '2px' }} />
-                <div className="col p-0 m-0">
-                  <Line className="itim-font" options={options} data={data} />
-                  &nbsp;
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ProfileView
+          profile={profile}
+          actions={
+            <>
+              <button type="button" className="button" onClick={() => router.push('/game')}>
+                Play
+              </button>
+              <button type="button" className="button quiet" onClick={() => setModalShow(true)}>
+                Edit bio
+              </button>
+              <button type="button" className="button quiet" onClick={() => router.push('/settings')}>
+                Settings
+              </button>
+            </>
+          }
+        />
       )}
+      <Modal show={modalShow} onHide={() => setModalShow(false)} centered aria-labelledby="edit-bio">
+        <Modal.Header closeButton closeVariant="white">
+          <Modal.Title id="edit-bio" as="h2" className="panel-title">
+            Edit bio
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="p-4">
+          <Form noValidate validated={validated} onSubmit={handleSubmit}>
+            <div className="mb-3">
+              <label className="field-label" htmlFor="quote">
+                Quote
+              </label>
+              <Form.Control
+                className="text-input"
+                required
+                type="text"
+                id="quote"
+                onChange={(e) => setQuote(e.target.value)}
+                defaultValue={profile?.quote || ''}
+              />
+              <Form.Control.Feedback type="invalid">Add a quote.</Form.Control.Feedback>
+            </div>
+            <div className="mb-4">
+              <label className="field-label" htmlFor="intro">
+                About you
+              </label>
+              <Form.Control
+                className="text-input"
+                required
+                type="text"
+                id="intro"
+                onChange={(e) => setIntro(e.target.value)}
+                defaultValue={profile?.intro || ''}
+              />
+              <Form.Control.Feedback type="invalid">Write a few words about yourself.</Form.Control.Feedback>
+            </div>
+            <div className="d-flex justify-content-end gap-2">
+              <button type="button" className="button quiet" onClick={() => setModalShow(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="button">
+                Save
+              </button>
+            </div>
+          </Form>
+        </Modal.Body>
+      </Modal>
     </>
   );
 }

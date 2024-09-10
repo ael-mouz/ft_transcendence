@@ -1,37 +1,64 @@
-.message_container {
-  border-radius: 25px;
-  background-color: rgba(34, 42, 56, 38.43);
-  color: #ffebeb;
-  font-family: 'itim';
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
   cursor: pointer;
 }
 
-.message_container:hover {
-  background-color: rgb(54, 64, 81);
+.row:hover {
+  background: var(--surface);
 }
 
-.img_holder {
-  position: relative;
+.selected,
+.selected:hover {
+  background: linear-gradient(90deg, rgb(247 233 62 / 0.12), transparent);
+  box-shadow: inset 3px 0 0 var(--yellow);
 }
 
-.profile_img {
-  height: 75px;
-  width: 75px;
-  border-radius: 999px;
-  overflow: hidden;
-  border: 1px solid #27b299;
+.picture,
+.text {
+  padding: 12px 0;
+  border: 0;
+  background: none;
 }
 
-@media (max-width: 1600px) {
-  .profile_img {
-    height: 50px;
-    width: 50px;
-  }
+.picture img {
+  width: 46px;
+  height: 46px;
 }
 
-@media (max-width: 1200px) {
-  .profile_img {
-    height: 45px;
-    width: 45px;
-  }
+.text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.name {
+  font-weight: 650;
+}
+
+.time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.fresh {
+  padding: 2px 7px;
+  background: var(--yellow);
+  color: #14120a;
+}
+
+.last {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

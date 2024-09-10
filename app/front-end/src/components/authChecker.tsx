@@ -76,9 +76,9 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
   if (isAuthenticated === null) {
     return (
       <MainContainer>
-        <div className={`${styles.spinnerContainer}`}>
+        <div className={styles.loading} role="status">
           <Spinner animation="border" variant="danger" />
-          <p className={`${styles.loadingMessage} valo-font`}>LOADING ...</p>
+          <p>Loading…</p>
         </div>
       </MainContainer>
     );
