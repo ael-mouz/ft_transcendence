@@ -14,8 +14,8 @@ function signOut(router: RouterType) {
   };
 
   if (refresh) {
-    try {
-      const postSignOut = async () => {
+    const postSignOut = async () => {
+      try {
         const csrftoken = Cookies.get('csrftoken') || '';
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/sign-out`, {
           method: 'POST',
@@ -38,14 +38,14 @@ function signOut(router: RouterType) {
           toast.success(`Successfully logged out`);
           return;
         }
-      };
+      } catch (error) {
+        toast.warn(`Unexpected error ${error}`, notificationStyle);
+        deleteTokensAndRedirect();
+        toast.error('Try to sign-in again', notificationStyle);
+      }
+    };
 
-      postSignOut();
-    } catch (error) {
-      toast.warn(`Unexpected error ${error}`, notificationStyle);
-      deleteTokensAndRedirect();
-      toast.error('Try to sign-in again', notificationStyle);
-    }
+    postSignOut();
   } else {
     toast.warn('Token : no refresh token found', notificationStyle);
     deleteTokensAndRedirect();

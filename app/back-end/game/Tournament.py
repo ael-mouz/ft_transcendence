@@ -102,13 +102,23 @@ class Tournament:
         try:
             for player_ in self.players:
                 if player_["email"] == player["email"]:
-                    match_id = player_["match_id"]
                     player_["channel"] = player["channel"]
+                    match_id = player_["match_id"]
                     game = self.get_room_game(match_id)
                     if game is not None:
                         game.reconecting_user(player_["channel"], player_["email"])
         except Exception as e:
             print(f"An error occurred in reconect_player: {e}", file=sys.stderr)
+
+    def remove_player(self, email, channel):
+        """Free the seat of a player who left before the tournament started."""
+        if self.started:
+            return False
+        for player in self.players:
+            if player["email"] == email and player["channel"] == channel:
+                self.players.remove(player)
+                return True
+        return False
 
     def is_joined(self, email):
         try:

@@ -86,12 +86,14 @@ export default function ChatFriends({
 
         const data = await res.json();
 
-        const friendsArray = data.friends.map((friend: Friend_) => ({
-          id: friend.user.id,
-          username: friend.user.username,
-          image_url: friend.user.image_url,
-          message_waiting: false,
-        }));
+        const friendsArray = data.friends
+          .filter((friend: Friend_) => friend.is_accepted)
+          .map((friend: Friend_) => ({
+            id: friend.user.id,
+            username: friend.user.username,
+            image_url: friend.user.image_url,
+            message_waiting: false,
+          }));
         setChatUsers(friendsArray);
       } catch (error) {
         // console.error(`Error : ${error}`);
@@ -166,7 +168,7 @@ export default function ChatFriends({
       .filter((msg): msg is LastMesg => msg !== null);
 
     setUsersLastMessage(newMessages);
-  }, [messages]);
+  }, [messages, chatUsers]);
 
   useEffect(() => {
     if (search.length > 2) {

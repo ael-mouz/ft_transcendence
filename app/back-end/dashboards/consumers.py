@@ -18,13 +18,13 @@ def get_user(user_id):
 
 @database_sync_to_async
 def update_user_status(user_id, online):
+    """Count the user's open connections. Returns True if they are still online."""
+    users = User.objects.filter(id=user_id)
     if online:
-        return User.objects.filter(id=user_id).update(is_online=F('is_online') + 1)
+        users.update(is_online=F('is_online') + 1)
     else:
-        user = User.objects.get(id=user_id)
-        if user.is_online > 0:
-            return User.objects.filter(id=user_id).update(is_online=F('is_online') - 1)
-        return None
+        users.filter(is_online__gt=0).update(is_online=F('is_online') - 1)
+    return users.filter(is_online__gt=0).exists()
 
 @database_sync_to_async
 def get_friends(user):
@@ -51,12 +51,8 @@ class UserStatusConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
 
     async def update_user_online_status(self, is_online):
-        if is_online:
-            await update_user_status(self.user.id, True)
-            await self.notify_friends(True)
-        else:
-            await update_user_status(self.user.id, False)
-            await self.notify_friends(False)
+        still_online = await update_user_status(self.user.id, is_online)
+        await self.notify_friends(still_online)
 
     async def notify_friends(self, is_online):
         friends = await get_friends(self.user)

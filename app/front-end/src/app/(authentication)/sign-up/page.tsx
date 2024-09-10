@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
+import showErrors from '@/utils/showErrors';
 
 export default function SignUp() {
   const router = useRouter();
@@ -43,17 +44,10 @@ export default function SignUp() {
         Cookies.set('refresh', refresh);
         router.push('/dashboard');
       } else {
-        const errors = data;
-        for (const key in errors) {
-          if (errors.hasOwnProperty(key)) {
-            errors[key].forEach((errorMessage: string) => {
-              toast.error(`${key}: ${errorMessage}`);
-            });
-          }
-        }
+        showErrors(data);
       }
     } catch (error: any) {
-      // console.error('No response received from server.');
+      toast.error('Cannot reach the server, please try again');
     }
   };
   return (

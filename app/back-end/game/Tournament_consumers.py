@@ -3,7 +3,7 @@ import asyncio
 import json
 import random
 import sys
-from datetime import datetime
+from urllib.parse import parse_qsl
 
 # Third-party imports
 from channels.db import database_sync_to_async
@@ -68,12 +68,9 @@ def get_tournament_(tournament_id):
 @database_sync_to_async
 def set_user_rank():
     try:
-        users = User.objects.all().order_by("-level")
-        for index, user in enumerate(users):
-            user.rank = index + 1
-            user.save()
-    except User.DoesNotExist:
-        return AnonymousUser()
+        user_ids = User.objects.order_by("-level", "id").values_list("id", flat=True)
+        for index, user_id in enumerate(user_ids):
+            User.objects.filter(id=user_id).update(rank=index + 1)
     except Exception as e:
         print(f"An error occurred in set_user_rank: {e}", file=sys.stderr)
 
@@ -81,13 +78,9 @@ def set_user_rank():
 @database_sync_to_async
 def set_user_xp(data):
     try:
-        user = User.objects.get(id=data["id"])
-        user.level = data["level"]
-        user.score = data["score"]
-        user.xp = data["xp"]
-        user.save()
-    except User.DoesNotExist:
-        return AnonymousUser()
+        User.objects.filter(id=data["id"]).update(
+            level=data["level"], score=data["score"], xp=data["xp"]
+        )
     except Exception as e:
         print(f"An error occurred in set_user_xp: {e}", file=sys.stderr)
 
@@ -96,7 +89,7 @@ def set_user_xp(data):
 def set_tournament_end_date(tournament_id):
     try:
         tournament = TournamentModel.objects.get(tournament_id=tournament_id)
-        tournament.tournament_end = datetime.now()
+        tournament.tournament_end = timezone.now()
         tournament.save()
     except TournamentModel.DoesNotExist:
         pass
@@ -105,17 +98,10 @@ def set_tournament_end_date(tournament_id):
 
 
 @database_sync_to_async
-def increment_participants(tournament_id):
-    try:
-        tournament = TournamentModel.objects.get(tournament_id=tournament_id)
-        if tournament.participantsJoined == 8:
-            return
-        tournament.participantsJoined += 1
-        tournament.save()
-    except TournamentModel.DoesNotExist:
-        pass
-    except Exception as e:
-        print(f"An error occurred in increment_participants: {e}", file=sys.stderr)
+def set_participants(tournament_id, count):
+    TournamentModel.objects.filter(tournament_id=tournament_id).update(
+        participantsJoined=count
+    )
 
 
 @database_sync_to_async
@@ -136,7 +122,7 @@ def delete_tournament(tournament_id):
         with transaction.atomic():
             tournament = TournamentModel.objects.get(tournament_id=tournament_id)
             t_matches = Tournamentsmatches.objects.filter(tournament=tournament)
-            match_ids = t_matches.values_list("match_id", flat=True)
+            match_ids = list(t_matches.values_list("match_id", flat=True))
             t_matches.delete()
             Match.objects.filter(match_id__in=match_ids).delete()
             tournament.delete()
@@ -191,7 +177,7 @@ def add_match(
         )
         #'Win a match within the first three minutes'
         early = Achievements.objects.get(achievement_name="early")
-        if (match_end - match_start).seconds < 180 and round == "quarter_final":
+        if (match_end - match_start).total_seconds() < 180 and round == "quarter_final":
             if score_user_one > score_user_two:
                 user = user_one
             else:
@@ -205,18 +191,7 @@ def add_match(
                 )
         # Reach the finals of the tournament
         front = Achievements.objects.get(achievement_name="front")
-        tournament = TournamentModel.objects.get(tournament_id=id)
-        match_end = (
-            timezone.make_aware(match_end)
-            if timezone.is_naive(match_end)
-            else match_end
-        )
-        tournament_start = (
-            timezone.make_aware(tournament.tournament_start)
-            if timezone.is_naive(tournament.tournament_start)
-            else tournament.tournament_start
-        )
-        if round == "final" and (match_end - tournament_start).seconds < 300:
+        if round == "final" and (match_end - match_start).total_seconds() < 300:
             if score_user_one > score_user_two:
                 user = user_one
             else:
@@ -256,7 +231,7 @@ def create_notif(user, id):
             user=user,
             title=f"Game warning!",
             message=f"Match will start soon",
-            image_url=user.image_url,
+            image_url=user.image_url or User.dft_img,
             link=f"{settings.FRONTEND_HOST}/game/Tournament/{id}",
             is_tourn_notif=True,
             action_by="Tournament",
@@ -418,11 +393,11 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
             rooms_items = get_rooms_items()
             if self.watch == "true":
                 return f"tournament_{self.tournament_id}", None
-            for tournament_name, tournament in rooms_items:
+            for tournament_name, tournament in list(rooms_items):
                 if tournament_name == f"tournament_{self.tournament_id}":
                     if tournament.is_joined(user.email):
-                        if tournament.is_ready():
-                            tournament.reconect_player(player)
+                        tournament.reconect_player(player)
+                        if tournament.started:
                             match_id = tournament.get_match_id(user.email)
                             if match_id:
                                 await self.channel_layer.group_add(
@@ -432,7 +407,9 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     elif not tournament.is_ready():
                         if not tournament.is_joined(user.email):
                             tournament.add_player(player)
-                            await increment_participants(self.tournament_id)
+                            await set_participants(
+                                self.tournament_id, len(tournament.players)
+                            )
                             return tournament_name, tournament
                         else:
                             return None, None
@@ -446,12 +423,11 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                 "2": 0.15,
             }
             speed = speeds[str(difficulty_)]
-            self.speed = speed
             new_tournament = Tournament(self.tournament_id, name_, difficulty_, speed)
             new_tournament_name = f"tournament_{self.tournament_id}"
             add_room(new_tournament_name, new_tournament)
             new_tournament.add_player(player)
-            await increment_participants(self.tournament_id)
+            await set_participants(self.tournament_id, 1)
             return new_tournament_name, new_tournament
         except Exception as e:
             print(f"An error occurred in find_tournamnet: {e}", file=sys.stderr)
@@ -462,7 +438,6 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                 # -------------------------------------------------------
                 await self.accept()
                 self.tournament = None
-                self.speed = 0.05
                 self.tournament_id = self.scope["url_route"]["kwargs"]["tournament_id"]
                 self.tournament_obj = await get_tournament_(self.tournament_id)
                 if self.tournament_obj is None or self.tournament_obj.tournament_end:
@@ -473,22 +448,27 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     await self.send_message_to_channel(self.channel_name, message)
                     return
                 query_string = self.scope["query_string"].decode()
-                params = dict(param.split("=") for param in query_string.split("&"))
+                params = dict(parse_qsl(query_string))
                 self.watch = params.get("watch")
                 self.user = await get_user(user_id=self.scope["user"].id)
                 self.t_name, self.tournament = await self.find_tournamnet(self.user)
+                if self.t_name is None:
+                    message = {"action": "info", "info": "Tournament is full"}
+                    await self.send_message_to_channel(self.channel_name, message)
+                    return
                 self.spect = self.t_name + "spectator"
                 if self.watch == "true":
                     await self.channel_layer.group_add(self.spect, self.channel_name)
                     return
                 if self.tournament is None:
-                    message = {"action": "info", "message": "Tournament is full"}
+                    message = {"action": "info", "info": "Tournament is full"}
                     await self.send_message_to_channel(self.channel_name, message)
                     return
                 await self.channel_layer.group_add(self.t_name, self.channel_name)
-                if self.tournament.is_ready() and self.tournament.started == False:
-                    asyncio.ensure_future(self.tournament_manager())
-                    asyncio.ensure_future(self.watch_tournament())
+                if self.tournament.is_ready() and not self.tournament.started:
+                    self.tournament.started = True
+                    self.manager_task = asyncio.ensure_future(self.tournament_manager())
+                    self.watch_task = asyncio.ensure_future(self.watch_tournament())
             else:
                 await self.close()
         except Exception as e:
@@ -497,15 +477,21 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
     # -----------------------> 4. disconnect <-----------------------
     async def disconnect(self, close_code):
         try:
-            if self.tournament is None:
+            if getattr(self, "tournament", None) is None:
+                return
+            await self.channel_layer.group_discard(self.t_name, self.channel_name)
+            if self.tournament.remove_player(self.user.email, self.channel_name):
+                await set_participants(
+                    self.tournament_id, len(self.tournament.players)
+                )
                 return
             match_id = self.tournament.get_match_id(self.user.email)
             room = self.tournament.get_room_game(match_id)
-            room.set_reconect(self.user.email)
-            if room.get_user2_stat():
-                room.end_game()
-            # await self.channel_layer.group_discard(self.room_name, self.channel_name)
-            pass
+            if room is None:
+                return
+            await self.channel_layer.group_discard(match_id, self.channel_name)
+            if room.is_current_channel(self.channel_name, self.user.email):
+                room.set_reconect(self.user.email)
         except Exception as e:
             print(f"An error occurred in disconnect: {e}", file=sys.stderr)
 
@@ -514,19 +500,20 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
         try:
             text_data_json = json.loads(text_data)
             action = text_data_json.get("action")
-            match_id = text_data_json.get("match_id")
-            _tournament = get_room(self.t_name)
-            room = _tournament.get_room_game(match_id)
+            if self.tournament is None:
+                return
+            # Players can only control the match they are playing.
+            match_id = self.tournament.get_match_id(self.user.email)
+            room = self.tournament.get_room_game(match_id)
+            if room is None:
+                return
             if action:
                 if action == "paddle_move":
-                    paddle = text_data_json["paddle"]
-                    speed = text_data_json["speed"]
-                    room.set_paddle_speed(paddle, speed)
+                    room.move_user_paddle(self.user.email, text_data_json["speed"])
                 elif action == "paddle_stop":
-                    paddle = text_data_json["paddle"]
-                    room.set_paddle_speed(paddle, 0)
+                    room.move_user_paddle(self.user.email, 0)
                 elif action == "pause":
-                    if room.get_user_pause(self.user.email) < 2:
+                    if room.is_started() and room.get_user_pause(self.user.email) < 2:
                         if room.is_paused() != True:
                             room.set_user_pause(self.user.email)
                             room.set_game_pause()
@@ -612,7 +599,6 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
 
     async def tournament_manager(self):
         try:
-            self.tournament.started = True
             self.tournament.generate_qf_players()
             message = {
                 "action": "TournamentData",
@@ -677,8 +663,6 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                 if task_1 and task_2 and task_1.done() and task_2.done() and not task_5:
                     resault1 = task_1.result()
                     resault2 = task_2.result()
-                    for player in self.tournament.get_player_by_maych_id(group_name6):
-                        await self.notify_friends__(player["object"])
                     await asyncio.sleep(1)
                     _channel1 = self.tournament.get_qf_winner(1, resault1)
                     await self.channel_layer.group_discard(group_name1, _channel1)
@@ -688,13 +672,12 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     self.tournament.promote_qf_winner(2, resault2)
                     for player in self.tournament.get_player_by_maych_id(group_name5):
                         await self.connction_ack(player)
+                        await self.notify_friends__(player["object"])
                     task_5 = asyncio.ensure_future(self.start_game(group_name5, round2))
 
                 if task_3 and task_4 and task_3.done() and task_4.done() and not task_6:
                     resault3 = task_3.result()
                     resault4 = task_4.result()
-                    for player in self.tournament.get_player_by_maych_id(group_name6):
-                        await self.notify_friends__(player["object"])
                     await asyncio.sleep(1)
                     _channel3 = self.tournament.get_qf_winner(3, resault3)
                     await self.channel_layer.group_discard(group_name3, _channel3)
@@ -704,13 +687,12 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     self.tournament.promote_qf_winner(4, resault4)
                     for player in self.tournament.get_player_by_maych_id(group_name6):
                         await self.connction_ack(player)
+                        await self.notify_friends__(player["object"])
                     task_6 = asyncio.ensure_future(self.start_game(group_name6, round2))
 
                 if task_5 and task_6 and task_5.done() and task_6.done() and not task_7:
                     resault5 = task_5.result()
                     resault6 = task_6.result()
-                    for player in self.tournament.get_player_by_maych_id(group_name6):
-                        await self.notify_friends__(player["object"])
                     await asyncio.sleep(1)
                     _channel5 = self.tournament.get_sf_winner(1, resault5)
                     await self.channel_layer.group_discard(group_name5, _channel5)
@@ -720,6 +702,7 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     self.tournament.promote_sf_winner(2, resault6)
                     for player in self.tournament.get_player_by_maych_id(group_name7):
                         await self.connction_ack(player)
+                        await self.notify_friends__(player["object"])
                     task_7 = asyncio.ensure_future(self.start_game(group_name7, round3))
 
                 await asyncio.sleep(1)
@@ -737,6 +720,9 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
 
         except Exception as e:
             print(f"An error occurred in tournament_manager: {e}", file=sys.stderr)
+        finally:
+            self.tournament.ended = True
+            delete_room(self.t_name)
 
     # -----------------------> 6. start_game <-----------------------
     async def opponents(self, match_id, _tournament):
@@ -836,7 +822,7 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                 room.getScores()["user1"],
                 room.getScores()["user2"],
                 room.get_start_date(),
-                datetime.now(),
+                timezone.now(),
                 room.get_tackles(1),
                 room.get_tackles(2),
                 round,
@@ -848,7 +834,7 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
 
     async def start_game(self, match_id, round):
         try:
-            _tournament = get_room(self.t_name)
+            _tournament = self.tournament
             _players = _tournament.get_players_channel(match_id)
             for player in _players:
                 await self.channel_layer.group_add(match_id, player)
@@ -892,8 +878,8 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                         await self.connction_ack(player)
                     await self.opponents(match_id, _tournament)
                     await self.broadcast_message({"action": "start_game"}, match_id)
-                    await self.send_score(match_id, _tournament)
                     await asyncio.sleep(1)
+                    await self.send_score(match_id, _tournament)
                     await self.update_ball_possiton(match_id, _tournament)
                     await asyncio.sleep(5)
                 if room.is_paused():
@@ -931,15 +917,15 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
                     await self.update_ball_possiton(match_id, _tournament)
                 await asyncio.sleep(1 / 60)
         except Exception as e:
-            print(f"An error occurred in connect: {e}", file=sys.stderr)
+            print(f"An error occurred in start_game: {e}", file=sys.stderr)
 
     # -----------------------> 7. init_pos <-----------------------
     async def init_pos(self, match_id, _tournament):
         try:
             room = _tournament.get_room_game(match_id)
             ball_position_z = random.uniform(-2.2, 2.2)
-            ball_velocity_x = self.speed * random.choice([-1, 1])
-            ball_velocity_z = self.speed * random.choice([-1, 1])
+            ball_velocity_x = room.ball_speed * random.choice([-1, 1])
+            ball_velocity_z = room.ball_speed * random.choice([-1, 1])
             room.set_ball_position(0, ball_position_z)
             room.set_ball_velocity(ball_velocity_x, ball_velocity_z)
             room.start_game()
@@ -953,10 +939,10 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
             room = _tournament.get_room_game(match_id)
             ball_position_z = random.uniform(-2.2, 2.2)
             if room.ball_position["x"] < 0:
-                ball_velocity_x = self.speed
+                ball_velocity_x = room.ball_speed
             else:
-                ball_velocity_x = -self.speed
-            ball_velocity_z = self.speed * random.choice([-1, 1])
+                ball_velocity_x = -room.ball_speed
+            ball_velocity_z = room.ball_speed * random.choice([-1, 1])
             room.set_ball_position(0, ball_position_z)
             room.set_ball_velocity(ball_velocity_x, ball_velocity_z)
             message = {

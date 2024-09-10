@@ -183,7 +183,7 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players }: Props
           speed = -0.1;
           break;
         default:
-          break;
+          return;
       }
       i = i === 1 ? 2 : 1;
       speed *= i === 1 ? -1 : 1;
@@ -198,9 +198,9 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players }: Props
           break;
         case 'Space':
           sendMessage({ action: 'pause', match_id: connectionInfo.roomName });
-          break;
+          return;
         default:
-          break;
+          return;
       }
       i = i === 1 ? 2 : 1;
       sendMessage({ action: 'paddle_stop', match_id: connectionInfo.roomName, paddle: i });

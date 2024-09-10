@@ -1,15 +1,19 @@
-from datetime import datetime
+from django.utils import timezone
+
+MAX_PADDLE_SPEED = 0.1
 
 
 class RoomObject:
-    def __init__(self, speed):
+    def __init__(self, speed, private=False):
         # game state
+        self.private = private
+        self.launched = False
         self.game_started = False
         self.game_ended = False
         self.reconect = False
         self.room_is_full = False
         self.game_paused = False
-        self.start_date = datetime.now()
+        self.start_date = timezone.now()
 
         # ball
         self.ball_speed = speed
@@ -53,10 +57,6 @@ class RoomObject:
         }
         self.score = {"user1": 0, "user2": 0}
 
-    # distructor
-    def __del__(self):
-        print("Room deleted")
-
     # ------------------------> game <------------------------
 
     def calculate_xp(self):
@@ -69,7 +69,8 @@ class RoomObject:
                 + self.score[user] * 2
                 + self.Original_users[user]["tackle"] * 5
             )
-            lvl = user_data.level
+            # The fraction is only progress towards the next level.
+            lvl = int(user_data.level)
             while total_xp >= xp_to_next_level:
                 total_xp -= xp_to_next_level
                 lvl += 1
@@ -87,8 +88,16 @@ class RoomObject:
             }
         return data
 
+    def launch(self):
+        """Claim the right to run the game loop. Only the first caller gets it."""
+        if self.launched or not self.is_ready():
+            return False
+        self.launched = True
+        return True
+
     def start_game(self):
         self.game_started = True
+        self.start_date = timezone.now()
 
     def end_game(self):
         self.game_started = False
@@ -192,11 +201,18 @@ class RoomObject:
             self.room_is_full = True
 
     def reconecting_user(self, channel_name, user_id):
-        if self.Original_users["user1"]["user_id"] == user_id:
-            self.Original_users["user1"]["channel_name"] = channel_name
-        elif self.Original_users["user2"]["user_id"] == user_id:
-            self.Original_users["user2"]["channel_name"] = channel_name
-        self.reconect = False
+        for key, user in self.Original_users.items():
+            if user["user_id"] == user_id:
+                user["channel_name"] = channel_name
+                self.reconect_user[key] = False
+        self.reconect = any(self.reconect_user.values())
+
+    def is_current_channel(self, channel_name, user_id):
+        """False for a stale connection the user has already replaced."""
+        return any(
+            user["user_id"] == user_id and user["channel_name"] == channel_name
+            for user in self.Original_users.values()
+        )
 
     def set_reconect(self, user_id):
         if self.game_ended == False:
@@ -214,10 +230,10 @@ class RoomObject:
         return False
 
     def get_online_user(self):
-        if self.reconect_user.get("user1") == True:
-            return self.Original_users["user1"]["user_id"]
-        if self.reconect_user.get("user2") == True:
-            return self.Original_users["user2"]["user_id"]
+        # reconect_user marks who is offline
+        for key, offline in self.reconect_user.items():
+            if not offline:
+                return self.Original_users[key]["user_id"]
 
     def is_both_offline(self):
         if (
@@ -379,11 +395,11 @@ class RoomObject:
                 )
                 self.ball_velocity["velocity_x"] *= -1
             self.Original_users["user1"]["tackle"] += 1
-        if (
-            self.ball_position["z"] - self.ball_radius >= 2.3
-            or self.ball_position["z"] + self.ball_radius <= -2.3
-        ):
-            self.ball_velocity["velocity_z"] *= -1
+        # Always send the ball back inside, so it cannot get stuck in a wall.
+        if self.ball_position["z"] - self.ball_radius >= 2.3:
+            self.ball_velocity["velocity_z"] = -abs(self.ball_velocity["velocity_z"])
+        elif self.ball_position["z"] + self.ball_radius <= -2.3:
+            self.ball_velocity["velocity_z"] = abs(self.ball_velocity["velocity_z"])
 
     # ------------------------> paddle <------------------------
 
@@ -400,10 +416,10 @@ class RoomObject:
         newPosition2 = self.paddle2_position["z"] + self.paddle2_speed
         if newPosition2 < -2.5 + self.paddle_depth / 2:
             self.paddle2_position["z"] = -2.5 + self.paddle_depth / 2
-            self.paddle1_speed = 0
+            self.paddle2_speed = 0
         elif newPosition2 > 2.5 - self.paddle_depth / 2:
             self.paddle2_position["z"] = 2.5 - self.paddle_depth / 2
-            self.paddle1_speed = 0
+            self.paddle2_speed = 0
         else:
             self.paddle2_position["z"] = newPosition2
 
@@ -418,6 +434,14 @@ class RoomObject:
             return self.paddle1_speed != 0
         elif paddle == 2:
             return self.paddle2_speed != 0
+
+    def move_user_paddle(self, user_id, speed):
+        """Move the paddle that belongs to this user, at a legal speed."""
+        speed = max(-MAX_PADDLE_SPEED, min(MAX_PADDLE_SPEED, float(speed)))
+        index = self.get_user_index(user_id)
+        if index:
+            # user1 plays with paddle 2 and user2 with paddle 1
+            self.set_paddle_speed(2 if index == 1 else 1, speed)
 
     def set_paddle_speed(self, paddle, speed):
         if paddle == 1:
