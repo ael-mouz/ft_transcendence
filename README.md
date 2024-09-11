@@ -17,6 +17,8 @@
 
 It is the final project of the [42](https://42.fr) common core, built by a team of four.
 
+**[Play the live demo](https://ft-transcendence-pong.onrender.com)**. It runs on free servers that sleep when idle, so the first visit after a quiet period can take a minute or two to load.
+
 [Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Documentation](#documentation) · [Team](#team)
 
 ## Screenshots
@@ -86,6 +88,8 @@ flowchart LR
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
 | Infrastructure | Docker Compose, Nginx with TLS |
 | Observability | Prometheus, Alertmanager, Grafana, Elasticsearch, Logstash, Kibana, Filebeat |
+
+The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end and a PostgreSQL database.
 
 The [architecture guide](docs/architecture.md) covers the match lifecycle, the WebSocket messages and the data model.
 

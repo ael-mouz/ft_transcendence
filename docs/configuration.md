@@ -93,6 +93,15 @@ Next.js reads this file while the image is built, so rebuild with `make build` a
 
 When the front end is hosted apart from the back end, set `BACKEND_ORIGIN` to the public address of the Django server, for example `https://my-api.example.com`. It replaces `NEXT_PUBLIC_BACKEND_HOST` and `NEXT_PUBLIC_BACKEND_WS_HOST`: API calls go through `/backend` on the front end's own domain, and WebSockets connect to the back end directly. Set it before building, and leave it empty for a local run with Docker Compose.
 
+The live demo runs on [Render](https://render.com). [`render.yaml`](../render.yaml) describes the back end. The front end is a separate Node service created by hand with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `app/front-end` |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm run start` |
+| Environment | `BACKEND_ORIGIN` set to the address of the back-end service |
+
 ## Stored data
 
 PostgreSQL data lives in `~/Desktop/data` on the host. `make clean` and `make re` delete it.
