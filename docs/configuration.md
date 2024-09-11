@@ -1,0 +1,98 @@
+# Configuration
+
+[← Back to the README](../README.md)
+
+The stack reads two files. Neither may be committed.
+
+| File | Created from | Used by |
+| --- | --- | --- |
+| `.env` | `.env.example` | Docker Compose |
+| `app/front-end/.env` | `app/front-end/.env.example` | Next.js, at build time |
+
+The values below suit a local run on `https://localhost`. Replace every `<placeholder>` with your own value.
+
+## `.env`
+
+### Database
+
+| Variable | Local value |
+| --- | --- |
+| `POSTGRES_HOST` | `data-base` |
+| `POSTGRES_PORT` | `5432` |
+| `POSTGRES_DB` | `<database name>` |
+| `POSTGRES_USER` | `<user>` |
+| `POSTGRES_PASSWORD` | `<password>` |
+
+### Django
+
+| Variable | Local value |
+| --- | --- |
+| `DJANGO_SETTINGS_MODULE` | `ft_transcendence.settings` |
+| `DJANGO_SECRET_KEY` | `<long random string>` |
+| `DJANGO_SUPERUSER_USERNAME` | `<admin username>` |
+| `DJANGO_SUPERUSER_EMAIL` | `<admin email>` |
+| `DJANGO_SUPERUSER_PASSWORD` | `<admin password>` |
+| `HOST_IP` | `localhost` |
+| `FRONTEND_HOST` | `https://localhost` |
+
+### OAuth
+
+Email sign-in works without these. To enable a provider, register an application with it and use the matching redirect address.
+
+| Provider | Variables | Redirect address |
+| --- | --- | --- |
+| [42](https://profile.intra.42.fr/oauth/applications) | `FORTYTWO_CLIENT_ID`, `FORTYTWO_CLIENT_SECRET`, `FORTYTWO_REDIRECT_URI` | `https://localhost/api/social/42/callback` |
+| [Google](https://console.cloud.google.com/apis/credentials) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | `https://localhost/api/social/google/callback` |
+| [GitHub](https://github.com/settings/developers) | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI` | `https://localhost/api/social/github/callback` |
+
+The first OAuth sign-in creates an account for that email address. If one already exists, it signs in to it.
+
+### Monitoring
+
+| Variable | Local value |
+| --- | --- |
+| `GF_SECURITY_ADMIN_USER` | `<Grafana user>` |
+| `GF_SECURITY_ADMIN_PASSWORD` | `<Grafana password>` |
+| `GF_SERVER_PROTOCOL` | `https` |
+| `GF_SERVER_HTTP_PORT` | `3002` |
+| `GF_SERVER_CERT_FILE` | `/etc/grafana/certs/server.crt` |
+| `GF_SERVER_CERT_KEY` | `/etc/grafana/certs/server.key` |
+| `PROMETHEUS_PASSWORD` | `<password>` (the user is `prometheus`) |
+| `DATA_SOURCE_NAME` | `postgresql://<user>:<password>@data-base:5432/<database>?sslmode=disable` |
+| `REDIS_ADDR` | `redis://redis:6379` |
+
+### Alert emails
+
+`SMTP_TO`, `SMTP_FROM`, `SMTP_SMARTHOST` (`host:port`), `SMTP_AUTH_USERNAME`, `SMTP_AUTH_IDENTITY` and `SMTP_AUTH_PASSWORD` are the settings of the mail account that sends alerts.
+
+### Logging
+
+| Variable | Local value |
+| --- | --- |
+| `ELASTIC_PASSWORD` | `<password>` (the user is `elastic`) |
+| `KIBANA_PASSWORD` | `<password>` (used internally by Kibana) |
+| `MEM_LIMIT` | `2g` (applied to Elasticsearch and to Kibana) |
+
+On Linux, Elasticsearch may also need `sudo sysctl -w vm.max_map_count=262144`.
+
+## `app/front-end/.env`
+
+| Variable | Local value |
+| --- | --- |
+| `NEXT_PUBLIC_BACKEND_HOST` | `https://localhost` |
+| `NEXT_PUBLIC_BACKEND_WS_HOST` | `wss://localhost` |
+| `CLOUDINARY_CLOUD_NAME` | `<cloud name>` |
+| `CLOUDINARY_API_KEY` | `<API key>` |
+| `CLOUDINARY_API_SECRET` | `<API secret>` |
+
+Cloudinary is needed only for avatar uploads, and uses the upload preset named `ml_default`. The same variables also appear in the root `.env.example`, but Docker Compose does not pass them to the front end.
+
+Next.js reads this file while the image is built, so rebuild with `make build` after changing it.
+
+### Hosted front end
+
+When the front end is hosted apart from the back end, set `BACKEND_ORIGIN` to the public address of the Django server, for example `https://my-api.example.com`. It replaces `NEXT_PUBLIC_BACKEND_HOST` and `NEXT_PUBLIC_BACKEND_WS_HOST`: API calls go through `/backend` on the front end's own domain, and WebSockets connect to the back end directly. Set it before building, and leave it empty for a local run with Docker Compose.
+
+## Stored data
+
+PostgreSQL data lives in `~/Desktop/data` on the host. `make clean` and `make re` delete it.
