@@ -3,12 +3,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetColorInput, GetListInput, GetInputRange, Props } from '../form-components/input';
 import GameContainer from '@/components/PongGame/GameContainer';
+import { defaultColors, tableViews } from '@/lib/game/tableView';
 import Cookies from 'js-cookie';
-
-const convertHexColor = (hex: string): number => {
-  const cleanedHex = hex.replace('#', '');
-  return parseInt(cleanedHex, 16);
-};
 
 function GenerateInputFields() {
   const { updateField, currentAccoutValues, oldAccountValues } = useContext<SettingsProps>(FormContext);
@@ -101,23 +97,6 @@ function GenerateInputFields() {
 function GameTab() {
   const { updateField, currentAccoutValues } = useContext<SettingsProps>(FormContext);
 
-  const [paddleColor, setPaddleColor] = useState<string>((currentAccoutValues['paddleColor'] as string) ?? '#ff4655');
-  const [tableColor, setTableColor] = useState<string>((currentAccoutValues['tableColor'] as string) ?? '#161625');
-  const [ballColor, setBallColor] = useState<string>((currentAccoutValues['ballColor'] as string) ?? '#ffffff');
-  const [tableView, setTableView] = useState<string>((currentAccoutValues['current_table_view'] as string) ?? '6,8,0');
-
-  useEffect(() => {
-    setTableColor(currentAccoutValues['table_color'] as string);
-  }, [currentAccoutValues['table_color']]);
-
-  useEffect(() => {
-    setBallColor(currentAccoutValues['ball_color'] as string);
-  }, [currentAccoutValues['ball_color']]);
-
-  useEffect(() => {
-    setPaddleColor(currentAccoutValues['paddle_color'] as string);
-  }, [currentAccoutValues['paddle_color']]);
-
   useEffect(() => {
     const pos = currentAccoutValues['table_position'] as string;
     const view = pos === 'default' ? 'pos_default' : pos === 'horizantal' ? 'pos_horizantal' : 'pos_vertical';
@@ -131,20 +110,18 @@ function GameTab() {
     updateField('current_table_view', pos_v);
   }, [currentAccoutValues['table_position']]);
 
-  useEffect(() => {
-    setTableView(currentAccoutValues['current_table_view'] as string);
-  }, [currentAccoutValues['current_table_view']]);
+  const view = (currentAccoutValues['current_table_view'] as string) ?? '';
 
   return (
     <>
       <div className={styles.preview}>
         <GameContainer
-          TableColor={convertHexColor(tableColor)}
-          BallColor={convertHexColor(ballColor)}
-          paddleColor={convertHexColor(paddleColor)}
-          Gameposition_x={parseInt(tableView ? tableView.split(',')[0] : '6')}
-          Gameposition_y={parseInt(tableView ? tableView.split(',')[1] : '8')}
-          Gameposition_z={parseInt(tableView ? tableView.split(',')[2] : '0')}
+          colors={{
+            table_color: (currentAccoutValues['table_color'] as string) || defaultColors.table_color,
+            ball_color: (currentAccoutValues['ball_color'] as string) || defaultColors.ball_color,
+            paddle_color: (currentAccoutValues['paddle_color'] as string) || defaultColors.paddle_color,
+          }}
+          view={view.includes(',') ? view : tableViews.default}
         />
       </div>
       <div className={styles.fields}>
