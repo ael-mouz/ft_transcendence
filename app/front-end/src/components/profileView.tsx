@@ -2,6 +2,7 @@ import 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import styles from './styles/profileView.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Profile {
   id: number;
@@ -38,7 +39,7 @@ export default function ProfileView({ profile, actions }: Props) {
     <div className="page">
       <section className={`panel gilded ${styles.header}`}>
         <div className={styles.portrait}>
-          <img src={profile.image_url || '/assets/images/gameProfiles/default_profile.png'} alt="" />
+          <Avatar className="" src={profile.image_url} alt="" />
           <span className={styles.level}>{Math.floor(level)}</span>
         </div>
         <div className={styles.identity}>

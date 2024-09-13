@@ -3,10 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
-import Spinner from 'react-bootstrap/Spinner';
-import styles from './styles/authChecker.module.css';
-import MainContainer from './mainContainer';
+import { serverUnreachable } from '@/utils/notify';
+import Loader from '@/components/Loader/Loader';
 
 const AuthChecker = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
@@ -65,7 +63,7 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
           router.push('/sign-in');
         }
       } catch (error: any) {
-        toast.error('Cannot reach the server, please try again');
+        serverUnreachable();
         setIsAuthenticated(false);
         router.push('/sign-in');
       }
@@ -74,14 +72,7 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
   }, [router]);
 
   if (isAuthenticated === null) {
-    return (
-      <MainContainer>
-        <div className={styles.loading} role="status">
-          <Spinner animation="border" variant="danger" />
-          <p>Loading…</p>
-        </div>
-      </MainContainer>
-    );
+    return <Loader size="fullscreen" slowLabel="Waking the server up. The first visit can take a minute." />;
   }
 
   return isAuthenticated ? <>{children}</> : null;

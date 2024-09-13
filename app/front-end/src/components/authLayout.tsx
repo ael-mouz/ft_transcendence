@@ -7,12 +7,12 @@ interface Props {
   children: React.ReactNode;
 }
 
-/** Two halves: the duel on the left, the form on the right. */
+/** Two halves: the match art on the left, the form on the right. */
 export default function AuthLayout({ title, subtitle, children }: Props) {
   return (
     <main className={styles.layout}>
       <div className={styles.art}>
-        <img src="/assets/images/Backgrounds/Ping_Pong_Battle_4.png" alt="" />
+        <img src="/assets/images/art/online.jpg" alt="" />
       </div>
       <div className={styles.side}>
         <div className={styles.content}>

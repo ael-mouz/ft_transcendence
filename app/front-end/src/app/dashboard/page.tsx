@@ -13,8 +13,9 @@ import { useRouter } from 'next/navigation';
 import { Dropdown } from 'react-bootstrap';
 import { ExportMinutes } from '@/components/exportMatch';
 import { ExportCSV } from '../../components/export';
-import { toast } from 'react-toastify';
+import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import { CategoryScale, LinearScale, Title, Legend, Tooltip, PointElement, LineElement } from 'chart.js';
+import Loader from '@/components/Loader/Loader';
 
 interface TotalMinutes {
   months: string[];
@@ -79,6 +80,7 @@ function formatDate(str: string): string {
 
 export default function Dashboard() {
   const [dashboardData, setDashboardData] = useState<UserData | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [csvData, setCsvData] = useState<UserData | null>(null);
 
   const router = useRouter();
@@ -98,16 +100,17 @@ export default function Dashboard() {
             const data = await response.json();
             setDashboardData(data);
           } else if (response.status === 401) {
-            toast.error('Unauthorized');
+            sessionExpired();
           } else {
             // console.error(`Error : ${response.status}`);
           }
         } catch (error) {
-          toast.error(`Error : ${error}`);
+          serverUnreachable();
         }
       } else {
-        toast.error('Unauthorized');
+        sessionExpired();
       }
+      setIsLoading(false);
     };
     fetchData();
   }, []);
@@ -152,13 +155,13 @@ export default function Dashboard() {
         const data = await response.json();
         return data;
       } else if (response.status === 401) {
-        toast.error('Unauthorized');
+        sessionExpired();
       } else {
         // console.error(`Error : ${response.status}`);
       }
       return null;
     } catch (error) {
-      toast.error(`Error : ${error}`);
+      serverUnreachable();
     }
   };
 
@@ -232,6 +235,8 @@ export default function Dashboard() {
           <p className={styles.record}>
             {wins} won, {gameData.length - wins} lost so far. First to seven takes the next one.
           </p>
+        ) : isLoading ? (
+          <p className={styles.record}>First to seven takes it.</p>
         ) : (
           <p className={styles.record}>Your first match is waiting. First to seven takes it.</p>
         )}
@@ -255,7 +260,7 @@ export default function Dashboard() {
               </Dropdown.Menu>
             </Dropdown>
           </div>
-          <GameHistoryCard data={gameData} />
+          {isLoading ? <Loader label="Loading your matches" /> : <GameHistoryCard data={gameData} />}
         </section>
 
         <section className="panel">
@@ -273,7 +278,7 @@ export default function Dashboard() {
             </Dropdown>
           </div>
           <div className={styles.chart}>
-            <Line options={lineOptions()} data={data} />
+            {isLoading ? <Loader label="Loading your play time" /> : <Line options={lineOptions()} data={data} />}
           </div>
         </section>
       </div>
