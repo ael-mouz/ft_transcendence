@@ -7,6 +7,7 @@ import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import { usePathname } from 'next/navigation';
 import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
+import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
 import styles from '@/app/game/game.module.css';
 
@@ -162,6 +163,7 @@ const TournamentPage: React.FC = () => {
               </div>
             )}
             <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
+            {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
           </>
         )}
     </div>

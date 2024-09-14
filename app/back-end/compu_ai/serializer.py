@@ -10,7 +10,8 @@ from dashboards.utils import (
     get_win_games,
     get_tackles,
     get_scores,
-    get_win_rate
+    get_win_rate,
+    get_recent_matches
 )
 
 logger = logging.getLogger(__name__)
@@ -143,24 +144,4 @@ class StatisticsSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(OpenApiTypes.OBJECT)
     def get_player_matches(self, obj) -> list:
-        matches = Match.objects.filter(Q(user_one=obj) | Q(user_two=obj))
-        match_data = []
-        for match in matches:
-            if match.user_one == obj:
-                opponent = match.user_two
-                player_score = match.score_user_one
-                opponent_score = match.score_user_two
-            else:
-                opponent = match.user_one
-                player_score = match.score_user_two
-                opponent_score = match.score_user_one
-
-            match_data.append({
-                'date': match.match_start.strftime('%Y-%m-%d'),
-                'player_name': obj.username,
-                'opponent_name': opponent.username,
-                'player_score': player_score,
-                'opponent_score': opponent_score,
-                'result': match.get_match_result(obj)
-            })
-        return match_data
+        return get_recent_matches(obj, None)

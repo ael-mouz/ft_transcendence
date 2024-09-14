@@ -1,6 +1,7 @@
 'use client';
 
 import ProfileView from '@/components/profileView';
+import { MatchRow } from '@/components/table';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
 import { useEffect, useState } from 'react';
@@ -35,6 +36,8 @@ interface ProfileData {
   lose_games: number;
   image_url: string | null;
   monthly_stats: MonthlyStats;
+  recent_matches: MatchRow[];
+  achievements: string[];
 }
 
 const initProfileData: ProfileData = {
@@ -59,6 +62,8 @@ const initProfileData: ProfileData = {
     win: [],
     lose: [],
   },
+  recent_matches: [],
+  achievements: [],
 };
 
 export default function () {

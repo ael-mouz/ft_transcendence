@@ -1,19 +1,29 @@
 import asyncio
+from datetime import timedelta
 from unittest import mock
 
 from channels.testing import WebsocketCommunicator
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
 from authentication.models import User
 from authentication.tests import PASSWORD, create_user
 from dashboards.models import Friendship, Notification
-from dashboards.tests import CHANNEL_LAYERS
+from dashboards.tests import CHANNEL_LAYERS, add_match
 from ft_transcendence.asgi import application
 
 from . import Tournament_consumers, consumers
-from .models import Achievements, GameTable, Match, Tournaments, Tournamentsmatches
+from .achievements import award_match, get_win_streak
+from .models import (
+    Achievements,
+    GameTable,
+    Match,
+    Tournaments,
+    Tournamentsmatches,
+    UserAchievements,
+)
 from .room import RoomObject
 
 real_sleep = asyncio.sleep
@@ -137,6 +147,67 @@ class SettingsTest(APITestCase):
     def test_a_new_user_has_no_achievements(self):
         data = self.client.get("/api/achievements").data
         self.assertEqual(set(data["match"].values()), {False})
+        self.assertEqual({item["unlocked"] for item in data["achievements"]}, {False})
+
+
+@override_settings(CHANNEL_LAYERS=CHANNEL_LAYERS)
+class AchievementsTest(APITestCase):
+    def setUp(self):
+        self.alice, self.bob = create_user("alice"), create_user("bob")
+
+    def names(self, user):
+        return set(
+            UserAchievements.objects.filter(user=user).values_list(
+                "achievement__achievement_name", flat=True
+            )
+        )
+
+    def test_the_winner_is_told_once(self):
+        for _ in range(2):
+            award_match(add_match(self.bob, self.alice, 3, 7))
+        self.assertEqual(self.names(self.alice), {"first_win"})
+        self.assertEqual(self.names(self.bob), set())
+        notification = Notification.objects.get()
+        self.assertEqual(notification.user, self.alice)
+        self.assertEqual(notification.message, "First blood")
+
+    def test_a_clean_and_fast_win(self):
+        award_match(add_match(self.alice, self.bob, 7, 0, minutes=4))
+        self.assertNotIn("speedy", self.names(self.alice))
+        award_match(add_match(self.alice, self.bob, 7, 0, minutes=2))
+        self.assertIn("speedy", self.names(self.alice))
+
+    def test_tournament_rounds(self):
+        award_match(add_match(self.alice, self.bob, 7, 5, minutes=2), "quarter_final", 2)
+        self.assertEqual(self.names(self.alice), {"first_win", "early"})
+        award_match(add_match(self.alice, self.bob, 7, 5, minutes=6), "final", 2)
+        self.assertEqual(
+            self.names(self.alice), {"first_win", "early", "champion", "unstoppable"}
+        )
+
+    def test_a_loss_ends_the_streak(self):
+        now = timezone.now()
+        for day in range(12):
+            match = add_match(
+                self.alice, self.bob, 7, 1, start=now + timedelta(days=day)
+            )
+        self.assertEqual(get_win_streak(self.alice), 10)
+        award_match(match)
+        self.assertIn("king", self.names(self.alice))
+        add_match(self.bob, self.alice, 7, 1, start=now + timedelta(days=20))
+        self.assertEqual(get_win_streak(self.alice), 0)
+
+    def test_progress_is_shown_and_stops_at_the_target(self):
+        for _ in range(3):
+            add_match(self.alice, self.bob, 7, 1)
+        self.client.force_authenticate(self.alice)
+        items = {
+            item["name"]: item
+            for item in self.client.get("/api/achievements").data["achievements"]
+        }
+        self.assertEqual((items["win20"]["value"], items["win20"]["target"]), (3, 20))
+        self.assertEqual((items["rally"]["value"], items["rally"]["target"]), (3, 500))
+        self.assertIsNone(items["speedy"]["target"])
 
 
 @override_settings(CHANNEL_LAYERS=CHANNEL_LAYERS)
@@ -189,6 +260,10 @@ class MatchTest(GameTestCase):
         self.assertEqual(match.get_winner().email, ends[0]["winner"])
         self.assertEqual(await User.objects.filter(rank__in=(1, 2)).acount(), 2)
         self.assertEqual(consumers.Rooms, {})
+        winner = await UserAchievements.objects.select_related("user").aget(
+            achievement__achievement_name="first_win"
+        )
+        self.assertEqual(winner.user.email, ends[0]["winner"])
         await alice.disconnect()
         await bob.disconnect()
 
@@ -285,7 +360,9 @@ class TournamentTest(GameTestCase):
         )
         champion = final.match.get_winner()
         self.assertEqual(champion.display_name, winners[0]["winner"]["name"])
-        self.assertEqual(await Notification.objects.filter(user=champion).acount(), 3)
+        self.assertEqual(await Notification.objects.filter(
+            user=champion, is_tourn_notif=True
+        ).acount(), 3)
         await self.cup.arefresh_from_db()
         self.assertIsNotNone(self.cup.tournament_end)
         self.assertEqual(Tournament_consumers.Rooms, {})

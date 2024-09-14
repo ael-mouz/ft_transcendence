@@ -11,6 +11,8 @@ import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
 import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-toastify';
 
 interface FriendSocket {
   id: number;
@@ -57,6 +59,7 @@ interface ApiData {
 }
 
 export default function MainContainer({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [show, setShow] = useState<boolean>(false);
   const [showSide, setShowSide] = useState<boolean>(false);
   const [friendModal, setFriendModal] = useState<boolean>(false);
@@ -83,6 +86,10 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       switch (data.type) {
         case 'notification':
           setWebSocketNotifications((prevNotifications: any) => [...prevNotifications, data]);
+          // Chat messages only count on the bell, so a conversation doesn't fill the screen
+          if (data.title) {
+            toast.info(`${data.title}: ${data.message}`, { onClick: () => router.push(data.link) });
+          }
           break;
         case 'user_status':
           setUserStatus((prevUser: any) => [...prevUser, userData]);
