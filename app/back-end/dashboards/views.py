@@ -213,7 +213,7 @@ class AddFriendshipView(APIView):
 
             notify(
                 user_add,
-                title="New friend !",
+                title="Friend request",
                 message=f"{user_from.username} sent you a friend request.",
                 image_url=user_from.image_url or User.dft_img,
                 link=f"{settings.FRONTEND_HOST}/profile/{user_from.username}",

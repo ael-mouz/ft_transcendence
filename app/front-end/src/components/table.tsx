@@ -19,14 +19,14 @@ interface Props {
   empty?: string;
 }
 
-const formatDate = (date: string) =>
-  new Date(date).toLocaleString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: thisYear ? undefined : 'numeric' });
+};
+
+const formatFull = (value: string) =>
+  new Date(value).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' });
 
 export default function MatchHistory({ matches, empty = 'No matches yet. Play one and it shows up here.' }: Props) {
   if (matches.length === 0) return <p className="empty">{empty}</p>;
@@ -59,7 +59,9 @@ export default function MatchHistory({ matches, empty = 'No matches yet. Play on
               <td className={styles.points}>
                 {match.score}–{match.opponent_score}
               </td>
-              <td className={styles.date}>{formatDate(match.date)}</td>
+              <td className={styles.date} title={formatFull(match.date)}>
+                {formatDate(match.date)}
+              </td>
             </tr>
           ))}
         </tbody>

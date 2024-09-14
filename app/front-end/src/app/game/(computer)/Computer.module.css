@@ -60,6 +60,7 @@
   border: 1px solid var(--muted);
   border-radius: 2px;
   background: var(--surface-2);
+  color: var(--text);
   font-family: var(--font);
 }
 

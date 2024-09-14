@@ -62,6 +62,7 @@
   height: 30px;
 }
 
-.points {
+.points,
+.date {
   white-space: nowrap;
 }

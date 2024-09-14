@@ -121,6 +121,13 @@ def award_reached(user, *names):
             award(user, name)
 
 
+def award_past_matches(user):
+    """Award what the player had already reached before the achievement existed."""
+    award_reached(user, *PROGRESS)
+    if get_win_games(user):
+        award(user, "first_win")
+
+
 def award_match(match, tournament_round=None, difficulty=None):
     """Award what a finished match unlocks for its two players."""
     try:
