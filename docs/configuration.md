@@ -93,7 +93,7 @@ Next.js reads this file while the image is built, so rebuild with `make build` a
 
 When the front end is hosted apart from the back end, set `BACKEND_ORIGIN` to the public address of the Django server, for example `https://my-api.example.com`. It replaces `NEXT_PUBLIC_BACKEND_HOST` and `NEXT_PUBLIC_BACKEND_WS_HOST`: API calls go through `/backend` on the front end's own domain, and WebSockets connect to the back end directly. Set it before building, and leave it empty for a local run with Docker Compose.
 
-The live demo runs on [Render](https://render.com). [`render.yaml`](../render.yaml) describes the back end. The front end is a separate Node service created by hand with these settings:
+The live demo runs on [Render](https://render.com). [`render.yaml`](../render.yaml) describes the back end, Redis and Grafana. The front end is a separate Node service created by hand with these settings:
 
 | Setting | Value |
 | --- | --- |
@@ -101,6 +101,12 @@ The live demo runs on [Render](https://render.com). [`render.yaml`](../render.ya
 | Build command | `npm ci --include=dev && npm run build` |
 | Start command | `npm run start` |
 | Environment | `BACKEND_ORIGIN` set to the address of the back-end service |
+
+### Monitoring on Render
+
+The `ft-transcendence-grafana` service runs Grafana, Prometheus and the Postgres and Redis exporters in one container, built from [`services/prometheus-grafana/hosted`](../services/prometheus-grafana/hosted). Only Grafana is public. Sign in as `admin` with the `GF_SECURITY_ADMIN_PASSWORD` value from the service's Environment page.
+
+Prometheus reads the back end's `/metrics` page with the `METRICS_TOKEN` that Render generates. On the free plan, the service sleeps when nobody has it open and starts with an empty history. cAdvisor, Alertmanager and the ELK stack are not part of this setup.
 
 ## Stored data
 

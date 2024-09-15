@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl
 # Third-party imports
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.utils import timezone
@@ -298,6 +299,8 @@ def increment_room_index():
 
 
 class TournamnetGameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     # -----------------------> 0. send_direct_message <-----------------------
     async def send_winner_message(self, match_id, _tournament):
         try:
@@ -361,7 +364,8 @@ class TournamnetGameConsumer(AsyncWebsocketConsumer):
         try:
             group_name = f"user_{user.id}"
             notification, count = await create_notif(user, self.tournament_id)
-            await self.channel_layer.group_send(
+            # The notification sockets listen on the default layer, not the game one.
+            await get_channel_layer().group_send(
                 group_name,
                 {
                     "type": "send_notification",

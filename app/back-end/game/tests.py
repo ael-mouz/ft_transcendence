@@ -1,6 +1,7 @@
 import asyncio
 from unittest import mock
 
+from channels.layers import channel_layers, get_channel_layer
 from channels.testing import WebsocketCommunicator
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from rest_framework.test import APITestCase
@@ -241,6 +242,31 @@ class MatchTest(GameTestCase):
         await self.wait_for(invite, "error")
         self.assertEqual(await Notification.objects.acount(), 0)
         await invite.disconnect()
+
+
+class NotificationTest(GameTestCase):
+    def setUp(self):
+        super().setUp()
+        self.users = [create_user(name) for name in ("one", "two")]
+
+    async def test_game_notifications_reach_the_default_layer(self):
+        """The sockets that show notifications do not listen on the game layer."""
+        user, friend = self.users
+        layer = get_channel_layer()
+        await layer.group_add(f"user_{friend.id}", "notifications")
+
+        invitation = consumers.PrivateGameConsumer()
+        invitation.user, invitation.user2 = user, friend
+        warning = Tournament_consumers.TournamnetGameConsumer()
+        warning.tournament_id = 1
+        for consumer in (invitation, warning):
+            consumer.channel_layer = channel_layers["game"]
+        await invitation.notify_friends_("room")
+        await warning.notify_friends__(friend)
+
+        for kind in ("is_match_notif", "is_tourn_notif"):
+            message = await asyncio.wait_for(layer.receive("notifications"), 1)
+            self.assertTrue(message[kind])
 
 
 class TournamentTest(GameTestCase):
