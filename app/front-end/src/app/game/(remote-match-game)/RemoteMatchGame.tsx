@@ -5,6 +5,7 @@ import Web_Socket from '../../../components/webSoket/WebSocket';
 import Cookies from 'js-cookie';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
+import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
 import styles from '@/app/game/game.module.css';
 import { useSearchParams } from 'next/navigation';
@@ -48,6 +49,13 @@ const RemoteMatchGame: React.FC = () => {
 
   const [myProfile, setMyProfile] = useState<Player>(defaultPlayer);
   const [opponents, setOpponents] = useState<Player[]>([defaultPlayer, defaultPlayer]);
+
+  const [waitedLong, setWaitedLong] = useState(false);
+  useEffect(() => {
+    if (gameState !== 'lobby') return;
+    const timer = setTimeout(() => setWaitedLong(true), 10000);
+    return () => clearTimeout(timer);
+  }, [gameState]);
 
   useEffect(() => {
     setMyProfile({
@@ -100,11 +108,25 @@ const RemoteMatchGame: React.FC = () => {
           <PlayerCard {...myProfile} />
           <Rally />
           <p className={styles.overlayTitle} role="status">
-            Finding opponent
+            {room ? 'Waiting for your friend' : 'Finding opponent'}
           </p>
-          <Link href="/game" className="button quiet">
-            Cancel
-          </Link>
+          {waitedLong && (
+            <p className={styles.note}>
+              {room
+                ? 'They have a notification with your challenge.'
+                : 'Nobody else is looking for a match yet. You can keep waiting or play the computer.'}
+            </p>
+          )}
+          <div className={styles.actions}>
+            {waitedLong && !room && (
+              <Link href="/game/Computer" className="button">
+                Play the computer
+              </Link>
+            )}
+            <Link href="/game" className="button quiet">
+              Cancel
+            </Link>
+          </div>
         </div>
       )}
 
@@ -167,6 +189,7 @@ const RemoteMatchGame: React.FC = () => {
               </div>
             )}
             <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
+            {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
           </>
         )}
     </div>

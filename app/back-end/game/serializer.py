@@ -7,6 +7,7 @@ from authentication.models import User
 from dashboards.serializer import MatchSerializer
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
+from .achievements import list_achievements
 from .models import (
     Tournaments,
     Tournamentsmatches,
@@ -111,10 +112,15 @@ class TournamentCreationSerializer(serializers.Serializer):
 class UserAchievementsSerializer(serializers.ModelSerializer):
     tournament = serializers.SerializerMethodField()
     match = serializers.SerializerMethodField()
+    achievements = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("username", "id", "tournament", "match")
+        fields = ("username", "id", "tournament", "match", "achievements")
+
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    def get_achievements(self, obj) -> list:
+        return list_achievements(obj)
 
     def get_achievement(self, obj, type: str, names: list) -> dict:
         achievements = {}

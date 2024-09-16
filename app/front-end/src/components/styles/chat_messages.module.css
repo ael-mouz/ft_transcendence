@@ -85,3 +85,22 @@
 .send {
   min-height: 48px;
 }
+
+.message time {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.mine time {
+  color: #e0b7bd;
+}
+
+.day {
+  align-self: center;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

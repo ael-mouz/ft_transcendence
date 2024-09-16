@@ -7,33 +7,16 @@ import {
   FuturePredictionsTypes,
   StatisticsDataTypes,
   AchivementTypes,
-  PlayerMatchesTypes,
   PlayerStatsTypes,
 } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 import styles from './styles.module.css';
 import { FuturePredictionGraph } from '@/components/statistics/graph';
-import { GameHistoryTable, GameHistoryTableTypes } from '@/components/statistics/historyTable';
+import { GameHistoryTable } from '@/components/statistics/historyTable';
+import { MatchRow } from '@/components/table';
+import { achievementDetails } from '@/lib/achievements';
 import { StatisticCard } from '@/components/statistics/playerCard';
 import { PlayerStats } from '@/components/statistics/playerStats';
 import Loader from '@/components/Loader/Loader';
-
-const achivImage: { [key: string]: string } = {
-  early: '/assets/images/badges/early.webp',
-  unstoppable: '/assets/images/badges/unstoppable.webp',
-  front: '/assets/images/badges/front.webp',
-  speedy: '/assets/images/badges/speedy.webp',
-  win20: '/assets/images/badges/win20.webp',
-  king: '/assets/images/badges/king.webp',
-};
-
-const achivName: { [key: string]: string } = {
-  early: 'Early bird',
-  unstoppable: 'Unstoppable force',
-  front: 'Frontrunner',
-  speedy: 'Speedy victory',
-  win20: 'Twenty wins',
-  king: 'Table king / queen',
-};
 
 async function getData(): Promise<StatisticsDataTypes> {
   let data: Partial<Promise<StatisticsDataTypes>> = {};
@@ -75,8 +58,7 @@ function getPlayerStatsFromData(data: Partial<StatisticsDataTypes>): PlayerStats
 function StatisticsPage() {
   const [futurePredictions, setFuturePredictions] = useState<FuturePredictionsTypes[] | string[]>([]);
   const [topPlayer, setTopPlayer] = useState<string>('');
-  const [image_url, setImageURL] = useState<string>('');
-  const [playerMatches, setPlayerMatches] = useState<PlayerMatchesTypes[]>([]);
+  const [playerMatches, setPlayerMatches] = useState<MatchRow[]>([]);
   const [avgScore, setAvgScore] = useState<number>(0);
   const [lastAchiv, setLastAchiv] = useState<Partial<AchivementTypes>>({});
   const [playerStats, setPlayerStats] = useState<Partial<PlayerStatsTypes>>({});
@@ -94,7 +76,6 @@ function StatisticsPage() {
       setLastAchiv((data.last_achiev as AchivementTypes) ?? (data.last_achiev as undefined));
       setPlayerMatches(data.player_matches ?? []);
       setPlayerStats(getPlayerStatsFromData(data));
-      setImageURL(data.image_url ?? '');
       setIsLoading(false);
     })();
   }, []);
@@ -115,12 +96,12 @@ function StatisticsPage() {
             <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/badges/paddle.webp" />
             <StatisticCard
               title="Latest achievement"
-              body={(lastAchiv?.achievement_name && achivName[lastAchiv.achievement_name]) || ''}
-              imgSrc={(lastAchiv?.achievement_name && achivImage[lastAchiv.achievement_name]) || ''}
+              body={achievementDetails[lastAchiv?.achievement_name ?? '']?.title ?? ''}
+              imgSrc={achievementDetails[lastAchiv?.achievement_name ?? '']?.image ?? ''}
             />
           </div>
         </div>
-        <GameHistoryTable playerMatches={playerMatches} image_url={image_url} />
+        <GameHistoryTable playerMatches={playerMatches} />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import calendar
+from authentication.models import User
 from game.models import Match
-from django.db.models import F, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
 def get_total_games(obj):
@@ -94,3 +95,55 @@ def get_total_minutes_played(obj) -> float:
         match_duration = match.match_end - match.match_start
         match_durations.append(match_duration.total_seconds() / 60)
     return sum(match_durations)
+
+
+def get_records():
+    """Matches played and won by every player with at least one match, by user id."""
+    records = {}
+    for me, other in (("one", "two"), ("two", "one")):
+        won = Q(**{f"score_user_{me}__gt": F(f"score_user_{other}")})
+        rows = Match.objects.values_list(f"user_{me}").annotate(
+            played=Count("match_id"), wins=Count("match_id", filter=won)
+        )
+        for user_id, played, wins in rows:
+            record = records.setdefault(user_id, {"played": 0, "wins": 0})
+            record["played"] += played
+            record["wins"] += wins
+    return records
+
+
+def get_ranked_players(records):
+    """Only players with a match have a rank. The highest level comes first."""
+    return User.objects.filter(id__in=records).order_by("-level", "id")
+
+
+def update_ranks():
+    players = list(get_ranked_players(get_records()).only("id", "rank"))
+    for rank, player in enumerate(players, start=1):
+        player.rank = rank
+    User.objects.bulk_update(players, ["rank"], batch_size=500)
+
+
+def get_recent_matches(user, limit=10, opponent=None, **filters):
+    """The user's matches, newest first, told from their side of the table."""
+    if opponent:
+        players = Q(user_one=user, user_two=opponent) | Q(user_one=opponent, user_two=user)
+    else:
+        players = Q(user_one=user) | Q(user_two=user)
+    matches = (Match.objects.filter(players, **filters)
+               .select_related("user_one", "user_two").order_by("-match_start")[:limit])
+    rows = []
+    for match in matches:
+        first = match.user_one_id == user.id
+        other = match.user_two if first else match.user_one
+        scores = (match.score_user_one, match.score_user_two)
+        rows.append({
+            "match_id": match.match_id,
+            "opponent": other.username,
+            "opponent_image": other.image_url,
+            "score": scores[0 if first else 1],
+            "opponent_score": scores[1 if first else 0],
+            "result": match.get_match_result(user),
+            "date": match.match_start,
+        })
+    return rows

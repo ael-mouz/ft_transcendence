@@ -4,13 +4,14 @@ import Cookies from 'js-cookie';
 
 import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { IoIosSend } from 'react-icons/io';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { sessionExpired } from '@/utils/notify';
 
 import { useRouter } from 'next/navigation';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
+import challenge from '@/lib/game/challenge';
 interface Users {
   id: number;
   username: string;
@@ -56,12 +57,27 @@ interface Message {
   timestamp: string;
 }
 
+const formatTime = (timestamp: string) =>
+  new Date(timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+function formatDay(timestamp: string) {
+  const date = new Date(timestamp);
+  const today = new Date();
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+  });
+}
+
 export default function ChatMessages({ selectedChat, setChatUsers, messages, chatSocketRef }: Props) {
   const [searchedChat, setSearchedChat] = useState<Friend | undefined>(undefined);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const chatLogRef = useRef<HTMLDivElement | null>(null);
   const [inputValue, setInputValue] = useState<string>('');
-  const [myId, setMyId] = useState<number>(-1);
   const [me, setMe] = useState<string>('');
 
   const fetchSearchUser = async () => {
@@ -87,7 +103,6 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
 
         setSearchedChat(friendsArray.find((friend: Friend) => friend.username === selectedChat));
         setMe(data.username);
-        setMyId(data.id);
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
@@ -134,29 +149,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
     if (log) log.scrollTop = log.scrollHeight;
   }, [messages, searchedChat]);
 
-  const SocketRef = useRef<WebSocket | null>(null);
   const router = useRouter();
-
-  const handlePrivateGame = () => {
-    if (searchedChat) {
-      const access = Cookies.get('access');
-      if (access) {
-        const url = `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/private/?token=${access}&private=${
-          myId + '_' + searchedChat.id
-        }`;
-        const ws = new WebSocket(url);
-        ws.onmessage = (event) => {
-          const data = JSON.parse(event.data);
-          if (data.message.action === 'generated') {
-            router.push(`/game/RemoteMatchGame/?room=${data.message.room_name}`);
-          } else if (data.message.action === 'error') {
-            toast.error(data.message.error);
-          }
-          ws.close();
-        };
-      }
-    }
-  };
 
   if (isLoading && searchedChat?.username !== selectedChat) {
     return <Loader size="page" label="Opening the chat" />;
@@ -180,17 +173,26 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
             {searchedChat.is_online ? 'Online' : 'Offline'}
           </p>
         </div>
-        <button type="button" className="button small" onClick={() => handlePrivateGame()}>
+        <button type="button" className="button small" onClick={() => challenge(searchedChat.id, router.push)}>
           <FaTableTennisPaddleBall aria-hidden /> Challenge
         </button>
       </header>
       <div className={styles.log} ref={chatLogRef}>
         {conversation.length === 0 && <p className="empty">No messages yet. Say hello.</p>}
-        {conversation.map((message, index) => (
-          <p key={index} className={`${styles.message} ${message.sender === selectedChat ? '' : styles.mine}`}>
-            {message.message}
-          </p>
-        ))}
+        {conversation.map((message, index) => {
+          const day = formatDay(message.timestamp);
+          return (
+            <Fragment key={index}>
+              {(index === 0 || day !== formatDay(conversation[index - 1].timestamp)) && (
+                <p className={styles.day}>{day}</p>
+              )}
+              <p className={`${styles.message} ${message.sender === selectedChat ? '' : styles.mine}`}>
+                {message.message}
+                <time dateTime={message.timestamp}>{formatTime(message.timestamp)}</time>
+              </p>
+            </Fragment>
+          );
+        })}
       </div>
       <div className={styles.composer}>
         <textarea

@@ -69,7 +69,7 @@ class ChatConsumer(WebsocketConsumer):
         preview = message[:20] + "..." if len(message) > 20 else message
         notification = Notification.objects.create(
             user=receiver,
-            title="New message !",
+            title="New message",
             message=f"A new message from {sender.username}: {preview}",
             image_url=sender.image_url or User.dft_img,
             link=f"{settings.FRONTEND_HOST}/chat?username={sender.username}",
