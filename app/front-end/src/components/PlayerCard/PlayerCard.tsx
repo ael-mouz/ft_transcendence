@@ -1,6 +1,7 @@
 import React from 'react';
 
 import styles from './PlayerCard.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Player {
   name: string;
@@ -29,7 +30,7 @@ const PlayerCard: React.FC<Player> = ({ name, imageUrl, stats, index, boxShadows
   return (
     <article className={`${styles.card} ${side} ${boxShadowsWinner ? styles.winner : ''}`}>
       <div className={styles.inner}>
-        {imageUrl && <img src={imageUrl} alt="" />}
+        <Avatar className="" src={imageUrl} />
         <div className={styles.info}>
           <h2 title={name}>{name || 'Player'}</h2>
           {/* Local players have no saved record */}

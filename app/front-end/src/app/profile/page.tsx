@@ -7,7 +7,9 @@ import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
+import Loader from '@/components/Loader/Loader';
 
 interface MonthlyStats {
   months: string[];
@@ -90,7 +92,7 @@ export default function () {
         setProfile(initProfileData);
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   useEffect(() => {
@@ -126,7 +128,7 @@ export default function () {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success('Data updated');
+        toast.success('Bio saved.');
         fetchProfileData();
         setModalShow(false);
       } else {
@@ -139,6 +141,7 @@ export default function () {
 
   return (
     <>
+      {!profile && <Loader size="page" label="Loading your profile" />}
       {profile && (
         <ProfileView
           profile={profile}

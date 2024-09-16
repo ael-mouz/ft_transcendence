@@ -3,8 +3,9 @@ import styles from './styles/chat_friends.module.css';
 import { useEffect, useState } from 'react';
 import { CiSearch } from 'react-icons/ci';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 import UserChat from './user_chat';
+import Loader from '@/components/Loader/Loader';
 
 interface Users {
   id: number;
@@ -64,6 +65,7 @@ export default function ChatFriends({
 }: Props) {
   const [usersLastMessage, setUsersLastMessage] = useState<LastMesg[]>([]);
   const [search, setSearch] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const handleAbout = () => setAbout(true);
   const handleShow = () => setShow(true);
@@ -95,7 +97,7 @@ export default function ChatFriends({
         // console.error(`Error : ${error}`);
       }
     } else {
-      toast.error('Access token is undefined or falsy');
+      sessionExpired();
     }
   };
 
@@ -123,7 +125,7 @@ export default function ChatFriends({
   };
 
   useEffect(() => {
-    fetchUsersData();
+    fetchUsersData().then(() => setIsLoading(false));
   }, []);
 
   useEffect(() => {
@@ -173,7 +175,8 @@ export default function ChatFriends({
             />
           );
         })}
-        {visibleUsers.length === 0 && (
+        {isLoading && <Loader label="Loading your friends" />}
+        {!isLoading && visibleUsers.length === 0 && (
           <p className="empty">{search ? 'No friend matches that name.' : 'Add a friend to start chatting.'}</p>
         )}
       </div>

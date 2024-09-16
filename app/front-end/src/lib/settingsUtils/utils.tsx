@@ -1,7 +1,7 @@
 import { SettingsProps, UserInfoTypes } from '@/lib/settings-types/gameSettingsTypes';
 import { toast } from 'react-toastify';
-import { notificationStyle } from '@/components/ToastProvider';
 import Cookies from 'js-cookie';
+import { serverUnreachable } from '@/utils/notify';
 
 function checkData(dataAPI: UserInfoTypes) {
   const shouldExist: UserInfoTypes = {
@@ -72,7 +72,7 @@ async function getInitialData({
     setOldAccountValues(data);
     setCurrentAccoutValues(data);
   } catch (error) {
-    // console.error(`Error : ${error}`);
+    serverUnreachable();
   }
 }
 
@@ -89,13 +89,13 @@ const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues'])
 
   toCheck.map((key) => {
     if (currentAccoutValues[key] === '') {
-      toast.error(`Invalid input : ${key}`, notificationStyle);
+      toast.error(`${key.charAt(0).toUpperCase()}${key.slice(1).replace('_', ' ')} can’t be empty.`);
       isValid = false;
     }
   });
 
   if ('email' in currentAccoutValues && !validateEmail(currentAccoutValues['email'] as string)) {
-    toast.error(`Invalid input : ensure email is 8 characters long`, notificationStyle);
+    toast.error('Enter a valid email address.');
     isValid = false;
   }
 
@@ -104,7 +104,7 @@ const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues'])
     'repeat_password' in currentAccoutValues &&
     currentAccoutValues['new_password'] !== currentAccoutValues['repeat_password']
   ) {
-    toast.error(`Invalid input : password mismatch`, notificationStyle);
+    toast.error('The two passwords don’t match.');
     isValid = false;
   }
   return isValid;

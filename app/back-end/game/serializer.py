@@ -95,10 +95,10 @@ class TournamentCreationSerializer(serializers.Serializer):
         return value
 
     def create(self, validated_data):
-        default_image = "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg?t=1639029468"
         tour_data = Tournaments.objects.create(
             tournament_name=validated_data["tournament_name"],
-            image_url=validated_data.get("tournament_image") or default_image,
+            # The front end shows its own cover when there is none
+            image_url=validated_data.get("tournament_image", ""),
             game_difficulty=validated_data["game_difficulty"],
             tournament_start=timezone.now(),
             crated_by_me=True,

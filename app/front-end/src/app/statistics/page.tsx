@@ -1,6 +1,5 @@
 'use client';
 
-import { toast } from 'react-toastify';
 import Cookies from 'js-cookie';
 import { useLayoutEffect, useState, useEffect } from 'react';
 
@@ -16,14 +15,15 @@ import { FuturePredictionGraph } from '@/components/statistics/graph';
 import { GameHistoryTable, GameHistoryTableTypes } from '@/components/statistics/historyTable';
 import { StatisticCard } from '@/components/statistics/playerCard';
 import { PlayerStats } from '@/components/statistics/playerStats';
+import Loader from '@/components/Loader/Loader';
 
 const achivImage: { [key: string]: string } = {
-  early: '/assets/images/achievement/achiv_tourn1.png',
-  unstoppable: '/assets/images/achievement/achiv_tourn2.png',
-  front: '/assets/images/achievement/achiv_tourn3.png',
-  speedy: '/assets/images/achievement/achiv_match1.png',
-  win20: '/assets/images/achievement/achiv_match2.png',
-  king: '/assets/images/achievement/achiv_match3.png',
+  early: '/assets/images/badges/early.webp',
+  unstoppable: '/assets/images/badges/unstoppable.webp',
+  front: '/assets/images/badges/front.webp',
+  speedy: '/assets/images/badges/speedy.webp',
+  win20: '/assets/images/badges/win20.webp',
+  king: '/assets/images/badges/king.webp',
 };
 
 const achivName: { [key: string]: string } = {
@@ -81,6 +81,8 @@ function StatisticsPage() {
   const [lastAchiv, setLastAchiv] = useState<Partial<AchivementTypes>>({});
   const [playerStats, setPlayerStats] = useState<Partial<PlayerStatsTypes>>({});
 
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
   let data: Partial<StatisticsDataTypes> = {};
 
   useEffect(() => {
@@ -93,8 +95,11 @@ function StatisticsPage() {
       setPlayerMatches(data.player_matches ?? []);
       setPlayerStats(getPlayerStatsFromData(data));
       setImageURL(data.image_url ?? '');
+      setIsLoading(false);
     })();
   }, []);
+
+  if (isLoading) return <Loader size="page" label="Loading your statistics" />;
 
   return (
     <div className="page">
@@ -106,8 +111,8 @@ function StatisticsPage() {
           <PlayerStats stats={playerStats as PlayerStatsTypes} />
           <FuturePredictionGraph futurePredictions={futurePredictions} />
           <div className={styles.cards}>
-            <StatisticCard title="Top player" body={topPlayer} imgSrc="/assets/images/Top_Player.png" />
-            <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/Average_Score.png" />
+            <StatisticCard title="Top player" body={topPlayer} imgSrc="/assets/images/badges/player.webp" />
+            <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/badges/paddle.webp" />
             <StatisticCard
               title="Latest achievement"
               body={(lastAchiv?.achievement_name && achivName[lastAchiv.achievement_name]) || ''}

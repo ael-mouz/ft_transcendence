@@ -80,7 +80,7 @@ class UserSignInSerializer(serializers.Serializer):
     def validate(self, data):
         user = authenticate(email=data.get("email"), password=data.get("password"))
         if not user:
-            error = {"error": "Unauthorized. Invalid credentials provided."}
+            error = {"error": "Wrong email or password."}
             raise serializers.ValidationError(error)
         user.save(update_fields=["last_login"])
         data["user"] = user

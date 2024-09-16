@@ -1,37 +1,31 @@
 'use client';
 
 import React from 'react';
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, TypeOptions } from 'react-toastify';
+import { IoAlertCircle, IoCheckmarkCircle, IoClose, IoInformationCircle, IoWarning } from 'react-icons/io5';
 
-interface ToastProviderProps {
-  children: React.ReactNode;
-}
-
-const notificationStyle: {} = {
-  position: 'top-right',
-  autoClose: 5000,
-  hideProgressBar: false,
-  closeOnClick: true,
-  pauseOnHover: true,
-  draggable: true,
-  progress: undefined,
-  theme: 'dark',
+const icons: Record<TypeOptions, React.ReactNode> = {
+  success: <IoCheckmarkCircle />,
+  error: <IoAlertCircle />,
+  warning: <IoWarning />,
+  info: <IoInformationCircle />,
+  default: <IoInformationCircle />,
 };
 
-function ToastProvider({ children }: ToastProviderProps) {
+function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ToastContainer
         position="top-right"
         autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
+        limit={4}
         theme="dark"
+        icon={({ type }) => icons[type]}
+        closeButton={({ closeToast }) => (
+          <button type="button" className="toast-close" aria-label="Close" onClick={closeToast}>
+            <IoClose />
+          </button>
+        )}
       />
       {children}
     </>
@@ -39,4 +33,3 @@ function ToastProvider({ children }: ToastProviderProps) {
 }
 
 export default ToastProvider;
-export { notificationStyle };
