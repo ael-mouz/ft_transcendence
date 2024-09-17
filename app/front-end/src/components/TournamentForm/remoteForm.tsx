@@ -4,7 +4,7 @@ import styles from './form.module.css';
 import React, { ChangeEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { notificationStyle } from '../ToastProvider';
+import showErrors from '@/utils/showErrors';
 import handleImageUpload from '../UploadImageBase64ToCloudinary/uploadToCloudinary';
 import Cookies from 'js-cookie';
 import { IoImageOutline } from 'react-icons/io5';
@@ -87,7 +87,7 @@ function GetImageInput({ handleChange = () => {}, index = 0 }: Props) {
           }
         };
       } else {
-        toast.warn('the file is not an image');
+        toast.warn('Choose an image file: JPG, PNG, GIF or WebP.');
       }
     }
   };
@@ -148,6 +148,7 @@ function RenderInputFields({ handleChange = () => {} }: Props) {
 }
 
 function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
+  const [isBusy, setIsBusy] = useState(false);
   const [currentValues, setCurrentValues] = useState<string[]>(['', '', '']);
 
   const ValuesToPost: InputValuesProps = {
@@ -171,7 +172,9 @@ function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
         if (key === 'tournament_image') {
           const imageURL: string | null = await handleImageUpload(currentValues[i]);
           // Without an upload the tournament gets the default image
-          imageURL !== null ? (ValuesToPost[key] = imageURL) : toast.error('Error : cannot upload image');
+          imageURL !== null
+            ? (ValuesToPost[key] = imageURL)
+            : toast.error('The cover couldn’t be uploaded, so the default one is used.');
         } else ValuesToPost[key] = currentValues[i];
         isChanged = true;
       }
@@ -182,8 +185,9 @@ function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsBusy(true);
     const isValid: boolean = await formValidation();
-    if (!isValid) return;
+    if (!isValid) return setIsBusy(false);
 
     const access = Cookies.get('access');
     try {
@@ -199,26 +203,23 @@ function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
       });
       const data: Record<string, string> = await response.json();
       if (response.ok) {
-        toast.success(data.success, notificationStyle);
+        toast.success('Tournament created.');
         onCreated();
       } else {
-        Object.values(data).map((v) => {
-          if (v[0] && typeof v[0] === 'string') {
-            toast.error(v[0], notificationStyle);
-          }
-        });
+        showErrors(data);
       }
     } catch (error) {
-      toast.error('Error : cannot create the tournament');
+      toast.error('The tournament couldn’t be created. Try again.');
     }
+    setIsBusy(false);
   };
 
   return (
     <form className={`panel ${styles.form}`} onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}>
       <h2 className="panel-title">New online tournament</h2>
       <RenderInputFields handleChange={handleChange} />
-      <button type="submit" className="button">
-        Create tournament
+      <button type="submit" className="button" disabled={isBusy}>
+        {isBusy ? 'Creating…' : 'Create tournament'}
       </button>
     </form>
   );

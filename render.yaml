@@ -1,5 +1,65 @@
-# Back end on Render's free plan. The front end is a separate Render service, created outside this file.
+# Back end, Redis and monitoring on Render's free plan. The front end is a separate Render service,
+# created outside this file.
 services:
+  - type: keyvalue
+    name: ft-transcendence-redis
+    plan: free
+    region: frankfurt
+    ipAllowList: [] # only reachable from this workspace's own services
+
+  # Grafana, Prometheus and the Redis and Postgres exporters. They share one container because free
+  # services can't receive private traffic, and so that nothing is collected while Grafana sleeps.
+  - type: web
+    name: ft-transcendence-grafana
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: master
+    rootDir: services/prometheus-grafana
+    dockerfilePath: ./hosted/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GF_SECURITY_ADMIN_USER
+        value: admin
+      - key: GF_SECURITY_ADMIN_PASSWORD
+        generateValue: true
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: METRICS_TOKEN
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: METRICS_TOKEN
+      - key: REDIS_ADDR
+        fromService:
+          type: keyvalue
+          name: ft-transcendence-redis
+          property: connectionString
+      - key: POSTGRES_HOST
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: POSTGRES_HOST
+      - key: POSTGRES_DB
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: POSTGRES_DB
+      - key: POSTGRES_USER
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: POSTGRES_USER
+      - key: POSTGRES_PASSWORD
+        fromService:
+          type: web
+          name: ft-transcendence-api
+          envVarKey: POSTGRES_PASSWORD
+
   - type: web
     name: ft-transcendence-api
     runtime: docker
@@ -16,9 +76,16 @@ services:
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: CHANNEL_LAYER
-        value: memory
+        value: redis
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ft-transcendence-redis
+          property: connectionString
       - key: METRICS_ENABLED
-        value: 'false'
+        value: 'true'
+      - key: METRICS_TOKEN
+        generateValue: true
       - key: POSTGRES_SSLMODE
         value: require
       - key: POSTGRES_PORT

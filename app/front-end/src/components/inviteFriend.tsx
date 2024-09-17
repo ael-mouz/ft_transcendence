@@ -8,7 +8,9 @@ import Modal from 'react-bootstrap/Modal';
 import Cookies from 'js-cookie';
 
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 import { IoIosSearch } from 'react-icons/io';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Props {
   show: boolean;
@@ -66,7 +68,7 @@ export default function InviteFriend({ show, close }: Props) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   const fetchSearchUser = async () => {
@@ -105,7 +107,7 @@ export default function InviteFriend({ show, close }: Props) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   const fetchUser = async (api: string, message: string, user_data: Friend_) => {
@@ -125,7 +127,7 @@ export default function InviteFriend({ show, close }: Props) {
         });
 
         if (!res.ok) {
-          if (res.status === 400) return toast.error('Action not allowed');
+          if (res.status === 400) return toast.error('That action isn’t allowed.');
           else throw new Error('Failed to fetch data');
         }
 
@@ -167,7 +169,7 @@ export default function InviteFriend({ show, close }: Props) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   const fetchBlockedUsers = async () => {
@@ -180,7 +182,7 @@ export default function InviteFriend({ show, close }: Props) {
         });
 
         if (!res.ok) {
-          if (res.status === 400) return toast.error('Action not allowed');
+          if (res.status === 400) return toast.error('That action isn’t allowed.');
           else throw new Error('Failed to fetch data');
         }
 
@@ -254,22 +256,20 @@ export default function InviteFriend({ show, close }: Props) {
   const friendActions = (friend: Friend_) => {
     if (friend.is_accepted)
       return [
-        action('Remove', () => fetchUser('friends-remove', 'removed from friends', friend)),
-        action('Block', () => fetchUser('friends-block', 'user is blocked', friend)),
+        action('Remove', () => fetchUser('friends-remove', 'Friend removed.', friend)),
+        action('Block', () => fetchUser('friends-block', 'Player blocked.', friend)),
       ];
     if (friend.is_user_from) return <span className={styles.waiting}>Request sent</span>;
-    return action('Add', () => fetchUser('friends-add', 'Friend Request Sent', friend), false);
+    return action('Add', () => fetchUser('friends-add', 'Friend request sent.', friend), false);
   };
 
   const pendingActions = (friend: Friend_) => [
-    !friend.is_user_from && action('Accept', () => fetchUser('friends-accept', 'added to friends', friend), false),
-    action(friend.is_user_from ? 'Cancel' : 'Decline', () =>
-      fetchUser('friends-remove', 'removed from pending', friend),
-    ),
+    !friend.is_user_from && action('Accept', () => fetchUser('friends-accept', 'Friend added.', friend), false),
+    action(friend.is_user_from ? 'Cancel' : 'Decline', () => fetchUser('friends-remove', 'Request declined.', friend)),
   ];
 
   const blockedActions = (friend: Friend_) =>
-    action('Unblock', () => fetchUser('friends-unblock', 'unblocked', friend));
+    action('Unblock', () => fetchUser('friends-unblock', 'Player unblocked.', friend));
 
   const pane = (
     list: Friend_[],
@@ -301,7 +301,7 @@ export default function InviteFriend({ show, close }: Props) {
       <div className={styles.list}>
         {list?.map((friend, index) => (
           <div key={index} className={styles.row}>
-            <img className="avatar" src={friend.user.image_url} width={40} height={40} alt="" />
+            <Avatar src={friend.user.image_url} width={40} height={40} alt="" />
             <span className={`truncate ${styles.name}`} title={friend.user.username}>
               {friend.user.username}
             </span>

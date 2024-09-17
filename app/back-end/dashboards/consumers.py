@@ -83,5 +83,8 @@ class UserStatusConsumer(AsyncWebsocketConsumer):
         await self.send(text_data=json.dumps({
             'type': 'notification',
             'notification_id': event['notification_id'],
-            'count': event['count']
+            'count': event['count'],
+            'title': event.get('title', ''),
+            'message': event.get('message', ''),
+            'link': event.get('link', '')
         }))

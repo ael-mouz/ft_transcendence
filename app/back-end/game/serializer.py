@@ -7,6 +7,7 @@ from authentication.models import User
 from dashboards.serializer import MatchSerializer
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
+from .achievements import list_achievements
 from .models import (
     Tournaments,
     Tournamentsmatches,
@@ -95,10 +96,10 @@ class TournamentCreationSerializer(serializers.Serializer):
         return value
 
     def create(self, validated_data):
-        default_image = "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg?t=1639029468"
         tour_data = Tournaments.objects.create(
             tournament_name=validated_data["tournament_name"],
-            image_url=validated_data.get("tournament_image") or default_image,
+            # The front end shows its own cover when there is none
+            image_url=validated_data.get("tournament_image", ""),
             game_difficulty=validated_data["game_difficulty"],
             tournament_start=timezone.now(),
             crated_by_me=True,
@@ -111,10 +112,15 @@ class TournamentCreationSerializer(serializers.Serializer):
 class UserAchievementsSerializer(serializers.ModelSerializer):
     tournament = serializers.SerializerMethodField()
     match = serializers.SerializerMethodField()
+    achievements = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("username", "id", "tournament", "match")
+        fields = ("username", "id", "tournament", "match", "achievements")
+
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    def get_achievements(self, obj) -> list:
+        return list_achievements(obj)
 
     def get_achievement(self, obj, type: str, names: list) -> dict:
         achievements = {}

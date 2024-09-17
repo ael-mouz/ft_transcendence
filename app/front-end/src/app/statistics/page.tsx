@@ -1,6 +1,5 @@
 'use client';
 
-import { toast } from 'react-toastify';
 import Cookies from 'js-cookie';
 import { useLayoutEffect, useState, useEffect } from 'react';
 
@@ -8,32 +7,16 @@ import {
   FuturePredictionsTypes,
   StatisticsDataTypes,
   AchivementTypes,
-  PlayerMatchesTypes,
   PlayerStatsTypes,
 } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 import styles from './styles.module.css';
 import { FuturePredictionGraph } from '@/components/statistics/graph';
-import { GameHistoryTable, GameHistoryTableTypes } from '@/components/statistics/historyTable';
+import { GameHistoryTable } from '@/components/statistics/historyTable';
+import { MatchRow } from '@/components/table';
+import { achievementDetails } from '@/lib/achievements';
 import { StatisticCard } from '@/components/statistics/playerCard';
 import { PlayerStats } from '@/components/statistics/playerStats';
-
-const achivImage: { [key: string]: string } = {
-  early: '/assets/images/achievement/achiv_tourn1.png',
-  unstoppable: '/assets/images/achievement/achiv_tourn2.png',
-  front: '/assets/images/achievement/achiv_tourn3.png',
-  speedy: '/assets/images/achievement/achiv_match1.png',
-  win20: '/assets/images/achievement/achiv_match2.png',
-  king: '/assets/images/achievement/achiv_match3.png',
-};
-
-const achivName: { [key: string]: string } = {
-  early: 'Early bird',
-  unstoppable: 'Unstoppable force',
-  front: 'Frontrunner',
-  speedy: 'Speedy victory',
-  win20: 'Twenty wins',
-  king: 'Table king / queen',
-};
+import Loader from '@/components/Loader/Loader';
 
 async function getData(): Promise<StatisticsDataTypes> {
   let data: Partial<Promise<StatisticsDataTypes>> = {};
@@ -75,11 +58,12 @@ function getPlayerStatsFromData(data: Partial<StatisticsDataTypes>): PlayerStats
 function StatisticsPage() {
   const [futurePredictions, setFuturePredictions] = useState<FuturePredictionsTypes[] | string[]>([]);
   const [topPlayer, setTopPlayer] = useState<string>('');
-  const [image_url, setImageURL] = useState<string>('');
-  const [playerMatches, setPlayerMatches] = useState<PlayerMatchesTypes[]>([]);
+  const [playerMatches, setPlayerMatches] = useState<MatchRow[]>([]);
   const [avgScore, setAvgScore] = useState<number>(0);
   const [lastAchiv, setLastAchiv] = useState<Partial<AchivementTypes>>({});
   const [playerStats, setPlayerStats] = useState<Partial<PlayerStatsTypes>>({});
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   let data: Partial<StatisticsDataTypes> = {};
 
@@ -92,9 +76,11 @@ function StatisticsPage() {
       setLastAchiv((data.last_achiev as AchivementTypes) ?? (data.last_achiev as undefined));
       setPlayerMatches(data.player_matches ?? []);
       setPlayerStats(getPlayerStatsFromData(data));
-      setImageURL(data.image_url ?? '');
+      setIsLoading(false);
     })();
   }, []);
+
+  if (isLoading) return <Loader size="page" label="Loading your statistics" />;
 
   return (
     <div className="page">
@@ -106,16 +92,16 @@ function StatisticsPage() {
           <PlayerStats stats={playerStats as PlayerStatsTypes} />
           <FuturePredictionGraph futurePredictions={futurePredictions} />
           <div className={styles.cards}>
-            <StatisticCard title="Top player" body={topPlayer} imgSrc="/assets/images/Top_Player.png" />
-            <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/Average_Score.png" />
+            <StatisticCard title="Top player" body={topPlayer} imgSrc="/assets/images/badges/player.webp" />
+            <StatisticCard title="Average score" body={avgScore} imgSrc="/assets/images/badges/paddle.webp" />
             <StatisticCard
               title="Latest achievement"
-              body={(lastAchiv?.achievement_name && achivName[lastAchiv.achievement_name]) || ''}
-              imgSrc={(lastAchiv?.achievement_name && achivImage[lastAchiv.achievement_name]) || ''}
+              body={achievementDetails[lastAchiv?.achievement_name ?? '']?.title ?? ''}
+              imgSrc={achievementDetails[lastAchiv?.achievement_name ?? '']?.image ?? ''}
             />
           </div>
         </div>
-        <GameHistoryTable playerMatches={playerMatches} image_url={image_url} />
+        <GameHistoryTable playerMatches={playerMatches} />
       </div>
     </div>
   );

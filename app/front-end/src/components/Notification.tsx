@@ -3,7 +3,10 @@ import styles from './styles/notification.module.css';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import showErrors from '@/utils/showErrors';
+import { sessionExpired } from '@/utils/notify';
 import { useState } from 'react';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Notif {
   notification_id: number;
@@ -60,20 +63,9 @@ function Notification({ notification }: Props) {
           },
         );
         const notif_data = await notif.json();
-        if (notif.ok) {
-          // toast.error('Notification deleted');
-        } else {
-          const errors = notif_data;
-          for (const key in errors) {
-            if (errors.hasOwnProperty(key)) {
-              errors[key].forEach((errorMessage: string) => {
-                toast.error(`${key}: ${errorMessage}`);
-              });
-            }
-          }
-        }
+        if (!notif.ok) showErrors(notif_data);
       } else {
-        toast.error('error: Unauthorized. Invalid credentials provided.');
+        sessionExpired();
       }
     } catch (error) {
       // // console.error(`Error : ${error}`)
@@ -97,10 +89,11 @@ function Notification({ notification }: Props) {
         });
 
         const data = await res.json();
-        deleteNotification(notification_id);
         if (!res.ok) {
+          // The request is gone, so its notification is out of date
+          deleteNotification(notification_id);
           if (res.status === 400) {
-            return toast.error('Action not allowed : ' + data.error);
+            return toast.error(data.error || 'That action isn’t allowed.');
           } else throw new Error('Failed to fetch data');
         }
 
@@ -137,7 +130,7 @@ function Notification({ notification }: Props) {
         // console.error('No response received from server.');
       }
     } else {
-      toast.error('error: Unauthorized. Invalid credentials provided.');
+      sessionExpired();
     }
   };
 
@@ -149,7 +142,7 @@ function Notification({ notification }: Props) {
 
   return (
     <article className={styles.item}>
-      <img className="avatar" src={notification.image_url} width={40} height={40} alt="" onClick={goToLink} />
+      <Avatar src={notification.image_url} width={40} height={40} alt="" onClick={goToLink} />
       <div className={styles.body}>
         <p className={styles.title} onClick={goToLink}>
           {notification.title}
@@ -164,7 +157,7 @@ function Notification({ notification }: Props) {
                 onClick={() =>
                   fetchUserState(
                     'friends-accept',
-                    'Added to friends',
+                    'Friend added.',
                     notification.action_by,
                     notification.notification_id,
                   )
@@ -172,7 +165,18 @@ function Notification({ notification }: Props) {
               >
                 Accept
               </button>
-              <button type="button" className="button quiet small" onClick={dismiss}>
+              <button
+                type="button"
+                className="button quiet small"
+                onClick={() =>
+                  fetchUserState(
+                    'friends-remove',
+                    'Friend request declined.',
+                    notification.action_by,
+                    notification.notification_id,
+                  )
+                }
+              >
                 Decline
               </button>
             </>

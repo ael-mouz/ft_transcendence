@@ -1,13 +1,16 @@
 'use client';
 
 import ProfileView from '@/components/profileView';
+import { MatchRow } from '@/components/table';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
+import Loader from '@/components/Loader/Loader';
 
 interface MonthlyStats {
   months: string[];
@@ -33,6 +36,8 @@ interface ProfileData {
   lose_games: number;
   image_url: string | null;
   monthly_stats: MonthlyStats;
+  recent_matches: MatchRow[];
+  achievements: string[];
 }
 
 const initProfileData: ProfileData = {
@@ -57,6 +62,8 @@ const initProfileData: ProfileData = {
     win: [],
     lose: [],
   },
+  recent_matches: [],
+  achievements: [],
 };
 
 export default function () {
@@ -90,7 +97,7 @@ export default function () {
         setProfile(initProfileData);
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   useEffect(() => {
@@ -126,7 +133,7 @@ export default function () {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success('Data updated');
+        toast.success('Bio saved.');
         fetchProfileData();
         setModalShow(false);
       } else {
@@ -139,6 +146,7 @@ export default function () {
 
   return (
     <>
+      {!profile && <Loader size="page" label="Loading your profile" />}
       {profile && (
         <ProfileView
           profile={profile}

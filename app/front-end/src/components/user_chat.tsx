@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './styles/user_chat.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Users {
   id: number;
@@ -51,7 +52,7 @@ export default function UserChat({
   return (
     <div className={`${styles.row} ${selected ? styles.selected : ''}`} onClick={updateState}>
       <button type="button" className={styles.picture} aria-label={`About ${username}`} onClick={openAbout}>
-        <img className="avatar" src={image_url} height={46} width={46} alt="" />
+        <Avatar src={image_url} height={46} width={46} alt="" />
       </button>
       <button type="button" className={styles.text} onClick={fullscreen ? handleShow : undefined}>
         <span className={styles.top}>

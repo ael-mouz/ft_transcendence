@@ -1,7 +1,10 @@
 import 'chart.js/auto';
 import { Line } from 'react-chartjs-2';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
+import MatchHistory, { MatchRow } from './table';
+import { achievementDetails } from '@/lib/achievements';
 import styles from './styles/profileView.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Profile {
   id: number;
@@ -19,6 +22,11 @@ interface Profile {
   lose_games: number;
   image_url: string | null;
   monthly_stats: { months: string[]; win: number[]; lose: number[] };
+  recent_matches: MatchRow[];
+  /** Names of the unlocked achievements, latest first. */
+  achievements: string[];
+  /** Only on another player's profile: your matches against them. */
+  head_to_head?: { won: number; lost: number } | null;
 }
 
 interface Props {
@@ -32,13 +40,15 @@ const share = (part: number, total: number) => (total ? ((part / total) * 100).t
 export default function ProfileView({ profile, actions }: Props) {
   const level = profile.level ?? 0;
   const progress = Math.round((level % 1) * 100);
+  const badges = profile.achievements.filter((name) => name in achievementDetails);
+  const duels = profile.head_to_head;
   const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
 
   return (
     <div className="page">
       <section className={`panel gilded ${styles.header}`}>
         <div className={styles.portrait}>
-          <img src={profile.image_url || '/assets/images/gameProfiles/default_profile.png'} alt="" />
+          <Avatar className="" src={profile.image_url} alt="" />
           <span className={styles.level}>{Math.floor(level)}</span>
         </div>
         <div className={styles.identity}>
@@ -53,7 +63,7 @@ export default function ProfileView({ profile, actions }: Props) {
         <dl className={styles.honors}>
           <div>
             <dt>Rank</dt>
-            <dd>{profile.rank ?? '–'}</dd>
+            <dd>{profile.rank || '–'}</dd>
           </div>
           <div>
             <dt>Score</dt>
@@ -98,6 +108,14 @@ export default function ProfileView({ profile, actions }: Props) {
               <dt>Lost</dt>
               <dd>{share(profile.lose_games, profile.total_games)}</dd>
             </div>
+            {duels && duels.won + duels.lost > 0 && (
+              <div>
+                <dt>You against them</dt>
+                <dd>
+                  {duels.won}–{duels.lost}
+                </dd>
+              </div>
+            )}
           </dl>
           <div className={styles.chart}>
             <Line
@@ -111,6 +129,29 @@ export default function ProfileView({ profile, actions }: Props) {
               }}
             />
           </div>
+        </section>
+
+        <section className="panel">
+          <h2 className="panel-title">Achievements</h2>
+          {badges.length > 0 ? (
+            <ul className={styles.badges}>
+              {badges.map((name) => (
+                <li key={name} title={achievementDetails[name].description}>
+                  <img src={achievementDetails[name].image} alt="" />
+                  <span>{achievementDetails[name].title}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">None unlocked yet.</p>
+          )}
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Latest matches</h2>
+          </div>
+          <MatchHistory matches={profile.recent_matches} empty="No matches yet." />
         </section>
       </div>
     </div>

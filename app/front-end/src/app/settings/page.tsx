@@ -4,7 +4,7 @@ import React, { ChangeEvent, useState, useEffect, useRef, MutableRefObject } fro
 import Cookies from 'js-cookie';
 import styles from './styles.module.css';
 import { toast } from 'react-toastify';
-import { notificationStyle } from '@/components/ToastProvider';
+import showErrors from '@/utils/showErrors';
 import AccountTab from '@/components/SettingsForm/account-tab/accountTab';
 import SecurityTab from '@/components/SettingsForm/security-tab/security';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
@@ -13,6 +13,7 @@ import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/upload
 import { FormContext } from '@/components/SettingsForm/form-components/formContext';
 import { SettingsProps } from '@/lib/settings-types/gameSettingsTypes';
 import { validateInput, getInitialData } from '@/lib/settingsUtils/utils';
+import Loader from '@/components/Loader/Loader';
 
 interface PostFormDataTypes {
   valuesToPost: SettingsProps['currentAccoutValues'];
@@ -35,7 +36,7 @@ const postFormData = async ({
       if (promise !== null && typeof promise === 'string') {
         valuesToPost['image_url'] = promise;
       } else {
-        toast.error('Cannot upload the image', notificationStyle);
+        toast.error('The picture couldn’t be uploaded, so nothing was saved.');
         return false;
       }
     }
@@ -58,9 +59,7 @@ const postFormData = async ({
       });
       const data = await res.json();
       if (res.ok) {
-        Object.entries(data).map(([key, value]) => {
-          toast.success(`${key} ${value}`, notificationStyle);
-        });
+        toast.success('Settings saved.');
         const saved = { ...currentAccoutValues, new_password: '', repeat_password: '' };
         setOldAccountValues(saved);
         setCurrentAccoutValues(saved);
@@ -74,12 +73,10 @@ const postFormData = async ({
           Cookies.set('paddle_color', valuesToPost['paddle_color'] as string);
         }
       } else {
-        Object.entries(data).map(([key, value]) => {
-          toast.error(`${key} : ${value}`, notificationStyle);
-        });
+        showErrors(data);
       }
     } catch (error) {
-      toast.error('Cannot save your changes');
+      toast.error('Your changes couldn’t be saved. Try again.');
     }
   };
 
@@ -165,7 +162,8 @@ function SettingsPage() {
             setCurrentAccoutValues,
           }}
         >
-          {(tab === 'Account' && <AccountTab />) ||
+          {(Object.keys(oldAccountValues).length === 0 && <Loader label="Loading your settings" />) ||
+            (tab === 'Account' && <AccountTab />) ||
             (tab === 'Security' && <SecurityTab />) ||
             (tab === 'Game' && <GameTab />)}
         </FormContext.Provider>

@@ -5,6 +5,7 @@ import QRCode from 'react-qr-code';
 import OtpInput from 'react-otp-input';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import { serverUnreachable } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
 
 interface QrCode {
@@ -39,13 +40,13 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
             if (!qr) {
               const data = await response.json();
               const { access, refresh } = data;
-              toast.success('Successfully signed in!');
+              toast.success('Welcome back.');
               Cookies.set('access', access);
               Cookies.set('refresh', refresh);
               router.push('/dashboard');
             } else {
               setPassOTP(true);
-              toast.success('Save changes to enable 2fa !');
+              toast.success('Code accepted. Save changes to turn on two-factor authentication.');
               setShowModal(false);
             }
           } else {
@@ -54,7 +55,7 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
           }
         }
       } catch (error) {
-        toast.error('Cannot reach the server, please try again');
+        serverUnreachable();
       }
     };
 

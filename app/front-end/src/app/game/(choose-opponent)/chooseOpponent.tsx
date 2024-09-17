@@ -23,6 +23,12 @@ const modes = [
     text: 'Two players, one keyboard.',
     image: '/assets/images/art/local.jpg',
   },
+  {
+    href: '/game/Computer',
+    title: 'Versus computer',
+    text: 'Practice alone, at three levels.',
+    image: '/assets/images/players/player-4.jpg',
+  },
 ];
 
 function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
@@ -54,6 +60,12 @@ function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
               <dt>Player 2, local</dt>
               <dd>
                 <kbd>W</kbd> <kbd>S</kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Versus computer</dt>
+              <dd>
+                <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd>
               </dd>
             </div>
             <div>

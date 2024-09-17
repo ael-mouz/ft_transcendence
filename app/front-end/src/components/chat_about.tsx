@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { IoClose } from 'react-icons/io5';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
+import Avatar from '@/components/Avatar/Avatar';
+import Loader from '@/components/Loader/Loader';
 
 interface Props {
   handleClose: () => void;
@@ -40,26 +42,7 @@ interface ProfileData {
 }
 
 export default function ChatAbout({ handleClose, selectedChat }: Props) {
-  const [profile, setProfile] = useState<ProfileData | undefined>({
-    id: 0,
-    username: '.....',
-    email: '...',
-    first_name: '...',
-    last_name: '...',
-    intro: '...',
-    quote: '...',
-    rank: '0',
-    level: 0,
-    score: 0,
-    cover_url: '',
-    location: '...',
-    total_games: 0,
-    win_games: 0,
-    lose_games: 0,
-    all_time_minutes: 0,
-    image_url: '/assets/images/gameProfiles/default_profile.png',
-    summary: { months: [], win: [], lose: [] },
-  });
+  const [profile, setProfile] = useState<ProfileData | undefined>(undefined);
 
   const fetchProfileData = async () => {
     const access = Cookies.get('access');
@@ -77,31 +60,23 @@ export default function ChatAbout({ handleClose, selectedChat }: Props) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else if (selectedChat !== 'none') toast.error('Access token is undefined or false');
+    } else if (selectedChat !== 'none') sessionExpired();
   };
 
   useEffect(() => {
-    fetchProfileData();
-  }, []);
-
-  useEffect(() => {
+    setProfile(undefined);
     fetchProfileData();
   }, [selectedChat]);
 
-  if (selectedChat === 'none' || !profile) return null;
+  if (selectedChat === 'none') return null;
+  if (!profile) return <Loader label="Loading this player" />;
 
   return (
     <div className={styles.about}>
       <button type="button" className={`icon-button ${styles.close}`} aria-label="Close" onClick={handleClose}>
         <IoClose />
       </button>
-      <img
-        className={styles.portrait}
-        width={132}
-        height={148}
-        src={profile.image_url || '/assets/images/gameProfiles/default_profile.png'}
-        alt=""
-      />
+      <Avatar className={styles.portrait} width={132} height={148} src={profile.image_url} alt="" />
       <h2 className={styles.name}>
         {profile.first_name} {profile.last_name}
       </h2>

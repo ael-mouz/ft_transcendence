@@ -1,0 +1,49 @@
+.controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .controls {
+    position: absolute;
+    right: 16px;
+    bottom: 20px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgb(31 45 69 / 0.85);
+  color: var(--text);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.controls button:active {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.move {
+  width: 84px;
+  height: 84px;
+  clip-path: var(--cut-corner);
+  font-size: 2.2rem;
+}
+
+.pause {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+}

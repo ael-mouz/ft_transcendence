@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl
 # Third-party imports
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.utils import timezone
@@ -19,7 +20,8 @@ from asgiref.sync import sync_to_async
 
 # Local application/library specific imports
 from .room import RoomObject
-from .models import Match, GameTable, Achievements, UserAchievements
+from .achievements import award_match, award_reached
+from .models import Match, GameTable
 from dashboards.models import Friendship, Notification
 from dashboards.utils import (
     get_win_games,
@@ -27,6 +29,7 @@ from dashboards.utils import (
     get_total_games,
     get_scores,
     get_total_minutes_played,
+    update_ranks,
 )
 
 User = get_user_model()
@@ -52,9 +55,7 @@ def get_user(user_id):
 @database_sync_to_async
 def set_user_rank():
     try:
-        user_ids = User.objects.order_by("-level", "id").values_list("id", flat=True)
-        for index, user_id in enumerate(user_ids):
-            User.objects.filter(id=user_id).update(rank=index + 1)
+        update_ranks()
     except Exception as e:
         print(f"An error occurred in set_user_rank: {e}", file=sys.stderr)
 
@@ -62,9 +63,10 @@ def set_user_rank():
 @database_sync_to_async
 def set_user_xp(data):
     try:
-        User.objects.filter(id=data["id"]).update(
-            level=data["level"], score=data["score"], xp=data["xp"]
-        )
+        user = User.objects.get(id=data["id"])
+        user.level, user.score, user.xp = data["level"], data["score"], data["xp"]
+        user.save(update_fields=["level", "score", "xp"])
+        award_reached(user, "level5")
     except Exception as e:
         print(f"An error occurred in set_user_xp: {e}", file=sys.stderr)
 
@@ -100,7 +102,7 @@ def add_match(
     tackle_user_two,
 ):
     try:
-        Match.objects.create(
+        match = Match.objects.create(
             user_one=user_one,
             user_two=user_two,
             score_user_one=score_user_one,
@@ -110,104 +112,7 @@ def add_match(
             tackle_user_one=tackle_user_one,
             tackle_user_two=tackle_user_two,
         )
-        #'Win a game with a score of 7-0 within three minutes'
-        speedy = Achievements.objects.get(achievement_name="speedy")
-        if abs(score_user_one - score_user_two) == 7:
-            if (match_end - match_start).total_seconds() < 180:
-                if score_user_one > score_user_two:
-                    user = user_one
-                else:
-                    user = user_two
-                achiev = UserAchievements.objects.filter(user=user, achievement=speedy)
-                if not achiev.exists():
-                    UserAchievements.objects.create(
-                        user=user,
-                        achievement=speedy,
-                        achive_date=match_end,
-                    )
-        # Win 20 games
-        win20 = Achievements.objects.get(achievement_name="win20")
-        data_ = Match.objects.filter(user_one=user_one)
-        data__ = Match.objects.filter(user_two=user_one)
-        data_user_one = data_ | data__
-        winner_user_one = [
-            (
-                match.user_one
-                if match.score_user_one > match.score_user_two
-                else match.user_two
-            )
-            for match in data_user_one
-        ]
-        if winner_user_one.count(user_one) >= 20:
-            achiev = UserAchievements.objects.filter(user=user_one, achievement=win20)
-            if not achiev.exists():
-                UserAchievements.objects.create(
-                    user=user_one,
-                    achievement=win20,
-                    achive_date=match_end,
-                )
-        data___ = Match.objects.filter(user_one=user_two)
-        data____ = Match.objects.filter(user_two=user_two)
-        data_user_two = data___ | data____
-        winner_user_two = [
-            (
-                match.user_one
-                if match.score_user_one > match.score_user_two
-                else match.user_two
-            )
-            for match in data_user_two
-        ]
-        if winner_user_two.count(user_two) >= 20:
-            achiev = UserAchievements.objects.filter(user=user_two, achievement=win20)
-            if not achiev.exists():
-                UserAchievements.objects.create(
-                    user=user_two,
-                    achievement=win20,
-                    achive_date=match_end,
-                )
-        #'Win ten games in a row without losing'
-        king = Achievements.objects.get(achievement_name="king")
-        data_1 = Match.objects.filter(user_one=user_one)
-        data_2 = Match.objects.filter(user_two=user_one)
-        data_3 = Match.objects.filter(user_one=user_two)
-        data_4 = Match.objects.filter(user_two=user_two)
-        matches_1 = (data_1 | data_2).order_by("-match_end")[:10]
-        matches_2 = (data_3 | data_4).order_by("-match_end")[:10]
-        if len(matches_1) == 10:
-            achiev = UserAchievements.objects.filter(user=user_one, achievement=king)
-            winner = [
-                (
-                    match.user_one
-                    if match.score_user_one > match.score_user_two
-                    else match.user_two
-                )
-                for match in matches_1
-            ]
-            if all(winner[0] == win for win in winner) and winner[0] == user_one:
-                if not achiev.exists():
-                    UserAchievements.objects.create(
-                        user=user_one,
-                        achievement=king,
-                        achive_date=match_end,
-                    )
-        if len(matches_2) == 10:
-            achiev = UserAchievements.objects.filter(user=user_two, achievement=king)
-            winner = [
-                (
-                    match.user_one
-                    if match.score_user_one > match.score_user_two
-                    else match.user_two
-                )
-                for match in matches_2
-            ]
-            if all(winner[0] == win for win in winner) and winner[0] == user_two:
-                if not achiev.exists():
-                    UserAchievements.objects.create(
-                        user=user_two,
-                        achievement=king,
-                        achive_date=match_end,
-                    )
-
+        award_match(match)
     except Exception as e:
         print(f"An error occurred in add_match: {e}", file=sys.stderr)
 
@@ -296,6 +201,8 @@ def increment_room_index():
 
 
 class PrivateGameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     async def message(self, event):
         try:
             message = event["message"]
@@ -308,16 +215,16 @@ class PrivateGameConsumer(AsyncWebsocketConsumer):
         try:
             group_name = f"user_{self.user2.id}"
             notification, count = await create_notif(self.user, self.user2, room_name)
-            await self.channel_layer.group_send(
+            # The notification sockets listen on the default layer, not the game one.
+            await get_channel_layer().group_send(
                 group_name,
                 {
                     "type": "send_notification",
                     "notification_id": notification.notification_id,
                     "count": count,
-                    "is_chat_notif": notification.is_chat_notif,
-                    "is_friend_notif": notification.is_friend_notif,
-                    "is_tourn_notif": notification.is_tourn_notif,
-                    "is_match_notif": notification.is_match_notif,
+                    "title": notification.title,
+                    "message": f"{self.user.username} challenged you to a match.",
+                    "link": notification.link,
                 },
             )
         except Exception as e:
@@ -371,6 +278,8 @@ class PrivateGameConsumer(AsyncWebsocketConsumer):
 
 
 class GameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     # -----------------------> 0. send_direct_message <-----------------------
     async def send_winner_message(self):
         try:

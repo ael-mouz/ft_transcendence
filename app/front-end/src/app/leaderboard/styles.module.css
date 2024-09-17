@@ -1,0 +1,172 @@
+.podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: var(--gap);
+  padding: 0;
+  margin: 0 0 var(--gap);
+  list-style: none;
+}
+
+/* First place stands in the middle */
+.place1 {
+  order: 2;
+}
+
+.place2 {
+  order: 1;
+}
+
+.place3 {
+  order: 3;
+}
+
+.podium a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.podium img {
+  width: 116px;
+  height: 130px;
+  object-fit: cover;
+  clip-path: var(--hexagon);
+}
+
+.podium .place1 img {
+  width: 156px;
+  height: 174px;
+}
+
+.podium strong {
+  max-width: 100%;
+  margin-top: 14px;
+  font-size: 1.9rem;
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.podium a:hover strong {
+  color: var(--yellow);
+}
+
+.place {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  color: #f0dba6;
+  font-size: 3rem;
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0 8px 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.table td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.table th:nth-child(n + 3),
+.table td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.rank {
+  width: 64px;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 46vw;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.player:hover {
+  color: var(--yellow);
+}
+
+.online {
+  color: var(--cyan-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.mine {
+  background: rgb(247 233 62 / 0.08);
+}
+
+.mine .rank {
+  color: var(--yellow);
+}
+
+@media (max-width: 640px) {
+  .podium {
+    gap: 8px;
+  }
+
+  .podium li {
+    padding: 14px 6px;
+  }
+
+  .podium img {
+    width: 68px;
+    height: 76px;
+  }
+
+  .podium .place1 img {
+    width: 86px;
+    height: 96px;
+  }
+
+  .podium strong {
+    font-size: 1.2rem;
+  }
+
+  .place {
+    left: 6px;
+    font-size: 1.8rem;
+  }
+
+  .meta {
+    font-size: 0.8rem;
+  }
+
+  .wide,
+  .online {
+    display: none;
+  }
+
+  .rank {
+    width: 44px;
+  }
+}

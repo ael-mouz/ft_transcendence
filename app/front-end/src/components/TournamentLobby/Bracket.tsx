@@ -1,13 +1,13 @@
 import React from 'react';
 import styles from './Bracket.module.css';
-import SafeImage from '@/components/SafeImage/SafeImage';
+import Avatar from '@/components/Avatar/Avatar';
 import { TournamentData, TournamentData_User } from '@/lib/game/Tournament';
 
 const Player = ({ user }: { user?: TournamentData_User }) => {
   const known = Boolean(user?.name);
   return (
     <div className={`${styles.player} ${known && !user?.status ? styles.out : ''}`}>
-      <span className={styles.picture}>{user?.photoUrl && <SafeImage src={user.photoUrl} alt="" />}</span>
+      <span className={styles.picture}>{user?.photoUrl && <Avatar className="" src={user.photoUrl} />}</span>
       <span className={`truncate ${styles.name}`} title={user?.name}>
         {user?.name || 'To be decided'}
       </span>

@@ -146,6 +146,29 @@
   height: 260px;
 }
 
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 20px 10px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+
+.badges li {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.badges img {
+  display: block;
+  width: 72px;
+  height: 80px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+}
+
 @media (max-width: 1023px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);

@@ -147,7 +147,7 @@ const LocalTournamentPage: NextPage = () => {
 
       if (!valid) {
         localStorage.removeItem('tournaments');
-        toast.error('invalid tournament data');
+        toast.error('This tournament couldn’t be opened.');
         router.push('/game/Tournament');
         return;
       }
@@ -181,7 +181,7 @@ const LocalTournamentPage: NextPage = () => {
       }
     } catch (error) {
       localStorage.removeItem('tournaments');
-      toast.error('invalid tournament data');
+      toast.error('This tournament couldn’t be opened.');
       router.push('/game/Tournament');
     }
   }, [pathname, router, localStorage]);

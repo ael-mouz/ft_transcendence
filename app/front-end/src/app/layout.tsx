@@ -1,5 +1,6 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import type { Metadata } from 'next';
+import 'react-toastify/dist/ReactToastify.css';
 import './global.css';
 import ToastProvider from '@/components/ToastProvider';
 

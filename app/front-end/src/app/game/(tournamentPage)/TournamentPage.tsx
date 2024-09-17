@@ -1,4 +1,5 @@
 'use client';
+import { Rally } from '@/components/Loader/Loader';
 import React, { useEffect, useState } from 'react';
 import Web_Socket from '../../../components/webSoket/WebSocketTournament';
 import Cookies from 'js-cookie';
@@ -6,6 +7,7 @@ import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import { usePathname } from 'next/navigation';
 import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
+import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
 import styles from '@/app/game/game.module.css';
 
@@ -101,6 +103,7 @@ const TournamentPage: React.FC = () => {
           <TournamentLobby {...filteredTournamentData} />
           {gameState === 'lobby' && (
             <div className={styles.overlay} role="status">
+              <Rally />
               <p className={styles.overlayTitle}>Finding opponent</p>
               <p className={styles.note}>You play when your bracket match is ready.</p>
             </div>
@@ -160,6 +163,7 @@ const TournamentPage: React.FC = () => {
               </div>
             )}
             <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
+            {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
           </>
         )}
     </div>

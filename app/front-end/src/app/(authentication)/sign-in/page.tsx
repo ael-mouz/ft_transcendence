@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { FormEvent } from 'react';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { serverUnreachable } from '@/utils/notify';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import TwoFa from '../../../components/twoFa';
@@ -22,9 +22,12 @@ export default function SignInPage() {
     if (token) setTwoFaToken(token);
   }, []);
 
+  const [isBusy, setIsBusy] = useState(false);
+
   const signInPost = async (event: FormEvent<HTMLFormElement>) => {
     try {
       event.preventDefault();
+      setIsBusy(true);
       const form = new FormData(event.currentTarget);
       const email = form.get('email') as string;
       const password = form.get('password') as string;
@@ -43,7 +46,7 @@ export default function SignInPage() {
         if (is_2fa_enabled == 'True') {
           setTwoFaToken(two_fa_token);
         } else {
-          toast.success('Successfully signed in !');
+          toast.success('Welcome back.');
           Cookies.set('access', access, { path: '/' });
           Cookies.set('refresh', refresh, { path: '/' });
           router.push('/dashboard');
@@ -52,7 +55,9 @@ export default function SignInPage() {
         showErrors(data);
       }
     } catch (error) {
-      toast.error('Cannot reach the server, please try again');
+      serverUnreachable();
+    } finally {
+      setIsBusy(false);
     }
   };
   return (
@@ -67,8 +72,8 @@ export default function SignInPage() {
           <span>Password</span>
           <input className="text-input" type="password" autoComplete="current-password" name="password" required />
         </label>
-        <button className="button" type="submit">
-          Sign in
+        <button className="button" type="submit" disabled={isBusy}>
+          {isBusy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
       <p className={styles.divider}>or continue with</p>
