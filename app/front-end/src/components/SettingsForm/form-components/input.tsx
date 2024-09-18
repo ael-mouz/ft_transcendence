@@ -128,8 +128,6 @@ function GetCheckboxInput({ inputType = 'text', inputId = '', labelText = '' }: 
 
 function GetColorInput({ inputType = 'text', inputId = '', labelText = '', value = '' }: Props) {
   const { updateField, oldAccountValues } = useContext<SettingsProps>(FormContext);
-  const [colorToPreview, setcolorToPreview] = useState<string>('');
-  const [isDisabled, setIsDisabled] = useState<boolean>(false);
 
   return (
     <div className="field">
@@ -137,41 +135,12 @@ function GetColorInput({ inputType = 'text', inputId = '', labelText = '', value
       <div className={styles.colorRow}>
         <input
           type={inputType}
-          value={colorToPreview || (value as string) || '#000000'}
+          value={(value as string) || '#000000'}
           className={styles.color}
           id={inputId}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setcolorToPreview(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => updateField(inputId, e.target.value)}
         />
-        <button
-          type="button"
-          disabled={isDisabled}
-          className="button quiet"
-          onClick={() => {
-            setIsDisabled(true);
-            setTimeout(() => setIsDisabled(false), 3000);
-            colorToPreview && updateField(inputId, colorToPreview);
-          }}
-        >
-          Preview
-        </button>
-        <button
-          type="button"
-          disabled={isDisabled}
-          className="button quiet"
-          onClick={() => {
-            setIsDisabled(true);
-            setTimeout(() => setIsDisabled(false), 3000);
-            let color: string | undefined = Cookies.get(inputId);
-            if (!color) {
-              Cookies.set('table_color', oldAccountValues['table_color'] as string);
-              Cookies.set('ball_color', oldAccountValues['ball_color'] as string);
-              Cookies.set('paddle_color', oldAccountValues['paddle_color'] as string);
-              color = Cookies.get(inputId);
-            }
-            colorToPreview && updateField(inputId, color as string);
-            setcolorToPreview('');
-          }}
-        >
+        <button type="button" className="button quiet" onClick={() => updateField(inputId, oldAccountValues[inputId])}>
           Reset
         </button>
       </div>

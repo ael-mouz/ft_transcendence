@@ -1,37 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import fitTable from '@/lib/game/fitTable';
+import { TableColors, createTableCamera, paint } from '@/lib/game/tableView';
 import styles from './PongGame.module.css';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import Surface from './Surface';
 import Boundary from './Boundary';
 import Wall from './Wall';
 import Ball from './Ball';
 import Paddle from './Paddle';
-import gsap from 'gsap';
 
 interface Props {
-  paddleColor: number;
-  TableColor: number;
-  BallColor: number;
-  Gameposition_x: number;
-  Gameposition_y: number;
-  Gameposition_z: number;
+  colors: TableColors;
+  view: string;
 }
 
-const GameContainer: React.FC<Props> = ({
-  paddleColor,
-  TableColor,
-  BallColor,
-  Gameposition_x,
-  Gameposition_y,
-  Gameposition_z,
-}: Props) => {
+const GameContainer: React.FC<Props> = ({ colors, view }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const controlsRef = useRef<OrbitControls | null>(null);
+  const tableRef = useRef<{ paint: (colors: TableColors) => void; show: (view: string) => void } | null>(null);
   const animateIdRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -42,9 +29,6 @@ const GameContainer: React.FC<Props> = ({
     if (rendererRef.current) {
       rendererRef.current.dispose();
       container.removeChild(rendererRef.current.domElement);
-    }
-    if (controlsRef.current) {
-      controlsRef.current.dispose();
     }
     if (sceneRef.current) {
       sceneRef.current?.traverse((object: THREE.Object3D) => {
@@ -70,37 +54,22 @@ const GameContainer: React.FC<Props> = ({
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
     camera.position.set(25, 15, 16);
 
-    const targetPosition = new THREE.Vector3(Gameposition_x, Gameposition_y, Gameposition_z);
-    camera.fov = fitTable(targetPosition, width / height);
-    camera.updateProjectionMatrix();
-    gsap.to(camera.position, {
-      x: targetPosition.x,
-      y: targetPosition.y,
-      z: targetPosition.z,
-      duration: 3,
-      onUpdate: () => {
-        camera.lookAt(new THREE.Vector3(0, 0, 0));
-      },
-    });
-
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableZoom = true;
-    controls.enablePan = true;
-    controls.minDistance = 10;
-    controls.maxDistance = 20;
-    controls.update();
+    const tableCamera = createTableCamera(camera, renderer.domElement, view);
+    tableCamera.show(view, 3);
 
     // Store references to clean up later
     rendererRef.current = renderer;
     sceneRef.current = scene;
     cameraRef.current = camera;
-    controlsRef.current = controls;
 
-    const surface = new Surface(10, 5, 1, 1, TableColor);
+    const [tableHex, ballHex, paddleHex] = [colors.table_color, colors.ball_color, colors.paddle_color].map((color) =>
+      new THREE.Color(color).getHex(),
+    );
+    const surface = new Surface(10, 5, 1, 1, tableHex);
     surface.addToScene(scene);
 
     const boundaries: {
@@ -115,23 +84,33 @@ const GameContainer: React.FC<Props> = ({
       { width: 0.05, height: 0.02, depth: 5, positions: [5, 0.01, 0] },
       { width: 0.05, height: 0.02, depth: 5, positions: [0, 0.01, 0] },
     ];
-    boundaries.forEach(({ width, height, depth, positions }) => {
-      const boundary = new Boundary(width, height, depth, positions, paddleColor);
+    const lines = boundaries.map(({ width, height, depth, positions }) => {
+      const boundary = new Boundary(width, height, depth, positions, paddleHex);
       boundary.addToScene(scene);
+      return boundary.mesh;
     });
 
-    const ball = new Ball(0.1, 46, 46, BallColor, [0, 0.1, 0], 0, 0);
+    const ball = new Ball(0.1, 46, 46, ballHex, [0, 0.1, 0], 0, 0);
     ball.addToScene(scene);
 
-    const wall1 = new Wall(10, 0.5, 0.1, TableColor, [0, 0.2, 2.6]);
-    const wall2 = new Wall(10, 0.5, 0.1, TableColor, [0, 0.2, -2.6]);
+    const wall1 = new Wall(10, 0.5, 0.1, tableHex, [0, 0.2, 2.6]);
+    const wall2 = new Wall(10, 0.5, 0.1, tableHex, [0, 0.2, -2.6]);
     wall1.addToScene(scene);
     wall2.addToScene(scene);
 
-    const paddle1 = new Paddle(0.2, 0.2, 1, paddleColor, [-4.8, 0.15, 0]);
-    const paddle2 = new Paddle(0.2, 0.2, 1, paddleColor, [4.8, 0.15, 0]);
+    const paddle1 = new Paddle(0.2, 0.2, 1, paddleHex, [-4.8, 0.15, 0]);
+    const paddle2 = new Paddle(0.2, 0.2, 1, paddleHex, [4.8, 0.15, 0]);
     paddle1.addToScene(scene);
     paddle2.addToScene(scene);
+
+    tableRef.current = {
+      paint: (colors) => {
+        paint([surface.mesh, wall1.mesh, wall2.mesh], colors.table_color);
+        paint([ball.mesh], colors.ball_color);
+        paint([paddle1.mesh, paddle2.mesh, ...lines], colors.paddle_color);
+      },
+      show: tableCamera.show,
+    };
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 1);
     scene.add(ambientLight);
@@ -147,9 +126,7 @@ const GameContainer: React.FC<Props> = ({
     const handleResize = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
-      camera.fov = fitTable(targetPosition, width / height);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      tableCamera.resize(width / height);
       renderer.setSize(width, height);
     };
 
@@ -163,7 +140,7 @@ const GameContainer: React.FC<Props> = ({
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      controls.dispose();
+      tableCamera.dispose();
       if (animateIdRef.current !== null) {
         cancelAnimationFrame(animateIdRef.current);
       }
@@ -184,10 +161,20 @@ const GameContainer: React.FC<Props> = ({
       rendererRef.current = null;
       sceneRef.current = null;
       cameraRef.current = null;
-      controlsRef.current = null;
+      tableRef.current = null;
       animateIdRef.current = null;
     };
-  }, [BallColor, Gameposition_x, Gameposition_y, Gameposition_z, TableColor, paddleColor]);
+  }, []);
+
+  useEffect(() => {
+    tableRef.current?.paint(colors);
+  }, [colors.table_color, colors.ball_color, colors.paddle_color]);
+
+  const isFirstView = useRef<boolean>(true);
+  useEffect(() => {
+    if (!isFirstView.current) tableRef.current?.show(view);
+    isFirstView.current = false;
+  }, [view]);
 
   return <div className={styles.preview} ref={containerRef} />;
 };
