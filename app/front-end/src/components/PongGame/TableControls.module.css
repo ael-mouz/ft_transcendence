@@ -10,6 +10,13 @@
   max-width: calc(100% - 32px);
 }
 
+/* Stay clear of the touch buttons that steer the paddle */
+@media (hover: none) and (pointer: coarse) {
+  .controls {
+    bottom: 116px;
+  }
+}
+
 .menu {
   display: grid;
   gap: 14px;
