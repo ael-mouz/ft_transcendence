@@ -175,7 +175,8 @@ export default function ChatFriends({
             />
           );
         })}
-        {isLoading && <Loader label="Loading your friends" />}
+        {/* The chat that is opening shows its own loader */}
+        {isLoading && selectedChat === 'none' && <Loader label="Loading your friends" />}
         {!isLoading && visibleUsers.length === 0 && (
           <p className="empty">{search ? 'No friend matches that name.' : 'Add a friend to start chatting.'}</p>
         )}
