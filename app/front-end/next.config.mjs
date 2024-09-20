@@ -15,6 +15,18 @@ const nextConfig = {
   async rewrites() {
     return backendOrigin ? [{ source: '/backend/:path*', destination: `${backendOrigin}/:path*` }] : [];
   },
+  // Pictures, fonts and models have no version in their name, so browsers keep them for a day and then
+  // go on showing them while they look for a newer one.
+  async headers() {
+    return [
+      {
+        source: '/:folder(assets|fonts|3D)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
+      },
+    ];
+  },
+  // A back end on a free plan can need a minute to wake up. The default gives up after 30 seconds.
+  experimental: { proxyTimeout: 120_000 },
   compress: true,
   images: {
     remotePatterns: [

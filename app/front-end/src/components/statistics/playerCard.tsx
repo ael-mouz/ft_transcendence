@@ -1,4 +1,4 @@
-import styles from '@/app/statistics/styles.module.css';
+import styles from '@/app/(app)/statistics/styles.module.css';
 
 interface StatisticCardTypes {
   title: string;

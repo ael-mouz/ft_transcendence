@@ -1,4 +1,4 @@
-import styles from '@/app/settings/styles.module.css';
+import styles from '@/app/(app)/settings/styles.module.css';
 import React, { useContext, useEffect, useState } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetColorInput, GetListInput, GetInputRange, Props } from '../form-components/input';
