@@ -123,14 +123,12 @@ class UserAchievementsSerializer(serializers.ModelSerializer):
         return list_achievements(obj)
 
     def get_achievement(self, obj, type: str, names: list) -> dict:
-        achievements = {}
-        for name in names:
-            achievements[name] = UserAchievements.objects.filter(
-                user=obj,
-                achievement__achievement_type=type,
-                achievement__achievement_name=name,
-            ).exists()
-        return achievements
+        unlocked = set(
+            UserAchievements.objects.filter(
+                user=obj, achievement__achievement_type=type
+            ).values_list("achievement__achievement_name", flat=True)
+        )
+        return {name: name in unlocked for name in names}
 
     @extend_schema_field(serializers.DictField(child=serializers.BooleanField()))
     def get_tournament(self, obj) -> dict:

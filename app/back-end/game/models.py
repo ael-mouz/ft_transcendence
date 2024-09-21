@@ -33,12 +33,12 @@ class Match(models.Model):
         return None
 
     def get_match_result(self, player):
-        winner = self.get_winner()
-        if winner is None:
+        # Compares ids, so that listing matches doesn't load both players of each one.
+        if self.score_user_one == self.score_user_two:
             return "Draw"
-        elif winner == player:
-            return "WIN"
-        return "LOSS"
+        first_won = self.score_user_one > self.score_user_two
+        winner_id = self.user_one_id if first_won else self.user_two_id
+        return "WIN" if winner_id == player.id else "LOSS"
 
 
 class Tournaments(models.Model):
