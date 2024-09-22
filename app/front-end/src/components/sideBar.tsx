@@ -4,17 +4,27 @@ import { usePathname, useRouter } from 'next/navigation';
 import { TbAppsFilled } from 'react-icons/tb';
 import { IoChatbubble, IoGameController, IoStatsChart } from 'react-icons/io5';
 import { IoMdLogOut, IoMdSettings } from 'react-icons/io';
+import type { IconType } from 'react-icons';
 import { FaRankingStar, FaTrophy } from 'react-icons/fa6';
 import styles from './styles/sideBar.module.css';
 import { signOut } from '@/components/sign-out/signOut';
+import { preload } from '@/lib/pageData';
 
-const links = [
-  { href: '/dashboard', label: 'Home', Icon: TbAppsFilled },
+interface Destination {
+  href: string;
+  label: string;
+  Icon: IconType;
+  /** What the page asks the back end for. It starts loading when the player points at the link. */
+  data?: string;
+}
+
+const links: Destination[] = [
+  { href: '/dashboard', label: 'Home', Icon: TbAppsFilled, data: 'dashboard' },
   { href: '/game', label: 'Play', Icon: IoGameController },
   { href: '/chat', label: 'Chat', Icon: IoChatbubble },
-  { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar },
-  { href: '/achievements', label: 'Achievements', Icon: FaTrophy },
-  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart },
+  { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar, data: 'leaderboard' },
+  { href: '/achievements', label: 'Achievements', Icon: FaTrophy, data: 'achievements' },
+  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: 'statistics' },
   { href: '/settings', label: 'Settings', Icon: IoMdSettings },
 ];
 
@@ -35,7 +45,7 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
         <span className={`wordmark ${styles.label}`}>VAL-PONG</span>
       </Link>
       <ul className={styles.links}>
-        {links.map(({ href, label, Icon }) => {
+        {links.map(({ href, label, Icon, data }) => {
           const active = pathname.startsWith(href);
           return (
             <li key={href}>
@@ -45,6 +55,7 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
                 aria-current={active ? 'page' : undefined}
                 title={label}
                 onClick={onNavigate}
+                onPointerEnter={() => data && !active && preload(data)}
               >
                 <Icon className={styles.icon} aria-hidden />
                 <span className={styles.label}>{label}</span>

@@ -1,10 +1,25 @@
-import styles from '@/app/settings/styles.module.css';
-import CountriesAndCities from '../countries-cities/countriesAndCities';
+import styles from '@/app/(app)/settings/styles.module.css';
+import dynamic from 'next/dynamic';
 import { ChangeEvent, useContext } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetInput, Props } from '../form-components/input';
 import { toast } from 'react-toastify';
 import Avatar from '@/components/Avatar/Avatar';
+
+// The list of every city weighs more than all the rest of the page, so it comes after it
+const CountriesAndCities = dynamic(() => import('../countries-cities/countriesAndCities'), {
+  ssr: false,
+  loading: () => (
+    <>
+      {['Country', 'City'].map((label) => (
+        <div className="field" key={label}>
+          <span>{label}</span>
+          <select className="text-input" aria-label={label} disabled />
+        </div>
+      ))}
+    </>
+  ),
+});
 
 function GenerateInputFields() {
   const { oldAccountValues } = useContext<SettingsProps>(FormContext);
