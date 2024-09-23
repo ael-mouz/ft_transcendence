@@ -375,6 +375,9 @@ class GameConsumer(AsyncWebsocketConsumer):
                             await self.message({"message": {"action": "joined"}})
                             return self.private_room, room
                 return None, None
+            # Load this first. Between looking for a room and adding one there must be no await, or two
+            # players who arrive together each open a room and wait there alone.
+            game_data = await get_game_data(self.user)
             rooms_items = get_rooms_items()
             for room_name, room in list(rooms_items):
                 if not room.is_ended() and not room.private:
@@ -387,7 +390,6 @@ class GameConsumer(AsyncWebsocketConsumer):
                         await self.message({"message": {"action": "joined"}})
                         return room_name, room
             increment_room_index()
-            game_data = await get_game_data(self.user)
             speeds = {
                 "0": 0.05,
                 "1": 0.1,
