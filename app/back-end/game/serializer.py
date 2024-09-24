@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
+from authentication.confirmation import confirm_identity
 from authentication.models import User
 from dashboards.serializer import MatchSerializer
 from django.contrib.auth.password_validation import validate_password
@@ -204,6 +205,9 @@ class GameSettingsSerializer(serializers.ModelSerializer):
     new_password = serializers.CharField(
         write_only=True, max_length=100, min_length=8, required=False, allow_blank=True
     )
+    # Proof that the owner asks for a change of password, email address or 2FA
+    current_password = serializers.CharField(write_only=True, max_length=100, required=False)
+    otp = serializers.CharField(write_only=True, max_length=6, required=False)
 
     class Meta:
         model = User
@@ -222,6 +226,8 @@ class GameSettingsSerializer(serializers.ModelSerializer):
             "is_local",
             "is_2fa_enabled",
             "new_password",
+            "current_password",
+            "otp",
         )
 
     def validate_email(self, value):
@@ -250,6 +256,18 @@ class GameSettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This field may not be blank.")
         validate_password(value, self.instance)
         return value
+
+    def validate(self, data):
+        user = self.instance
+        password = data.pop("current_password", None)
+        code = data.pop("otp", None)
+        if (
+            "new_password" in data
+            or data.get("email", user.email) != user.email
+            or (user.is_2fa_enabled and data.get("is_2fa_enabled") is False)
+        ):
+            confirm_identity(user, password, code)
+        return data
     
     @extend_schema_field(serializers.CharField())
     def get_city(self, obj) -> str:

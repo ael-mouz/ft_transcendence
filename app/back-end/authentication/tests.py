@@ -1,10 +1,12 @@
 from unittest import mock
 
 import pyotp
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
+from .confirmation import LOCKED_MESSAGE, MAX_FAILURES
 from .models import User
 from .serializer import make_two_fa_token
 
@@ -56,6 +58,14 @@ class SignUpTest(APITestCase):
         response = self.sign_up(password="admin")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_weak_passwords_are_refused(self):
+        for password in ("12345678", "password123", "player@example.com"):
+            with self.subTest(password=password):
+                response = self.sign_up(password=password)
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("password", response.data)
+        self.assertEqual(User.objects.count(), 0)
+
 
 class SignInTest(APITestCase):
     def setUp(self):
@@ -78,6 +88,12 @@ class SignInTest(APITestCase):
     def test_wrong_password(self):
         response = self.sign_in("not the password")
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_no_other_route_gives_tokens_for_a_password(self):
+        response = self.client.post(
+            "/api/token", {"email": self.user.email, "password": PASSWORD}
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_verify_and_sign_out(self):
         tokens = self.sign_in().data
@@ -136,6 +152,40 @@ class TwoFactorTest(APITestCase):
             self.wrong_code(), two_fa_token=make_two_fa_token(self.user)
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_wrong_codes_lock_the_check_for_a_while(self):
+        self.enable()
+        token = make_two_fa_token(self.user)
+        for _ in range(MAX_FAILURES):
+            self.send_code(self.wrong_code(), two_fa_token=token)
+        # Signing in with the password again must not bring new guesses.
+        response = self.send_code(two_fa_token=make_two_fa_token(self.user))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.data["error"], [LOCKED_MESSAGE])
+        User.objects.update(locked_until=timezone.now())
+        response = self.send_code(two_fa_token=token)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_a_right_code_forgets_the_wrong_ones(self):
+        self.enable()
+        token = make_two_fa_token(self.user)
+        for _ in range(2):
+            for _ in range(MAX_FAILURES - 1):
+                self.send_code(self.wrong_code(), two_fa_token=token)
+            response = self.send_code(two_fa_token=token)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_the_admin_site_asks_for_the_code(self):
+        self.enable()
+        User.objects.update(is_staff=True, is_superuser=True)
+        self.assertContains(self.client.get("/admin/login/"), 'name="otp"')
+        data = {"username": self.user.email, "password": PASSWORD}
+        for code in ("", self.wrong_code()):
+            self.client.post("/admin/login/", {**data, "otp": code})
+            self.assertNotIn("_auth_user_id", self.client.session)
+        data["otp"] = pyotp.TOTP(self.secret).now()
+        self.client.post("/admin/login/", data)
+        self.assertIn("_auth_user_id", self.client.session)
 
     def test_set_up(self):
         self.client.force_authenticate(self.user)
