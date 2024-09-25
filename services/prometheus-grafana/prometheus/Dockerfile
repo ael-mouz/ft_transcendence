@@ -19,7 +19,7 @@ RUN python3 -m venv /venv && . /venv/bin/activate &&  pip install bcrypt
 RUN . /venv/bin/activate && \
     python3 /gen-pass.py ${PROMETHEUS_PASSWORD} > /etc/prometheus/auth/hashed_password
 
-FROM prom/prometheus:latest
+FROM prom/prometheus:v3.17.0
 
 COPY --from=builder /etc/prometheus/certs /etc/prometheus/certs
 COPY --from=builder /etc/prometheus/auth /etc/prometheus/auth
@@ -32,6 +32,7 @@ RUN HASHED_PASSWORD=$(cat /etc/prometheus/auth/hashed_password) && \
     sed -i 's|hashed_password|'"$HASHED_PASSWORD"'|g' /etc/prometheus/web.yml
 
 CMD ["--config.file=/etc/prometheus/prometheus.yml", \
+     "--storage.tsdb.retention.time=15d", \
      "--web.listen-address=:9090", \
      "--web.external-url=https://localhost", \
      "--web.config.file=/etc/prometheus/web.yml"]
