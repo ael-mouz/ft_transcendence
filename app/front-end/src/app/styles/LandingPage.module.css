@@ -6,7 +6,7 @@
   min-height: 100dvh;
   overflow: hidden;
   background:
-    linear-gradient(90deg, var(--bg) 20%, rgb(7 11 20 / 0.35) 75%, rgb(7 11 20 / 0.7)),
+    linear-gradient(90deg, var(--bg) 20%, rgb(13 13 23 / 0.35) 75%, rgb(13 13 23 / 0.7)),
     linear-gradient(0deg, var(--bg), transparent 35%),
     url('/assets/images/art/arena.jpg') 92% top / auto 155% no-repeat var(--bg);
 }
@@ -23,7 +23,13 @@
 }
 
 .header {
-  font-size: 1.3rem;
+  font-size: 1.6rem;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hero {
@@ -49,7 +55,7 @@
 .headline {
   margin: 0;
   font-size: clamp(5rem, min(22vw, 18vh), 13rem);
-  font-stretch: 62%;
+  font-stretch: 75%;
   font-weight: 900;
   line-height: 0.8;
   letter-spacing: -0.02em;
@@ -64,7 +70,7 @@
 .lead {
   max-width: 46ch;
   margin: 32px 0;
-  color: #cfd8e0;
+  color: var(--soft);
   font-size: 1.15rem;
   line-height: 1.55;
 }
@@ -76,9 +82,9 @@
 }
 
 .cta {
-  min-height: 56px;
+  min-height: 64px;
   padding: 0 32px;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
 }
 
 .footer {

@@ -3,30 +3,8 @@
 }
 
 .body .tabs {
-  gap: 4px;
   padding: 0 12px;
-  border-color: var(--line);
-}
-
-.body .tabs :global(.nav-link) {
-  min-height: 46px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  color: var(--muted);
-  font-size: 1.15rem;
-  font-stretch: 70%;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.body .tabs :global(.nav-link:hover) {
-  color: var(--text);
-}
-
-.body .tabs :global(.nav-link.active) {
-  border-color: var(--yellow);
-  color: var(--yellow);
+  border-bottom: 1px solid var(--line);
 }
 
 .search {
