@@ -155,7 +155,7 @@ function SettingsPage() {
   /* The server asks for the password, or for a code when 2FA is on, before it changes how someone signs in.
      Accounts made through 42, Google or GitHub have no password. */
   const needsConfirmation =
-    ('new_password' in valuesToPost || 'email' in valuesToPost || valuesToPost.is_2fa_enabled === false) &&
+    ('new_password' in valuesToPost || 'email' in valuesToPost || 'is_2fa_enabled' in valuesToPost) &&
     Boolean(oldAccountValues.is_2fa_enabled || oldAccountValues.is_local);
 
   const save = (proof?: Record<string, string>) =>

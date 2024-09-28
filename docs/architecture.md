@@ -19,7 +19,7 @@ The back end is one ASGI application. HTTP requests go to Django REST Framework 
 
 A password, or an OAuth provider, gives an access and a refresh token (JWT). When two-factor authentication is on, this first step only gives a proof that is valid for 5 minutes, and `/api/two-fa` exchanges it and a code for the tokens. The admin site asks for the code too.
 
-A new password, a new email address and turning 2FA off need a confirmation: a 2FA code when 2FA is on, otherwise the current password. Five wrong codes or passwords in a row block these checks for 15 minutes. The rules are in [`confirmation.py`](../app/back-end/authentication/confirmation.py).
+A new password, a new email address and turning 2FA on or off need a confirmation: a 2FA code when 2FA is on, otherwise the current password. Five wrong codes or passwords in a row block these checks for 15 minutes. The rules are in [`confirmation.py`](../app/back-end/authentication/confirmation.py).
 
 ## Back-end applications
 
