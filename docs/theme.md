@@ -35,6 +35,9 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
 - `<Crest>` frames a portrait, `<Meter>` is a gold bar that fills up, and `<Wordmark>` writes the name of the game.
 - Bootstrap classes such as `btn btn-primary`, `form-control` and `nav-tabs` already match.
 
+The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers
+Latin letters only.
+
 ## What the browser would draw by itself
 
 - Write `title` and `required` as usual. `<Hints>` in the root layout shows the title and the message of a wrong field
@@ -43,9 +46,6 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
   draw an open list show their own, in dark. The color chooser always belongs to the browser.
 - `empty` is for a list with nothing in it, or that could not be loaded. It draws the small table by itself.
 - A page that crashes shows `<ErrorScreen>` and keeps the menus around it.
-
-The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers
-Latin letters only.
 
 ## Sounds
 
