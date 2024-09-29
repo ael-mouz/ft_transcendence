@@ -5,6 +5,12 @@
     "on": "Sound on",
     "off": "Sound off"
   },
+  "error": {
+    "title": "This page stopped working",
+    "message": "Something went wrong while showing it. Try again, or go back to the home page.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
   "deviceSettings": {
     "title": "Sound and motion",
     "note": "These settings are saved on this device as soon as you change them.",

@@ -191,6 +191,7 @@ kbd {
   --bs-dropdown-link-active-color: var(--text);
   --bs-dropdown-link-active-bg: var(--surface-3);
   --bs-dropdown-border-radius: var(--radius);
+  --bs-dropdown-link-disabled-color: var(--muted);
   --bs-dropdown-item-padding-y: 9px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
 }
@@ -243,6 +244,14 @@ kbd {
 .modal-backdrop {
   --bs-backdrop-bg: var(--bg);
   --bs-backdrop-opacity: 0.8;
+}
+
+.offcanvas-backdrop {
+  background-color: var(--bg);
+}
+
+.offcanvas-backdrop.show {
+  opacity: 0.8;
 }
 
 .offcanvas {

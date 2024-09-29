@@ -1,7 +1,7 @@
 # Theme
 
 The look of the game lives in `app/front-end/src/styles`. Pages and components style themselves from it, so a
-new screen should need very little CSS of its own.
+new screen should need very little CSS of its own. `index.ts` loads the files below in the right order.
 
 | File | What it holds |
 | --- | --- |
@@ -34,6 +34,15 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
 - `honor` colors a rank, level or score.
 - `<Crest>` frames a portrait, `<Meter>` is a gold bar that fills up, and `<Wordmark>` writes the name of the game.
 - Bootstrap classes such as `btn btn-primary`, `form-control` and `nav-tabs` already match.
+
+## What the browser would draw by itself
+
+- Write `title` and `required` as usual. `<Hints>` in the root layout shows the title and the message of a wrong field
+  in our style.
+- Lists (`select` with `text-input`), sliders (`range`) and color fields are styled. Browsers that don't let a page
+  draw an open list show their own, in dark. The color chooser always belongs to the browser.
+- `empty` is for a list with nothing in it, or that could not be loaded. It draws the small table by itself.
+- A page that crashes shows `<ErrorScreen>` and keeps the menus around it.
 
 The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers
 Latin letters only.

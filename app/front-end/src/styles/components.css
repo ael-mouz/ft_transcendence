@@ -72,6 +72,21 @@
   text-align: center;
 }
 
+/* The loader's table, with the ball at rest */
+.empty::before {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 26px;
+  margin: 0 auto 14px;
+  background:
+    linear-gradient(var(--red), var(--red)) 0 30% / 4px 18px,
+    linear-gradient(var(--jade), var(--jade)) 100% 70% / 4px 18px,
+    radial-gradient(circle, var(--muted) 4px, transparent 4.5px) 50% 100% / 9px 9px,
+    linear-gradient(var(--line-strong), var(--line-strong)) 50% 100% / 100% 1px;
+  background-repeat: no-repeat;
+}
+
 .avatar {
   flex: none;
   width: 40px;
@@ -229,6 +244,7 @@
 }
 
 .text-input {
+  min-width: 0;
   width: 100%;
   height: 46px;
   padding: 0 14px;
@@ -253,8 +269,75 @@
   border-color: var(--text);
 }
 
+textarea.text-input {
+  height: auto;
+  min-height: 46px;
+}
+
+/* The browser paints fields that it filled in by itself */
+.text-input:autofill,
+.text-input:autofill:hover {
+  box-shadow: inset 0 0 0 100px var(--surface-3);
+  caret-color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+select.text-input {
+  padding-right: 38px;
+  appearance: none;
+  background: url('/assets/images/icons/chevron.svg') right 13px center / 14px no-repeat var(--surface-2);
+  cursor: pointer;
+}
+
 select.text-input option {
   background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Browsers that let a page draw the open list. The others show it dark, in their own shape. */
+@supports (appearance: base-select) {
+  select.text-input,
+  select.text-input::picker(select) {
+    appearance: base-select;
+  }
+
+  select.text-input {
+    display: flex;
+    align-items: center;
+  }
+
+  select.text-input::picker-icon {
+    display: none;
+  }
+
+  select.text-input::picker(select) {
+    max-height: 320px;
+    margin-top: 4px;
+    padding: 6px 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+
+  select.text-input option {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  select.text-input option:hover,
+  select.text-input option:focus-visible {
+    outline: none;
+    background: var(--surface-3);
+  }
+
+  select.text-input option:checked {
+    box-shadow: inset 3px 0 0 var(--red);
+  }
+
+  select.text-input option::checkmark {
+    display: none;
+  }
 }
 
 input[type='search']::-webkit-search-cancel-button {
@@ -268,8 +351,48 @@ input[type='file'].imageInput {
 .range {
   width: 100%;
   height: 24px;
-  accent-color: var(--red);
+  appearance: none;
+  background: linear-gradient(var(--surface-3), var(--surface-3)) center / 100% 6px no-repeat;
   cursor: pointer;
+}
+
+/* The two rules can't share a selector: a browser skips the whole list when it doesn't know one of them */
+.range::-webkit-slider-thumb {
+  width: 14px;
+  height: 24px;
+  appearance: none;
+  background: var(--red);
+}
+
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--red);
+}
+
+.range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+input[type='color'] {
+  border-radius: var(--radius);
+}
+
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
+input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
 }
 
 .range-labels {
