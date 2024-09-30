@@ -32,7 +32,8 @@
 .brand {
   display: inline-block;
   margin-bottom: 40px;
-  font-size: 1.4rem;
+  font-size: 1.7rem;
+  color: var(--text);
   text-decoration: none;
 }
 

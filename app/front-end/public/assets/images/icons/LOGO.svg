@@ -3,12 +3,12 @@
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f0dba6"/>
       <stop offset=".5" stop-color="#c8a96a"/>
-      <stop offset="1" stop-color="#8a7346"/>
+      <stop offset="1" stop-color="#66563a"/>
     </linearGradient>
   </defs>
   <path fill="url(#gold)" d="M32 1 59 16.500v31L32 63 5 47.500v-31z"/>
-  <path fill="#0d1523" d="M32 5 55.500 18.500v27L32 59 8.500 45.500v-27z"/>
-  <path fill="#f3efe4" d="M13 20h9l9.500 27H25z"/>
-  <path fill="#ff4655" d="M51 20h-9L32.500 47H39z"/>
-  <circle cx="32" cy="23" r="4" fill="#f7e93e"/>
+  <path fill="#161625" d="M32 5 55.500 18.500v27L32 59 8.500 45.500v-27z"/>
+  <path fill="#ffebeb" d="M13 20h9l9.500 27H25z"/>
+  <path fill="#ff4755" d="M51 20h-9L32.500 47H39z"/>
+  <circle cx="32" cy="23" r="4" fill="#ffebeb"/>
 </svg>

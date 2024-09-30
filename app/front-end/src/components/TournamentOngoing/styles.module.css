@@ -5,7 +5,7 @@
 }
 
 .live {
-  --panel-fill: linear-gradient(rgb(13 21 35 / 0.72), rgb(13 21 35 / 0.92)),
+  --panel-fill: linear-gradient(rgb(22 22 37 / 0.72), rgb(22 22 37 / 0.92)),
     url('/assets/images/art/arena.jpg') center / cover;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -25,7 +25,7 @@
 .score {
   margin: 0;
   font-size: clamp(3rem, 6vw, 5.5rem);
-  font-stretch: 62%;
+  font-stretch: 75%;
   font-weight: 900;
   line-height: 1;
 }
