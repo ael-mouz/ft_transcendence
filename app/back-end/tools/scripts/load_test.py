@@ -1,6 +1,7 @@
 """Measure how many matches a server can run at once.
 
-Start the back end on this computer first, then, with the same environment variables:
+Start the back end on this computer first, with MATCH_LIMIT=1000 so that it refuses no match. Then,
+with the same environment variables:
 
     pip install websockets
     python tools/scripts/load_test.py --matches 1 10 20 --pid <process id of the server>

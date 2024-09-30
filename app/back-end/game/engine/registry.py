@@ -4,6 +4,8 @@ There is no `await` between looking for a match and changing it, so two players 
 always meet.
 """
 
+import os
+
 from asgiref.sync import async_to_sync
 
 from .computer import LEVELS
@@ -16,6 +18,9 @@ GAMES = {game.name: game for game in (Pong,)}
 INVITATION_SECONDS = 600
 # How many finished matches the API can still show in full.
 KEPT_RESULTS = 200
+# With this many matches running, no new practice starts, so that the others stay smooth. The
+# default suits a tenth of a processor. Measure other servers with tools/scripts/load_test.py.
+MATCH_LIMIT = int(os.environ.get("MATCH_LIMIT") or 12)
 
 matches = {}
 results = {}
@@ -85,10 +90,19 @@ def join_private(match_id, user, connection=None):
 
 
 def add_practice(user, mode, level="medium", ball_speed=0.1, names=("", "")):
-    """Against the computer, or between friends at one keyboard. Everyone has one at a time."""
+    """Against the computer, or between friends at one keyboard. Everyone has one at a time.
+
+    Returns None when the server is full.
+    """
+    _forget_abandoned()
     for match in list(matches.values()):
         if match.is_practice and match.seats_of(user.id):
             match.stop()
+            matches.pop(match.id, None)
+    # Players who still wait for an opponent cost nothing.
+    running = [match for match in matches.values() if match.is_practice or match.status != "waiting"]
+    if len(running) >= MATCH_LIMIT:
+        return None
     if mode == "computer":
         match = add(mode, LEVELS[level]["ball_speed"])
         match.add_user(user)

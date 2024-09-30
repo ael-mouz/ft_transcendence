@@ -178,6 +178,7 @@ class MatchesView(MatchView):
             201: LiveMatchSerializer,
             400: OpenApiTypes.OBJECT,
             403: OpenApiResponse(description="You can only invite friends"),
+            503: OpenApiResponse(description="Too many matches are running"),
         },
         tags=["Matches"],
     )
@@ -212,9 +213,15 @@ class MatchesView(MatchView):
             match = registry.add_practice(
                 user, options["mode"], options["level"], ball_speed, names
             )
-            return self.enter(match)
+            return self.enter(match) if match else None
 
-        return Response(registry.on_event_loop(create), status=status.HTTP_201_CREATED)
+        match = registry.on_event_loop(create)
+        if match is None:
+            return self.error(
+                "Too many matches are running. Try again in a minute.",
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(match, status=status.HTTP_201_CREATED)
 
     def enter(self, match):
         match.touch(self.request.user.id)

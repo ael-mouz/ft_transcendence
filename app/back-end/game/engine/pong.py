@@ -181,6 +181,10 @@ class Pong:
             "conceded_zones": player.conceded_zones,
         }
 
+    def serve_speed(self):
+        # It moves this much along both axes.
+        return self._speed(math.hypot(self.ball_speed, self.ball_speed))
+
     @staticmethod
     def _seconds(steps):
         return round(steps / STEPS_PER_SECOND, 1)

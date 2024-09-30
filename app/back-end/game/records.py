@@ -103,7 +103,7 @@ def create_record(live):
             summary=game.summary(),
             ended_by="forfeit" if game.is_forfeit else "score",
             level=next((seat.computer.name for seat in live.seats if seat.computer), None),
-            ball_speed=game.ball_speed * game.steps_per_second,
+            ball_speed=game.serve_speed(),
             seconds_played=game.summary()["seconds"],
         )
         # Statistics, ranks and achievements read these columns. They only hold ranked Pong matches

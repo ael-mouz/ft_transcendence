@@ -1,5 +1,6 @@
 import asyncio
 import random
+from unittest import mock
 
 from django.test import AsyncClient, SimpleTestCase
 from rest_framework_simplejwt.tokens import AccessToken
@@ -161,6 +162,7 @@ class MatchApiTest(GameTestCase):
             len(record["summary"]["points"]), sum(p["score"] for p in record["players"])
         )
         self.assertEqual((record["level"], record["ended_by"]), ("hard", "score"))
+        self.assertEqual(record["ball_speed"], 11.03)
         self.assertIsNone(record["players"][0]["experience_gained"])
         # Practice changes neither the statistics nor the rank.
         await self.alice.arefresh_from_db()
@@ -214,6 +216,15 @@ class MatchApiTest(GameTestCase):
         joined = await self.call(self.bob, "post", f"/{match['id']}/join")
         self.assertEqual(joined["status"], "starting")
 
+    async def test_a_full_server_starts_no_more_practice(self):
+        with mock.patch.object(registry, "MATCH_LIMIT", 1):
+            await self.call(self.alice, "post", expected=201, mode="computer")
+            await self.call(self.bob, "post", expected=503, mode="computer")
+            await self.call(self.alice, "post", expected=201, mode="computer")
+            await self.call(self.bob, "post", expected=201, mode="online")
+
+    # A slower game, so that it is still running when they pause it.
+    @mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0.002))
     async def test_two_friends_share_a_keyboard(self):
         match = await self.call(
             self.alice, "post", expected=201, mode="local", names=["Ann", "Ben"]
