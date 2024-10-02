@@ -1,0 +1,156 @@
+import { getPreferences } from './preferences';
+
+interface Note {
+  /** Seconds after the sound starts. */
+  at?: number;
+  length: number;
+  gain: number;
+  /** Start and end frequency. For noise, those of the filter it goes through. */
+  from: number;
+  to?: number;
+  wave: OscillatorType | 'noise';
+}
+
+/*
+ * Every sound is made here, from two materials: "wood" is a short falling tone, like a ball on a paddle, and
+ * noise is the air around it. Results are played on fifths of D.
+ */
+const wood = (from: number, gain: number, at = 0): Note => ({
+  at,
+  length: 0.07,
+  gain,
+  from,
+  to: from * 0.55,
+  wave: 'triangle',
+});
+const tick = (from: number, gain: number, at = 0): Note => ({ at, length: 0.03, gain, from, wave: 'noise' });
+const swish = (from: number, to: number, length: number, gain: number, at = 0): Note => ({
+  at,
+  length,
+  gain,
+  from,
+  to,
+  wave: 'noise',
+});
+const tone = (from: number, at: number, length: number, gain: number, wave: OscillatorType = 'triangle'): Note => ({
+  at,
+  length,
+  gain,
+  from,
+  wave,
+});
+
+const sounds = {
+  /** Pointing at something large. */
+  hover: [tick(5200, 0.06)],
+  select: [wood(760, 0.22), tick(3800, 0.12)],
+  /** The main action of a screen. */
+  confirm: [wood(520, 0.3), wood(1040, 0.24, 0.07), swish(900, 5200, 0.16, 0.12, 0.04)],
+  back: [wood(560, 0.2), wood(380, 0.18, 0.06)],
+  toggle: [tick(2600, 0.16), wood(980, 0.14, 0.02)],
+  message: [tone(880, 0, 0.12, 0.16), tone(1174.7, 0.09, 0.2, 0.16)],
+  success: [tone(587.3, 0, 0.12, 0.16), tone(880, 0.08, 0.26, 0.18)],
+  error: [tone(196, 0, 0.14, 0.2, 'square'), tone(146.8, 0.11, 0.22, 0.18, 'square')],
+  /** An opponent was found and the player has to answer. */
+  found: [
+    swish(300, 4200, 0.35, 0.16),
+    tone(293.7, 0.3, 0.7, 0.26, 'sawtooth'),
+    tone(440, 0.3, 0.7, 0.2),
+    tone(880, 0.42, 0.8, 0.16),
+  ],
+  count: [wood(660, 0.3), tick(2400, 0.12)],
+  hit: [wood(1150, 0.34), tick(4200, 0.2)],
+  wall: [wood(620, 0.2)],
+  score: [tone(587.3, 0, 0.1, 0.2), tone(880, 0.07, 0.24, 0.22), swish(1200, 6000, 0.2, 0.12)],
+  conceded: [tone(293.7, 0, 0.12, 0.2), tone(220, 0.08, 0.26, 0.2)],
+  victory: [
+    swish(400, 7000, 0.5, 0.16),
+    tone(293.7, 0.08, 1.4, 0.22, 'sawtooth'),
+    tone(587.3, 0.08, 0.3, 0.2),
+    tone(880, 0.26, 0.3, 0.2),
+    tone(1174.7, 0.44, 1.1, 0.22),
+  ],
+  defeat: [
+    swish(3000, 200, 0.7, 0.14),
+    tone(220, 0, 0.5, 0.2, 'sawtooth'),
+    tone(174.6, 0.3, 0.5, 0.18, 'sawtooth'),
+    tone(146.8, 0.6, 1.1, 0.2, 'sawtooth'),
+  ],
+} satisfies Record<string, Note[]>;
+
+export type SoundName = keyof typeof sounds;
+
+export const soundNames = Object.keys(sounds) as SoundName[];
+
+let context: AudioContext | undefined;
+let output: GainNode;
+let noise: AudioBuffer;
+
+function open() {
+  context = new AudioContext();
+  output = context.createGain();
+  // Takes the edge off the square and saw waves, and keeps sounds that overlap from clipping
+  const soften = context.createBiquadFilter();
+  soften.frequency.value = 7500;
+  output.connect(soften).connect(context.createDynamicsCompressor()).connect(context.destination);
+
+  noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  return context;
+}
+
+function playNote(audio: AudioContext, start: number, { at = 0, length, gain, from, to = from, wave }: Note) {
+  const begin = start + at;
+  const end = begin + length;
+  const level = audio.createGain();
+  level.gain.setValueAtTime(0.0001, begin);
+  level.gain.exponentialRampToValueAtTime(gain, begin + Math.min(0.006, length / 4));
+  level.gain.exponentialRampToValueAtTime(0.0001, end);
+  level.connect(output);
+
+  let source: AudioScheduledSourceNode;
+  let pitch: AudioParam;
+  if (wave === 'noise') {
+    const player = audio.createBufferSource();
+    player.buffer = noise;
+    player.loop = true;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    pitch = filter.frequency;
+    player.connect(filter).connect(level);
+    source = player;
+  } else {
+    const player = audio.createOscillator();
+    player.type = wave;
+    pitch = player.frequency;
+    player.connect(level);
+    source = player;
+  }
+  pitch.setValueAtTime(from, begin);
+  pitch.exponentialRampToValueAtTime(to, end);
+  source.start(begin);
+  source.stop(end);
+  source.onended = () => level.disconnect();
+}
+
+/** Plays a sound, unless the player muted them or has not touched the page yet, when browsers refuse sound. */
+export async function playSound(name: SoundName) {
+  const { sound, volume } = getPreferences();
+  if (!sound || volume === 0 || document.hidden) return;
+  if (!context && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    const audio = context ?? open();
+    if (audio.state !== 'running') {
+      const asked = performance.now();
+      await audio.resume();
+      // Too late to belong to what the player did
+      if (performance.now() - asked > 300) return;
+    }
+    // Loudness is heard on a curve, so half way on the slider sounds like half
+    output.gain.value = (volume / 100) ** 2;
+    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note));
+  } catch {
+    // No sound output on this device
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "sound": {
+    "mute": "Mute sounds",
+    "unmute": "Turn sounds on",
+    "on": "Sound on",
+    "off": "Sound off"
+  },
+  "error": {
+    "title": "This page stopped working",
+    "message": "Something went wrong while showing it. Try again, or go back to the home page.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "deviceSettings": {
+    "title": "Sound and motion",
+    "note": "These settings are saved on this device as soon as you change them.",
+    "sounds": "Sounds",
+    "soundsNote": "Menu clicks, messages and results.",
+    "volume": "Volume",
+    "motion": "Motion",
+    "motionNote": "Reduced motion stops slides, spins and other moving effects. The ball and paddles still move.",
+    "motionDevice": "Same as my device",
+    "motionReduced": "Reduced",
+    "motionFull": "Full"
+  }
+}
