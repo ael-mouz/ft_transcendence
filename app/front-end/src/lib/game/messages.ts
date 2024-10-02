@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { playSound } from '@/lib/sound';
 
 /* What the server says about a match, online or not, as state for the pages. */
 
@@ -59,6 +60,9 @@ export interface MatchResult {
   };
 }
 
+/* A countdown is heard for its last seconds only. */
+const COUNT_ALOUD = 5;
+
 const unknown: ConnectionInfo = {
   index: 0,
   mode: 'online',
@@ -94,6 +98,19 @@ export default function useMatchMessages() {
   const [countDown, setCountDown] = useState<number>(15);
   const [scores, setScores] = useState<Scores>({ user1: 0, user2: 0 });
   const [result, setResult] = useState<MatchResult | null>(null);
+
+  const isLocal = connectionInfo.mode === 'local';
+  const isPractice = isLocal || connectionInfo.mode === 'computer';
+  const previousState = useRef(gameState);
+  useEffect(() => {
+    // The server names the opponent again when somebody comes back
+    const isNew = previousState.current !== 'reconnecting';
+    previousState.current = gameState;
+    if (gameState === 'opponentFound' && isNew && !isPractice) playSound('found');
+    if (gameState === 'winner' || gameState === 'winnerpage' || (gameState === 'loser' && isLocal))
+      playSound('victory');
+    else if (gameState === 'loser') playSound('defeat');
+  }, [gameState]);
 
   const handleMessage = (message: any) => {
     switch (message.action) {
@@ -153,6 +170,7 @@ export default function useMatchMessages() {
         break;
       case 'countdown':
         setCountDown(message.count);
+        if (message.count <= COUNT_ALOUD) playSound('count');
         break;
       case 'score':
         setScores({ user1: message.user1score, user2: message.user2score });
