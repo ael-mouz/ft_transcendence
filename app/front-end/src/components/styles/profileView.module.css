@@ -43,6 +43,10 @@
   line-height: 1.1;
 }
 
+.highlights {
+  margin-top: var(--gap);
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -78,7 +82,8 @@
 
 .figures {
   display: flex;
-  gap: 40px;
+  flex-wrap: wrap;
+  gap: 16px 40px;
   margin: 20px 0;
 }
 

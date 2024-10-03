@@ -1,0 +1,279 @@
+import { t } from '@/lib/text';
+
+/* The answers of the back end's "stats" app, and how to write their numbers. */
+
+export interface MatchLine {
+  match_id: number;
+  won: boolean;
+  score: number;
+  opponent_score: number;
+  opponent: string | null;
+}
+
+export interface Streak {
+  /** Below 0 for losses in a row. */
+  current: number;
+  best: number;
+  worst: number;
+}
+
+export interface Best {
+  value: number;
+  match_id: number;
+  opponent: string | null;
+  date: string;
+}
+
+export interface Play {
+  matches: number;
+  points: number;
+  points_won_rate: number | null;
+  hits: number;
+  hits_per_match: number;
+  average_rally: number | null;
+  average_rally_seconds: number | null;
+  long_rallies: number;
+  long_rallies_won_rate: number | null;
+  winners: number;
+  winners_rate: number | null;
+  openings: number;
+  openings_returned_rate: number | null;
+  late_touches: number;
+  average_top_speed: number | null;
+  distance: number;
+  distance_per_match: number;
+  pauses: number;
+  disconnects: number;
+  hit_zones: number[] | null;
+  conceded_zones: number[] | null;
+}
+
+export interface Tournaments {
+  played: number;
+  semi_finals: number;
+  finals: number;
+  won: number;
+}
+
+export interface Rivals {
+  rival: string | null;
+  favourite: string | null;
+  nemesis: string | null;
+}
+
+export interface Highlights {
+  form: MatchLine[];
+  streak: Streak;
+  this_week: { played: number; wins: number };
+  play: Play | null;
+  records: Record<'longest_rally_won' | 'top_ball_speed' | 'fastest_win' | 'biggest_comeback', Best | null>;
+  rivals: Rivals;
+  tournaments: Tournaments;
+}
+
+export interface Opponent {
+  username: string;
+  image_url: string | null;
+  played: number;
+  wins: number;
+  losses: number;
+  win_rate: number;
+  points_for: number;
+  points_against: number;
+  last_played: string;
+}
+
+export interface Split<T> {
+  name: T;
+  played: number;
+  wins: number;
+  win_rate: number;
+}
+
+export type RecordName =
+  | 'longest_rally_won'
+  | 'top_ball_speed'
+  | 'fastest_win'
+  | 'longest_match'
+  | 'biggest_comeback'
+  | 'best_run'
+  | 'fastest_point'
+  | 'most_hits'
+  | 'most_distance';
+
+export interface PlayerStatistics {
+  username: string;
+  image_url: string | null;
+  results: {
+    played: number;
+    wins: number;
+    losses: number;
+    win_rate: number | null;
+    seconds: number;
+    average_seconds: number | null;
+    points_for: number;
+    points_against: number;
+    average_score: number | null;
+    average_conceded: number | null;
+    shutouts: number;
+    close: number;
+    close_wins: number;
+    forfeit_wins: number;
+    forfeit_losses: number;
+    experience: number;
+    streak: Streak;
+  };
+  play: Play | null;
+  pressure: {
+    behind: number;
+    comebacks: number;
+    ahead: number;
+    leads_kept: number;
+    scored_first: number;
+    scored_first_win_rate: number | null;
+    conceded_first: number;
+    conceded_first_win_rate: number | null;
+    match_points: number;
+    match_points_won: number;
+    match_points_saved: number;
+    best_run: number;
+  } | null;
+  averages: Record<
+    | 'hits_per_match'
+    | 'average_top_speed'
+    | 'distance_per_match'
+    | 'average_rally'
+    | 'winners_rate'
+    | 'openings_returned_rate',
+    number | null
+  >;
+  records: Record<RecordName, Best | null>;
+  form: MatchLine[];
+  progress: {
+    matches: { match_id: number; date: string; level: number | null; win_rate: number }[];
+    ranks: { day: string; rank: number }[];
+  };
+  splits: { modes: Split<string>[]; ball_speeds: Split<number>[]; levels: Split<string>[] };
+  activity: { from: string; to: string; days: Record<string, number>; week: number[][] };
+  opponents: Opponent[];
+  rivals: Rivals;
+  tournaments: Tournaments;
+  matches: import('@/components/table').MatchRow[];
+}
+
+export interface Point {
+  seat: 1 | 2;
+  seconds: number;
+  rally_seconds: number;
+  hits: number;
+  top_speed: number;
+  z: number;
+  last_hit: 1 | 2 | null;
+}
+
+export interface MatchSeat {
+  seat: 1 | 2;
+  name: string;
+  /** Null for the computer and for deleted accounts. */
+  username: string | null;
+  image_url: string | null;
+  is_computer: boolean;
+  is_winner: boolean;
+  score: number;
+  hits: number;
+  top_ball_speed: number | null;
+  paddle_distance: number | null;
+  pauses: number | null;
+  disconnects: number | null;
+  experience_gained: number | null;
+  level_after: number | null;
+  hit_zones: number[] | null;
+  conceded_zones: number[] | null;
+  stats: {
+    winners: number;
+    longest_rally_won: number;
+    long_rallies: number;
+    long_rallies_won: number;
+    openings: number;
+    openings_missed: number;
+    late_touches: number;
+    best_run: number;
+    biggest_lead: number;
+    match_points: number;
+    match_points_saved: number;
+  } | null;
+}
+
+export interface MatchStatistics {
+  match_id: number;
+  mode: string;
+  level: string | null;
+  ball_speed: number | null;
+  ended_by: 'score' | 'forfeit' | null;
+  date: string;
+  seconds: number;
+  tournament: { name: string; round: string } | null;
+  players: MatchSeat[];
+  points: Point[];
+  longest_rally: number | null;
+  top_ball_speed: number | null;
+  lead_changes: number | null;
+  head_to_head: Record<'1' | '2', number> | null;
+}
+
+export interface PlatformStatistics {
+  matches: number;
+  practice_matches: number;
+  players: number;
+  points: number;
+  hits: number;
+  records: Record<
+    Exclude<RecordName, 'longest_match' | 'fastest_point'>,
+    { value: number; match_id: number; username: string; image_url: string | null; date: string } | null
+  >;
+}
+
+/** What to ask for a player's statistics. Without a name, your own. */
+export function statisticsPath(player: string | null = null, mode = 'ranked', period = 'all') {
+  const who = player ? `players/${encodeURIComponent(player)}` : 'me';
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return `statistics/${who}?${new URLSearchParams({ mode, period, timezone })}`;
+}
+
+export const none = '–';
+
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+
+export const formatNumber = (value: number | null | undefined) => (value == null ? none : number.format(value));
+
+export const formatHits = (count: number | null | undefined) =>
+  count == null ? none : count === 1 ? t('stats.hit') : t('stats.hits', { count: number.format(count) });
+
+export const formatShare = (value: number | null | undefined) => (value == null ? none : `${number.format(value)}%`);
+
+// The game's table is 10 units long, and a real one 2.74 m. Distances and speeds are told at real size.
+const metres = 0.274;
+
+export const formatSpeed = (value: number | null | undefined) =>
+  value == null ? none : `${(value * metres * 3.6).toFixed(1)} km/h`;
+
+export const formatDistance = (value: number | null | undefined) => {
+  if (value == null) return none;
+  const length = value * metres;
+  return length >= 1000 ? `${(length / 1000).toFixed(1)} km` : `${number.format(Math.round(length))} m`;
+};
+
+export const formatSeconds = (value: number | null | undefined) => (value == null ? none : `${number.format(value)} s`);
+
+/** 45 s, 2:05 or 3 h 20 min */
+export function formatDuration(value: number | null | undefined) {
+  if (value == null) return none;
+  const seconds = Math.round(value);
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  const minutes = Math.round(seconds / 60);
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
+export const formatDay = (value: string) =>
+  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

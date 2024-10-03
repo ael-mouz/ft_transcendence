@@ -40,6 +40,10 @@
   margin-top: var(--gap);
 }
 
+.full {
+  grid-column: 1 / -1;
+}
+
 .chart {
   position: relative;
   height: 320px;

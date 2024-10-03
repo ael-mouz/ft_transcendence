@@ -142,11 +142,19 @@ erDiagram
     USER ||--o{ GAME_TABLE : customises
     USER ||--o{ USER_ACHIEVEMENT : earns
     ACHIEVEMENT ||--o{ USER_ACHIEVEMENT : "awarded as"
+    MATCH_PLAYER ||--o| PLAYER_MATCH_STATS : "is summed up in"
+    USER ||--o{ RANK_HISTORY : "climbs through"
     TOURNAMENT ||--o{ TOURNAMENT_MATCH : contains
     MATCH ||--o{ TOURNAMENT_MATCH : "is part of"
 ```
 
 `Matches` holds one row for each finished match of any game and mode, and `MatchPlayers` one for each of its players, however many there are. The two users and scores in `Matches` itself are only filled for ranked Pong matches between two people. Ranks, achievements and statistics read those, so practice can't change them. Local matches are not saved, because they hold the names of guests.
+
+The [`stats`](../app/back-end/stats) app calculates everything on the statistics, profile and match pages from these rows:
+
+- `PlayerMatchStats` holds what one player did in one match, such as comebacks, long rallies and match points saved. It is worked out from the points in `Matches.summary` the first time somebody looks, so saving a match never waits for it. The rows can be deleted at any time and come back.
+- `RankHistory` keeps the rank a player ended a day with, only for days on which it changed.
+- Matches from before points were recorded count in results, and are left out of play style.
 
 - [Full database diagram](ft_transcendence.pgerd.png), including the tables Django creates
 - [Use case diagram](use_case.drawio.png)

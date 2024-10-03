@@ -7,6 +7,7 @@ import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
+import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
 import { useSearchParams } from 'next/navigation';
 
@@ -29,7 +30,7 @@ const RemoteMatchGame: React.FC = () => {
   const room = searchParams.get('room');
   const status = room ? true : false;
   const access = Cookies.get('access');
-  const { webSocket, gameState, connectionInfo, countDown, scores } = Web_Socket(
+  const { webSocket, gameState, connectionInfo, countDown, scores, result } = Web_Socket(
     `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${access}&private=${status}&room=${room}`,
   );
 
@@ -157,6 +158,11 @@ const RemoteMatchGame: React.FC = () => {
                   <Link href="/game" className="button">
                     Play again
                   </Link>
+                  {result?.recordId && (
+                    <Link href={`/match/${result.recordId}`} className="button quiet">
+                      {t('stats.match.summary')}
+                    </Link>
+                  )}
                   <Link href="/dashboard" className="button quiet">
                     Home
                   </Link>
@@ -170,6 +176,11 @@ const RemoteMatchGame: React.FC = () => {
                   <Link href="/game" className="button">
                     Play again
                   </Link>
+                  {result?.recordId && (
+                    <Link href={`/match/${result.recordId}`} className="button quiet">
+                      {t('stats.match.summary')}
+                    </Link>
+                  )}
                   <Link href="/dashboard" className="button quiet">
                     Home
                   </Link>

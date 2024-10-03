@@ -6,6 +6,8 @@ import Avatar from '@/components/Avatar/Avatar';
 import Crest from '@/components/Crest/Crest';
 import Loader from '@/components/Loader/Loader';
 import NavBar from '@/components/NavBar/NavBar';
+import { t } from '@/lib/text';
+import Records from './Records';
 import usePageData from '@/lib/pageData';
 import styles from './styles.module.css';
 
@@ -25,6 +27,8 @@ interface Leaderboard {
   players: Player[];
   me: Player | null;
 }
+
+const recordsTab = t('stats.platform.tab');
 
 const winRate = ({ wins, played }: Player) => `${Math.round((wins / played) * 100)}%`;
 
@@ -86,11 +90,14 @@ export default function LeaderboardPage() {
     <div className="page">
       <div className="page-head">
         <h1 className="page-title">Leaderboard</h1>
-        <NavBar options={['Everyone', 'Friends']} setChoosenTab={setTab} />
+        <NavBar options={['Everyone', 'Friends', recordsTab]} setChoosenTab={setTab} />
       </div>
-      {failed && <p className="empty">The leaderboard could not be loaded. Reload the page to try again.</p>}
-      {!failed && !board && <Loader label="Loading the leaderboard" />}
-      {!failed && board && (
+      {tab === recordsTab && <Records />}
+      {tab !== recordsTab && failed && (
+        <p className="empty">The leaderboard could not be loaded. Reload the page to try again.</p>
+      )}
+      {tab !== recordsTab && !failed && !board && <Loader label="Loading the leaderboard" />}
+      {tab !== recordsTab && !failed && board && (
         <>
           {podium && <Podium players={players.slice(0, 3)} />}
           {players.length > 0 ? (

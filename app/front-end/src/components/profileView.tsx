@@ -3,6 +3,7 @@ import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import MatchHistory, { MatchRow } from './table';
 import { achievementDetails } from '@/lib/achievements';
 import styles from './styles/profileView.module.css';
+import Highlights from '@/components/stats/Highlights';
 import Crest from '@/components/Crest/Crest';
 import Meter from '@/components/Meter/Meter';
 
@@ -68,6 +69,10 @@ export default function ProfileView({ profile, actions }: Props) {
           </div>
         </dl>
       </section>
+
+      <div className={styles.highlights}>
+        <Highlights player={profile.username} zones />
+      </div>
 
       <div className={styles.grid}>
         <section className="panel">
