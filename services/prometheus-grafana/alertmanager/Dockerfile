@@ -9,6 +9,9 @@ ARG SMTP_AUTH_PASSWORD=${SMTP_AUTH_PASSWORD}
 
 COPY ./alertmanager.yml /etc/alertmanager/alertmanager.yml
 
+# Alertmanager does not start with empty mail settings. Without them, alerts only show in Prometheus.
+RUN [ -n "${SMTP_TO}" ] || sed -i '/email_configs:/,$d' /etc/alertmanager/alertmanager.yml
+
 RUN sed -i "s|SMTP_TO|${SMTP_TO}|g" /etc/alertmanager/alertmanager.yml
 RUN sed -i "s|SMTP_FROM|${SMTP_FROM}|g" /etc/alertmanager/alertmanager.yml
 RUN sed -i "s|SMTP_SMARTHOST|${SMTP_SMARTHOST}|g" /etc/alertmanager/alertmanager.yml

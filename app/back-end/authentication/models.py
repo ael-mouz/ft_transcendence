@@ -83,6 +83,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_superuser = models.BooleanField(default=False)
     is_2fa_enabled = models.BooleanField(default=False)
     two_fa_secret_key = models.CharField(max_length=200, blank=True, null=True)
+    # Wrong 2FA codes and confirmation passwords, see confirmation.py
+    failed_checks = models.PositiveSmallIntegerField(default=0, db_default=0)
+    locked_until = models.DateTimeField(blank=True, null=True)
 
     objects = UserManager()
     USERNAME_FIELD = "email"
