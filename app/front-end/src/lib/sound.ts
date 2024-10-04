@@ -59,6 +59,7 @@ const sounds = {
     tone(880, 0.42, 0.8, 0.16),
   ],
   count: [wood(660, 0.3), tick(2400, 0.12)],
+  serve: [swish(700, 2600, 0.16, 0.12)],
   hit: [wood(1150, 0.34), tick(4200, 0.2)],
   wall: [wood(620, 0.2)],
   score: [tone(587.3, 0, 0.1, 0.2), tone(880, 0.07, 0.24, 0.22), swish(1200, 6000, 0.2, 0.12)],
@@ -100,7 +101,12 @@ function open() {
   return context;
 }
 
-function playNote(audio: AudioContext, start: number, { at = 0, length, gain, from, to = from, wave }: Note) {
+function playNote(
+  audio: AudioContext,
+  start: number,
+  { at = 0, length, gain, from, to = from, wave }: Note,
+  pitchFactor: number,
+) {
   const begin = start + at;
   const end = begin + length;
   const level = audio.createGain();
@@ -127,15 +133,18 @@ function playNote(audio: AudioContext, start: number, { at = 0, length, gain, fr
     player.connect(level);
     source = player;
   }
-  pitch.setValueAtTime(from, begin);
-  pitch.exponentialRampToValueAtTime(to, end);
+  pitch.setValueAtTime(from * pitchFactor, begin);
+  pitch.exponentialRampToValueAtTime(to * pitchFactor, end);
   source.start(begin);
   source.stop(end);
   source.onended = () => level.disconnect();
 }
 
-/** Plays a sound, unless the player muted them or has not touched the page yet, when browsers refuse sound. */
-export async function playSound(name: SoundName) {
+/**
+ * Plays a sound, unless the player muted them or has not touched the page yet, when browsers refuse sound.
+ * A pitch of 2 is an octave higher.
+ */
+export async function playSound(name: SoundName, pitch = 1) {
   const { sound, volume } = getPreferences();
   if (!sound || volume === 0 || document.hidden) return;
   if (!context && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
@@ -149,7 +158,7 @@ export async function playSound(name: SoundName) {
     }
     // Loudness is heard on a curve, so half way on the slider sounds like half
     output.gain.value = (volume / 100) ** 2;
-    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note));
+    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note, pitch));
   } catch {
     // No sound output on this device
   }
