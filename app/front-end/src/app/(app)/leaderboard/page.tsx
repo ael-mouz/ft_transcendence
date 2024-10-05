@@ -4,10 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
 import Crest from '@/components/Crest/Crest';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 import NavBar from '@/components/NavBar/NavBar';
 import { t } from '@/lib/text';
 import Records from './Records';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import styles from './styles.module.css';
 
@@ -78,7 +80,11 @@ function Row({ player, mine }: { player: Player; mine: boolean }) {
 
 export default function LeaderboardPage() {
   const [tab, setTab] = useState<string>('Everyone');
-  const { data: board, failed } = usePageData<Leaderboard>(`leaderboard${tab === 'Friends' ? '?scope=friends' : ''}`);
+  const {
+    data: board,
+    status,
+    failed,
+  } = usePageData<Leaderboard>(`leaderboard${tab === 'Friends' ? '?scope=friends' : ''}`);
 
   const players = board?.players ?? [];
   const me = board?.me;
@@ -93,9 +99,7 @@ export default function LeaderboardPage() {
         <NavBar options={['Everyone', 'Friends', recordsTab]} setChoosenTab={setTab} />
       </div>
       {tab === recordsTab && <Records />}
-      {tab !== recordsTab && failed && (
-        <p className="empty">The leaderboard could not be loaded. Reload the page to try again.</p>
-      )}
+      {tab !== recordsTab && failed && <ErrorScreen code={errorFor(status)} />}
       {tab !== recordsTab && !failed && !board && <Loader label="Loading the leaderboard" />}
       {tab !== recordsTab && !failed && board && (
         <>

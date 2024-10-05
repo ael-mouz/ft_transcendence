@@ -27,10 +27,17 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from django.http import JsonResponse
+from django.views import defaults
 from django_prometheus.exports import ExportToDjangoView
 
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
+
+def server_error(request):
+    """The front end reads JSON, and people read the admin site."""
+    if request.path.startswith("/admin/"):
+        return defaults.server_error(request)
+    return JsonResponse({"error": ["Something went wrong on the server"]}, status=500)
 
 def metrics(request):
     token = settings.METRICS_TOKEN
@@ -42,6 +49,8 @@ def metrics(request):
 
 def health(request):
     return JsonResponse({"status": "ok"})
+
+handler500 = "ft_transcendence.urls.server_error"
 
 urlpatterns = [
     path("api/health", health, name="health"),

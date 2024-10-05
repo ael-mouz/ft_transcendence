@@ -10,9 +10,11 @@ import { Dropdown } from 'react-bootstrap';
 import { ExportMinutes } from '@/components/exportMatch';
 import { ExportCSV } from '@/components/export';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import LineChart from '@/components/LineChart/LineChart';
 import Highlights from '@/components/stats/Highlights';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 
 interface TotalMinutes {
@@ -41,7 +43,7 @@ interface minutes_months {
 }
 
 export default function Dashboard() {
-  const { data: dashboardData, failed } = usePageData<UserData>('dashboard');
+  const { data: dashboardData, status, failed } = usePageData<UserData>('dashboard');
   const isLoading = !dashboardData && !failed;
   const router = useRouter();
   let mappedData: minutes_months[] = [];
@@ -109,6 +111,8 @@ export default function Dashboard() {
       },
     ],
   };
+
+  if (failed) return <ErrorScreen code={errorFor(status)} />;
 
   return (
     <div className="page">
