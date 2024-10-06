@@ -26,7 +26,7 @@ A new password, a new email address and turning 2FA on or off need a confirmatio
 | Application | Responsibility |
 | --- | --- |
 | `authentication` | User model, sign-up, sign-in, OAuth (42, Google, GitHub), two-factor codes |
-| `game` | Match engine, matchmaking, tournaments, achievements, game settings |
+| `game` | Match engine and API, matchmaking, tournaments, achievements, game settings |
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
 | `compu_ai` | Player statistics and the Prophet score forecast |
@@ -41,9 +41,43 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | `/ws/chat/<room>` | Chat messages |
 | `/ws/pingpong/` | Online matches, public or private |
 | `/ws/pingpong/private/` | Creates a private room and notifies the invited player |
+| `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
 | `/ws/pingpong/tournament/<id>/` | Tournament matches, or spectating with `watch=true` |
 
-During a match the client sends only three actions: `paddle_move`, `paddle_stop` and `pause`. Everything else is decided by the server.
+During a match the client only sends `paddle_move`, `paddle_stop`, `pause` and `resume`. Everything else is decided by the server.
+
+## The match engine
+
+Every match runs on the server through one engine, in [`game/engine`](../app/back-end/game/engine): online, private, tournament, computer and local ones.
+
+| File | Role |
+| --- | --- |
+| `pong.py` | The rules: ball, paddles, points, and what is counted about them |
+| `computer.py` | The computer opponent |
+| `live.py` | One running match: players, pauses, absences, messages and the game loop |
+| `registry.py` | All running matches, and how players find one |
+
+[`records.py`](../app/back-end/game/records.py) saves finished matches. A second game is another class like `Pong`, added to `GAMES` in `registry.py`.
+
+The game moves 60 steps a second. Players receive 30 updates a second, or 20 and then 15 when many matches run at once. [`motion.ts`](../app/front-end/src/lib/game/motion.ts) draws the movement in between, and moves the player's own paddle without waiting for the server. [`load_test.py`](../app/back-end/tools/scripts/load_test.py) measures how many matches a server can run.
+
+[`table.ts`](../app/front-end/src/components/PongGame/table.ts) draws the 3D table. What a hit, a bounce or a point looks like belongs in [`effects.ts`](../app/front-end/src/components/PongGame/effects.ts), which receives those events.
+
+## Match API
+
+Any program can play through the API, with the same access token as the website.
+
+| Request | Purpose |
+| --- | --- |
+| `GET /api/matches` | Your running matches |
+| `POST /api/matches` | Create a computer, local or private match, or look for an online opponent |
+| `GET /api/matches/<id>` | Players, score, ball and paddles |
+| `POST /api/matches/<id>/join` | Accept an invitation |
+| `POST /api/matches/<id>/control` | Move, stop, pause or resume |
+| `DELETE /api/matches/<id>` | Leave |
+| `GET /api/matches/records/<record id>` | A finished match, point by point |
+
+A player without a WebSocket stays in the match by calling the API at least every 20 seconds.
 
 ## Life of an online match
 
@@ -58,7 +92,7 @@ sequenceDiagram
     S-->>B: joined
     S-->>A: load_game, start_game
     S-->>B: load_game, start_game
-    loop about 60 times per second
+    loop up to 30 times per second
         A->>S: paddle_move / paddle_stop
         B->>S: paddle_move / paddle_stop
         S-->>A: ball and paddle positions
@@ -69,7 +103,7 @@ sequenceDiagram
     S-->>B: result
 ```
 
-- **Pause.** Each player can pause twice. A pause lasts 20 seconds.
+- **Pause.** Each player can pause twice. A pause lasts 20 seconds. Computer and local matches pause until the player goes on.
 - **Disconnect.** The match waits 20 seconds for the player to return. After that, the opponent wins. If both players leave, the match ends without a result.
 - **Speed.** The ball speed is a setting with three levels. In an online match, the player who opened the room sets it.
 
@@ -106,7 +140,8 @@ A tournament starts when eight players have joined. The four quarter-finals run 
 
 ```mermaid
 erDiagram
-    USER ||--o{ MATCH : plays
+    MATCH ||--|{ MATCH_PLAYER : "is played by"
+    USER ||--o{ MATCH_PLAYER : "takes a seat as"
     USER ||--o{ FRIENDSHIP : has
     USER ||--o{ MESSAGE : sends
     USER ||--o{ NOTIFICATION : receives
@@ -116,6 +151,8 @@ erDiagram
     TOURNAMENT ||--o{ TOURNAMENT_MATCH : contains
     MATCH ||--o{ TOURNAMENT_MATCH : "is part of"
 ```
+
+`Matches` holds one row for each finished match of any game and mode, and `MatchPlayers` one for each of its players, however many there are. The two users and scores in `Matches` itself are only filled for ranked Pong matches between two people. Ranks, achievements and statistics read those, so practice can't change them. Local matches are not saved, because they hold the names of guests.
 
 - [Full database diagram](ft_transcendence.pgerd.png), including the tables Django creates
 - [Use case diagram](use_case.drawio.png)

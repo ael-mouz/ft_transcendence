@@ -1,298 +1,137 @@
 import React, { useState, useEffect, useRef } from 'react';
-import * as THREE from 'three';
-import { TableColors, createTableCamera, paint } from '@/lib/game/tableView';
+import { TableColors } from '@/lib/game/tableView';
+import listenToKeys, { Side } from '@/lib/game/controls';
+import { Motion, OwnPaddle } from '@/lib/game/motion';
+import type { ConnectionInfo, Scores } from '@/lib/game/messages';
 import styles from './PongGame.module.css';
-import Surface from './Surface';
-import Boundary from './Boundary';
-import Wall from './Wall';
-import Ball from './Ball';
-import Paddle from './Paddle';
 import BoardItem from '../BoardItem/BoardItem';
 import TableControls from './TableControls';
-
-interface ConnectionInfo {
-  index: number;
-  roomName: string;
-  table_color: string;
-  ball_color: string;
-  paddle_color: string;
-  table_position: string;
-}
+import createEffects from './effects';
+import createTable, { Table } from './table';
 
 interface Player {
   name: string;
   imageUrl: string;
-  stats: {
-    win_games: number;
-    lose_games: number;
-    total_games: number;
-    scores: number;
-    total_minutes: number;
-  };
-  index: number;
-  boxShadowsWinner: boolean;
 }
 
 interface Props {
   webSocket: WebSocket;
   connectionInfo: ConnectionInfo;
+  /** Seat 1, then seat 2. */
   players: Player[];
+  scores: Scores;
+  /** The camera of a practice match, which is kept in this browser. Other matches use the one of the account. */
+  view?: string;
+  onView?: (view: string) => void;
 }
-const convertHexColor = (hex: string): number => {
-  const cleanedHex = hex.replace('#', '');
-  return parseInt(cleanedHex, 16);
-};
 
-const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players }: Props) => {
+const PADDLE_SPEED = 0.1;
+
+const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores, view, onView }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const sceneRef = useRef<THREE.Scene | null>(null);
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const tableRef = useRef<{ paint: (colors: TableColors) => void; show: (view: string) => void } | null>(null);
-  const animateIdRef = useRef<number | null>(null);
+  const tableRef = useRef<Table | null>(null);
+  const isPaused = useRef(false);
   const [colors, setColors] = useState<TableColors>({
     table_color: connectionInfo.table_color,
     ball_color: connectionInfo.ball_color,
     paddle_color: connectionInfo.paddle_color,
   });
-  const [user1score, setUser1Score] = useState<number>(0);
-  const [user2score, setUser2Score] = useState<number>(0);
+  const isPractice = connectionInfo.mode === 'computer' || connectionInfo.mode === 'local';
 
   useEffect(() => {
     const { current: container } = containerRef;
     if (!container) return;
 
-    // Dispose of existing WebGL resources if they exist
-    if (rendererRef.current) {
-      rendererRef.current.dispose();
-      container.removeChild(rendererRef.current.domElement);
-    }
-    if (sceneRef.current) {
-      sceneRef.current?.traverse((object: THREE.Object3D) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          if (object.material instanceof THREE.Material) {
-            object.material.dispose();
-          } else if (Array.isArray(object.material)) {
-            if (Array.isArray(object.material)) {
-              object.material.forEach((material: THREE.Material) => material.dispose());
-            }
-          }
+    // Players always see their own paddle on the right. For seat 2 that means turning the table around.
+    const isTurned = connectionInfo.index === 2;
+    const factor = isTurned ? -1 : 1;
+    const shared = connectionInfo.mode === 'local';
+    const sideOf = (seat?: number): Side => ((seat === 1) === !isTurned ? 'right' : 'left');
+    const seatOf = (side: Side) => ((side === 'right') === !isTurned ? 1 : 2);
+
+    const motion = new Motion();
+    const own: Partial<Record<Side, OwnPaddle>> = { right: new OwnPaddle(), ...(shared && { left: new OwnPaddle() }) };
+
+    const table = createTable(container, {
+      colors,
+      view: view ?? connectionInfo.table_position,
+      from: isPractice ? [0, 25, 0] : [25, 15, 16],
+      flightSeconds: isPractice ? 2 : 3,
+      onFrame: (seconds, now) => {
+        const positions = motion.positions(now);
+        const latest = motion.latest();
+        if (positions && latest) {
+          motion.takeEvents(now).forEach(({ type, x, z, seat, rally = 0 }) => {
+            const place = { x: x * factor, z: z * factor };
+            if (type === 'serve') {
+              own.left?.reset();
+              own.right?.reset();
+              effects.play({ type });
+            } else if (type === 'wall') effects.play({ type, ...place });
+            else if (type === 'score') effects.play({ type, ...place, side: sideOf(seat) });
+            else effects.play({ type, ...place, side: sideOf(seat), rally });
+          });
+          table.ball.moveTo(positions.x * factor, positions.z * factor);
+          (['left', 'right'] as const).forEach((side) => {
+            const index = seatOf(side) === 2 ? 0 : 1;
+            const paddle = own[side];
+            const z =
+              paddle && motion.isRunning(now)
+                ? paddle.update(seconds, now, latest.paddles[index] * factor)
+                : paddle?.z ?? positions.paddles[index] * factor;
+            table[side].moveTo(z);
+          });
         }
-      });
-    }
+        effects.update(seconds);
+      },
+    });
+    const effects = createEffects(table);
+    tableRef.current = table;
 
-    // Initialize scene, camera, and renderer
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b14);
-
-    const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    camera.position.set(25, 15, 16);
-
-    const renderer = new THREE.WebGLRenderer();
-    renderer.setSize(width, height);
-    container.appendChild(renderer.domElement);
-
-    const tableCamera = createTableCamera(camera, renderer.domElement, connectionInfo.table_position);
-    tableCamera.show(connectionInfo.table_position, 3);
-
-    // Store references to clean up later
-    rendererRef.current = renderer;
-    sceneRef.current = scene;
-    cameraRef.current = camera;
-
-    const surface = new Surface(10, 5, 1, 1, convertHexColor(connectionInfo.table_color));
-    surface.addToScene(scene);
-
-    const boundaries: {
-      width: number;
-      height: number;
-      depth: number;
-      positions: number[];
-    }[] = [
-      { width: 10, height: 0.02, depth: 0.05, positions: [0, 0.01, -2.5] },
-      { width: 10, height: 0.02, depth: 0.05, positions: [0, 0.01, 2.5] },
-      { width: 0.05, height: 0.02, depth: 5, positions: [-5, 0.01, 0] },
-      { width: 0.05, height: 0.02, depth: 5, positions: [5, 0.01, 0] },
-      { width: 0.05, height: 0.02, depth: 5, positions: [0, 0.01, 0] },
-    ];
-    const lines = boundaries.map(({ width, height, depth, positions }) => {
-      const boundary = new Boundary(width, height, depth, positions, convertHexColor(connectionInfo.paddle_color));
-      boundary.addToScene(scene);
-      return boundary.mesh;
+    const send = (message: Record<string, string | number>) => {
+      if (webSocket.readyState === WebSocket.OPEN) webSocket.send(JSON.stringify(message));
+    };
+    const stopListening = listenToKeys({
+      shared,
+      onMove: (side, direction) => {
+        const speed = direction * PADDLE_SPEED;
+        own[side]?.move(speed, performance.now());
+        const seat = seatOf(side);
+        send(direction ? { action: 'paddle_move', seat, speed: speed * factor } : { action: 'paddle_stop', seat });
+      },
+      onPause: () => send({ action: isPractice && isPaused.current ? 'resume' : 'pause' }),
     });
 
-    const ball = new Ball(0.1, 46, 46, convertHexColor(connectionInfo.ball_color), [0, 0.1, 0], 0, 0);
-    ball.addToScene(scene);
-
-    const wall1 = new Wall(10, 0.5, 0.1, convertHexColor(connectionInfo.table_color), [0, 0.2, 2.6]);
-    const wall2 = new Wall(10, 0.5, 0.1, convertHexColor(connectionInfo.table_color), [0, 0.2, -2.6]);
-    wall1.addToScene(scene);
-    wall2.addToScene(scene);
-
-    const paddle1 = new Paddle(0.2, 0.2, 1, convertHexColor(connectionInfo.paddle_color), [-4.8, 0.15, 0]);
-    const paddle2 = new Paddle(0.2, 0.2, 1, convertHexColor(connectionInfo.paddle_color), [4.8, 0.15, 0]);
-    paddle1.addToScene(scene);
-    paddle2.addToScene(scene);
-
-    tableRef.current = {
-      paint: (colors) => {
-        paint([surface.mesh, wall1.mesh, wall2.mesh], colors.table_color);
-        paint([ball.mesh], colors.ball_color);
-        paint([paddle1.mesh, paddle2.mesh, ...lines], colors.paddle_color);
-      },
-      show: tableCamera.show,
-    };
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1);
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
-    directionalLight.position.set(0, 10, 0);
-    scene.add(directionalLight);
-
-    const light = new THREE.PointLight(0xffffff, 0.6);
-    light.position.copy(ball.mesh.position).y += 0.1;
-    scene.add(light);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      let i = connectionInfo.index;
-      let speed = 0;
-      switch (event.code) {
-        case 'ArrowLeft':
-          speed = 0.1;
-          break;
-        case 'ArrowRight':
-          speed = -0.1;
-          break;
-        default:
-          return;
-      }
-      i = i === 1 ? 2 : 1;
-      speed *= i === 1 ? -1 : 1;
-      sendMessage({ action: 'paddle_move', match_id: connectionInfo.roomName, paddle: i, speed: speed });
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      let i = connectionInfo.index;
-      switch (event.code) {
-        case 'ArrowLeft':
-        case 'ArrowRight':
-          break;
-        case 'Space':
-          sendMessage({ action: 'pause', match_id: connectionInfo.roomName });
-          return;
-        default:
-          return;
-      }
-      i = i === 1 ? 2 : 1;
-      sendMessage({ action: 'paddle_stop', match_id: connectionInfo.roomName, paddle: i });
-    };
-
-    const handleResize = () => {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      tableCamera.resize(width / height);
-      renderer.setSize(width, height);
-    };
-
-    const sendMessage = (data: Record<string, string | number>) => {
-      if (webSocket && webSocket.readyState === WebSocket.OPEN) {
-        const message = JSON.stringify(data);
-        webSocket.send(message);
-      }
-    };
-
     const handleMessage = (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      if (data.message.action === 'update') {
-        const factor = connectionInfo.index === 1 ? 1 : -1;
-        ball.update(
-          data.message.ball_position_x * factor,
-          data.message.ball_position_z * factor,
-          data.message.ball_velocity_x * factor,
-          data.message.ball_velocity_z * factor,
-        );
-        light.position.copy(ball.mesh.position).y += 0.1;
-      }
-      if (data.message.action === 'reset') {
-        const factor = connectionInfo.index === 1 ? 1 : -1;
-        ball.update(
-          0,
-          data.message.ball_position_z * factor,
-          data.message.ball_velocity_x * factor,
-          data.message.ball_velocity_z * factor,
-        );
-        light.position.copy(ball.mesh.position).y += 0.1;
-        paddle1.reset();
-        paddle2.reset();
-      }
-      if (data.message.action === 'paddle_update') {
-        const factor = connectionInfo.index === 1 ? 1 : -1;
-        const updatePaddle1 = connectionInfo.index === 1 ? paddle1 : paddle2;
-        const updatePaddle2 = connectionInfo.index === 1 ? paddle2 : paddle1;
-        if (data.message.paddle === 1) {
-          updatePaddle1.update(data.message.paddle_position_z * factor);
-        }
-        if (data.message.paddle === 2) {
-          updatePaddle2.update(data.message.paddle_position_z * factor);
-        }
-      }
-      if (data.message.action === 'score') {
-        setUser1Score(data.message.user1score);
-        setUser2Score(data.message.user2score);
-      }
+      const { message } = JSON.parse(event.data);
+      if (message.action === 'update') motion.push(message, performance.now());
+      else if (message.action === 'pause') isPaused.current = true;
+      else if (message.action === 'start_game') isPaused.current = false;
     };
-
     webSocket.addEventListener('message', handleMessage);
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('keyup', handleKeyUp);
-    window.addEventListener('resize', handleResize);
-
-    const animate = () => {
-      animateIdRef.current = requestAnimationFrame(animate);
-      renderer.render(scene, camera);
-    };
-    animate();
 
     return () => {
       webSocket.removeEventListener('message', handleMessage);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('resize', handleResize);
-      tableCamera.dispose();
-      if (animateIdRef.current !== null) {
-        cancelAnimationFrame(animateIdRef.current);
-      }
-      renderer.dispose();
-      container.removeChild(renderer.domElement);
-
-      sceneRef.current?.traverse((object: THREE.Object3D) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          if (object.material instanceof THREE.Material) {
-            object.material.dispose();
-          } else if (Array.isArray(object.material)) {
-            object.material.forEach((material: THREE.Material) => material.dispose());
-          }
-        }
-      });
-
-      rendererRef.current = null;
-      sceneRef.current = null;
-      cameraRef.current = null;
+      stopListening();
+      effects.dispose();
+      table.dispose();
       tableRef.current = null;
-      animateIdRef.current = null;
     };
   }, []);
+
+  const board = [
+    { ...players[0], score: scores.user1 },
+    { ...players[1], score: scores.user2 },
+  ];
+  // Practice is seen from the side, with seat 1 on the right
+  if (isPractice) board.reverse();
 
   return (
     <div className={styles.table}>
       <div className={styles.scoreboard}>
-        <BoardItem championName={players[0].name || 'Player 1'} score={user1score} imageSrc={players[0].imageUrl} />
-        <BoardItem championName={players[1].name || 'Player 2'} score={user2score} imageSrc={players[1].imageUrl} />
+        {board.map(({ name, imageUrl, score }, index) => (
+          <BoardItem key={index} championName={name || `Player ${index + 1}`} score={score} imageSrc={imageUrl} />
+        ))}
       </div>
       <div className={styles.canvas} ref={containerRef} />
       <TableControls
@@ -301,8 +140,11 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players }: Props
           setColors(newColors);
           tableRef.current?.paint(newColors);
         }}
-        onView={(view) => tableRef.current?.show(view)}
-        saveView
+        onView={(newView) => {
+          tableRef.current?.show(newView);
+          onView?.(newView);
+        }}
+        saveView={!isPractice}
       />
     </div>
   );

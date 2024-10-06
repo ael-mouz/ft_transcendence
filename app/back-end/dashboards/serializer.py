@@ -17,7 +17,8 @@ from drf_spectacular.utils import extend_schema_field
 class MatchSerializer(serializers.ModelSerializer):
     class Meta:
         model = Match
-        fields = '__all__'
+        # The profile pages list many matches, and don't show their summaries.
+        exclude = ('summary',)
 
 class MainDashboardSerializer(serializers.ModelSerializer):
     matches_as_user_one = serializers.SerializerMethodField()
