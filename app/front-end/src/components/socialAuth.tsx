@@ -3,6 +3,9 @@
 import { FaGoogle, FaGithub } from 'react-icons/fa';
 import { Si42 } from 'react-icons/si';
 
+/** Hidden until their keys are set on the server. To bring one back, take it out of this list. */
+const turnedOff = ['google'];
+
 interface Props {
   className?: string;
   platform?: string;
@@ -16,6 +19,8 @@ export default function SocialAuth({ className, platform }: Props) {
       // console.error(`Error: ${error}`);
     }
   };
+
+  if (platform && turnedOff.includes(platform)) return null;
 
   return (
     <button className={className} onClick={handleAuthRedirect} type="button" aria-label={`Continue with ${platform}`}>

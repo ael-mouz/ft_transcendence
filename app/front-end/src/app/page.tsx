@@ -1,17 +1,24 @@
 import Link from 'next/link';
 import LandingScene from '@/components/LandingScene/LandingScene';
+import InterfaceSounds from '@/components/InterfaceSounds';
+import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
+import Wordmark from '@/components/Wordmark/Wordmark';
 import styles from './styles/LandingPage.module.css';
 
 const LandingPage = () => {
   return (
     <div className={styles.page}>
       <WakeServer />
+      <InterfaceSounds />
       <header className={styles.header}>
-        <span className="wordmark">VAL-PONG</span>
-        <Link className="button quiet small" href="/sign-in">
-          Sign in
-        </Link>
+        <Wordmark />
+        <div className={styles.tools}>
+          <SoundToggle />
+          <Link className="button quiet small" href="/sign-in">
+            Sign in
+          </Link>
+        </div>
       </header>
       <main className={styles.hero}>
         <LandingScene />
@@ -28,7 +35,7 @@ const LandingPage = () => {
             eight-player knockout.
           </p>
           <div className={styles.actions}>
-            <Link className={`button ${styles.cta}`} href="/sign-up">
+            <Link className="button hero" href="/sign-up">
               Create account
             </Link>
             <Link className={`button quiet ${styles.cta}`} href="/sign-in">

@@ -111,7 +111,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <section className={`panel gilded ${styles.hero}`}>
+      <section className={`panel gilded crowned ${styles.hero}`}>
         <h1 className={styles.greeting}>
           Your serve
           {dashboardData && <span className="truncate">{dashboardData.username}</span>}
@@ -125,7 +125,7 @@ export default function Dashboard() {
         ) : (
           <p className={styles.record}>Your first match is waiting. First to seven takes it.</p>
         )}
-        <button type="button" className={`button ${styles.play}`} onClick={clickButton}>
+        <button type="button" className={'button hero'} onClick={clickButton}>
           Play
         </button>
       </section>

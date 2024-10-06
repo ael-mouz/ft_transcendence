@@ -20,7 +20,7 @@
   display: grid;
   place-items: center;
   border: 0;
-  background: rgb(31 45 69 / 0.85);
+  background: rgb(44 49 67 / 0.85);
   color: var(--text);
   pointer-events: auto;
   touch-action: none;

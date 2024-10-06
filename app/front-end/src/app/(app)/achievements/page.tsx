@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Loader from '@/components/Loader/Loader';
+import Meter from '@/components/Meter/Meter';
 import NavBar from '@/components/NavBar/NavBar';
 import usePageData from '@/lib/pageData';
 import { achievementDetails, AchievementType } from '@/lib/achievements';
@@ -27,21 +28,6 @@ const types: Record<string, AchievementType | undefined> = {
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
-function Progress({ value, max, label }: { value: number; max: number; label: string }) {
-  return (
-    <div
-      className={styles.track}
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={max}
-    >
-      <span style={{ width: `${(value / max) * 100}%` }} />
-    </div>
-  );
-}
-
 function AchievementCard({ name, unlocked, date, value, target }: Achievement) {
   const { title, description, image } = achievementDetails[name];
 
@@ -53,7 +39,7 @@ function AchievementCard({ name, unlocked, date, value, target }: Achievement) {
         <p>{description}</p>
         {!unlocked && target !== null && value !== null ? (
           <div className={styles.goal}>
-            <Progress value={value} max={target} label={title} />
+            <Meter value={value} max={target} label={title} />
             <span>
               {value} of {target}
             </span>
@@ -85,7 +71,7 @@ export default function AchievementsPage() {
       {achievements && (
         <>
           <div className={styles.progress}>
-            <Progress value={unlocked} max={shown.length} label="Achievements unlocked" />
+            <Meter value={unlocked} max={shown.length} label="Achievements unlocked" />
             <strong>
               {unlocked} of {shown.length} unlocked
             </strong>

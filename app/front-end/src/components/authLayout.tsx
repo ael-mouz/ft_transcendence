@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Wordmark from '@/components/Wordmark/Wordmark';
 import styles from './styles/authLayout.module.css';
 
 interface Props {
@@ -16,8 +17,8 @@ export default function AuthLayout({ title, subtitle, children }: Props) {
       </div>
       <div className={styles.side}>
         <div className={styles.content}>
-          <Link href="/" className={`wordmark ${styles.brand}`}>
-            VAL-PONG
+          <Link href="/" className={styles.brand}>
+            <Wordmark />
           </Link>
           <h1 className="page-title">{title}</h1>
           <p className={styles.subtitle}>{subtitle}</p>
