@@ -1,12 +1,14 @@
 import re
 
 import requests
-import pyotp
 from django.core import signing
 from rest_framework import serializers
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
+from .confirmation import check_two_fa_code
 from .models import User
 
 TWO_FA_SALT = "authentication.two_fa"
@@ -61,6 +63,15 @@ class UsersSignUpSerializer(serializers.ModelSerializer):
         model = User
         fields = ("email", "password", "first_name", "last_name", "username", "display_name")
 
+    def validate(self, data):
+        password = data["password"]
+        user = User(**{key: value for key, value in data.items() if key != "password"})
+        try:
+            validate_password(password, user)
+        except ValidationError as error:
+            raise serializers.ValidationError({"password": error.messages}) from error
+        return data
+
     def create(self, validated_data):
         password = validated_data.pop("password")
         user = User.objects.create(**validated_data)
@@ -109,9 +120,7 @@ class User2FASerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"error": "Your sign-in has expired. Please sign in again."}
             )
-        if not user.two_fa_secret_key or not pyotp.TOTP(user.two_fa_secret_key).verify(
-            data["otp"], valid_window=1
-        ):
+        if not check_two_fa_code(user, data["otp"]):
             raise serializers.ValidationError({"error": "Invalid 2FA code."})
         data["user"] = user
         return data

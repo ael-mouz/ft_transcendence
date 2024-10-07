@@ -17,6 +17,7 @@ The values below suit a local run on `https://localhost`. Replace every `<placeh
 
 | Variable | Local value |
 | --- | --- |
+| `POSTGRES_VERSION` | `17` (the major version of the database) |
 | `POSTGRES_HOST` | `data-base` |
 | `POSTGRES_PORT` | `5432` |
 | `POSTGRES_DB` | `<database name>` |
@@ -66,7 +67,7 @@ The first OAuth sign-in creates an account for that email address. If one alread
 
 ### Alert emails
 
-`SMTP_TO`, `SMTP_FROM`, `SMTP_SMARTHOST` (`host:port`), `SMTP_AUTH_USERNAME`, `SMTP_AUTH_IDENTITY` and `SMTP_AUTH_PASSWORD` are the settings of the mail account that sends alerts.
+`SMTP_TO`, `SMTP_FROM`, `SMTP_SMARTHOST` (`host:port`), `SMTP_AUTH_USERNAME`, `SMTP_AUTH_IDENTITY` and `SMTP_AUTH_PASSWORD` are the settings of the mail account that sends alerts. Leave them empty to run without emails; alerts then only show in Prometheus. They are read while the image is built.
 
 ### Logging
 
@@ -76,7 +77,15 @@ The first OAuth sign-in creates an account for that email address. If one alread
 | `KIBANA_PASSWORD` | `<password>` (used internally by Kibana) |
 | `MEM_LIMIT` | `2g` (applied to Elasticsearch and to Kibana) |
 
-On Linux, Elasticsearch may also need `sudo sysctl -w vm.max_map_count=262144`.
+At every start, the `setup` container applies the files in [`services/elk/tools/logs`](../services/elk/tools/logs):
+
+| Rule | Value | File |
+| --- | --- | --- |
+| Logs can be searched for | 7 days, then deleted | `retention.json` |
+| Copies in the archive are kept for | 30 days | `archive.json` |
+| Copies are made | every 4 hours | `archive.json` |
+
+Logs are only deleted once a copy is in the archive, which is the `logsarchive` volume. The same container adds the **ft_transcendence logs** dashboard to Kibana at `https://localhost:5601`. It replaces that dashboard at every start, so clone it before you change it.
 
 ## `app/front-end/.env`
 
@@ -113,4 +122,6 @@ Prometheus reads the back end's `/metrics` page with the `METRICS_TOKEN` that Re
 
 ## Stored data
 
-PostgreSQL data lives in `~/Desktop/data` on the host. `make clean` and `make re` delete it.
+PostgreSQL data lives in `~/Desktop/data` on the host. Grafana, Prometheus, Alertmanager and the ELK stack use Docker volumes. `make clean` and `make re` delete all of it.
+
+A PostgreSQL server only reads data written by its own major version. If the `data-base` container reports `database files are incompatible with server`, set `POSTGRES_VERSION` in `.env` to the version named in that message and run `make build`.
