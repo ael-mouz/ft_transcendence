@@ -1,3 +1,4 @@
+import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 
 const isBase64 = (str: string): boolean => {
@@ -23,6 +24,7 @@ const handleImageUpload = async (file: string): Promise<string | null> => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${Cookies.get('access')}`,
       },
       body: JSON.stringify({ file }),
     });

@@ -20,10 +20,7 @@ import secrets
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include, re_path
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+from rest_framework_simplejwt.views import TokenRefreshView
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -55,7 +52,6 @@ urlpatterns = [
     path("api/", include("compu_ai.urls")),
     path("api/", include("stats.urls")),
     path("api/", include("chat.urls")),
-    path("api/token", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/refresh", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),
