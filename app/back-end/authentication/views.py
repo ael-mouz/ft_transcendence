@@ -191,10 +191,24 @@ class SignOutView(APIView):
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
 
 
+class SocialAuthView(APIView):
+    """The browser opens these addresses itself, so an error leads to a page instead of JSON."""
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if response.status_code >= 400:
+            return self.error_page(401)
+        return response
+
+    def error_page(self, code):
+        """One of the front end's /error pages."""
+        return HttpResponseRedirect(f"{settings.FRONTEND_HOST}/error/{code}")
+
+
 @extend_schema_view(
     get=extend_schema(summary="Social Auth Exchange", tags=["Authentication"])
 )
-class SocialAuthExchangeView(APIView):
+class SocialAuthExchangeView(SocialAuthView):
     serializer_class = SocialAuthSerializer
 
     def get(self, request, platform):
@@ -234,8 +248,8 @@ class SocialAuthExchangeView(APIView):
         try:
             response = requests.post(url, data=data, headers=headers, timeout=OAUTH_TIMEOUT)
             response.raise_for_status()
-        except RequestException as e:
-            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except RequestException:
+            return self.error_page(502)
         access_token = response.json().get("access_token")
         context_ = {"platform": platform, "access_token": access_token}
         serializer = self.serializer_class(data=request.data, context=context_)
@@ -265,11 +279,14 @@ class SocialAuthExchangeView(APIView):
 @extend_schema_view(
     get=extend_schema(summary="Social Auth Redirect", tags=["Authentication"])
 )
-class SocialAuthRedirectView(APIView):
+class SocialAuthRedirectView(SocialAuthView):
     serializer_class = None
 
     def get(self, request, platform):
         platform = platform.lower()
+        name = {"42": "FORTYTWO"}.get(platform, platform.upper())
+        if not (getattr(settings, f"{name}_CLIENT_ID") and getattr(settings, f"{name}_CLIENT_SECRET")):
+            return self.error_page(503)
         if platform == "github":
             CLIENT_ID = settings.GITHUB_CLIENT_ID
             REDIRECT_URI = settings.GITHUB_REDIRECT_URI

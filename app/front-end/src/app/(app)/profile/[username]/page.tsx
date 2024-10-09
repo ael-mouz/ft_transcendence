@@ -6,12 +6,15 @@ import { useRouter } from 'next/navigation';
 import Dropdown from 'react-bootstrap/Dropdown';
 import { RxDotsVertical } from 'react-icons/rx';
 import { toast } from 'react-toastify';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 import ProfileView from '@/components/profileView';
 import { useGlobalContext } from '@/components/webSocket';
 import api from '@/lib/api';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import challenge from '@/lib/game/challenge';
+import { t } from '@/lib/text';
 
 /** What the player is to you. "unavailable" means that they blocked you. */
 type Relation = 'self' | 'none' | 'sent' | 'received' | 'friend' | 'blocked' | 'unavailable';
@@ -42,20 +45,16 @@ export default function PlayerPage({ params }: { params: { username: string } })
     reload();
   };
 
-  if (status === 400)
+  // The back end answers 400 for a player who doesn't exist
+  if (status === 400 || status === 404)
     return (
-      <div className="page">
-        <p className="empty">
-          No player is called {username}. <Link href="/leaderboard">See all players</Link>
-        </p>
-      </div>
+      <ErrorScreen
+        code="404"
+        message={t('stats.noPlayer', { name: username })}
+        link={{ href: '/leaderboard', label: t('error.players') }}
+      />
     );
-  if (failed)
-    return (
-      <div className="page">
-        <p className="empty">This profile could not be loaded. Reload the page to try again.</p>
-      </div>
-    );
+  if (failed) return <ErrorScreen code={errorFor(status)} />;
   if (!profile) return <Loader size="page" label="Loading this profile" />;
 
   const { relation } = profile;

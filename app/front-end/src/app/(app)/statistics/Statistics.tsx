@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 import NavBar from '@/components/NavBar/NavBar';
 import MatchHistory from '@/components/table';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import { statisticsPath, type PlayerStatistics } from '@/lib/stats';
 import { t } from '@/lib/text';
@@ -35,18 +37,13 @@ export default function Statistics() {
 
   if (status === 404)
     return (
-      <div className="page">
-        <p className="empty">
-          {t('stats.noPlayer', { name: player ?? '' })} <Link href="/leaderboard">See all players</Link>
-        </p>
-      </div>
+      <ErrorScreen
+        code="404"
+        message={t('stats.noPlayer', { name: player ?? '' })}
+        link={{ href: '/leaderboard', label: t('error.players') }}
+      />
     );
-  if (failed)
-    return (
-      <div className="page">
-        <p className="empty">{t('stats.loadFailed')}</p>
-      </div>
-    );
+  if (failed) return <ErrorScreen code={errorFor(status)} />;
   if (!shown) return <Loader size="page" label={t('stats.page.loading')} />;
 
   return (

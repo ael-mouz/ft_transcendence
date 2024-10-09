@@ -1,11 +1,14 @@
 from unittest import mock
 
 import pyotp
+from django.test import Client, RequestFactory, SimpleTestCase, override_settings
 from django.utils import timezone
+from requests.exceptions import RequestException
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
+from ft_transcendence.urls import server_error
 from .confirmation import LOCKED_MESSAGE, MAX_FAILURES
 from .models import User
 from .serializer import make_two_fa_token
@@ -227,7 +230,25 @@ class SocialSignInTest(APITestCase):
     def test_unverified_email_is_refused(self):
         create_user("victim")
         response = self.callback([{"email": "victim@example.com", "verified": False}])
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(response.url.endswith("/error/401"))
+        self.assertNotIn("access", response.cookies)
+
+    def test_refusing_at_the_provider_leads_to_a_page(self):
+        response = self.client.get("/api/social/42/callback?error=access_denied")
+        self.assertTrue(response.url.endswith("/error/401"))
+
+    def test_a_provider_that_fails_leads_to_a_page(self):
+        with mock.patch("requests.post", side_effect=RequestException):
+            response = self.client.get("/api/social/github/callback?code=abc")
+        self.assertTrue(response.url.endswith("/error/502"))
+
+    def test_a_provider_without_keys_leads_to_a_page(self):
+        with override_settings(GITHUB_CLIENT_ID="id", GITHUB_CLIENT_SECRET=None):
+            response = self.client.get("/api/social/github/redirect")
+        self.assertTrue(response.url.endswith("/error/503"))
+        with override_settings(GITHUB_CLIENT_ID="id", GITHUB_CLIENT_SECRET="secret"):
+            response = self.client.get("/api/social/github/redirect")
+        self.assertTrue(response.url.startswith("https://github.com/login/oauth/"))
 
     def test_second_factor_is_still_required(self):
         create_user(
@@ -236,3 +257,16 @@ class SocialSignInTest(APITestCase):
         response = self.callback([{"email": "player@example.com", "verified": True}])
         self.assertIn("/sign-in?two_fa_token=", response.url)
         self.assertNotIn("access", response.cookies)
+
+
+class ErrorPagesTest(SimpleTestCase):
+    def test_the_admin_site_gets_a_page_and_the_api_gets_json(self):
+        page = server_error(RequestFactory().get("/admin/"))
+        self.assertContains(page, "This page stopped working", status_code=500)
+        answer = server_error(RequestFactory().get("/api/dashboard"))
+        self.assertEqual(answer.status_code, 500)
+        self.assertIn(b"Something went wrong on the server", answer.content)
+
+    def test_a_form_without_its_token_gets_a_page(self):
+        page = Client(enforce_csrf_checks=True).post("/admin/login/", {})
+        self.assertContains(page, "Form expired", status_code=403)
