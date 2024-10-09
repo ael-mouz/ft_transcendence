@@ -12,13 +12,14 @@ import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import Wordmark from '@/components/Wordmark/Wordmark';
 import { gameName } from '@/lib/brand';
 import { preload } from '@/lib/pageData';
+import { statisticsPath } from '@/lib/stats';
 
 interface Destination {
   href: string;
   label: string;
   Icon: IconType;
   /** What the page asks the back end for. It starts loading when the player points at the link. */
-  data?: string;
+  data?: string | (() => string);
 }
 
 const links: Destination[] = [
@@ -27,7 +28,7 @@ const links: Destination[] = [
   { href: '/chat', label: 'Chat', Icon: IoChatbubble },
   { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar, data: 'leaderboard' },
   { href: '/achievements', label: 'Achievements', Icon: FaTrophy, data: 'achievements' },
-  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: 'statistics' },
+  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: () => statisticsPath() },
   { href: '/settings', label: 'Settings', Icon: IoMdSettings },
 ];
 
@@ -58,7 +59,7 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
                 aria-current={active ? 'page' : undefined}
                 title={label}
                 onClick={onNavigate}
-                onPointerEnter={() => data && !active && preload(data)}
+                onPointerEnter={() => data && !active && preload(typeof data === 'string' ? data : data())}
               >
                 <Icon className={styles.icon} aria-hidden />
                 <span className={styles.label}>{label}</span>

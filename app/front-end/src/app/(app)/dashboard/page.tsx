@@ -12,6 +12,7 @@ import { ExportCSV } from '@/components/export';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import usePageData from '@/lib/pageData';
 import LineChart from '@/components/LineChart/LineChart';
+import Highlights from '@/components/stats/Highlights';
 import Loader from '@/components/Loader/Loader';
 
 interface TotalMinutes {
@@ -134,6 +135,9 @@ export default function Dashboard() {
         <Loader label="Loading your matches and play time" />
       ) : (
         <div className={styles.grid}>
+          <div className={styles.full}>
+            <Highlights />
+          </div>
           <section className="panel">
             <div className="panel-head">
               <h2 className="panel-title">Match history</h2>

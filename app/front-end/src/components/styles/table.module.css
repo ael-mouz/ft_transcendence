@@ -29,6 +29,16 @@
   font-weight: 700;
 }
 
+.points a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.points a:hover {
+  color: var(--red-text);
+}
+
 .table .date,
 .table th:last-child {
   text-align: right;
@@ -44,7 +54,7 @@
   max-width: 0;
 }
 
-.opponent a {
+.player {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -53,7 +63,7 @@
   text-decoration: none;
 }
 
-.opponent a:hover {
+a.player:hover {
   color: var(--red-text);
 }
 

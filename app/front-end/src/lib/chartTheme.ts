@@ -23,8 +23,22 @@ const tooltip = {
   bodyFont: chartFont,
 };
 
+interface Axis {
+  type?: 'linear' | 'category';
+  min?: number;
+  suggestedMax?: number;
+  reverse?: boolean;
+  ticks?: {
+    maxTicksLimit?: number;
+    maxRotation?: number;
+    precision?: number;
+    stepSize?: number;
+    callback?: (value: number | string) => string;
+  };
+}
+
 /** Shared look for the line charts: quiet axes, hover anywhere on the plot. */
-export function lineOptions(legend = false): ChartOptions<'line'> {
+export function lineOptions(legend = false, axes: { x?: Axis; y?: Axis } = {}): ChartOptions<'line'> {
   const ticks = { color: chartColors.text, font: chartFont };
   return {
     responsive: true,
@@ -41,8 +55,18 @@ export function lineOptions(legend = false): ChartOptions<'line'> {
       tooltip,
     },
     scales: {
-      x: { grid: { display: false }, border: { color: chartColors.grid }, ticks },
-      y: { grid: { color: chartColors.grid }, border: { display: false }, ticks: { ...ticks, maxTicksLimit: 5 } },
+      x: {
+        ...axes.x,
+        grid: { display: false },
+        border: { color: chartColors.grid },
+        ticks: { ...ticks, ...axes.x?.ticks },
+      } as object,
+      y: {
+        ...axes.y,
+        grid: { color: chartColors.grid },
+        border: { display: false },
+        ticks: { ...ticks, maxTicksLimit: 5, ...axes.y?.ticks },
+      } as object,
     },
   };
 }
