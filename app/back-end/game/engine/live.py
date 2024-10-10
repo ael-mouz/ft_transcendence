@@ -14,7 +14,9 @@ from typing import Any
 from django.utils import timezone
 
 from .. import records
+from .characters import COMPUTER
 from .computer import Computer
+from .lobby import Lobby
 
 logger = logging.getLogger(__name__)
 
@@ -37,8 +39,11 @@ API_PRESENCE_SECONDS = 20
 class Mode:
     """How a match begins and what it counts for."""
 
+    # How long players have to accept the match, and to choose a character. 0 leaves the step out.
+    accept_seconds: int = 0
+    select_seconds: int = 20
     # Before the players see the table, while it is shown, and before the first ball.
-    intro: tuple = (5, 5, 2)
+    intro: tuple = (5, 3, 2)
     # Seconds between the end of an interruption and the next ball.
     resume_seconds: int = 5
     ranked: bool = True
@@ -46,12 +51,14 @@ class Mode:
 
 
 MODES = {
-    "online": Mode(),
+    "online": Mode(accept_seconds=10),
     "private": Mode(),
     "tournament": Mode(),
-    "computer": Mode(intro=(0, 0, 3), resume_seconds=0, ranked=False),
+    "computer": Mode(select_seconds=0, intro=(0, 0, 3), resume_seconds=0, ranked=False),
     # The names of guests are typed by the player, so they are not kept.
-    "local": Mode(intro=(0, 0, 3), resume_seconds=0, ranked=False, saved=False),
+    "local": Mode(
+        select_seconds=0, intro=(0, 0, 3), resume_seconds=0, ranked=False, saved=False
+    ),
 }
 
 
@@ -62,6 +69,7 @@ class Seat:
     image: str | None = None
     user: Any = None
     computer: Computer | None = None
+    character: str | None = None
     connection: Any = None
     present_until: float = 0
     pauses: int = 0
@@ -120,7 +128,7 @@ async def deliver(connection, text):
 class LiveMatch:
     playing = 0  # Matches whose ball is moving, on the whole server.
 
-    def __init__(self, game, mode, on_end=None):
+    def __init__(self, game, mode, on_end=None, on_refusal=None):
         self.id = uuid.uuid4().hex
         self.game = game
         self.mode = mode
@@ -136,6 +144,11 @@ class LiveMatch:
         self.tournament = None  # The id, round and difficulty, for a tournament match.
         self.task = None
         self.on_end = on_end
+        self.on_refusal = on_refusal
+        self.lobby = Lobby(self)
+        self.is_rematch = False
+        self.style = "arcade"
+        self.rematch_seats = set()  # Whose players want to play again.
         self.tick = 0
 
     # ---- Players ----
@@ -156,7 +169,8 @@ class LiveMatch:
     def add_seat(self, name, image=None, user=None, computer=None, connection=None):
         number = len(self.seats) + 1
         player = Computer(number, computer) if computer else None
-        seat = Seat(number, name, image, user, player, connection)
+        character = COMPUTER if computer else None
+        seat = Seat(number, name, image, user, player, character, connection)
         self.seats.append(seat)
         return seat
 
@@ -207,6 +221,10 @@ class LiveMatch:
         for connection in self.connections():
             await deliver(connection, text)
 
+    async def send_to(self, seat, message):
+        if seat.connection:
+            await deliver(seat.connection, encode(message))
+
     async def welcome(self, user_id):
         """Tell a player which seat is theirs and how their table looks."""
         seat = self.seats_of(user_id)[0]
@@ -234,6 +252,7 @@ class LiveMatch:
             "user2": second.user_id,
             "user2_image_url": second.image,
             "user2_username": second.name,
+            "characters": [first.character, second.character],
             "score": first.stats["scores"],
             "score2": second.stats["scores"],
             **{key: first.stats[key] for key in first.stats if key != "scores"},
@@ -256,6 +275,9 @@ class LiveMatch:
         """Bring a player who reloaded the page back into the running match."""
         seat = self.seats_of(user_id)[0]
         if self.status == "waiting" or not seat.connection:
+            return
+        if self.lobby.stage:
+            await self.lobby.show(seat)
             return
         connection = seat.connection
         await deliver(connection, encode(self.opponents()))
@@ -280,6 +302,7 @@ class LiveMatch:
                     "user_id": seat.user_id,
                     "name": seat.name,
                     "image_url": seat.image,
+                    "character": seat.character,
                     "is_computer": seat.computer is not None,
                     "is_connected": not seat.is_away(now),
                     "score": self.game.scores[seat.number],
@@ -305,6 +328,8 @@ class LiveMatch:
             return self.pause(seats[0])
         if action == "resume":
             return self.resume()
+        if self.lobby.stage:
+            return self.lobby.control(seats[0], message)
         seat = next((seat for seat in seats if seat.number == message.get("seat")), seats[0])
         return self.game.control(seat.number, message)
 
@@ -344,7 +369,18 @@ class LiveMatch:
         """Start once every seat is taken. Only the first call does something."""
         if self.status == "waiting" and self.is_full and not self.is_stopped:
             self.status = "starting"
-            self.task = asyncio.ensure_future(self.run())
+            self.task = asyncio.ensure_future(self._start())
+
+    async def _start(self):
+        seconds = self.rules.accept_seconds
+        if seconds and not self.is_rematch:
+            accepted = await self.lobby.accept(seconds)
+            if len(accepted) < len(self.seats):
+                self._end()
+                if self.on_refusal:
+                    await self.on_refusal(self, accepted)
+                return
+        await self.run()
 
     async def run(self):
         """Play the match. Returns the winner's seat, or None if it ended without a result."""
@@ -370,6 +406,8 @@ class LiveMatch:
 
     async def _introduce(self):
         await records.load_stats(self.seats)
+        if self.rules.select_seconds and self.style == "arcade":
+            await self.lobby.select(self.rules.select_seconds)
         await self.send(self.opponents())
         meet, get_ready, first_ball = self.rules.intro
         await asyncio.sleep(meet)
@@ -469,4 +507,7 @@ class LiveMatch:
             status = "winner" if winner.connection is connection else "loser"
             await deliver(connection, encode({**result, "status": status}))
         if self.rules.ranked:
-            await records.reward_players(self)
+            rewards = await records.reward_players(self)
+            for seat in self.seats:
+                if seat.number in rewards:
+                    await self.send_to(seat, {"action": "reward", **rewards[seat.number]})

@@ -90,11 +90,15 @@ class MatchConsumer(PlayerConsumer):
         if self.match is None:
             return
         self.match.disconnect(self)
+        if self.match.game.winner and self.match.mode in ("online", "private"):
+            await registry.tell_rematch(self.match)
         if self.match.status == "waiting" and self.match.everyone_is_away():
             self.match.stop()
 
     async def obey(self, message):
-        if self.match:
+        if self.match and message.get("action") == "rematch":
+            await registry.ask_rematch(self.match, self.user.id)
+        elif self.match:
             self.match.control(self.user.id, message)
 
 
