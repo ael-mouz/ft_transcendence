@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { playSound } from '@/lib/sound';
 
 /* What the server says about a match, online or not, as state for the pages. */
@@ -33,6 +33,38 @@ export interface ConnectionInfo {
   total_games2: number;
   scores2: number;
   total_minutes2: number;
+  level: number | null;
+  rank: number | null;
+  level2: number | null;
+  rank2: number | null;
+  /** Of seat 1, then seat 2. Empty in a classic match. */
+  characters: (string | null)[];
+  arena: string | null;
+}
+
+/** What players do between finding each other and the match. */
+export interface LobbyState {
+  /** On the clock of performance.now(). */
+  endsAt: number;
+  /** Seats that accepted the match. */
+  accepted: number[];
+  /** By seat. The opponent's character stays secret. */
+  picks: Record<number, { character: string | null; locked: boolean }>;
+}
+
+/** What a ranked match was worth. */
+export interface Reward {
+  experience: number;
+  level_before: number;
+  level_after: number;
+  rank_before: number;
+  rank_after: number;
+}
+
+export interface Rematch {
+  /** Who asked for one. */
+  seats: number[];
+  isPossible: boolean;
 }
 
 export interface Scores {
@@ -90,7 +122,16 @@ const unknown: ConnectionInfo = {
   total_games2: 0,
   scores2: 0,
   total_minutes2: 0,
+  level: null,
+  rank: null,
+  level2: null,
+  rank2: null,
+  characters: [],
+  arena: null,
 };
+
+const noLobby: LobbyState = { endsAt: 0, accepted: [], picks: {} };
+const noRematch: Rematch = { seats: [], isPossible: true };
 
 export default function useMatchMessages() {
   const [gameState, setGameState] = useState<string>('lobby');
@@ -99,24 +140,52 @@ export default function useMatchMessages() {
   const [scores, setScores] = useState<Scores>({ user1: 0, user2: 0 });
   const [result, setResult] = useState<MatchResult | null>(null);
 
-  const isLocal = connectionInfo.mode === 'local';
-  const isPractice = isLocal || connectionInfo.mode === 'computer';
-  const previousState = useRef(gameState);
+  const [lobby, setLobby] = useState<LobbyState>(noLobby);
+  const [wasRequeued, setWasRequeued] = useState(false);
+  const [reward, setReward] = useState<Reward | null>(null);
+  const [rematch, setRematch] = useState<Rematch>(noRematch);
+
+  // The end of a match is heard with its banner, in MatchResult
   useEffect(() => {
-    // The server names the opponent again when somebody comes back
-    const isNew = previousState.current !== 'reconnecting';
-    previousState.current = gameState;
-    if (gameState === 'opponentFound' && isNew && !isPractice) playSound('found');
-    if (gameState === 'winner' || gameState === 'winnerpage' || (gameState === 'loser' && isLocal))
-      playSound('victory');
-    else if (gameState === 'loser') playSound('defeat');
+    if (gameState === 'found') playSound('found');
+    else if (gameState === 'winnerpage') playSound('victory');
   }, [gameState]);
+
+  const startOver = () => {
+    setScores({ user1: 0, user2: 0 });
+    setResult(null);
+    setReward(null);
+    setRematch(noRematch);
+  };
 
   const handleMessage = (message: any) => {
     switch (message.action) {
       case 'created':
       case 'reconnected':
         setGameState('lobby');
+        break;
+      case 'requeued':
+        setWasRequeued(true);
+        setGameState('lobby');
+        break;
+      case 'found':
+      case 'select':
+        if (message.action === 'select') startOver();
+        setLobby({
+          endsAt: performance.now() + message.seconds * 1000,
+          accepted: message.accepted ?? [],
+          picks: message.picks ?? {},
+        });
+        setGameState(message.action);
+        break;
+      case 'missed':
+        setGameState('missed');
+        break;
+      case 'reward':
+        setReward(message);
+        break;
+      case 'rematch':
+        setRematch({ seats: message.seats, isPossible: message.is_possible });
         break;
       case 'connection_ack':
         setConnectionInfo((prev) => ({
@@ -139,9 +208,9 @@ export default function useMatchMessages() {
         }));
         break;
       case 'opponents':
-        setGameState('opponentFound');
-        setScores({ user1: 0, user2: 0 });
-        setResult(null);
+        // The server names the players again when somebody comes back
+        setGameState((last) => (last === 'reconnecting' ? last : 'opponentFound'));
+        startOver();
         setConnectionInfo((prev) => ({
           ...prev,
           user1: message.user1,
@@ -160,6 +229,12 @@ export default function useMatchMessages() {
           total_games2: message.total_games2,
           scores2: message.score2,
           total_minutes2: message.total_minutes2,
+          level: message.level,
+          rank: message.rank,
+          level2: message.level2,
+          rank2: message.rank2,
+          characters: message.characters ?? [],
+          arena: message.arena ?? null,
         }));
         break;
       case 'load_game':
@@ -182,5 +257,17 @@ export default function useMatchMessages() {
     }
   };
 
-  return { gameState, setGameState, connectionInfo, countDown, scores, result, handleMessage };
+  return {
+    gameState,
+    setGameState,
+    connectionInfo,
+    countDown,
+    scores,
+    result,
+    lobby,
+    wasRequeued,
+    reward,
+    rematch,
+    handleMessage,
+  };
 }

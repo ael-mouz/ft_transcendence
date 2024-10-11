@@ -1,40 +1,102 @@
 'use client';
-import PlayerCard from '@/components/PlayerCard/PlayerCard';
-import PracticeMatch from '@/components/PongGame/PracticeMatch';
-import Link from 'next/link';
-import styles from '@/app/(app)/game/game.module.css';
 import { useState } from 'react';
+import Link from 'next/link';
+import CharacterSelect from '@/components/MatchScreens/CharacterSelect';
+import MatchResult from '@/components/MatchScreens/MatchResult';
+import VersusIntro, { Fighter } from '@/components/MatchScreens/VersusIntro';
+import PracticeMatch from '@/components/PongGame/PracticeMatch';
+import { characterOf } from '@/lib/game/characters';
+import type { MatchResult as Result, Scores } from '@/lib/game/messages';
+import { t } from '@/lib/text';
+import useStep from '@/lib/useStep';
+import styles from '@/app/(app)/game/game.module.css';
 
-const players: [{ name: string; imageUrl: string }, { name: string; imageUrl: string }] = [
-  { name: 'player1', imageUrl: '/assets/images/players/player-1.jpg' },
-  { name: 'player2', imageUrl: '/assets/images/players/player-7.jpg' },
-];
+const names: [string, string] = ['Player 1', 'Player 2'];
 
-const noStats = { win_games: 0, lose_games: 0, total_games: 0, scores: 0, total_minutes: 0 };
+/** Two people at one keyboard. They choose their characters one after the other. */
+export default function Local() {
+  const { step, round, go } = useStep<'first' | 'second' | 'versus' | 'match'>('first');
+  const [first, setFirst] = useState<string | null>(null);
+  const [second, setSecond] = useState<string | null>(null);
+  const [end, setEnd] = useState<{ result: Result; scores: Scores } | null>(null);
 
-function Local() {
-  const [winner, setWinner] = useState<(typeof players)[number] | null>(null);
+  const start = (next: typeof step) => {
+    setEnd(null);
+    go(next);
+  };
 
+  if (step === 'first')
+    return (
+      <CharacterSelect
+        key="first"
+        title={t('match.select.first')}
+        chosen={first}
+        onChoose={setFirst}
+        onLock={() => go('second')}
+      >
+        <Link href="/game" className="button quiet">
+          {t('match.found.back')}
+        </Link>
+      </CharacterSelect>
+    );
+
+  if (step === 'second')
+    return (
+      <CharacterSelect
+        key="second"
+        title={t('match.select.second')}
+        chosen={second}
+        onChoose={setSecond}
+        onLock={() => go('versus')}
+      >
+        <button type="button" className="button quiet" data-sound="back" onClick={() => go('first')}>
+          {t('match.found.back')}
+        </button>
+      </CharacterSelect>
+    );
+
+  const players: [Fighter, Fighter] = [
+    { name: names[0], character: first },
+    { name: names[1], character: second },
+  ];
+  // Seat 1 plays on the right
+  if (step === 'versus') return <VersusIntro fighters={[players[1], players[0]]} />;
+
+  const winner = end && end.result.winnerSeat - 1;
+  const scores = end && [end.scores.user1, end.scores.user2];
   return (
     <div className={styles.arena}>
       <div className={styles.fill}>
         <PracticeMatch
-          match={{ mode: 'local', ball_speed: 0, names: [players[0].name, players[1].name] }}
-          players={players}
-          onEnd={({ winnerSeat }) => setWinner(players[winnerSeat - 1])}
+          key={round}
+          match={{ mode: 'local', ball_speed: 0, names }}
+          characters={[first!, second!]}
+          players={[
+            { name: names[0], imageUrl: characterOf(first)!.image },
+            { name: names[1], imageUrl: characterOf(second)!.image },
+          ]}
+          onEnd={(result, scores) => setEnd({ result, scores })}
         />
       </div>
-      {winner && (
-        <div className={styles.overlay}>
-          <p className={`${styles.overlayTitle} ${styles.victory}`}>Match won</p>
-          <PlayerCard {...winner} stats={noStats} index={0} boxShadowsWinner />
-          <Link href="/game" className="button">
-            Play again
+      {end && winner !== null && scores && (
+        <MatchResult
+          won
+          title={t('match.result.won', { name: names[winner] })}
+          fighters={[players[winner], players[1 - winner]]}
+          score={[scores[winner], scores[1 - winner]]}
+          summary={end.result.summary}
+        >
+          <button type="button" className="button hero" onClick={() => start('match')}>
+            {t('match.result.rematch')}
+          </button>
+          <button type="button" className="button quiet" onClick={() => start('first')}>
+            {t('match.result.changeCharacter')}
+          </button>
+          <Link href="/game" className="button quiet">
+            {t('match.result.otherGame')}
           </Link>
-        </div>
+        </MatchResult>
       )}
     </div>
   );
 }
-
-export default Local;

@@ -351,6 +351,30 @@ class MatchTest(GameTestCase):
         await invite.disconnect()
 
 
+    async def test_an_opponent_of_today_can_be_invited(self):
+        match = await database_sync_to_async(add_match)(
+            self.alice, self.bob, 7, 3, start=timezone.now()
+        )
+        query = f"&private={self.alice.id}_{self.bob.id}"
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "generated")
+        await invite.disconnect()
+        # Not after one of them blocked the other, or a day later.
+        blocked = await Friendship.objects.acreate(
+            user_from=self.bob, user_to=self.alice, u_one_is_blocked_u_two=True
+        )
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "error")
+        await invite.disconnect()
+        await blocked.adelete()
+        await Match.objects.filter(match_id=match.match_id).aupdate(
+            match_end=timezone.now() - timedelta(days=2)
+        )
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "error")
+        await invite.disconnect()
+
+
 class NotificationTest(GameTestCase):
     def setUp(self):
         super().setUp()
