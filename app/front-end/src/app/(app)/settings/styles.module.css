@@ -101,6 +101,16 @@
   background: var(--bg);
 }
 
+.rowTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.rowButton {
+  flex: none;
+}
+
 .device {
   gap: 24px;
 }
@@ -165,5 +175,13 @@
 
   .preview {
     height: 300px;
+  }
+}
+
+@media (max-width: 560px) {
+  .toggleRow:has(.rowButton) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 }

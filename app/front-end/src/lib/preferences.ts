@@ -36,6 +36,17 @@ export function setPreferences(change: Partial<Preferences>) {
   apply();
 }
 
+/** Back to how the game is on a new device. */
+export function resetPreferences() {
+  current = defaults;
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing was stored either
+  }
+  apply();
+}
+
 function apply() {
   document.documentElement.dataset.motion = motionIsReduced() ? 'reduced' : 'full';
   listeners.forEach((listener) => listener());
