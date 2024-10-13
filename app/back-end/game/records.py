@@ -102,6 +102,8 @@ def create_record(live):
             match_end=timezone.now(),
             summary=game.summary(),
             ended_by="forfeit" if game.is_forfeit else "score",
+            arena=live.arena,
+            style=live.style,
             level=next((seat.computer.name for seat in live.seats if seat.computer), None),
             ball_speed=game.serve_speed(),
             seconds_played=game.summary()["seconds"],
