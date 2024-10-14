@@ -45,30 +45,31 @@ export default function createEffects({ scene, camera, ball, left, right }: Tabl
   let shake = 0;
   let zoom = 1;
   let isSlow = false;
+  const place = new THREE.Vector3();
 
   const colorOf = (side: 'left' | 'right') =>
     ((side === 'left' ? left : right).mesh.material as THREE.MeshStandardMaterial).color;
 
   /* Moves the finished picture, so that it never disturbs where the player turned the camera. */
   const moveCamera = (seconds: number) => {
-    shake *= Math.exp(-11 * seconds);
-    const isShaking = shake > 0.0004;
-    if (isShaking) {
-      const { aspect } = camera;
-      const jump = () => (Math.random() - 0.5) * 2 * shake;
-      camera.setViewOffset(aspect, 1, jump(), jump(), aspect, 1);
-    } else if (camera.view?.enabled) {
-      shake = 0;
-      camera.clearViewOffset();
+    if (camera.view?.enabled) camera.clearViewOffset();
+    shake = shake > 0.0004 ? shake * Math.exp(-11 * seconds) : 0;
+    if (!shake && !isSlow) return;
+
+    const { aspect } = camera;
+    const jump = () => (Math.random() - 0.5) * 2 * shake;
+    let [x, y] = [jump(), jump()];
+    if (isSlow) {
+      zoom += (ZOOM - zoom) * (1 - Math.exp(-2.2 * seconds));
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+      // The closer it gets, the closer the ball is to the middle
+      const part = ((zoom - 1) / (ZOOM - 1)) * 0.6;
+      place.copy(ball.mesh.position).project(camera);
+      x += (place.x * aspect * part) / 2;
+      y -= (place.y * part) / 2;
     }
-    if (!isSlow) return;
-    zoom += (ZOOM - zoom) * (1 - Math.exp(-2.2 * seconds));
-    camera.zoom = zoom;
-    // Closer to the ball, the closer it gets
-    const { x, z } = ball.mesh.position;
-    const part = ((zoom - 1) / (ZOOM - 1)) * 0.6;
-    camera.lookAt(x * part, 0, z * part);
-    camera.updateProjectionMatrix();
+    camera.setViewOffset(aspect, 1, x, y, aspect, 1);
   };
 
   return {

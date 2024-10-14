@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Cookies from 'js-cookie';
+import Crest from '@/components/Crest/Crest';
 import { Rally } from '@/components/Loader/Loader';
 import MatchStage, { fightersOf } from '@/components/MatchScreens/MatchStage';
 import RematchButton from '@/components/MatchScreens/RematchButton';
-import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import useWebSocket from '@/components/webSoket/WebSocket';
 import { formatDuration } from '@/lib/stats';
 import { t } from '@/lib/text';
@@ -37,13 +37,7 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
   if (gameState === 'lobby')
     return (
       <Queue isPrivate={room !== null} wasRequeued={match.wasRequeued}>
-        <PlayerCard
-          name={connectionInfo.username}
-          imageUrl={connectionInfo.user_image}
-          stats={connectionInfo}
-          index={0}
-          boxShadowsWinner={false}
-        />
+        <Crest src={connectionInfo.user_image} level={connectionInfo.level ?? undefined} />
       </Queue>
     );
 

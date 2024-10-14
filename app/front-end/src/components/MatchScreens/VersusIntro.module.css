@@ -207,7 +207,7 @@
   }
 
   .first .portrait {
-    bottom: 48%;
+    bottom: calc(50% - var(--lean));
     left: 50%;
   }
 

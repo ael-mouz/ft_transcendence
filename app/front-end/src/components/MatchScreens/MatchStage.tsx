@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import PongGame from '@/components/PongGame/PongGame';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import type useMatchMessages from '@/lib/game/messages';
@@ -45,6 +46,7 @@ export function fightersOf({ connectionInfo: info }: Match): [Fighter, Fighter] 
 /** A match against another person, from the moment they were found until the next one. */
 export default function MatchStage({ match, webSocket, note, actions }: Props) {
   const { gameState, connectionInfo, countDown, scores, result, lobby, reward } = match;
+  const router = useRouter();
   const seat = connectionInfo.index;
   const [isShown, setIsShown] = useState(false);
   // The last point plays again first
@@ -54,9 +56,14 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
     if (webSocket?.readyState === WebSocket.OPEN) webSocket.send(JSON.stringify({ action, ...details }));
   };
 
+  const answer = (choice: 'accept' | 'decline') => {
+    send(choice);
+    if (choice === 'decline') router.push('/game');
+  };
+
   if (!webSocket) return null;
   if (gameState === 'found')
-    return <MatchFound key={connectionInfo.roomName} lobby={lobby} seat={seat} onAnswer={send} />;
+    return <MatchFound key={connectionInfo.roomName} lobby={lobby} seat={seat} onAnswer={answer} />;
 
   if (gameState === 'select') {
     const pick = lobby.picks[seat];

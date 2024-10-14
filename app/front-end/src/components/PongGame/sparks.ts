@@ -88,7 +88,7 @@ export default function createSparks(scene: THREE.Scene) {
       ring.visible = ringAge < RING_LIFE;
       if (!ring.visible) return;
       const part = ringAge / RING_LIFE;
-      ring.scale.setScalar(0.2 + 2.6 * (1 - (1 - part) ** 3));
+      ring.scale.setScalar(0.2 + 1.8 * (1 - (1 - part) ** 3));
       ring.material.opacity = 0.9 * (1 - part);
     },
     clear: () => {

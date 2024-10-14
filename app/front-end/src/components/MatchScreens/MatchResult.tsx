@@ -44,7 +44,12 @@ export default function MatchResult({ won, title, fighters, score, summary, rewa
 
   if (isBanner)
     return (
-      <div className={`${styles.banner} ${look}`} style={color} role="status" onClick={() => setIsBanner(false)}>
+      <div
+        className={`${styles.banner} ${look}`}
+        style={color}
+        role="status"
+        onClick={() => setIsBanner(false)}
+      >
         <div className={styles.band}>
           <p className={title ? styles.long : undefined}>{word}</p>
         </div>

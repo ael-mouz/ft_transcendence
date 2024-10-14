@@ -10,10 +10,6 @@
   --color: var(--surface-3);
 }
 
-.lost {
-  --color: var(--surface-2);
-}
-
 /* The word, on a slanted band in the color of the character */
 .banner {
   display: grid;
@@ -51,6 +47,10 @@
   text-overflow: ellipsis;
 }
 
+.lost .band {
+  background: var(--surface-2);
+}
+
 .lost .band p,
 .lost .word {
   color: var(--red);
@@ -85,7 +85,7 @@
 }
 
 /* Losing drains the color */
-.lost .stage img {
+.lost .stage {
   filter: grayscale(1) brightness(0.62);
 }
 

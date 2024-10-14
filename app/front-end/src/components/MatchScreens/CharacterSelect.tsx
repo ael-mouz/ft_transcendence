@@ -58,9 +58,11 @@ export default function CharacterSelect({
 
         <div className={styles.about} aria-live="polite">
           <strong className={styles.name}>{character.name}</strong>
-          <p>
-            <b>{character.attack}</b> {character.text}
-          </p>
+          {character.attack && (
+            <p>
+              <b>{character.attack.name}</b> {character.attack.text}
+            </p>
+          )}
         </div>
 
         <fieldset className={styles.roster} disabled={locked}>
