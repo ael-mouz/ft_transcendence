@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError, AccessToken
 from rest_framework.views import APIView
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from drf_spectacular.utils import extend_schema_view, extend_schema
 
@@ -37,13 +38,22 @@ class VerifyTokenView(APIView):
             token = request.data.get("token")
             access_token = AccessToken(token)
             user_id = access_token["user_id"]
-            if User.objects.filter(id=user_id).exists():
+            if User.objects.filter(id=user_id, is_active=True).exists():
                 return Response({"detail": "Token is valid"}, status=status.HTTP_200_OK)
             else:
                 res_message = {"error": {"User not found"}}
                 return Response(res_message, status=status.HTTP_401_UNAUTHORIZED)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class RefreshView(TokenRefreshView):
+    def post(self, request, *args, **kwargs):
+        try:
+            return super().post(request, *args, **kwargs)
+        except User.DoesNotExist:
+            res_message = {"error": {"User not found"}}
+            return Response(res_message, status=status.HTTP_401_UNAUTHORIZED)
 
 
 @extend_schema_view(

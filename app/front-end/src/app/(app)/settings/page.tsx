@@ -10,6 +10,7 @@ import SecurityTab from '@/components/SettingsForm/security-tab/security';
 import ConfirmIdentity from '@/components/SettingsForm/security-tab/confirmIdentity';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
 import DeviceTab from '@/components/SettingsForm/device-tab/deviceTab';
+import PrivacyTab from '@/components/SettingsForm/privacy-tab/privacyTab';
 import NavBar from '@/components/NavBar/NavBar';
 import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/uploadToCloudinary';
 import { FormContext } from '@/components/SettingsForm/form-components/formContext';
@@ -99,6 +100,7 @@ const postFormData = async ({
 };
 
 const deviceTab = t('deviceSettings.title');
+const privacyTab = t('privacy.title');
 
 function SettingsPage() {
   const [valuesToPost, setValuesToPost] = useState<SettingsProps['oldAccountValues']>({});
@@ -112,7 +114,7 @@ function SettingsPage() {
   if (currentAccoutValues.is_local) {
     options.push('Security');
   }
-  options.push('Game', deviceTab);
+  options.push('Game', deviceTab, privacyTab);
 
   /* Updates a specific field of the input */
   const updateField = (key: string, value: string | boolean) => {
@@ -177,6 +179,12 @@ function SettingsPage() {
       proof,
     });
 
+  const onAnonymized = () => {
+    clearPageData();
+    refreshFrame();
+    getInitialData({ setOldAccountValues, setCurrentAccoutValues });
+  };
+
   /*  Gets Initial Values From Backend */
   useEffect(() => {
     getInitialData({ setOldAccountValues, setCurrentAccoutValues });
@@ -206,9 +214,10 @@ function SettingsPage() {
             (tab === 'Account' && <AccountTab />) ||
             (tab === 'Security' && <SecurityTab />) ||
             (tab === 'Game' && <GameTab />) ||
-            (tab === deviceTab && <DeviceTab />)}
+            (tab === deviceTab && <DeviceTab />) ||
+            (tab === privacyTab && <PrivacyTab onAnonymized={onAnonymized} />)}
         </FormContext.Provider>
-        <div className={styles.footer} hidden={tab === deviceTab}>
+        <div className={styles.footer} hidden={tab === deviceTab || tab === privacyTab}>
           <button
             type="submit"
             className="button"
@@ -230,7 +239,7 @@ function SettingsPage() {
       </form>
       {isConfirming && (
         <ConfirmIdentity
-          withCode={Boolean(oldAccountValues.is_2fa_enabled)}
+          kind={oldAccountValues.is_2fa_enabled ? 'code' : 'password'}
           onConfirm={save}
           onClose={() => setIsConfirming(false)}
         />

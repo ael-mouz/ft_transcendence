@@ -47,18 +47,26 @@ def check_password(user, password):
     return _check(user, lambda user: user.check_password(password))
 
 
+def get_proof(user):
+    """What confirm_identity() asks this user for: "code", "password" or None."""
+    if user.is_2fa_enabled:
+        return "code"
+    # Older accounts made through a provider have an empty password, which Django calls usable.
+    return "password" if user.password and user.has_usable_password() else None
+
+
 def confirm_identity(user, password=None, code=None):
     """
     Ask for proof before a change that could take the account away from its owner: a 2FA code when
     2FA is on, otherwise the password. Accounts made through 42, Google or GitHub may have neither.
     """
-    if user.is_2fa_enabled:
+    proof = get_proof(user)
+    if proof == "code":
         if not code:
             raise serializers.ValidationError({"otp": "Enter your 2FA code to confirm."})
         if not check_two_fa_code(user, code):
             raise serializers.ValidationError({"error": "Invalid 2FA code."})
-    # Older accounts made through a provider have an empty password, which Django calls usable.
-    elif user.password and user.has_usable_password():
+    elif proof == "password":
         if not password:
             raise serializers.ValidationError(
                 {"current_password": "Enter your current password to confirm."}
