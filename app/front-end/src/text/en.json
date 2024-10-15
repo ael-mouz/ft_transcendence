@@ -325,5 +325,129 @@
       "hits": "Balls hit",
       "view": "See the match"
     }
+  },
+  "arsenal": {
+    "style": {
+      "arcade": {
+        "name": "Arcade",
+        "text": "Attacks, orbs to catch, and a rule for each arena."
+      },
+      "classic": {
+        "name": "Classic",
+        "text": "Plain Pong. No attacks, no orbs, no arena rules."
+      }
+    },
+    "arena": {
+      "court": {
+        "name": "Court",
+        "rule": "A plain table in your own colors."
+      },
+      "skyline": {
+        "name": "Skyline",
+        "rule": "The wind pushes the ball to one side, and turns with every serve."
+      },
+      "emberforge": {
+        "name": "Emberforge",
+        "rule": "The walls are hot. Every bounce makes the ball faster."
+      },
+      "frosthollow": {
+        "name": "Frosthollow",
+        "rule": "Paddles slide on the ice. Let go early to stop in time."
+      },
+      "tidegate": {
+        "name": "Tidegate",
+        "rule": "A gate glides along the middle and sends the ball back."
+      }
+    },
+    "character": {
+      "lumen": {
+        "name": "Lumen",
+        "role": "Hides the ball"
+      },
+      "brakk": {
+        "name": "Brakk",
+        "role": "Hits hardest"
+      },
+      "tamsin": {
+        "name": "Tamsin",
+        "role": "Bends the ball"
+      },
+      "nulla": {
+        "name": "Nulla",
+        "role": "Slows rivals"
+      },
+      "aldric": {
+        "name": "Aldric",
+        "role": "Guards the goal"
+      },
+      "vireo": {
+        "name": "Vireo",
+        "role": "Confuses rivals"
+      },
+      "rusk": {
+        "name": "Rusk",
+        "role": "Tricks rivals"
+      },
+      "oriel": {
+        "name": "Oriel",
+        "role": "Covers the table"
+      }
+    },
+    "attack": {
+      "blind_spot": {
+        "name": "Blind Spot",
+        "text": "Your next return disappears as it crosses the middle."
+      },
+      "hammerfall": {
+        "name": "Hammerfall",
+        "text": "Your next return is much faster."
+      },
+      "sunspin": {
+        "name": "Sunspin",
+        "text": "Your next return curves away from your rival."
+      },
+      "stasis": {
+        "name": "Stasis",
+        "text": "Your rival’s paddle slows to a crawl for a moment."
+      },
+      "last_stand": {
+        "name": "Last Stand",
+        "text": "A barrier behind your paddle stops every goal for 4 seconds."
+      },
+      "crosswire": {
+        "name": "Crosswire",
+        "text": "Your rival’s controls are swapped for a moment."
+      },
+      "feint": {
+        "name": "Feint",
+        "text": "Your next return changes direction at the middle."
+      },
+      "long_reach": {
+        "name": "Long Reach",
+        "text": "Your paddle grows much longer for 6 seconds."
+      }
+    },
+    "orb": {
+      "grow": {
+        "name": "Grow",
+        "text": "Your paddle is longer."
+      },
+      "shrink": {
+        "name": "Shrink",
+        "text": "Your rival’s paddle is shorter."
+      },
+      "slow": {
+        "name": "Slow",
+        "text": "Your rival’s paddle is slower."
+      },
+      "rush": {
+        "name": "Rush",
+        "text": "Your next return is faster."
+      },
+      "shield": {
+        "name": "Shield",
+        "text": "Stops one goal."
+      }
+    }
   }
 }
