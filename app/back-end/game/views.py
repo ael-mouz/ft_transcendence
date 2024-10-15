@@ -9,6 +9,8 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 
+from dashboards.models import Notification
+
 from .achievements import award_past_matches
 from .models import GameTable
 from .serializer import (
@@ -143,6 +145,7 @@ class GameSettingsView(APIView):
             changes["location"] = f"{country}/{city}" if city else country
 
         new_password = changes.pop("new_password", None)
+        old_username = user.username
         for field, value in changes.items():
             setattr(user, field, value)
         update_fields = list(changes)
@@ -151,6 +154,11 @@ class GameSettingsView(APIView):
             update_fields.append("password")
         if update_fields:
             user.save(update_fields=update_fields)
+        if user.username != old_username:
+            # Notifications are found by this name, for example when the account is deleted.
+            Notification.objects.filter(action_by=old_username, is_tourn_notif=False).update(
+                action_by=user.username
+            )
 
         GameTable.objects.update_or_create(
             user=user,
