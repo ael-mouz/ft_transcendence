@@ -115,7 +115,7 @@ def get_records():
 
 def get_ranked_players(records):
     """Only players with a match have a rank. The highest level comes first."""
-    return User.objects.filter(id__in=records).order_by("-level", "id")
+    return User.objects.filter(id__in=records, is_active=True).order_by("-level", "id")
 
 
 def update_ranks():

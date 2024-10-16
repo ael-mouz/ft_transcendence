@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "game.apps.GameConfig",
     "compu_ai.apps.CompuAiConfig",
     "stats.apps.StatsConfig",
+    "privacy.apps.PrivacyConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",

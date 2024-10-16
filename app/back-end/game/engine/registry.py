@@ -48,6 +48,16 @@ def _retire(match):
             del results[next(iter(results))]
 
 
+def forget_player(user_id, name, is_deleted=False):
+    """Take the player's name and picture out of the finished matches."""
+    for result in results.values():
+        for player in result["players"]:
+            if player["user_id"] == user_id:
+                player.update(name=name, image_url=None)
+                if is_deleted:
+                    player["user_id"] = None
+
+
 def _forget_abandoned():
     for match in list(matches.values()):
         if match.status != "waiting" or match.mode == "tournament":

@@ -63,6 +63,49 @@
     "motionReduced": "Reduced",
     "motionFull": "Full"
   },
+  "confirm": {
+    "title": "Confirm it’s you",
+    "save": "Confirm and save",
+    "password": "Current password",
+    "code": "6-digit code from your authenticator app",
+    "username": "Type {name} to confirm"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "loading": "Loading your privacy options",
+    "loadFailed": "Your privacy options could not be loaded. Reload the page to try again.",
+    "note": "The game keeps your profile, email address, matches, friends, messages and notifications. You decide what happens to them here.",
+    "picturesLeft": "Your uploaded pictures could not be deleted from our picture storage.",
+    "export": {
+      "title": "Download your data",
+      "note": "One file with everything the game keeps about you, in JSON format.",
+      "button": "Download",
+      "confirm": "Download"
+    },
+    "anonymize": {
+      "title": "Anonymize your profile",
+      "note": "Your name, picture, location and bio are replaced, also in old matches. You keep your account, friends, messages and results.",
+      "button": "Anonymize",
+      "confirm": "Anonymize my profile",
+      "warning": "You get a new random username, and the pictures you uploaded are deleted. The old details can’t be brought back. Your email address stays, because you sign in with it, and other players can’t see it.",
+      "done": "Your profile is anonymous now."
+    },
+    "delete": {
+      "title": "Delete your account",
+      "note": "Your profile, friends, messages and achievements are deleted for good.",
+      "button": "Delete",
+      "confirm": "Delete my account",
+      "warning": "This can’t be undone. Conversations also disappear for the friends you wrote with. Your matches stay in your opponents’ history under the name “Deleted player”.",
+      "done": "Your account was deleted."
+    },
+    "device": {
+      "title": "Clear data on this device",
+      "note": "Removes the table colors, sound and motion settings saved in this browser. You stay signed in, and your account doesn’t change.",
+      "button": "Clear",
+      "done": "The data on this device was cleared."
+    },
+    "deletedPlayer": "This player deleted their account."
+  },
   "stats": {
     "allStatistics": "All statistics",
     "notRecorded": "Matches played from now on show these details. Older ones did not record them.",
