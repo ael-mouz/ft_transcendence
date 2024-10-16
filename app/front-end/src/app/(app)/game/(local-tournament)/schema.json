@@ -63,6 +63,7 @@
           "player_7": { "type": "string" },
           "player_8": { "type": "string" },
           "difficulty": { "type": "string" },
+          "style": { "enum": ["arcade", "classic"] },
           "date": { "type": "string" },
           "Participants": { "type": "number" },
           "data": { "$ref": "#/definitions/Tournament_stage" }
