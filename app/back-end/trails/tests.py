@@ -438,6 +438,19 @@ class LiveTest(TransactionTestCase):
         self.assertEqual((await self.wait_for(bob, "end"))["ratings"], {})
         await self.until_empty()
 
+    async def test_a_player_can_be_taken_out_of_everything_but_a_match(self):
+        waiting = await self.open(self.carol)
+        await self.wait_for(waiting, "queue")
+        room = await self.open(self.bob, "mode=private")
+        await self.wait_for(room, "room")
+        self.assertTrue(lobby.withdraw(self.carol) and lobby.withdraw(self.bob))
+        self.assertEqual((lobby.matchmaker.queue, lobby.rooms), ({}, {}))
+        alice, bob = await self.open(self.alice), await self.open(self.bob)
+        await self.wait_for(alice, "step")
+        self.assertFalse(lobby.withdraw(self.alice))
+        await self.wait_for(bob, "end")
+        await self.until_empty()
+
     async def test_practice_waits_when_the_server_is_full(self):
         with mock.patch("trails.lobby.MATCH_LIMIT", 0):
             socket = await self.open(self.alice, "mode=computer")
@@ -457,8 +470,9 @@ class ApiTest(APITestCase):
             match_start=timezone.now(),
             match_end=timezone.now(),
             seconds_played=60,
+            arena="court",
+            style="arcade",
             summary={
-                "arena": "court",
                 "placing": [2, 1],
                 "ratings": {"1": [1000, 984]},
                 "rounds": [{"winner": 2, "seconds": 9.5, "crashes": []}],

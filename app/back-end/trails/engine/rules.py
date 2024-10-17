@@ -428,8 +428,6 @@ class Trails:
     def summary(self):
         """What is kept about a finished match, next to the scores. It names seats, not people."""
         return {
-            "arena": self.look,
-            "style": self.style,
             "seconds": round(self.seconds_played, 1),
             "placing": self.placing(),
             "rounds": self.rounds,

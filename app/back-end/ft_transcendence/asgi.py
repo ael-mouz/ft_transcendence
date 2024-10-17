@@ -48,22 +48,14 @@ application = ProtocolTypeRouter(
     {
         "http": django_application,
         "websocket": JWTAuthMiddlewareStack(
-<<<<<<< HEAD
-            URLRouter(
-                dashboard_routing.websocket_urlpatterns
-                + game_routing.websocket_urlpatterns
-                + chat_routing.websocket_urlpatterns
-                + trails_routing.websocket_urlpatterns
-                + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
-=======
             ActiveUsersOnly(
                 URLRouter(
                     dashboard_routing.websocket_urlpatterns
                     + game_routing.websocket_urlpatterns
                     + chat_routing.websocket_urlpatterns
+                    + trails_routing.websocket_urlpatterns
                     + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
                 )
->>>>>>> origin/master
             )
         ),
     }

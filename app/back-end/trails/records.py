@@ -73,6 +73,8 @@ def _create_record(live, ratings):
         summary={**game.summary(), "ratings": ratings},
         ended_by="forfeit" if game.is_forfeit else "score",
         level=live.level,
+        arena=live.arena,
+        style=live.style,
         seconds_played=round(game.seconds_played, 1),
     )
     MatchPlayer.objects.bulk_create(
@@ -88,6 +90,7 @@ def _create_record(live, ratings):
             is_winner=seat.number == game.winner,
             pauses=seat.pauses,
             disconnects=seat.disconnects,
+            orbs=game.riders[seat.number].orbs,
         )
         for seat in live.seats
     )
@@ -145,8 +148,8 @@ def describe_match(match):
         "date": match.match_start,
         "seconds": match.seconds_played,
         "ended_by": match.ended_by,
-        "arena": summary.get("arena"),
-        "style": summary.get("style"),
+        "arena": match.arena,
+        "style": match.style,
         "players": [
             {
                 "seat": player.seat,
