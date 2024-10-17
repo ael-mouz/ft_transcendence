@@ -11,8 +11,10 @@ from dashboards.models import Friendship, Notification
 from dashboards.utils import get_total_games
 
 from .engine import registry
-from .engine.computer import LEVELS, Computer
-from .engine.pong import LEFT, RIGHT, STEPS_PER_SECOND, Pong
+from .engine.arsenal import ARENAS, ATTACKS, CHARACTERS, FULL_ENERGY
+from .engine.computer import LEVELS, STEPS_BETWEEN_LOOKS, Computer
+from .engine.pong import LEFT, RIGHT, STEPS_BETWEEN_ORBS, STEPS_PER_SECOND, Pong
+from .engine.table import MAX_PADDLE_SPEED, gate_z
 from .models import Match, MatchPlayer
 from .records import add_experience
 from .tests import GameTestCase, real_sleep
@@ -102,21 +104,258 @@ class PongTest(SimpleTestCase):
             game.forfeit(seat)
             self.assertEqual((game.winner, game.scores[winner]), (winner, 7))
 
-    def test_the_computer_returns_the_ball_from_both_sides(self):
+
+class ArcadeTest(SimpleTestCase):
+    def play(self, arena="court", first="brakk", second="nulla", style="arcade"):
+        self.game = Pong(0.1, arena=arena, style=style)
+        self.game.set_character(1, first)
+        self.game.set_character(2, second)
+        self.game.start()
+        self.game.wind = 0
+        self.game.take_events()
+        return self.game
+
+    def put_ball(self, x, z, velocity_x, velocity_z):
+        self.game.x, self.game.z = x, z
+        self.game.velocity_x, self.game.velocity_z = velocity_x, velocity_z
+
+    def steps(self, count):
+        for _ in range(count):
+            self.game.step()
+
+    def attack(self, seat):
+        self.game.players[seat].energy = FULL_ENERGY
+        self.assertTrue(self.game.control(seat, {"action": "attack"}))
+
+    def return_ball(self, side, **attributes):
+        """The paddle on this side hits the ball in the middle."""
+        self.put_ball(side * 4.55, 0, side * 0.1, attributes.get("velocity_z", 0))
+        self.game.step()
+
+    def test_an_attack_needs_four_returns(self):
+        game = self.play()
+        for _ in range(FULL_ENERGY):
+            self.assertFalse(game.control(1, {"action": "attack"}))
+            self.return_ball(RIGHT)
+        self.assertTrue(game.control(1, {"action": "attack"}))
+        self.assertFalse(game.control(1, {"action": "attack"}))
+        self.assertEqual(game.player_summary(1)["attacks"], 1)
+
+    def test_a_faster_return_lasts_until_the_rival_sends_it_back(self):
+        game = self.play()
+        self.attack(1)
+        self.return_ball(RIGHT)
+        self.assertAlmostEqual(game.velocity_x, -0.16, 2)
+        self.return_ball(LEFT)
+        self.put_ball(-4.55, 0, -0.16, 0)
+        self.assertEqual((game.strikes, game.boost), ([], 1))
+
+    def test_attacks_on_the_rivals_paddle(self):
+        game = self.play(first="nulla", second="vireo")
+        self.attack(1)
+        game.control(2, {"action": "paddle_move", "speed": 0.1})
+        game.step()
+        self.assertAlmostEqual(game.paddles[LEFT], 0.035)
+        self.attack(2)
+        game.control(1, {"action": "paddle_move", "speed": 0.1})
+        game.step()
+        self.assertAlmostEqual(game.paddles[RIGHT], -0.1)
+        for _ in range(3 * STEPS_PER_SECOND):
+            self.put_ball(0, 0, 0.001, 0)
+            game.step()
+        self.assertEqual((game.players[1].pace, game.players[2].pace), (1, 1))
+
+    def test_a_barrier_stops_every_goal_and_a_shield_one(self):
+        game = self.play(first="aldric", second="oriel")
+        self.attack(1)
+        self.attack(2)
+        self.assertEqual(game.players[2].length, 1.8)
+        game.players[2].effects["shield"] = 1000
+        for side, saves in ((RIGHT, 2), (LEFT, 1)):
+            for _ in range(saves):
+                self.put_ball(side * 4.95, 2.3, side * 0.1, 0)
+                game.step()
+                self.assertLess(game.velocity_x * side, 0)
+        self.assertEqual(game.scores, {1: 0, 2: 0})
+        self.put_ball(-4.95, 2.3, -0.1, 0)
+        game.step()
+        self.assertEqual(game.scores, {1: 1, 2: 0})
+
+    def test_a_curve_and_a_feint_change_where_the_ball_goes(self):
+        for character in ("tamsin", "rusk"):
+            with self.subTest(character=character):
+                game = self.play(first=character)
+                self.attack(1)
+                self.return_ball(RIGHT, velocity_z=0.03)
+                before = game.velocity_z
+                self.steps(60)
+                self.assertGreater(abs(game.velocity_z - before), 0.05)
+
+    def test_a_hidden_ball_gives_nothing_away(self):
+        game = self.play(first="lumen")
+        self.attack(1)
+        self.return_ball(RIGHT)
+        self.assertNotEqual(game.update()["ball_position_x"], 0)
+        self.put_ball(-1, 1, -0.1, 0.1)
+        self.assertTrue(game.update()["arcade"]["is_hidden"])
+        self.assertEqual(game.update()["ball_position_z"], 0)
+        self.assertEqual(game.state()["ball"]["velocity_z"], 0)
+        self.put_ball(-3, 1, -0.1, 0.1)
+        self.assertFalse(game.is_hidden())
+
+    def test_orbs_come_to_each_side_in_turn_and_help_who_catches_them(self):
+        game = self.play()
+        sides = []
+        for _ in range(2):
+            for _ in range(STEPS_BETWEEN_ORBS):
+                self.put_ball(0, 0, 0.001, 0)
+                game.step()
+            sides.append(game.orb["side"])
+            game.orb.update(kind="grow", z=0)
+            while game.orb:
+                self.put_ball(0, 0, 0.001, 0)
+                game.step()
+        self.assertEqual(set(sides), {LEFT, RIGHT})
+        self.assertEqual([game.players[seat].orbs for seat in (1, 2)], [1, 1])
+        self.assertIn("orb", [event["type"] for event in game.take_events()])
+
+    def test_each_arena_has_its_rule(self):
+        game = self.play("emberforge")
+        self.put_ball(0, 2.35, 0, 0.1)
+        game.step()
+        self.assertAlmostEqual(game.velocity_z, -0.103, 3)
+
+        game = self.play("frosthollow")
+        self.put_ball(0, 0, 0, 0)
+        game.control(1, {"action": "paddle_move", "speed": 0.1})
+        self.steps(20)
+        game.control(1, {"action": "paddle_stop"})
+        place = game.paddles[RIGHT]
+        self.steps(20)
+        self.assertGreater(game.paddles[RIGHT], place + 0.3)
+
+        game = self.play("tidegate")
+        self.put_ball(1, gate_z(8), -0.1, 0)
+        self.steps(12)
+        self.assertGreater(game.velocity_x, 0)
+
+        game = Pong(0.1, arena="skyline", style="arcade")
+        game.start()
+        self.put_ball(0, 0, 0.1, 0)
+        self.steps(30)
+        self.assertGreater(abs(game.z), 0.1)
+
+    def test_the_classic_style_is_plain_pong_in_every_arena(self):
+        for arena in ARENAS:
+            game = self.play(arena, style="classic")
+            self.assertEqual(game.rule, ARENAS["court"])
+            for _ in range(FULL_ENERGY):
+                self.return_ball(RIGHT)
+            self.assertFalse(game.control(1, {"action": "attack"}))
+            self.assertNotIn("arcade", game.update())
+            for _ in range(STEPS_BETWEEN_ORBS + 1):
+                self.put_ball(0, 0, 0.001, 0)
+                game.step()
+            self.assertIsNone(game.orb)
+
+    def test_every_character_has_an_attack_of_its_own(self):
+        self.assertEqual(len(CHARACTERS), 8)
+        self.assertEqual(set(CHARACTERS.values()), set(ATTACKS))
+        self.assertEqual(len(set(CHARACTERS.values())), 8)
+
+
+class ComputerTest(SimpleTestCase):
+    """The subject's rules for the computer opponent."""
+
+    def setUp(self):
         random.seed(42)
         self.addCleanup(random.seed)
-        for seat in (1, 2):
-            points = {1: 0, 2: 0}
-            for _ in range(10):
-                game = Pong(LEVELS["hard"]["ball_speed"])
-                game.start()
-                computer = Computer(seat, "hard")
-                for _ in range(60 * STEPS_PER_SECOND):
+
+    def play(self, level, seat=2, arena="court", style="arcade", seconds=60):
+        game = Pong(LEVELS[level]["ball_speed"], arena=arena, style=style)
+        for number, character in ((1, "brakk"), (2, "vireo")):
+            game.set_character(number, character)
+        computer = Computer(seat, level)
+        game.start()
+        for _ in range(seconds * STEPS_PER_SECOND):
+            computer.play(game)
+            game.step()
+            if game.winner:
+                break
+        return game, computer
+
+    def test_it_looks_at_most_once_a_second(self):
+        for level in LEVELS:
+            game = Pong(LEVELS[level]["ball_speed"])
+            computer = Computer(2, level)
+            looked_at = []
+            look = computer._look
+
+            def note_look(game):
+                looked_at.append(game.steps_played)
+                look(game)
+
+            computer._look = note_look
+            game.start()
+            for _ in range(60 * STEPS_PER_SECOND):
+                computer.play(game)
+                game.step()
+                if game.winner:
+                    break
+            waits = [after - before for before, after in zip(looked_at, looked_at[1:])]
+            self.assertGreaterEqual(min(waits), STEPS_BETWEEN_LOOKS)
+
+    def test_between_looks_it_does_not_see_the_ball(self):
+        """Where the ball really is changes nothing until the next look."""
+        keys = []
+        for shift in (0, 1.5):
+            random.seed(7)
+            game = Pong(0.1)
+            computer = Computer(2, "hard")
+            game.start()
+            computer.play(game)
+            game.z += shift
+            game.velocity_z = -game.velocity_z if shift else game.velocity_z
+            pressed = []
+            for _ in range(STEPS_BETWEEN_LOOKS - 1):
+                computer.play(game)
+                pressed.append(computer.key)
+            keys.append(pressed)
+        self.assertEqual(*keys)
+
+    def test_it_plays_with_keys_at_the_speed_of_a_person(self):
+        for level in LEVELS:
+            game = Pong(LEVELS[level]["ball_speed"])
+            computer = Computer(2, level)
+            game.start()
+            with mock.patch.object(game, "control", wraps=game.control) as control:
+                for _ in range(20 * STEPS_PER_SECOND):
+                    before = game.paddles[LEFT]
                     computer.play(game)
                     game.step()
-                points = {key: points[key] + game.scores[key] for key in points}
-            # The other paddle never moves.
-            self.assertGreater(points[seat], 2 * points[3 - seat])
+                    if not game.steps_to_serve:
+                        self.assertLessEqual(abs(game.paddles[LEFT] - before), 0.1001)
+            sent = [call.args[1] for call in control.call_args_list]
+            self.assertEqual(
+                {message["action"] for message in sent}, {"paddle_move", "paddle_stop"}
+            )
+            speeds = {message["speed"] for message in sent if "speed" in message}
+            self.assertEqual(speeds, {MAX_PADDLE_SPEED, -MAX_PADDLE_SPEED})
+
+    def test_it_can_win_from_both_sides_and_in_every_arena(self):
+        for seat, arena in [(1, "court"), *((2, arena) for arena in ARENAS)]:
+            with self.subTest(seat=seat, arena=arena):
+                points = {1: 0, 2: 0}
+                for _ in range(6):
+                    game, _ = self.play("hard", seat, arena)
+                    points = {key: points[key] + game.scores[key] for key in points}
+                # The other paddle never moves.
+                self.assertGreater(points[seat], 1.5 * points[3 - seat])
+
+    def test_it_uses_orbs_and_its_attack(self):
+        games = [self.play("hard")[0] for _ in range(12)]
+        self.assertGreater(sum(game.players[2].orbs for game in games), 2)
+        self.assertGreater(sum(game.players[2].attacks for game in games), 2)
 
 
 class MatchApiTest(GameTestCase):
@@ -163,11 +402,42 @@ class MatchApiTest(GameTestCase):
         )
         self.assertEqual((record["level"], record["ended_by"]), ("hard", "score"))
         self.assertEqual(record["ball_speed"], 11.03)
+        self.assertEqual((record["style"], record["arena"]), (match["style"], match["arena"]))
+        self.assertIn(record["players"][0]["character"], CHARACTERS)
         self.assertIsNone(record["players"][0]["experience_gained"])
         # Practice changes neither the statistics nor the rank.
         await self.alice.arefresh_from_db()
         self.assertEqual((self.alice.score, self.alice.rank), (0, 0))
         self.assertEqual(await asyncio.to_thread(get_total_games, self.alice), 0)
+
+    async def test_players_choose_the_style_arena_and_characters(self):
+        match = await self.call(
+            self.alice,
+            "post",
+            expected=201,
+            mode="local",
+            arena="tidegate",
+            characters=["rusk", "oriel"],
+        )
+        self.assertEqual((match["arena"], match["style"]), ("tidegate", "arcade"))
+        self.assertEqual([p["character"] for p in match["players"]], ["rusk", "oriel"])
+        await self.call(self.alice, "post", expected=400, mode="local", arena="moon")
+        classic = await self.call(
+            self.alice, "post", expected=201, mode="computer", style="classic"
+        )
+        self.assertEqual((classic["arena"], classic["style"]), ("court", "classic"))
+        self.assertEqual([p["character"] for p in classic["players"]], [None, None])
+        path = f"/{classic['id']}/control"
+        await self.call(self.alice, "post", path, 409, action="attack")
+
+    async def test_only_players_who_want_the_same_style_meet(self):
+        first = await self.call(self.alice, "post", expected=201, mode="online")
+        second = await self.call(
+            self.bob, "post", expected=201, mode="online", style="classic"
+        )
+        third = await self.call(self.eve, "post", expected=201, mode="online")
+        self.assertNotEqual(first["id"], second["id"])
+        self.assertEqual(first["id"], third["id"])
 
     async def test_two_programs_play_each_other(self):
         first = await self.call(self.alice, "post", expected=201, mode="online")

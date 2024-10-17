@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ArenaId, Style } from '@/lib/game/arsenal';
 import { playSound } from '@/lib/sound';
 
 /* What the server says about a match, online or not, as state for the pages. */
@@ -39,7 +40,8 @@ export interface ConnectionInfo {
   rank2: number | null;
   /** Of seat 1, then seat 2. Empty in a classic match. */
   characters: (string | null)[];
-  arena: string | null;
+  arena: ArenaId | null;
+  style: Style;
 }
 
 /** What players do between finding each other and the match. */
@@ -128,6 +130,7 @@ const unknown: ConnectionInfo = {
   rank2: null,
   characters: [],
   arena: null,
+  style: 'arcade',
 };
 
 const noLobby: LobbyState = { endsAt: 0, accepted: [], picks: {} };
@@ -235,8 +238,9 @@ export default function useMatchMessages() {
           rank: message.rank,
           level2: message.level2,
           rank2: message.rank2,
-          characters: message.characters ?? [],
-          arena: message.arena ?? null,
+          characters: message.characters,
+          arena: message.arena,
+          style: message.style,
         }));
         break;
       case 'load_game':

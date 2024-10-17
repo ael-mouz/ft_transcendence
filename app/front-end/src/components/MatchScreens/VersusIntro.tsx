@@ -1,4 +1,5 @@
 import Avatar from '@/components/Avatar/Avatar';
+import { ArenaId, arenaText, Style } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
 import { t } from '@/lib/text';
 import styles from './VersusIntro.module.css';
@@ -17,11 +18,13 @@ export interface Fighter {
 interface Props {
   /** The player on this side of the screen, then their opponent. */
   fighters: [Fighter, Fighter];
-  arena?: string | null;
+  arena?: ArenaId | null;
+  /** Only the arcade style has arena rules. */
+  style?: Style;
 }
 
 /** Both players, right before the match. */
-export default function VersusIntro({ fighters, arena }: Props) {
+export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props) {
   return (
     <div
       className={styles.screen}
@@ -32,7 +35,12 @@ export default function VersusIntro({ fighters, arena }: Props) {
         <Side key={index} fighter={fighter} side={index === 0 ? styles.first : styles.second} />
       ))}
       <p className={styles.versus}>VS</p>
-      {arena && <p className={styles.arena}>{arena}</p>}
+      {arena && (
+        <p className={styles.arena}>
+          <strong>{arenaText(arena).name}</strong>
+          {style === 'arcade' && <span>{arenaText(arena).rule}</span>}
+        </p>
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@ from unittest import mock
 from authentication.tests import create_user
 
 from .engine import registry
-from .engine.characters import CHARACTERS
+from .engine.arsenal import CHARACTERS
 from .engine.live import MODES
 from .models import MatchPlayer
 from .tests import GameTestCase, real_sleep
@@ -20,9 +20,9 @@ class LobbyTest(GameTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def meet(self):
+    async def meet(self, query=""):
         """Two players who were just told that they found each other."""
-        sockets = [await self.open(user, "") for user in self.users[:2]]
+        sockets = [await self.open(user, "", query) for user in self.users[:2]]
         for socket in sockets:
             await self.wait_for(socket, "found")
         return sockets
@@ -108,9 +108,7 @@ class LobbyTest(GameTestCase):
         await self.close(alice, bob)
 
     async def test_a_classic_match_has_no_characters(self):
-        alice, bob = await self.meet()
-        for match in registry.matches.values():
-            match.style = "classic"
+        alice, bob = await self.meet("&style=classic")
         await self.say([alice, bob], "accept")
         opponents = await self.wait_for(alice, "opponents")
         self.assertEqual(opponents["characters"], [None, None])

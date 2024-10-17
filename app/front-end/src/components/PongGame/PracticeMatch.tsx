@@ -36,7 +36,11 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     let isCurrent = true;
     setUrl(null);
     setProblem(null);
-    api<{ id: string; error?: string[] }>('matches', 'POST', match).then(({ ok, data }) => {
+    api<{ id: string; error?: string[] }>('matches', 'POST', {
+      ...match,
+      characters,
+      style: characters ? 'arcade' : 'classic',
+    }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
         setProblem(data?.error?.[0] ?? 'The server could not start the match.');
@@ -49,17 +53,6 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
       isCurrent = false;
     };
   }, [attempt]);
-
-  useEffect(() => {
-    if (!webSocket || !characters) return;
-    const choose = () =>
-      characters.slice(0, match.mode === 'local' ? 2 : 1).forEach((character, index) => {
-        webSocket.send(JSON.stringify({ action: 'choose', seat: index + 1, character }));
-      });
-    if (webSocket.readyState === WebSocket.OPEN) choose();
-    else webSocket.addEventListener('open', choose, { once: true });
-    return () => webSocket.removeEventListener('open', choose);
-  }, [webSocket]);
 
   const [isReplayed, setIsReplayed] = useState(false);
   const hasEnded = useRef(false);

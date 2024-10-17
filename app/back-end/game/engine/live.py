@@ -7,6 +7,7 @@ threads, get here through `registry.on_event_loop`.
 import asyncio
 import json
 import logging
+import random
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -14,7 +15,7 @@ from typing import Any
 from django.utils import timezone
 
 from .. import records
-from .characters import COMPUTER
+from .arsenal import CHARACTERS
 from .computer import Computer
 from .lobby import Lobby
 
@@ -69,7 +70,7 @@ class Seat:
     image: str | None = None
     user: Any = None
     computer: Computer | None = None
-    character: str | None = None
+    character: str | None = None  # Only in the arcade style.
     connection: Any = None
     present_until: float = 0
     pauses: int = 0
@@ -147,7 +148,6 @@ class LiveMatch:
         self.on_refusal = on_refusal
         self.lobby = Lobby(self)
         self.is_rematch = False
-        self.style = "arcade"
         self.rematch_seats = set()  # Whose players want to play again.
         self.tick = 0
 
@@ -156,6 +156,14 @@ class LiveMatch:
     @staticmethod
     def now():
         return asyncio.get_running_loop().time()
+
+    @property
+    def style(self):
+        return self.game.style
+
+    @property
+    def arena(self):
+        return self.game.arena
 
     @property
     def is_full(self):
@@ -169,13 +177,28 @@ class LiveMatch:
     def add_seat(self, name, image=None, user=None, computer=None, connection=None):
         number = len(self.seats) + 1
         player = Computer(number, computer) if computer else None
-        character = COMPUTER if computer else None
-        seat = Seat(number, name, image, user, player, character, connection)
+        seat = Seat(number, name, image, user, player, connection=connection)
         self.seats.append(seat)
         return seat
 
     def add_user(self, user, connection=None):
         return self.add_seat(user.username, user.image_url, user, connection=connection)
+
+    def choose(self, seat, character):
+        """A player picks their character. Returns False if they can't."""
+        if self.status != "waiting" or self.style == "classic" or character not in CHARACTERS:
+            return False
+        seat.character = character
+        return True
+
+    def settle_characters(self):
+        """Give everyone who didn't pick a character one that nobody has yet."""
+        if self.style == "classic":
+            return
+        for seat in self.seats:
+            if not seat.character:
+                taken = {other.character for other in self.seats}
+                seat.character = random.choice([name for name in CHARACTERS if name not in taken])
 
     def seats_of(self, user_id):
         """The seats a user plays: one, or all of them when friends share a keyboard."""
@@ -252,6 +275,8 @@ class LiveMatch:
             "user2": second.user_id,
             "user2_image_url": second.image,
             "user2_username": second.name,
+            "arena": self.arena,
+            "style": self.style,
             "characters": [first.character, second.character],
             "score": first.stats["scores"],
             "score2": second.stats["scores"],
@@ -295,6 +320,8 @@ class LiveMatch:
             "id": self.id,
             "game": self.game.name,
             "mode": self.mode,
+            "arena": self.arena,
+            "style": self.style,
             "status": "paused" if self.is_paused else self.status,
             "players": [
                 {
@@ -302,8 +329,8 @@ class LiveMatch:
                     "user_id": seat.user_id,
                     "name": seat.name,
                     "image_url": seat.image,
-                    "character": seat.character,
                     "is_computer": seat.computer is not None,
+                    "character": seat.character,
                     "is_connected": not seat.is_away(now),
                     "score": self.game.scores[seat.number],
                 }
@@ -331,6 +358,10 @@ class LiveMatch:
         if self.lobby.stage:
             return self.lobby.control(seats[0], message)
         seat = next((seat for seat in seats if seat.number == message.get("seat")), seats[0])
+        if action == "choose":
+            return self.choose(seat, message.get("character"))
+        if action == "attack" and (self.status != "playing" or self.is_paused):
+            return False
         return self.game.control(seat.number, message)
 
     def pause(self, seat):
@@ -408,6 +439,7 @@ class LiveMatch:
         await records.load_stats(self.seats)
         if self.rules.select_seconds and self.style == "arcade":
             await self.lobby.select(self.rules.select_seconds)
+        self.settle_characters()
         await self.send(self.opponents())
         meet, get_ready, first_ball = self.rules.intro
         await asyncio.sleep(meet)
@@ -417,6 +449,8 @@ class LiveMatch:
         await asyncio.sleep(first_ball)
         self.started_at = timezone.now()
         self.status = "playing"
+        for seat in self.seats:
+            self.game.set_character(seat.number, seat.character)
         self.game.start()
 
     async def _play(self):

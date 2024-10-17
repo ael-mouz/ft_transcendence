@@ -81,7 +81,8 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
   }
 
   const fighters = fightersOf(match);
-  if (gameState === 'opponentFound') return <VersusIntro fighters={fighters} arena={connectionInfo.arena} />;
+  if (gameState === 'opponentFound')
+    return <VersusIntro fighters={fighters} arena={connectionInfo.arena} style={connectionInfo.style} />;
 
   const isOver = gameState === 'winner' || gameState === 'loser';
   if (!isOver && !['load_game', 'start_game', 'pause', 'reconnecting'].includes(gameState)) return null;

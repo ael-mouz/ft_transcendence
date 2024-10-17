@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .engine import registry
+from .engine.arsenal import ARENAS, CHARACTERS, STYLES
 from .engine.computer import LEVELS
 from .engine.pong import MAX_PADDLE_SPEED
 from .invitations import are_friends, invite
@@ -33,6 +34,7 @@ class LivePlayerSerializer(serializers.Serializer):
     image_url = serializers.CharField(allow_null=True)
     character = serializers.CharField(allow_null=True)
     is_computer = serializers.BooleanField()
+    character = serializers.CharField(allow_null=True)
     is_connected = serializers.BooleanField()
     score = serializers.IntegerField()
 
@@ -41,11 +43,13 @@ class LiveMatchSerializer(serializers.Serializer):
     id = serializers.CharField()
     game = serializers.CharField()
     mode = serializers.CharField()
+    arena = serializers.CharField()
+    style = serializers.CharField()
     status = serializers.ChoiceField(["waiting", "starting", "playing", "paused", "finished"])
     players = LivePlayerSerializer(many=True)
     winner = serializers.IntegerField(allow_null=True, help_text="Seat of the winner")
     tick = serializers.IntegerField(help_text="Game steps so far, 60 a second")
-    state = serializers.DictField(help_text="Table, ball and paddles")
+    state = serializers.DictField(help_text="Table, ball, paddles, orbs and effects")
     summary = serializers.DictField(allow_null=True)
     record_id = serializers.IntegerField(
         allow_null=True, help_text="Id of the saved result, for /api/matches/records/{id}"
@@ -73,6 +77,22 @@ class NewMatchSerializer(serializers.Serializer):
         help_text="Of the two people in a local match",
     )
 
+    style = serializers.ChoiceField(
+        list(STYLES),
+        default="arcade",
+        help_text="Arcade has attacks, orbs and a rule for each arena. Classic has none of them.",
+    )
+    arena = serializers.ChoiceField(
+        list(ARENAS), required=False, help_text="A random one when it is left out"
+    )
+    characters = serializers.ListField(
+        child=serializers.ChoiceField(list(CHARACTERS)),
+        max_length=2,
+        required=False,
+        help_text="Yours, then in a local match your friend's, or the computer's. Random ones "
+        "when they are left out.",
+    )
+
     def validate(self, data):
         if data["mode"] == "private" and not data.get("opponent"):
             raise serializers.ValidationError({"opponent": ["Choose a friend to invite."]})
@@ -80,7 +100,7 @@ class NewMatchSerializer(serializers.Serializer):
 
 
 class ControlSerializer(serializers.Serializer):
-    action = serializers.ChoiceField(["move", "stop", "pause", "resume"])
+    action = serializers.ChoiceField(["move", "stop", "attack", "pause", "resume"])
     direction = serializers.ChoiceField(
         list(SPEEDS), required=False, help_text="For a move. It lasts until you stop."
     )
@@ -117,6 +137,9 @@ class RecordPlayerSerializer(serializers.ModelSerializer):
             "level_after",
             "hit_zones",
             "conceded_zones",
+            "character",
+            "attacks",
+            "orbs",
         )
 
 
@@ -129,6 +152,8 @@ class RecordSerializer(serializers.ModelSerializer):
             "match_id",
             "game",
             "mode",
+            "arena",
+            "style",
             "level",
             "ball_speed",
             "ended_by",
@@ -189,6 +214,8 @@ class MatchesView(MatchView):
         options, user = serializer.validated_data, request.user
         speed = options.get("ball_speed", get_table(user).game_difficulty)
         ball_speed = BALL_SPEEDS[speed]
+        place = {"arena": options.get("arena"), "style": options["style"]}
+        characters = options.get("characters") or [None]
 
         if options["mode"] == "private":
             friend = User.objects.filter(username=options["opponent"]).first()
@@ -196,8 +223,8 @@ class MatchesView(MatchView):
                 return self.error("You can only invite friends", status.HTTP_403_FORBIDDEN)
 
             def create():
-                match = registry.add_private(user, friend, ball_speed)
-                match.add_user(user)
+                match = registry.add_private(user, friend, ball_speed, **place)
+                match.choose(match.add_user(user), characters[0])
                 return self.enter(match)
 
             match = registry.on_event_loop(create)
@@ -206,13 +233,21 @@ class MatchesView(MatchView):
 
         def create():
             if options["mode"] == "online":
-                match, _ = registry.find_online(user, ball_speed)
+                match, _ = registry.find_online(
+                    user, ball_speed, character=characters[0], **place
+                )
                 self.enter(match)
                 match.launch()
                 return match.describe()
             names = [*options.get("names", ()), "", ""]
             match = registry.add_practice(
-                user, options["mode"], options["level"], ball_speed, names
+                user,
+                options["mode"],
+                options["level"],
+                ball_speed,
+                names,
+                characters=characters,
+                **place,
             )
             return self.enter(match) if match else None
 
@@ -292,7 +327,7 @@ class JoinMatchView(MatchView):
 
 class ControlMatchView(MatchView):
     @extend_schema(
-        description="Move your paddle, pause or go on. The answer is the match as it is now.",
+        description="Move your paddle, attack, pause or go on. The answer is the match as it is now.",
         parameters=[MATCH_ID],
         request=ControlSerializer,
         responses={

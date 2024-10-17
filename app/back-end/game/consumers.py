@@ -10,6 +10,7 @@ from django.contrib.auth import get_user_model
 
 from . import records
 from .engine import registry
+from .engine.arsenal import ARENAS, CHARACTERS, STYLES
 from .engine.live import encode
 from .invitations import can_invite, invite
 
@@ -36,6 +37,14 @@ class PlayerConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         await self.open()
+
+    def wishes(self):
+        """The arena and style a player asks for in the address of the socket."""
+        arena, style = self.params.get("arena"), self.params.get("style")
+        return {
+            "arena": arena if arena in ARENAS else None,
+            "style": style if style in STYLES else "arcade",
+        }
 
     async def deliver(self, text):
         await self.send(text_data=text)
@@ -110,7 +119,14 @@ class GameConsumer(MatchConsumer):
             return registry.join_private(self.params.get("room"), self.user, self)
         # Load this first, so that nothing is awaited while looking for a match.
         ball_speed = await records.get_ball_speed(self.user)
-        return registry.find_online(self.user, ball_speed, self)
+        character = self.params.get("character")
+        return registry.find_online(
+            self.user,
+            ball_speed,
+            self,
+            character=character if character in CHARACTERS else None,
+            **self.wishes(),
+        )
 
 
 class PrivateGameConsumer(PlayerConsumer):
@@ -126,7 +142,7 @@ class PrivateGameConsumer(PlayerConsumer):
             await self.refuse("You can only invite friends and people you played today")
             return
         ball_speed = await records.get_ball_speed(self.user)
-        match = registry.add_private(self.user, friend, ball_speed)
+        match = registry.add_private(self.user, friend, ball_speed, **self.wishes())
         await database_sync_to_async(invite)(self.user, friend, match.id)
         # The match exists by now, so the player can join it.
         await self.tell(action="generated", room_name=match.id)
