@@ -50,6 +50,8 @@ class ProfileIdView(APIView):
     def get(self, request, username):
         try:
             user = User.objects.get(username=username)
+            if user.is_deleted:
+                return Response({'error': 'This account was deleted'}, status=status.HTTP_410_GONE)
             serializer_data = self.serializer_class(instance=user, context={'viewer': request.user})
             return Response(serializer_data.data)
         except User.objects.model.DoesNotExist:
@@ -111,7 +113,7 @@ class UserSearchView(APIView):
 
     def post(self, request):
         search = request.data.get('username_search') or ''
-        queryset = (User.objects.filter(username__istartswith=search)
+        queryset = (User.objects.filter(username__istartswith=search, is_active=True)
                     .exclude(id=request.user.id).order_by('username')[:50])
         serializer = self.serializer_class(queryset, many=True)
         return Response(serializer.data)
@@ -197,7 +199,7 @@ class AddFriendshipView(APIView):
         user_from = request.user
         username = request.data.get('username')
         try:
-            user_add = User.objects.get(username=username)
+            user_add = User.objects.get(username=username, is_active=True)
         except User.DoesNotExist:
             return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
         if user_from.id == user_add.id:
