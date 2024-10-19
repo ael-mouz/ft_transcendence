@@ -164,6 +164,7 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
         character: characters[index],
         energy: powers.energy[list],
         effects: [...powers.effects[list], ...powers.armed[list]],
+        floats: isMine && !isLocal,
         attackKey: isMine ? attackKeys[isLocal && seat === 2 ? 'left' : 'right'] : undefined,
       },
     };

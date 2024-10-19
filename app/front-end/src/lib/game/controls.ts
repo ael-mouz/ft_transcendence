@@ -39,8 +39,8 @@ export default function listenToKeys({ shared, onMove, onAttack, onPause }: Cont
   const press = (event: KeyboardEvent) => {
     const { code, repeat } = event;
     if (code === attackKeys.left || code === attackKeys.right) {
-      // Enter must not press a button that still has the focus as well
-      event.preventDefault();
+      // There, the keys type or press as usual
+      if (event.target instanceof Element && event.target.closest('a, button, input, select, textarea')) return;
       if (!repeat) onAttack(shared && code === attackKeys.left ? 'left' : 'right');
       return;
     }
