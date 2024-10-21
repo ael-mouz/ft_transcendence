@@ -1,0 +1,121 @@
+.energy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.energy:last-child {
+  flex-direction: row-reverse;
+}
+
+.attack {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px 5px;
+  border: 0;
+  background: rgb(22 22 37 / 0.92);
+  color: var(--muted);
+  font-stretch: 75%;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.attack kbd {
+  padding: 0 6px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  font-size: 0.75rem;
+}
+
+.ready {
+  color: var(--power);
+}
+
+.mine.ready {
+  background: var(--power);
+  color: var(--bg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.charge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 2px;
+  height: 5px;
+}
+
+.charge i {
+  flex: 1;
+  background: var(--surface-3);
+}
+
+.charge i[data-on] {
+  background: var(--power);
+}
+
+.effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.energy:last-child .effects {
+  justify-content: flex-end;
+}
+
+.effects li {
+  padding: 3px 8px;
+  border-left: 3px solid var(--power);
+  background: rgb(22 22 37 / 0.92);
+  color: var(--power);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+@media (max-width: 575px) {
+  .attack {
+    padding: 0 8px 5px;
+  }
+
+  .name {
+    font-size: 0.85rem;
+  }
+}
+
+/* On a touch screen, the attack sits between the buttons that move the paddle */
+@media (hover: none) and (pointer: coarse) {
+  .attack kbd {
+    display: none;
+  }
+
+  .floats {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 3;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    width: 116px;
+    height: 58px;
+    transform: translateX(-50%);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}

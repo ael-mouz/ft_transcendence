@@ -59,7 +59,7 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
 | `/ws/pingpong/tournament/<id>/` | Tournament matches, or spectating with `watch=true` |
 
-Before a match the client sends `accept` or `decline`, then `choose` and `lock` for the character. During a match it only sends `paddle_move`, `paddle_stop`, `pause` and `resume`, and after one `rematch`. Everything else is decided by the server.
+Before a match the client sends `accept` or `decline`, then `choose` and `lock` for the character. During a match it only sends `paddle_move`, `paddle_stop`, `pause`, `resume` and `attack`, and after one `rematch`. Everything else is decided by the server.
 
 ## The match engine
 
@@ -68,10 +68,16 @@ Every match runs on the server through one engine, in [`game/engine`](../app/bac
 | File | Role |
 | --- | --- |
 | `pong.py` | The rules: ball, paddles, points, and what is counted about them |
+| `table.py` | The size of the table, and how the ball and paddles move |
+| `arsenal.py` | The numbers of the arcade style: arenas, orbs, characters and their attacks |
 | `computer.py` | The computer opponent |
 | `live.py` | One running match: players, pauses, absences, messages and the game loop |
 | `lobby.py` | Accepting an online match, and choosing characters |
 | `registry.py` | All running matches, how players find one, and rematches |
+
+A match is played in one of two styles. `arcade` has an arena with a rule of its own, orbs with effects, and one attack per character. `classic` is plain Pong. Both players of an online match asked for the same style.
+
+The computer opponent looks at the table once a second. Between looks it plays from memory, by working out where the ball should go. It presses the same keys as a player and its paddle is no faster. The levels only change how well it aims and how eagerly it attacks.
 
 [`records.py`](../app/back-end/game/records.py) saves finished matches. A second game is another class like `Pong`, added to `GAMES` in `registry.py`.
 

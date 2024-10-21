@@ -1,0 +1,114 @@
+.options {
+  display: grid;
+  gap: 20px;
+  margin-top: var(--gap);
+  padding: 24px;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  float: none;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.styles,
+.arenas {
+  display: grid;
+  gap: 10px;
+}
+
+.styles {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.arenas {
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+}
+
+.choice {
+  --cut: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  clip-path: var(--cut-corner);
+  cursor: pointer;
+  transition: background var(--fast);
+}
+
+.choice:hover {
+  background: var(--surface-3);
+}
+
+.choice:has(input:checked) {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.choice:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 3px var(--text);
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice strong {
+  font-size: 1.3rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.choice span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.any,
+.table {
+  height: 74px;
+  margin-bottom: 10px;
+}
+
+.any {
+  display: flex;
+}
+
+.any b {
+  flex: 1;
+  margin-left: -10px;
+  transform: skewX(-14deg);
+}
+
+/* The table of the arena, seen from above */
+.table {
+  background:
+    linear-gradient(var(--accent), var(--accent)) 24% 34% / 3px 18px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 76% 64% / 3px 18px no-repeat,
+    linear-gradient(var(--glow), var(--glow)) center / 2px 48px no-repeat,
+    linear-gradient(var(--table), var(--table)) center / 60% 48px no-repeat,
+    linear-gradient(var(--glow), var(--glow)) center / calc(60% + 4px) 52px no-repeat,
+    radial-gradient(ellipse at 50% 120%, var(--glow), transparent 75%),
+    var(--sky);
+}
+
+.any {
+  overflow: hidden;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

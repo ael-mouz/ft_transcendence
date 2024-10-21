@@ -11,6 +11,7 @@ import Zones from '@/components/stats/Zones';
 import statStyles from '@/components/stats/stats.module.css';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import { errorFor } from '@/lib/errors';
+import { arenaText, characterText, styleText } from '@/lib/game/arsenal';
 import challenge from '@/lib/game/challenge';
 import usePageData from '@/lib/pageData';
 import {
@@ -49,6 +50,8 @@ export default function MatchPage({ params }: { params: { id: string } }) {
       ? `${match.tournament.name}, ${t(`stats.round.${match.tournament.round}` as TextKey)}`
       : t(`stats.mode.${match.mode}` as TextKey),
     match.level && t(`stats.level.${match.level}` as TextKey),
+    match.arena && arenaText(match.arena).name,
+    match.style && styleText(match.style).name,
     new Date(match.date).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }),
     match.ended_by === 'forfeit' && t('stats.match.forfeit'),
   ].filter(Boolean);
@@ -218,6 +221,7 @@ function Timeline({ players, points }: { players: MatchSeat[]; points: Point[] }
 
 function Comparison({ players }: { players: MatchSeat[] }) {
   const rows: [TextKey, (player: MatchSeat) => React.ReactNode][] = [
+    ['stats.match.character', ({ character }) => character && characterText(character).name],
     ['stats.match.hitsTotal', (player) => player.hits],
     ['stats.match.winners', ({ stats }) => stats?.winners],
     ['stats.match.topSpeed', (player) => formatSpeed(player.top_ball_speed)],
@@ -227,6 +231,8 @@ function Comparison({ players }: { players: MatchSeat[] }) {
     ['stats.match.run', ({ stats }) => stats?.best_run],
     ['stats.match.lead', ({ stats }) => stats?.biggest_lead],
     ['stats.match.saved', ({ stats }) => stats?.match_points_saved],
+    ['stats.match.attacks', (player) => player.attacks],
+    ['stats.match.orbs', (player) => player.orbs],
     ['stats.match.distance', (player) => formatDistance(player.paddle_distance)],
     ['stats.match.pauses', (player) => player.pauses],
     ['stats.match.disconnects', (player) => player.disconnects],

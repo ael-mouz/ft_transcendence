@@ -1,16 +1,18 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import CharacterSelect from '@/components/MatchScreens/CharacterSelect';
 import MatchResult from '@/components/MatchScreens/MatchResult';
 import VersusIntro, { Fighter } from '@/components/MatchScreens/VersusIntro';
 import PracticeMatch from '@/components/PongGame/PracticeMatch';
 import { characterOf } from '@/lib/game/characters';
+import { MatchChoice, getMatchChoice } from '@/lib/game/matchChoice';
 import type { MatchResult as Result, Scores } from '@/lib/game/messages';
 import { t } from '@/lib/text';
 import useStep from '@/lib/useStep';
 import styles from '@/app/(app)/game/game.module.css';
 
+const defaultImage = '/assets/images/gameProfiles/default_profile.png';
 const names: [string, string] = ['Player 1', 'Player 2'];
 
 /** Two people at one keyboard. They choose their characters one after the other. */
@@ -20,10 +22,21 @@ export default function Local() {
   const [second, setSecond] = useState<string | null>(null);
   const [end, setEnd] = useState<{ result: Result; scores: Scores } | null>(null);
 
+  const [choice, setChoice] = useState<MatchChoice | null>(null);
+  const isArcade = choice?.style === 'arcade';
+  useEffect(() => {
+    const kept = getMatchChoice();
+    setChoice(kept);
+    // A classic match has no characters
+    if (kept.style === 'classic') go('versus');
+  }, []);
+
   const start = (next: typeof step) => {
     setEnd(null);
     go(next);
   };
+
+  if (!choice) return null;
 
   if (step === 'first')
     return (
@@ -46,6 +59,7 @@ export default function Local() {
         key="second"
         title={t('match.select.second')}
         chosen={second}
+        isGuest
         onChoose={setSecond}
         onLock={() => go('versus')}
       >
@@ -60,7 +74,8 @@ export default function Local() {
     { name: names[1], character: second },
   ];
   // Seat 1 plays on the right
-  if (step === 'versus') return <VersusIntro fighters={[players[1], players[0]]} />;
+  if (step === 'versus')
+    return <VersusIntro fighters={[players[1], players[0]]} arena={choice.arena} style={choice.style} />;
 
   const winner = end && end.result.winnerSeat - 1;
   const scores = end && [end.scores.user1, end.scores.user2];
@@ -70,10 +85,10 @@ export default function Local() {
         <PracticeMatch
           key={round}
           match={{ mode: 'local', ball_speed: 0, names }}
-          characters={[first!, second!]}
+          characters={isArcade ? [first!, second!] : undefined}
           players={[
-            { name: names[0], imageUrl: characterOf(first)!.image },
-            { name: names[1], imageUrl: characterOf(second)!.image },
+            { name: names[0], imageUrl: characterOf(first)?.image ?? defaultImage },
+            { name: names[1], imageUrl: characterOf(second)?.image ?? defaultImage },
           ]}
           onEnd={(result, scores) => setEnd({ result, scores })}
         />
@@ -89,9 +104,11 @@ export default function Local() {
           <button type="button" className="button hero" onClick={() => start('match')}>
             {t('match.result.rematch')}
           </button>
-          <button type="button" className="button quiet" onClick={() => start('first')}>
-            {t('match.result.changeCharacter')}
-          </button>
+          {isArcade && (
+            <button type="button" className="button quiet" onClick={() => start('first')}>
+              {t('match.result.changeCharacter')}
+            </button>
+          )}
           <Link href="/game" className="button quiet">
             {t('match.result.otherGame')}
           </Link>

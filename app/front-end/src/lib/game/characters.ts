@@ -1,4 +1,5 @@
 import { attackText, characterIds, CharacterId, characters as looks, characterText } from './arsenal';
+import { getMatchChoice } from './matchChoice';
 
 export interface Character {
   id: CharacterId;
@@ -31,21 +32,5 @@ export const characters: Character[] = characterIds.map((id) => ({
 
 export const characterOf = (id?: string | null) => characters.find((character) => character.id === id);
 
-const key = 'character';
-
 /** The one this player chose last. */
-export function favourite() {
-  try {
-    return characterOf(localStorage.getItem(key))?.id ?? characters[0].id;
-  } catch {
-    return characters[0].id;
-  }
-}
-
-export function keepFavourite(id: string) {
-  try {
-    localStorage.setItem(key, id);
-  } catch {
-    // Private windows can refuse to store
-  }
-}
+export const favourite = () => getMatchChoice().character ?? characters[0].id;

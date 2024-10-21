@@ -115,16 +115,17 @@ class GameConsumer(MatchConsumer):
     """Online matches: the next opponent who comes along, or a friend with an invitation."""
 
     async def find_match(self):
+        character = self.params.get("character")
+        character = character if character in CHARACTERS else None
         if self.params.get("private") == "true":
-            return registry.join_private(self.params.get("room"), self.user, self)
+            return registry.join_private(self.params.get("room"), self.user, self, character)
         # Load this first, so that nothing is awaited while looking for a match.
         ball_speed = await records.get_ball_speed(self.user)
-        character = self.params.get("character")
         return registry.find_online(
             self.user,
             ball_speed,
             self,
-            character=character if character in CHARACTERS else None,
+            character=character,
             **self.wishes(),
         )
 

@@ -8,6 +8,7 @@ import VersusIntro, { Fighter } from '@/components/MatchScreens/VersusIntro';
 import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
+import { useMatchChoice } from '@/lib/game/matchChoice';
 import type { MatchResult as Result, Scores } from '@/lib/game/messages';
 import { t } from '@/lib/text';
 import useStep from '@/lib/useStep';
@@ -31,6 +32,9 @@ export default function Computer() {
   const { step, round, go: goTo } = useStep<'level' | 'character' | 'versus' | 'match'>('level');
   const [level, setLevel] = useState<ComputerLevel>('medium');
   const [character, setCharacter] = useState<string | null>(null);
+  // A classic match has no characters
+  const [{ style, arena }] = useMatchChoice();
+  const isArcade = style === 'arcade';
   const [end, setEnd] = useState<{ result: Result; scores: Scores } | null>(null);
 
   useEffect(() => {
@@ -45,11 +49,11 @@ export default function Computer() {
   };
 
   const fighters: [Fighter, Fighter] = [
-    { name: me.name, imageUrl: me.image, character },
+    { name: me.name, imageUrl: me.image, character: isArcade ? character : null },
     {
       name: computer.name,
       imageUrl: computer.image,
-      character: computer.character,
+      character: isArcade ? computer.character : null,
       note: levels.find(({ level: value }) => value === level)?.title,
     },
   ];
@@ -73,7 +77,7 @@ export default function Computer() {
                 className={`panel ${styles.level}`}
                 onClick={() => {
                   setLevel(value);
-                  go('character');
+                  go(isArcade ? 'character' : 'versus');
                 }}
               >
                 <strong>{title}</strong>
@@ -98,7 +102,7 @@ export default function Computer() {
       </CharacterSelect>
     );
 
-  if (step === 'versus') return <VersusIntro fighters={fighters} />;
+  if (step === 'versus') return <VersusIntro fighters={fighters} arena={arena} style={style} />;
 
   return (
     <div className={gameStyles.arena}>
@@ -106,7 +110,7 @@ export default function Computer() {
         <PracticeMatch
           key={round}
           match={{ mode: 'computer', level }}
-          characters={[character!, computer.character]}
+          characters={isArcade ? [character!, computer.character] : undefined}
           players={[
             { name: me.name, imageUrl: me.image },
             { name: computer.name, imageUrl: computer.image },
@@ -125,9 +129,11 @@ export default function Computer() {
           <button type="button" className="button hero" onClick={() => go('match')}>
             {t('match.result.playAgain')}
           </button>
-          <button type="button" className="button quiet" onClick={() => go('character')}>
-            {t('match.result.changeCharacter')}
-          </button>
+          {isArcade && (
+            <button type="button" className="button quiet" onClick={() => go('character')}>
+              {t('match.result.changeCharacter')}
+            </button>
+          )}
           <button type="button" className="button quiet" onClick={() => go('level')}>
             {t('match.result.changeLevel')}
           </button>

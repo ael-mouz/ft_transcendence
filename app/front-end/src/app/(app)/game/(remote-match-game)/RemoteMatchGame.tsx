@@ -8,6 +8,7 @@ import { Rally } from '@/components/Loader/Loader';
 import MatchStage, { fightersOf } from '@/components/MatchScreens/MatchStage';
 import RematchButton from '@/components/MatchScreens/RematchButton';
 import useWebSocket from '@/components/webSoket/WebSocket';
+import { matchChoiceQuery } from '@/lib/game/matchChoice';
 import { formatDuration } from '@/lib/stats';
 import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
@@ -23,7 +24,7 @@ export default function RemoteMatchGame() {
 function Match({ room, onSearch }: { room: string | null; onSearch: () => void }) {
   const [url] = useState(
     () =>
-      `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${Cookies.get('access')}&private=${room !== null}&room=${room}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${Cookies.get('access')}&private=${room !== null}&room=${room}&${matchChoiceQuery()}`,
   );
   const { webSocket, isLost, ...match } = useWebSocket(url);
   const { gameState, connectionInfo, result, rematch } = match;

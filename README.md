@@ -45,9 +45,10 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 ### Play
 
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
+- **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Local play.** Two players on one keyboard, as a single match or a full local tournament.
-- **Versus computer.** Practice alone at three levels. Online matches and these also have touch controls for phones.
+- **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you. Online matches and these also have touch controls for phones.
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
 
