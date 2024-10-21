@@ -59,7 +59,7 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
 | `/ws/pingpong/tournament/<id>/` | Tournament matches, or spectating with `watch=true` |
 
-During a match the client only sends `paddle_move`, `paddle_stop`, `pause` and `resume`. Everything else is decided by the server.
+Before a match the client sends `accept` or `decline`, then `choose` and `lock` for the character. During a match it only sends `paddle_move`, `paddle_stop`, `pause` and `resume`, and after one `rematch`. Everything else is decided by the server.
 
 ## The match engine
 
@@ -70,7 +70,8 @@ Every match runs on the server through one engine, in [`game/engine`](../app/bac
 | `pong.py` | The rules: ball, paddles, points, and what is counted about them |
 | `computer.py` | The computer opponent |
 | `live.py` | One running match: players, pauses, absences, messages and the game loop |
-| `registry.py` | All running matches, and how players find one |
+| `lobby.py` | Accepting an online match, and choosing characters |
+| `registry.py` | All running matches, how players find one, and rematches |
 
 [`records.py`](../app/back-end/game/records.py) saves finished matches. A second game is another class like `Pong`, added to `GAMES` in `registry.py`.
 
@@ -105,8 +106,16 @@ sequenceDiagram
     S-->>A: created (waiting in a room)
     B->>S: connect
     S-->>B: joined
-    S-->>A: load_game, start_game
-    S-->>B: load_game, start_game
+    S-->>A: found
+    S-->>B: found
+    A->>S: accept
+    B->>S: accept
+    S-->>A: select
+    S-->>B: select
+    A->>S: choose, lock
+    B->>S: choose, lock
+    S-->>A: opponents, load_game, start_game
+    S-->>B: opponents, load_game, start_game
     loop up to 30 times per second
         A->>S: paddle_move / paddle_stop
         B->>S: paddle_move / paddle_stop
@@ -114,10 +123,15 @@ sequenceDiagram
         S-->>B: ball and paddle positions
     end
     S->>S: first to 7: save match, XP, rank, achievements
-    S-->>A: result
-    S-->>B: result
+    S-->>A: result, reward
+    S-->>B: result, reward
+    A->>S: rematch
+    B->>S: rematch
+    S->>S: a private match with the same two players
 ```
 
+- **Accepting.** Both players have 10 seconds. If one doesn't accept, the match is dropped and the other goes back to looking for an opponent. Private and tournament matches skip this step.
+- **Characters.** Both players have 20 seconds, and don't see each other's choice. Whoever chose nothing gets a random character. Classic matches skip this step.
 - **Pause.** Each player can pause twice. A pause lasts 20 seconds. Computer and local matches pause until the player goes on.
 - **Disconnect.** The match waits 20 seconds for the player to return. After that, the opponent wins. If both players leave, the match ends without a result.
 - **Speed.** The ball speed is a setting with three levels. In an online match, the player who opened the room sets it.
