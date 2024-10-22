@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
+import { t } from '@/text';
 import styles from './styles.module.css';
 
 const modes = [
@@ -122,6 +123,18 @@ function ChooseOpponent() {
             </span>
           </Link>
         ))}
+        <Link
+          href="/game/trails"
+          className={`${styles.mode} ${styles.otherGame}`}
+          data-hover-sound
+          data-sound="confirm"
+        >
+          <img src="/assets/images/art/trails.jpg" alt="" />
+          <span className={styles.label}>
+            <strong>{t('trails.name')}</strong>
+            <span>{t('trails.pitch')}</span>
+          </span>
+        </Link>
       </div>
       <Rules show={showRules} onClose={() => setShowRules(false)} />
     </div>

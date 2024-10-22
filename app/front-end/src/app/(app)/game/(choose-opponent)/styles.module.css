@@ -9,8 +9,8 @@
   flex: 1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gap);
-  min-height: 420px;
-  max-height: 720px;
+  grid-template-rows: minmax(340px, 1fr) minmax(200px, 0.5fr);
+  max-height: 900px;
 }
 
 .mode {
@@ -37,6 +37,28 @@
 .mode:hover img,
 .mode:focus-visible img {
   transform: scale(1.05);
+}
+
+/* The second game, a row of its own under the ways to play Pong */
+.otherGame {
+  grid-column: 1 / -1;
+}
+
+.otherGame .label {
+  max-width: 620px;
+  background: none;
+}
+
+.otherGame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgb(13 13 23 / 0.95), rgb(13 13 23 / 0.6) 45%, transparent 75%);
+}
+
+.otherGame .label {
+  z-index: 2;
 }
 
 .label {
@@ -122,6 +144,7 @@
 @media (max-width: 1279px) {
   .modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
     grid-auto-rows: 340px;
     max-height: none;
   }
@@ -130,6 +153,7 @@
 @media (max-width: 860px) {
   .modes {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-auto-rows: 190px;
     flex: none;
     max-height: none;

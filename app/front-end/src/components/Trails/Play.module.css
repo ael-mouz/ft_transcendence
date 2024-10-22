@@ -66,8 +66,8 @@
   font-size: 1.3rem;
 }
 
-.crest {
-  --size: clamp(88px, 11vw, 140px);
+.riders .crest {
+  --size: clamp(104px, 12vw, 150px);
   --edge: var(--rider);
 }
 
