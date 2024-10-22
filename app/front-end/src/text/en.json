@@ -308,7 +308,10 @@
       "level": "Level after the match",
       "conceded": "Where points got past {name}",
       "hitZones": "Where {name} hit the ball",
-      "playAgain": "Play a match"
+      "playAgain": "Play a match",
+      "orbs": "Orbs caught",
+      "attacks": "Attacks used",
+      "character": "Character"
     },
     "platform": {
       "tab": "Records",
@@ -452,6 +455,7 @@
   },
   "trails": {
     "name": "Light trails",
+    "pitch": "The second game. Two to four riders, and the last one riding wins.",
     "intro": "Steer your light, cut the others off and be the last one riding. Two to four riders, three rounds to win.",
     "back": "Back to light trails",
     "find": "Find a match",
@@ -627,5 +631,30 @@
       "own": "{name} hit their own trail",
       "light": "{name} hit {by}’s trail"
     }
+  },
+  "match": {
+    "energy": "Energy: {energy} of {full}",
+    "attack": "Use {attack}",
+    "attackKey": {
+      "left": "E",
+      "right": "Enter"
+    },
+    "attackShort": "Attack"
+  },
+  "matchChoice": {
+    "title": "Pong match setup",
+    "style": "Style",
+    "arena": "Arena",
+    "any": "Surprise me",
+    "anyText": "A different arena every time.",
+    "online": "Online, you meet players who chose the same style, and whoever waited first decides the arena.",
+    "anyClassic": "The plain court, unless you pick an arena.",
+    "lookOnly": "Only the look. Classic has no arena rules."
+  },
+  "rules": {
+    "arcade": "Arcade matches",
+    "attackKeys": "Attack (player 2, local: E)",
+    "attacks": "Every character has one attack. Four returns charge it, and so does each goal you let in. Classic matches have no attacks, orbs or arena rules.",
+    "orbs": "Orbs drift from the middle to one side and then the other. Catch one with your paddle to use it:"
   }
 }

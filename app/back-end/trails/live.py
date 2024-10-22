@@ -229,7 +229,8 @@ class LiveMatch:
         try:
             self.started_at = timezone.now()
             for seat in self.seats:
-                if seat.connection:
+                # A guest on the same keyboard has no account, and no page of their own.
+                if seat.connection and seat.user_id:
                     await deliver(seat.connection, encode(self.setup(seat.user_id)))
             await asyncio.sleep(self.rules.intro_seconds)
             while not self._is_over():

@@ -3,6 +3,9 @@
 const ARROWS: Record<string, number> = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 };
 const LETTERS: Record<string, number> = { KeyS: 1, KeyW: -1 };
 
+/** The key that uses the attack, next to the ones that move the paddle. One player alone can use both. */
+export const attackKeys = { left: 'KeyE', right: 'Enter' } as const;
+
 export type Side = 'left' | 'right';
 
 interface Controls {
@@ -10,11 +13,12 @@ interface Controls {
   shared: boolean;
   /** Called when a paddle starts, turns or stops: 1, -1 or 0. */
   onMove: (side: Side, direction: number) => void;
+  onAttack: (side: Side) => void;
   onPause: () => void;
 }
 
 /* Listens to the keyboard. The touch buttons press the same keys. Returns a function that stops listening. */
-export default function listenToKeys({ shared, onMove, onPause }: Controls) {
+export default function listenToKeys({ shared, onMove, onAttack, onPause }: Controls) {
   const pressed: Record<Side, string[]> = { left: [], right: [] };
   const directions: Record<Side, number> = { left: 0, right: 0 };
 
@@ -32,7 +36,14 @@ export default function listenToKeys({ shared, onMove, onPause }: Controls) {
     onMove(side, direction);
   };
 
-  const press = ({ code }: KeyboardEvent) => {
+  const press = (event: KeyboardEvent) => {
+    const { code, repeat } = event;
+    if (code === attackKeys.left || code === attackKeys.right) {
+      // There, the keys type or press as usual
+      if (event.target instanceof Element && event.target.closest('a, button, input, select, textarea')) return;
+      if (!repeat) onAttack(shared && code === attackKeys.left ? 'left' : 'right');
+      return;
+    }
     const side = sideOf(code);
     if (!side || pressed[side].includes(code)) return;
     pressed[side].push(code);

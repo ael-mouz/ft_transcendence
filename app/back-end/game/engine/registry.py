@@ -22,7 +22,7 @@ INVITATION_SECONDS = 600
 KEPT_RESULTS = 200
 # With this many matches running, no new practice starts, so that the others stay smooth. The
 # default suits a tenth of a processor. Measure other servers with tools/scripts/load_test.py.
-MATCH_LIMIT = int(os.environ.get("MATCH_LIMIT") or 12)
+MATCH_LIMIT = int(os.environ.get("MATCH_LIMIT") or 10)
 
 matches = {}
 results = {}

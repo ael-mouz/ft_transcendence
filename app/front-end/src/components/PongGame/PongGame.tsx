@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TableColors } from '@/lib/game/tableView';
-import listenToKeys, { Side } from '@/lib/game/controls';
-import { Motion, OwnPaddle } from '@/lib/game/motion';
+import listenToKeys, { Side, attackKeys } from '@/lib/game/controls';
+import { EffectId, ICE_GRIP } from '@/lib/game/arsenal';
+import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
 import type { ConnectionInfo, Scores } from '@/lib/game/messages';
 import styles from './PongGame.module.css';
 import BoardItem from '../BoardItem/BoardItem';
+import createArcade from './arcade';
+import ArenaRule from './ArenaRule';
+import Energy from './Energy';
 import TableControls from './TableControls';
 import createEffects from './effects';
 import createTable, { Table } from './table';
@@ -27,6 +31,10 @@ interface Props {
 
 const PADDLE_SPEED = 0.1;
 
+/* The same numbers as in game/engine/arsenal.py, so that the player's own paddle moves like the server's. */
+const paces: Partial<Record<EffectId, number>> = { slow: 0.65, stasis: 0.35, crossed: -1 };
+const paceOf = (effects: EffectId[]) => effects.reduce((pace, effect) => pace * (paces[effect] ?? 1), 1);
+
 const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores, view, onView }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<Table | null>(null);
@@ -36,6 +44,9 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
     ball_color: connectionInfo.ball_color,
     paddle_color: connectionInfo.paddle_color,
   });
+  const { arena, style, characters } = connectionInfo;
+  // Drawn by React, so it only holds what rarely changes. The table reads the rest at every picture.
+  const [powers, setPowers] = useState<Pick<Arcade, 'energy' | 'effects' | 'armed'> | null>(null);
   const isPractice = connectionInfo.mode === 'computer' || connectionInfo.mode === 'local';
 
   useEffect(() => {
@@ -50,10 +61,14 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
     const seatOf = (side: Side) => ((side === 'right') === !isTurned ? 1 : 2);
 
     const motion = new Motion();
-    const own: Partial<Record<Side, OwnPaddle>> = { right: new OwnPaddle(), ...(shared && { left: new OwnPaddle() }) };
+    const isIcy = style === 'arcade' && arena === 'frosthollow';
+    const createPaddle = () => new OwnPaddle(isIcy ? ICE_GRIP : 0);
+    const own: Partial<Record<Side, OwnPaddle>> = { right: createPaddle(), ...(shared && { left: createPaddle() }) };
+    let shownPowers = '';
 
     const table = createTable(container, {
       colors,
+      arena,
       view: view ?? connectionInfo.table_position,
       from: isPractice ? [0, 25, 0] : [25, 15, 16],
       flightSeconds: isPractice ? 2 : 3,
@@ -61,31 +76,45 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
         const positions = motion.positions(now);
         const latest = motion.latest();
         if (positions && latest) {
-          motion.takeEvents(now).forEach(({ type, x, z, seat, rally = 0 }) => {
+          motion.takeEvents(now).forEach(({ type, x, z, seat, kind, rally = 0 }) => {
             const place = { x: x * factor, z: z * factor };
+            arcade?.play({ type, ...place, kind, side: seat ? sideOf(seat) : undefined });
             if (type === 'serve') {
               own.left?.reset();
               own.right?.reset();
               effects.play({ type });
             } else if (type === 'wall') effects.play({ type, ...place });
             else if (type === 'score') effects.play({ type, ...place, side: sideOf(seat) });
-            else effects.play({ type, ...place, side: sideOf(seat), rally });
+            else if (type === 'hit') effects.play({ type, ...place, side: sideOf(seat), rally });
           });
+          if (positions.arcade) {
+            const { energy, effects, armed } = positions.arcade;
+            const powers = { energy, effects, armed };
+            const text = JSON.stringify(powers);
+            if (text !== shownPowers) setPowers(powers);
+            shownPowers = text;
+          }
           table.ball.moveTo(positions.x * factor, positions.z * factor);
           (['left', 'right'] as const).forEach((side) => {
             const index = seatOf(side) === 2 ? 0 : 1;
             const paddle = own[side];
+            if (latest.arcade) {
+              const { lengths, effects } = latest.arcade;
+              paddle?.change(lengths[index], paceOf(effects[index]));
+            }
             const z =
               paddle && motion.isRunning(now)
                 ? paddle.update(seconds, now, latest.paddles[index] * factor)
                 : paddle?.z ?? positions.paddles[index] * factor;
             table[side].moveTo(z);
           });
+          if (positions.arcade) arcade?.show(positions.arcade, seconds, isTurned);
         }
         effects.update(seconds);
       },
     });
     const effects = createEffects(table, shared);
+    const arcade = style === 'arcade' ? createArcade(table, arena) : null;
     tableRef.current = table;
 
     const send = (message: Record<string, string | number>) => {
@@ -95,10 +124,11 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
       shared,
       onMove: (side, direction) => {
         const speed = direction * PADDLE_SPEED;
-        own[side]?.move(speed, performance.now());
+        own[side]?.move(speed);
         const seat = seatOf(side);
         send(direction ? { action: 'paddle_move', seat, speed: speed * factor } : { action: 'paddle_stop', seat });
       },
+      onAttack: (side) => send({ action: 'attack', seat: seatOf(side) }),
       onPause: () => send({ action: isPractice && isPaused.current ? 'resume' : 'pause' }),
     });
 
@@ -113,29 +143,48 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
     return () => {
       webSocket.removeEventListener('message', handleMessage);
       stopListening();
+      arcade?.dispose();
       effects.dispose();
       table.dispose();
       tableRef.current = null;
     };
   }, []);
 
-  const board = [
-    { ...players[0], score: scores.user1 },
-    { ...players[1], score: scores.user2 },
-  ];
+  const isLocal = connectionInfo.mode === 'local';
+  const board = [scores.user1, scores.user2].map((score, index) => {
+    const seat = index + 1;
+    const isMine = isLocal || connectionInfo.index === seat;
+    // The server lists the left player first, who is seat 2
+    const list = 1 - index;
+    return {
+      ...players[index],
+      score,
+      seat,
+      energy: powers && {
+        character: characters[index],
+        energy: powers.energy[list],
+        effects: [...powers.effects[list], ...powers.armed[list]],
+        floats: isMine && !isLocal,
+        attackKey: isMine ? attackKeys[isLocal && seat === 2 ? 'left' : 'right'] : undefined,
+      },
+    };
+  });
   // Practice is seen from the side, with seat 1 on the right
   if (isPractice) board.reverse();
 
   return (
     <div className={styles.table}>
       <div className={styles.scoreboard}>
-        {board.map(({ name, imageUrl, score }, index) => (
-          <BoardItem key={index} championName={name || `Player ${index + 1}`} score={score} imageSrc={imageUrl} />
+        {board.map(({ name, imageUrl, score, seat }) => (
+          <BoardItem key={seat} championName={name || `Player ${seat}`} score={score} imageSrc={imageUrl} />
         ))}
+        {board.map(({ seat, energy }) => energy && <Energy key={`energy-${seat}`} {...energy} />)}
       </div>
+      {style === 'arcade' && <ArenaRule arena={arena} />}
       <div className={styles.canvas} ref={containerRef} />
       <TableControls
         colors={colors}
+        hasTableColor={arena === 'court'}
         onColors={(newColors) => {
           setColors(newColors);
           tableRef.current?.paint(newColors);

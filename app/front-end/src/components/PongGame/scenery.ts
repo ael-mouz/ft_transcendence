@@ -41,6 +41,39 @@ function drawTexture(size: number, draw: (context: CanvasRenderingContext2D) => 
   return texture;
 }
 
+/** Ground broken into plates, with something bright in the cracks. It repeats without a seam. */
+function drawPlates(dice: Dice, count: number, plate: string, crack: string, core: string, width: number) {
+  const size = 256;
+  const centers = Array.from({ length: count }, () => [dice(), dice()]);
+  const colors = [plate, crack, core].map((color) => new THREE.Color(color));
+  const color = new THREE.Color();
+  const texture = drawTexture(size, (context) => {
+    const image = context.createImageData(size, size);
+    for (let pixel = 0; pixel < size * size; pixel++) {
+      let [nearest, second, owner] = [9, 9, 0];
+      centers.forEach(([x, y], index) => {
+        const across = Math.abs((pixel % size) / size - x);
+        const down = Math.abs(Math.floor(pixel / size) / size - y);
+        const distance = Math.hypot(Math.min(across, 1 - across), Math.min(down, 1 - down));
+        if (distance < nearest) [second, nearest, owner] = [nearest, distance, index];
+        else if (distance < second) second = distance;
+      });
+      const heat = Math.max(0, 1 - (second - nearest) / width);
+      color
+        .copy(colors[0])
+        .multiplyScalar(0.7 + (owner % 5) * 0.12)
+        .lerp(colors[1], Math.min(1, heat * 1.3))
+        .lerp(colors[2], Math.max(0, heat * 2 - 1.2))
+        .convertLinearToSRGB();
+      image.data.set([color.r * 255, color.g * 255, color.b * 255, 255], pixel * 4);
+    }
+    context.putImageData(image, 0, 0);
+  });
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2.5, 2.5);
+  return texture;
+}
+
 /** Many copies of one shape, each placed by "place". */
 function scatter(
   geometry: THREE.BufferGeometry,
@@ -163,38 +196,13 @@ const builders: Partial<Record<ArenaId, Build>> = {
   /* A forge inside a mountain, over a lake of lava. */
   emberforge: (group, dice) => {
     const { glow, accent } = arenas.emberforge;
-    const lava = drawTexture(512, (context) => {
-      context.fillStyle = '#1a0805';
-      context.fillRect(0, 0, 512, 512);
-      context.lineCap = 'round';
-      [
-        { color: glow, width: 16, alpha: 0.35 },
-        { color: glow, width: 6, alpha: 1 },
-        { color: accent, width: 2, alpha: 1 },
-      ].forEach(({ color, width, alpha }) => {
-        const cracks = createDice(99);
-        context.strokeStyle = color;
-        context.lineWidth = width;
-        context.globalAlpha = alpha;
-        for (let i = 0; i < 34; i++) {
-          let [x, y] = [cracks(0, 512), cracks(0, 512)];
-          context.beginPath();
-          context.moveTo(x, y);
-          for (let bend = 0; bend < 5; bend++) {
-            x += cracks(-60, 60);
-            y += cracks(-60, 60);
-            context.lineTo(x, y);
-          }
-          context.stroke();
-        }
-      });
-    });
+    const lava = drawPlates(dice, 45, '#1f0b07', glow, accent, 0.05);
     const ground = new THREE.MeshBasicMaterial({ map: lava });
-    const lake = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), ground);
+    const lake = new THREE.Mesh(new THREE.PlaneGeometry(44, 44, 22, 22), ground);
     lake.rotation.x = -Math.PI / 2;
     lake.position.y = FLOOR;
     group.add(lake);
-    const rock = new THREE.MeshStandardMaterial({ color: '#3a1d15', roughness: 1, flatShading: true });
+    const rock = new THREE.MeshStandardMaterial({ color: '#5a2f22', roughness: 1, flatShading: true });
     group.add(
       scatter(new THREE.ConeGeometry(1, 1, 5), rock, 46, (cone) => {
         const [x, z] = placeAround(dice, 16);
@@ -204,7 +212,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
         cone.scale.set(dice(0.8, 1.9), height, dice(0.8, 1.9));
       }),
     );
-    const fire = new THREE.PointLight(glow, 60, 30);
+    const fire = new THREE.PointLight(glow, 260, 30);
     fire.position.set(0, FLOOR + 1.5, 0);
     group.add(fire);
     const { points, update } = createMotes(dice, { color: accent, count: 160, size: 0.14, drift: [0.15, 1.1, 0.1] });
@@ -212,7 +220,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
     let time = 0;
     return (seconds) => {
       time += seconds;
-      ground.color.setScalar(0.8 + 0.2 * Math.sin(time * 1.4));
+      ground.color.setScalar(0.5 + 0.1 * Math.sin(time * 1.4));
       update(seconds);
     };
   },
@@ -220,22 +228,9 @@ const builders: Partial<Record<ArenaId, Build>> = {
   /* A frozen hollow, with crystals that grow out of the ice. */
   frosthollow: (group, dice) => {
     const { glow, accent } = arenas.frosthollow;
-    const ice = drawTexture(512, (context) => {
-      context.fillStyle = '#163a56';
-      context.fillRect(0, 0, 512, 512);
-      context.strokeStyle = glow;
-      for (let i = 0; i < 70; i++) {
-        context.globalAlpha = dice(0.05, 0.35);
-        context.lineWidth = dice(0.5, 2.5);
-        context.beginPath();
-        const [x, y] = [dice(0, 512), dice(0, 512)];
-        context.moveTo(x, y);
-        context.lineTo(x + dice(-160, 160), y + dice(-160, 160));
-        context.stroke();
-      }
-    });
+    const ice = drawPlates(dice, 30, '#1d5273', '#8fd4f0', accent, 0.016);
     const lake = new THREE.Mesh(
-      new THREE.PlaneGeometry(44, 44),
+      new THREE.PlaneGeometry(44, 44, 22, 22),
       new THREE.MeshStandardMaterial({ map: ice, roughness: 0.3 }),
     );
     lake.rotation.x = -Math.PI / 2;
@@ -283,7 +278,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
       }
     });
     const ground = new THREE.MeshBasicMaterial({ map: water });
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), ground);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(44, 44, 22, 22), ground);
     sea.rotation.x = -Math.PI / 2;
     sea.position.y = FLOOR;
     group.add(sea);

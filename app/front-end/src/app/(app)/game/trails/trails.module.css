@@ -10,6 +10,7 @@
   margin-bottom: var(--gap);
   padding: 32px;
   background:
+    linear-gradient(90deg, rgb(13 13 23 / 0.85), transparent 60%),
     linear-gradient(0deg, rgb(13 13 23 / 0.96), rgb(13 13 23 / 0.35) 65%, transparent),
     url('/assets/images/art/trails.jpg') center / cover;
   clip-path: var(--cut-corner);
@@ -250,7 +251,11 @@
 }
 
 @media (max-width: 640px) {
+  /* The words cover the whole picture here */
   .hero {
+    background:
+      linear-gradient(rgb(13 13 23 / 0.78), rgb(13 13 23 / 0.92)),
+      url('/assets/images/art/trails.jpg') center / cover;
     min-height: 420px;
     padding: 20px;
   }
