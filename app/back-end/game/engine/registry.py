@@ -103,13 +103,13 @@ def add_private(user, friend, ball_speed, game="pong", arena=None, style="arcade
     return match
 
 
-def join_private(match_id, user, connection=None):
+def join_private(match_id, user, connection=None, character=None):
     match = matches.get(match_id)
     if match is None or match.mode != "private" or user.id not in match.guests:
         return None, None
     if match.seats_of(user.id):
         return match, "reconnected"
-    match.add_user(user, connection)
+    match.choose(match.add_user(user, connection), character)
     return match, "joined"
 
 
