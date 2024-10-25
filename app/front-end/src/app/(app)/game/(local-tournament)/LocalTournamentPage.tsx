@@ -11,6 +11,7 @@ import type { TournamentData, LocalTournamentProps, TournamentData_User, Tournam
 import PracticeMatch from '@/components/PongGame/PracticeMatch';
 import type { MatchResult, Scores } from '@/lib/game/messages';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
+import { playSound } from '@/lib/sound';
 import Ajv from 'ajv';
 import schema from './schema.json';
 
@@ -277,6 +278,7 @@ const LocalTournamentPage: NextPage = () => {
   };
 
   const endMatch = ({ winnerSeat }: MatchResult, scores: Scores) => {
+    playSound('victory');
     const { side, round, matchIndex } = match;
     // The two finalists each stand first on their own side of the bracket
     const places: ['side1' | 'side2', 0 | 1][] =
@@ -408,6 +410,7 @@ const LocalTournamentPage: NextPage = () => {
             <PracticeMatch
               match={{
                 mode: 'local',
+                style: LocaltournamentData?.style ?? 'arcade',
                 ball_speed: Number(filteredTournamentData.difficulty),
                 names: [match.user1name.slice(0, 30), match.user2name.slice(0, 30)],
               }}

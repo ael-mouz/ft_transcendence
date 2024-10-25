@@ -18,6 +18,8 @@ def get_match_statistics(match):
         "match_id": match.match_id,
         "game": match.game,
         "mode": match.mode,
+        "arena": match.arena,
+        "style": match.style,
         "level": match.level,
         "ball_speed": match.ball_speed,
         "ended_by": match.ended_by,
@@ -38,6 +40,7 @@ def get_seat(player, points):
     return {
         "seat": player.seat,
         "name": player.user.username if player.user else player.name,
+        "user_id": player.user_id,
         "username": player.user and player.user.username,
         "image_url": player.user and player.user.image_url,
         "is_computer": player.is_computer,
@@ -52,6 +55,9 @@ def get_seat(player, points):
         "level_after": player.level_after,
         "hit_zones": player.hit_zones,
         "conceded_zones": player.conceded_zones,
+        "character": player.character,
+        "attacks": player.attacks,
+        "orbs": player.orbs,
         "stats": summarize(points, player.seat) if points else None,
     }
 

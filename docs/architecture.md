@@ -10,6 +10,7 @@ Nginx is the entry point for the application. It terminates TLS and routes by pa
 | --- | --- |
 | `/ws/*` | Django Channels (WebSockets) |
 | `/api/upload` | Next.js route that uploads pictures of signed-in users to Cloudinary |
+| `/api/player-data` | Next.js route that anonymizes or deletes an account, with its pictures in Cloudinary |
 | `/api/*`, `/admin/*`, `/static/*`, `/media/*` | Django |
 | everything else | Next.js |
 
@@ -21,6 +22,19 @@ A password, or an OAuth provider, gives an access and a refresh token (JWT). Whe
 
 A new password, a new email address and turning 2FA on or off need a confirmation: a 2FA code when 2FA is on, otherwise the current password. Five wrong codes or passwords in a row block these checks for 15 minutes. The rules are in [`confirmation.py`](../app/back-end/authentication/confirmation.py).
 
+## Personal data
+
+Players find these in the Privacy tab of their settings. Each one needs the confirmation above, and deleting also asks for the username.
+
+| Action | What happens |
+| --- | --- |
+| Download | One JSON file with the profile, matches, friends, messages, notifications and the rest. Passwords and 2FA secrets are left out. |
+| Anonymize | The names, picture, location and bio are replaced everywhere, also in old matches. The account, email address, friends, messages and results stay. |
+| Delete | Everything goes, except matches against other people. Those keep pointing at an empty account named "Deleted player" and a number, so the history and statistics of the opponents don't change. When there are no such matches, the account's row is deleted too. |
+| Clear this device | The settings saved in the browser are removed. |
+
+A player in a running match or tournament has to finish it first. A new table that points at players must be added to [`erase.py`](../app/back-end/privacy/erase.py) and [`export.py`](../app/back-end/privacy/export.py), and a test fails until it is.
+
 ## Back-end applications
 
 | Application | Responsibility |
@@ -30,6 +44,7 @@ A new password, a new email address and turning 2FA on or off need a confirmatio
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
 | `compu_ai` | Player statistics and the Prophet score forecast |
+| `privacy` | Download of a player's data, anonymization and account deletion |
 
 The full REST reference is generated from the code and served at `/api/schema/swagger/`.
 
@@ -44,7 +59,7 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
 | `/ws/pingpong/tournament/<id>/` | Tournament matches, or spectating with `watch=true` |
 
-During a match the client only sends `paddle_move`, `paddle_stop`, `pause` and `resume`. Everything else is decided by the server.
+Before a match the client sends `accept` or `decline`, then `choose` and `lock` for the character. During a match it only sends `paddle_move`, `paddle_stop`, `pause`, `resume` and `attack`, and after one `rematch`. Everything else is decided by the server.
 
 ## The match engine
 
@@ -53,9 +68,16 @@ Every match runs on the server through one engine, in [`game/engine`](../app/bac
 | File | Role |
 | --- | --- |
 | `pong.py` | The rules: ball, paddles, points, and what is counted about them |
+| `table.py` | The size of the table, and how the ball and paddles move |
+| `arsenal.py` | The numbers of the arcade style: arenas, orbs, characters and their attacks |
 | `computer.py` | The computer opponent |
 | `live.py` | One running match: players, pauses, absences, messages and the game loop |
-| `registry.py` | All running matches, and how players find one |
+| `lobby.py` | Accepting an online match, and choosing characters |
+| `registry.py` | All running matches, how players find one, and rematches |
+
+A match is played in one of two styles. `arcade` has an arena with a rule of its own, orbs with effects, and one attack per character. `classic` is plain Pong. Both players of an online match asked for the same style.
+
+The computer opponent looks at the table once a second. Between looks it plays from memory, by working out where the ball should go. It presses the same keys as a player and its paddle is no faster. The levels only change how well it aims and how eagerly it attacks.
 
 [`records.py`](../app/back-end/game/records.py) saves finished matches. A second game is another class like `Pong`, added to `GAMES` in `registry.py`.
 
@@ -90,8 +112,16 @@ sequenceDiagram
     S-->>A: created (waiting in a room)
     B->>S: connect
     S-->>B: joined
-    S-->>A: load_game, start_game
-    S-->>B: load_game, start_game
+    S-->>A: found
+    S-->>B: found
+    A->>S: accept
+    B->>S: accept
+    S-->>A: select
+    S-->>B: select
+    A->>S: choose, lock
+    B->>S: choose, lock
+    S-->>A: opponents, load_game, start_game
+    S-->>B: opponents, load_game, start_game
     loop up to 30 times per second
         A->>S: paddle_move / paddle_stop
         B->>S: paddle_move / paddle_stop
@@ -99,10 +129,15 @@ sequenceDiagram
         S-->>B: ball and paddle positions
     end
     S->>S: first to 7: save match, XP, rank, achievements
-    S-->>A: result
-    S-->>B: result
+    S-->>A: result, reward
+    S-->>B: result, reward
+    A->>S: rematch
+    B->>S: rematch
+    S->>S: a private match with the same two players
 ```
 
+- **Accepting.** Both players have 10 seconds. If one doesn't accept, the match is dropped and the other goes back to looking for an opponent. Private and tournament matches skip this step.
+- **Characters.** Both players have 20 seconds, and don't see each other's choice. Whoever chose nothing gets a random character. Classic matches skip this step.
 - **Pause.** Each player can pause twice. A pause lasts 20 seconds. Computer and local matches pause until the player goes on.
 - **Disconnect.** The match waits 20 seconds for the player to return. After that, the opponent wins. If both players leave, the match ends without a result.
 - **Speed.** The ball speed is a setting with three levels. In an online match, the player who opened the room sets it.

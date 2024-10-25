@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Crest from '@/components/Crest/Crest';
 import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import LineChart from '@/components/LineChart/LineChart';
@@ -10,6 +11,8 @@ import Zones from '@/components/stats/Zones';
 import statStyles from '@/components/stats/stats.module.css';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import { errorFor } from '@/lib/errors';
+import { arenaText, characterText, styleText } from '@/lib/game/arsenal';
+import challenge from '@/lib/game/challenge';
 import usePageData from '@/lib/pageData';
 import {
   formatDistance,
@@ -23,6 +26,7 @@ import {
   type MatchStatistics,
   type Point,
 } from '@/lib/stats';
+import { readAccess } from '@/lib/session';
 import { t, type TextKey } from '@/lib/text';
 import styles from './styles.module.css';
 
@@ -46,6 +50,8 @@ export default function MatchPage({ params }: { params: { id: string } }) {
       ? `${match.tournament.name}, ${t(`stats.round.${match.tournament.round}` as TextKey)}`
       : t(`stats.mode.${match.mode}` as TextKey),
     match.level && t(`stats.level.${match.level}` as TextKey),
+    match.arena && arenaText(match.arena).name,
+    match.style && styleText(match.style).name,
     new Date(match.date).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }),
     match.ended_by === 'forfeit' && t('stats.match.forfeit'),
   ].filter(Boolean);
@@ -125,11 +131,32 @@ export default function MatchPage({ params }: { params: { id: string } }) {
         )}
       </div>
       <div className={styles.actions}>
-        <Link href="/game" className="button">
+        <Rematch players={players} />
+        <Link href="/game" className="button quiet">
           {t('stats.match.playAgain')}
         </Link>
       </div>
     </div>
+  );
+}
+
+/** For the two people who played. Both of them are asked again, so it also works long after the match. */
+function Rematch({ players }: { players: MatchSeat[] }) {
+  const router = useRouter();
+  const me = players.find(({ user_id: id }) => id !== null && id === Number(readAccess()?.user_id));
+  const rival = players.find((player) => player !== me);
+  if (!me || !rival) return null;
+  if (rival.is_computer)
+    return (
+      <Link href="/game/Computer" className="button">
+        {t('match.result.rematch')}
+      </Link>
+    );
+  if (!rival.user_id) return null;
+  return (
+    <button type="button" className="button" onClick={() => challenge(rival.user_id!, router.push)}>
+      {t('match.result.rematch')}
+    </button>
   );
 }
 
@@ -194,6 +221,7 @@ function Timeline({ players, points }: { players: MatchSeat[]; points: Point[] }
 
 function Comparison({ players }: { players: MatchSeat[] }) {
   const rows: [TextKey, (player: MatchSeat) => React.ReactNode][] = [
+    ['stats.match.character', ({ character }) => character && characterText(character).name],
     ['stats.match.hitsTotal', (player) => player.hits],
     ['stats.match.winners', ({ stats }) => stats?.winners],
     ['stats.match.topSpeed', (player) => formatSpeed(player.top_ball_speed)],
@@ -203,6 +231,8 @@ function Comparison({ players }: { players: MatchSeat[] }) {
     ['stats.match.run', ({ stats }) => stats?.best_run],
     ['stats.match.lead', ({ stats }) => stats?.biggest_lead],
     ['stats.match.saved', ({ stats }) => stats?.match_points_saved],
+    ['stats.match.attacks', (player) => player.attacks],
+    ['stats.match.orbs', (player) => player.orbs],
     ['stats.match.distance', (player) => formatDistance(player.paddle_distance)],
     ['stats.match.pauses', (player) => player.pauses],
     ['stats.match.disconnects', (player) => player.disconnects],

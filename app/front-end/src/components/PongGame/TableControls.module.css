@@ -13,7 +13,7 @@
 /* Stay clear of the touch buttons that steer the paddle */
 @media (hover: none) and (pointer: coarse) {
   .controls {
-    bottom: 116px;
+    bottom: 156px;
   }
 }
 

@@ -17,12 +17,26 @@ django_application = get_asgi_application()
 
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.routing import ProtocolTypeRouter, URLRouter
+from django.contrib.auth.models import AnonymousUser
 from django.urls import re_path
 from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
 
 from chat import routing as chat_routing
 from dashboards import routing as dashboard_routing
 from game import routing as game_routing
+from trails import routing as trails_routing
+
+
+class ActiveUsersOnly:
+    """The token of a deleted account still looks right until it ends."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if not scope["user"].is_active:
+            scope = {**scope, "user": AnonymousUser()}
+        return await self.app(scope, receive, send)
 
 
 class DefaultConsumer(AsyncWebsocketConsumer):
@@ -34,11 +48,14 @@ application = ProtocolTypeRouter(
     {
         "http": django_application,
         "websocket": JWTAuthMiddlewareStack(
-            URLRouter(
-                dashboard_routing.websocket_urlpatterns
-                + game_routing.websocket_urlpatterns
-                + chat_routing.websocket_urlpatterns
-                + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
+            ActiveUsersOnly(
+                URLRouter(
+                    dashboard_routing.websocket_urlpatterns
+                    + game_routing.websocket_urlpatterns
+                    + chat_routing.websocket_urlpatterns
+                    + trails_routing.websocket_urlpatterns
+                    + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
+                )
             )
         ),
     }

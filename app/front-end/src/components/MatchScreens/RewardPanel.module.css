@@ -1,0 +1,60 @@
+.reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+  max-width: 560px;
+  min-height: 62px;
+}
+
+.level {
+  flex: 1 1 260px;
+}
+
+.level p,
+.rank {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.level p {
+  margin-bottom: 10px;
+}
+
+.reward strong {
+  font-size: 1.35rem;
+}
+
+.experience {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.rank {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rank span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.reward .up {
+  color: var(--jade-text);
+  font-weight: 700;
+}
+
+.reward .down {
+  color: var(--red-text);
+}
+
+.waiting {
+  margin: 0;
+  color: var(--muted);
+}

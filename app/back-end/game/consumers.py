@@ -10,8 +10,9 @@ from django.contrib.auth import get_user_model
 
 from . import records
 from .engine import registry
+from .engine.arsenal import ARENAS, CHARACTERS, STYLES
 from .engine.live import encode
-from .invitations import are_friends, invite
+from .invitations import can_invite, invite
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -36,6 +37,14 @@ class PlayerConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
         await self.open()
+
+    def wishes(self):
+        """The arena and style a player asks for in the address of the socket."""
+        arena, style = self.params.get("arena"), self.params.get("style")
+        return {
+            "arena": arena if arena in ARENAS else None,
+            "style": style if style in STYLES else "arcade",
+        }
 
     async def deliver(self, text):
         await self.send(text_data=text)
@@ -90,11 +99,15 @@ class MatchConsumer(PlayerConsumer):
         if self.match is None:
             return
         self.match.disconnect(self)
+        if self.match.game.winner and self.match.mode in ("online", "private"):
+            await registry.tell_rematch(self.match)
         if self.match.status == "waiting" and self.match.everyone_is_away():
             self.match.stop()
 
     async def obey(self, message):
-        if self.match:
+        if self.match and message.get("action") == "rematch":
+            await registry.ask_rematch(self.match, self.user.id)
+        elif self.match:
             self.match.control(self.user.id, message)
 
 
@@ -102,11 +115,19 @@ class GameConsumer(MatchConsumer):
     """Online matches: the next opponent who comes along, or a friend with an invitation."""
 
     async def find_match(self):
+        character = self.params.get("character")
+        character = character if character in CHARACTERS else None
         if self.params.get("private") == "true":
-            return registry.join_private(self.params.get("room"), self.user, self)
+            return registry.join_private(self.params.get("room"), self.user, self, character)
         # Load this first, so that nothing is awaited while looking for a match.
         ball_speed = await records.get_ball_speed(self.user)
-        return registry.find_online(self.user, ball_speed, self)
+        return registry.find_online(
+            self.user,
+            ball_speed,
+            self,
+            character=character,
+            **self.wishes(),
+        )
 
 
 class PrivateGameConsumer(PlayerConsumer):
@@ -116,13 +137,13 @@ class PrivateGameConsumer(PlayerConsumer):
         me, _, friend_id = self.params.get("private", "").partition("_")
         friend = None
         if me == str(self.user.id) and friend_id.isdecimal():
-            if await database_sync_to_async(are_friends)(me, friend_id):
+            if await database_sync_to_async(can_invite)(me, friend_id):
                 friend = await get_user(friend_id)
         if friend is None:
-            await self.refuse("You can only invite friends")
+            await self.refuse("You can only invite friends and people you played today")
             return
         ball_speed = await records.get_ball_speed(self.user)
-        match = registry.add_private(self.user, friend, ball_speed)
+        match = registry.add_private(self.user, friend, ball_speed, **self.wishes())
         await database_sync_to_async(invite)(self.user, friend, match.id)
         # The match exists by now, so the player can join it.
         await self.tell(action="generated", room_name=match.id)

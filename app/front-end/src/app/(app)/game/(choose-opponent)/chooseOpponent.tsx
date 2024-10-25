@@ -2,6 +2,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
+import { orbIds, orbText } from '@/lib/game/arsenal';
+import MatchOptions from '@/components/MatchOptions/MatchOptions';
+import { t } from '@/lib/text';
 import styles from './styles.module.css';
 
 const modes = [
@@ -75,12 +78,30 @@ function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
               </dd>
             </div>
             <div>
+              <dt>{t('rules.attackKeys')}</dt>
+              <dd>
+                <kbd>Enter</kbd> or <kbd>E</kbd>
+              </dd>
+            </div>
+            <div>
               <dt>Pause or resume</dt>
               <dd>
                 <kbd>Space</kbd>
               </dd>
             </div>
           </dl>
+        </section>
+        <section>
+          <h3>{t('rules.arcade')}</h3>
+          <p>{t('rules.attacks')}</p>
+          <p>{t('rules.orbs')}</p>
+          <ul>
+            {orbIds.map((id) => (
+              <li key={id}>
+                {orbText(id).name}: {orbText(id).text}
+              </li>
+            ))}
+          </ul>
         </section>
         <section>
           <h3>Pauses</h3>
@@ -123,6 +144,14 @@ function ChooseOpponent() {
           </Link>
         ))}
       </div>
+      <Link href="/game/trails" className={`${styles.mode} ${styles.otherGame}`} data-hover-sound data-sound="confirm">
+        <img src="/assets/images/art/trails.jpg" alt="" />
+        <span className={styles.label}>
+          <strong>{t('trails.name')}</strong>
+          <span>{t('trails.pitch')}</span>
+        </span>
+      </Link>
+      <MatchOptions />
       <Rules show={showRules} onClose={() => setShowRules(false)} />
     </div>
   );
