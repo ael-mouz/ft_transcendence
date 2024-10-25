@@ -23,11 +23,14 @@ interface Props {
   );
   /** Seat 1, on the right, then seat 2. */
   players: [{ name: string; imageUrl: string }, { name: string; imageUrl: string }];
+  /** The id of each seat's character. Without them the server picks two. */
+  characters?: [string, string];
+  /** Called once the last point was shown again. */
   onEnd: (result: MatchResult, scores: Scores) => void;
 }
 
 /* A match against the computer, or between two people at this keyboard. The server runs it, like any other match. */
-export default function PracticeMatch({ match, players, onEnd }: Props) {
+export default function PracticeMatch({ match, players, characters, onEnd }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
@@ -38,8 +41,8 @@ export default function PracticeMatch({ match, players, onEnd }: Props) {
     let isCurrent = true;
     setUrl(null);
     setProblem(null);
-    const { style, arena, character } = getMatchChoice();
-    const choice = { style, ...(arena && { arena }), ...(character && { characters: [character] }) };
+    const { style, arena } = getMatchChoice();
+    const choice = { style, ...(arena && { arena }), ...(characters && { characters }) };
     api<{ id: string; error?: string[] }>('matches', 'POST', { ...choice, ...match }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
@@ -54,12 +57,13 @@ export default function PracticeMatch({ match, players, onEnd }: Props) {
     };
   }, [attempt]);
 
+  const [isReplayed, setIsReplayed] = useState(false);
   const hasEnded = useRef(false);
   useEffect(() => {
-    if (!result || hasEnded.current) return;
+    if (!result || !isReplayed || hasEnded.current) return;
     hasEnded.current = true;
     onEnd(result, scores);
-  }, [result]);
+  }, [result, isReplayed]);
 
   if (problem || (isLost && !result))
     return (
@@ -95,6 +99,8 @@ export default function PracticeMatch({ match, players, onEnd }: Props) {
           Cookies.set('local_table_view', newView);
           setView(newView);
         }}
+        isOver={result !== null}
+        onReplayed={() => setIsReplayed(true)}
       />
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
