@@ -36,7 +36,7 @@ def pick_arena(style):
 
 def add(mode, ball_speed, game="pong", arena=None, style="arcade"):
     rules = GAMES[game](ball_speed, arena=arena or pick_arena(style), style=style)
-    match = LiveMatch(rules, mode, on_end=_retire)
+    match = LiveMatch(rules, mode, on_end=_retire, on_refusal=_requeue)
     matches[match.id] = match
     return match
 
@@ -94,6 +94,70 @@ def find_online(
     match = add("online", ball_speed, game, arena, style)
     match.choose(match.add_user(user, connection), character)
     return match, "created"
+
+
+async def _requeue(match, accepted):
+    """Somebody didn't accept the match. Whoever did goes on looking for an opponent."""
+    moves = []
+    for seat in accepted:
+        connection = seat.connection
+        found, _ = find_online(
+            seat.user,
+            match.game.ball_speed,
+            connection,
+            match.game.name,
+            match.arena,
+            match.style,
+            seat.character,
+        )
+        if connection:
+            connection.match = found
+        else:
+            found.touch(seat.user_id)
+        moves.append((seat, found))
+    for seat in match.seats:
+        if seat not in accepted and seat.connection:
+            seat.connection.match = None
+            if seat.number not in match.lobby.declined:
+                await match.send_to(seat, {"action": "missed"})
+    for seat, found in moves:
+        await match.send_to(seat, {"action": "requeued"})
+        await found.welcome(seat.user_id)
+        found.launch()
+
+
+async def ask_rematch(match, user_id):
+    """Play again once every player of a finished match wants to."""
+    if match.mode not in ("online", "private") or not match.game.winner:
+        return
+    match.rematch_seats |= {seat.number for seat in match.seats_of(user_id)}
+    if len(match.rematch_seats) < len(match.seats) or match.absent_seats():
+        await tell_rematch(match)
+        return
+    match.rematch_seats = set()
+    again = add(
+        match.mode, match.game.ball_speed, match.game.name, match.arena, match.style
+    )
+    again.guests = match.guests
+    again.is_rematch = True
+    for seat in match.seats:
+        again.add_user(seat.user, seat.connection).character = seat.character
+        if seat.connection:
+            seat.connection.match = again
+    for seat in again.seats:
+        await again.welcome(seat.user_id)
+    again.launch()
+
+
+async def tell_rematch(match):
+    """Who wants to play again, and whether everyone is still there to do so."""
+    await match.send(
+        {
+            "action": "rematch",
+            "seats": sorted(match.rematch_seats),
+            "is_possible": not match.absent_seats(),
+        }
+    )
 
 
 def add_private(user, friend, ball_speed, game="pong", arena=None, style="arcade"):

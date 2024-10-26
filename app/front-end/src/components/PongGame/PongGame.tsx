@@ -3,6 +3,7 @@ import { TableColors } from '@/lib/game/tableView';
 import listenToKeys, { Side, attackKeys } from '@/lib/game/controls';
 import { EffectId, ICE_GRIP } from '@/lib/game/arsenal';
 import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
+import { motionIsReduced } from '@/lib/preferences';
 import type { ConnectionInfo, Scores } from '@/lib/game/messages';
 import styles from './PongGame.module.css';
 import BoardItem from '../BoardItem/BoardItem';
@@ -27,7 +28,14 @@ interface Props {
   /** The camera of a practice match, which is kept in this browser. Other matches use the one of the account. */
   view?: string;
   onView?: (view: string) => void;
+  /** The match has a winner. The last point is then shown again, in slow motion. */
+  isOver?: boolean;
+  onReplayed?: () => void;
 }
+
+/* A moment to see the ball out before the replay, and to see it again after. */
+const BEFORE_REPLAY_MS = 350;
+const AFTER_REPLAY_MS = 250;
 
 const PADDLE_SPEED = 0.1;
 
@@ -35,9 +43,19 @@ const PADDLE_SPEED = 0.1;
 const paces: Partial<Record<EffectId, number>> = { slow: 0.65, stasis: 0.35, crossed: -1 };
 const paceOf = (effects: EffectId[]) => effects.reduce((pace, effect) => pace * (paces[effect] ?? 1), 1);
 
-const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores, view, onView }: Props) => {
+const PongGame: React.FC<Props> = ({
+  webSocket,
+  connectionInfo,
+  players,
+  scores,
+  view,
+  onView,
+  isOver = false,
+  onReplayed,
+}: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<Table | null>(null);
+  const replayRef = useRef<() => number>(() => 0);
   const isPaused = useRef(false);
   const [colors, setColors] = useState<TableColors>({
     table_color: connectionInfo.table_color,
@@ -97,7 +115,8 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
           table.ball.moveTo(positions.x * factor, positions.z * factor);
           (['left', 'right'] as const).forEach((side) => {
             const index = seatOf(side) === 2 ? 0 : 1;
-            const paddle = own[side];
+            // The replay shows where the paddles were
+            const paddle = motion.isReplaying ? undefined : own[side];
             if (latest.arcade) {
               const { lengths, effects } = latest.arcade;
               paddle?.change(lengths[index], paceOf(effects[index]));
@@ -116,6 +135,11 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
     const effects = createEffects(table, shared);
     const arcade = style === 'arcade' ? createArcade(table, arena) : null;
     tableRef.current = table;
+    replayRef.current = () => {
+      const length = motionIsReduced() ? 0 : motion.replay(performance.now());
+      if (length) effects.slowMotion();
+      return length;
+    };
 
     const send = (message: Record<string, string | number>) => {
       if (webSocket.readyState === WebSocket.OPEN) webSocket.send(JSON.stringify(message));
@@ -149,6 +173,14 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
       tableRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOver) return;
+    let timer = setTimeout(() => {
+      timer = setTimeout(() => onReplayed?.(), replayRef.current() + AFTER_REPLAY_MS);
+    }, BEFORE_REPLAY_MS);
+    return () => clearTimeout(timer);
+  }, [isOver]);
 
   const isLocal = connectionInfo.mode === 'local';
   const board = [scores.user1, scores.user2].map((score, index) => {
