@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { TableColors, createTableCamera, paint } from '@/lib/game/tableView';
+import { ArenaId, arenas } from '@/lib/game/arsenal';
 import Ball from './Ball';
 import Boundary from './Boundary';
 import Paddle from './Paddle';
+import createScenery from './scenery';
 import Surface from './Surface';
 import Wall from './Wall';
 
@@ -23,6 +25,7 @@ interface Options {
   /** Where the camera flies in from. */
   from: [number, number, number];
   flightSeconds: number;
+  arena?: ArenaId;
   /** Runs before every picture, with the time since the last one. */
   onFrame?: (seconds: number, now: number) => void;
 }
@@ -41,10 +44,13 @@ const hex = (color: string) => new THREE.Color(color).getHex();
    paddles. What a hit or a goal looks like is in effects.ts. */
 export default function createTable(
   container: HTMLElement,
-  { colors, view, from, flightSeconds, onFrame }: Options,
+  { colors, view, from, flightSeconds, arena = 'court', onFrame }: Options,
 ): Table {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0d17);
+  const scenery = createScenery(scene, arena);
+  // Only the court has the player's own table color
+  const look = arenas[arena];
+  const tableColor = look.table ?? colors.table_color;
 
   const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(...from);
@@ -56,18 +62,18 @@ export default function createTable(
   const tableCamera = createTableCamera(camera, renderer.domElement, view);
   tableCamera.show(view, flightSeconds);
 
-  const surface = new Surface(10, 5, 1, 1, hex(colors.table_color));
-  const walls = [2.6, -2.6].map((z) => new Wall(10, 0.5, 0.1, hex(colors.table_color), [0, 0.2, z]));
+  const surface = new Surface(10, 5, 1, 1, hex(tableColor));
+  const walls = [2.6, -2.6].map((z) => new Wall(10, 0.5, 0.1, hex(tableColor), [0, 0.2, z]));
   const boundaries = lines.map(
-    ([width, depth, position]) => new Boundary(width, 0.02, depth, position, hex(colors.paddle_color)),
+    ([width, depth, position]) =>
+      new Boundary(width, 0.02, depth, position, hex(look.table ? look.glow : colors.paddle_color)),
   );
   const ball = new Ball(0.1, colors.ball_color);
   const left = new Paddle(-4.8, colors.paddle_color);
   const right = new Paddle(4.8, colors.paddle_color);
   [surface, ...walls, ...boundaries, ball, left, right].forEach(({ mesh }) => scene.add(mesh));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1));
-  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  const sun = new THREE.DirectionalLight(look.light, 2);
   sun.position.set(0, 10, 0);
   scene.add(sun);
 
@@ -82,6 +88,7 @@ export default function createTable(
   const animate = () => {
     frame = requestAnimationFrame(animate);
     const now = performance.now();
+    scenery.update((now - last) / 1000);
     onFrame?.((now - last) / 1000, now);
     last = now;
     renderer.render(scene, camera);
@@ -95,15 +102,22 @@ export default function createTable(
     left,
     right,
     paint: (next) => {
-      paint([surface.mesh, ...walls.map(({ mesh }) => mesh)], next.table_color);
+      if (!look.table) {
+        paint([surface.mesh, ...walls.map(({ mesh }) => mesh)], next.table_color);
+        paint(
+          boundaries.map(({ mesh }) => mesh),
+          next.paddle_color,
+        );
+      }
       paint([ball.mesh], next.ball_color);
-      paint([left.mesh, right.mesh, ...boundaries.map(({ mesh }) => mesh)], next.paddle_color);
+      paint([left.mesh, right.mesh], next.paddle_color);
     },
     show: tableCamera.show,
     dispose: () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       tableCamera.dispose();
+      scenery.dispose();
       scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
         object.geometry.dispose();

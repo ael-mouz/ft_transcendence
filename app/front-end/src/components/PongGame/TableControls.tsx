@@ -11,6 +11,8 @@ interface Props {
   onView: (view: string) => void;
   /* Online matches save the view with the account; local ones keep their own */
   saveView?: boolean;
+  /* Arenas other than the court have a table of their own */
+  hasTableColor?: boolean;
 }
 
 const colorFields = [
@@ -21,7 +23,13 @@ const colorFields = [
 
 const viewNames = Object.keys(tableViews) as (keyof typeof tableViews)[];
 
-const TableControls: React.FC<Props> = ({ colors, onColors, onView, saveView = false }: Props) => {
+const TableControls: React.FC<Props> = ({
+  colors,
+  onColors,
+  onView,
+  saveView = false,
+  hasTableColor = true,
+}: Props) => {
   const [open, setOpen] = useState<boolean>(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Parameters<typeof saveTable>[0]>({});
@@ -89,16 +97,18 @@ const TableControls: React.FC<Props> = ({ colors, onColors, onView, saveView = f
             ))}
           </div>
           <div className={styles.colors}>
-            {colorFields.map(({ key, label }) => (
-              <label key={key}>
-                <input
-                  type="color"
-                  value={colors[key]}
-                  onChange={(event) => changeColors({ [key]: event.target.value })}
-                />
-                {label}
-              </label>
-            ))}
+            {colorFields
+              .filter(({ key }) => hasTableColor || key !== 'table_color')
+              .map(({ key, label }) => (
+                <label key={key}>
+                  <input
+                    type="color"
+                    value={colors[key]}
+                    onChange={(event) => changeColors({ [key]: event.target.value })}
+                  />
+                  {label}
+                </label>
+              ))}
           </div>
           <button
             type="button"
