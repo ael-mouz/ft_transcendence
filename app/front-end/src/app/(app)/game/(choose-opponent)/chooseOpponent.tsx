@@ -144,6 +144,13 @@ function ChooseOpponent() {
           </Link>
         ))}
       </div>
+      <Link href="/game/trails" className={`${styles.mode} ${styles.otherGame}`} data-hover-sound data-sound="confirm">
+        <img src="/assets/images/art/trails.jpg" alt="" />
+        <span className={styles.label}>
+          <strong>{t('trails.name')}</strong>
+          <span>{t('trails.pitch')}</span>
+        </span>
+      </Link>
       <MatchOptions />
       <Rules show={showRules} onClose={() => setShowRules(false)} />
     </div>

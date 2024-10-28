@@ -1,0 +1,172 @@
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  float: none;
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.group input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.arenas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.arena {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.arena > span:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* A small arena, with one trail that turns */
+.swatch {
+  position: relative;
+  height: 64px;
+  border: 2px solid var(--glow);
+  background: var(--floor);
+}
+
+.swatch::before,
+.swatch::after,
+.swatch i {
+  content: '';
+  position: absolute;
+  background: var(--accent);
+}
+
+.swatch::before {
+  bottom: 14px;
+  left: 0;
+  width: 45%;
+  height: 3px;
+}
+
+.swatch i {
+  bottom: 14px;
+  left: 45%;
+  width: 3px;
+  height: 28px;
+}
+
+.swatch::after {
+  bottom: 39px;
+  left: 45%;
+  width: 34%;
+  height: 3px;
+}
+
+.arena:has(input:checked) .swatch {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.arena:has(input:checked) > span:last-child {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.arena:has(input:focus-visible) .swatch {
+  outline: 3px solid var(--red-text);
+  outline-offset: 2px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  margin: 22px 0 26px;
+}
+
+.segments {
+  display: flex;
+}
+
+.segments label {
+  position: relative;
+  cursor: pointer;
+}
+
+.segments span {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 42px;
+  padding: 0 16px;
+  background: var(--surface-2);
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.segments label:hover span {
+  background: var(--surface-3);
+}
+
+.segments input:checked + span {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.segments input:focus-visible + span {
+  outline: 2px solid var(--red-text);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.local {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.local label {
+  flex: 0 1 240px;
+}
+
+@media (max-width: 640px) {
+  .actions :global(.button),
+  .local :global(.button),
+  .local label {
+    flex: 1 1 100%;
+  }
+
+  .segments span {
+    min-width: 44px;
+    padding: 0 12px;
+  }
+}
