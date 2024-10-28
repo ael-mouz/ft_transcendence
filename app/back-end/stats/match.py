@@ -40,6 +40,7 @@ def get_seat(player, points):
     return {
         "seat": player.seat,
         "name": player.user.username if player.user else player.name,
+        "user_id": player.user_id,
         "username": player.user and player.user.username,
         "image_url": player.user and player.user.image_url,
         "is_computer": player.is_computer,

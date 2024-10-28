@@ -175,7 +175,8 @@ export interface Point {
 export interface MatchSeat {
   seat: 1 | 2;
   name: string;
-  /** Null for the computer and for deleted accounts. */
+  /** Null for the computer and for deleted accounts, like the name below. */
+  user_id: number | null;
   username: string | null;
   image_url: string | null;
   is_computer: boolean;

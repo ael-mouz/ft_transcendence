@@ -186,8 +186,8 @@ class Tournament:
             await database_sync_to_async(announce_tournament_match)(player.user, self.id)
         match.status = "starting"
         winner = await match.run()
-        # Leave the result on the screen for a moment.
-        await asyncio.sleep(2)
+        # The last point is shown again, then the result and what the match was worth.
+        await asyncio.sleep(9)
         for player in players:
             player.match = None
         if winner is None:

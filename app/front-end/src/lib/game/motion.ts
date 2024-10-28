@@ -59,6 +59,10 @@ const mix = (from: number, to: number, part: number) => from + (to - from) * par
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 const timeOf = ({ tick }: Update) => tick / STEPS_PER_MS;
 
+/* The end of a match is shown again: this much of it, at this speed. */
+const REPLAY_MS = 900;
+const REPLAY_SPEED = 0.4;
+
 /* Only the orb and the gate move. The rest changes at once. */
 const mixArcade = (from: Arcade, to: Arcade, part: number): Arcade => ({
   ...from,
@@ -71,6 +75,9 @@ const mixArcade = (from: Arcade, to: Arcade, part: number): Arcade => ({
 
 export class Motion {
   private updates: Update[] = [];
+  /** Of the last point, for the replay. */
+  private recent: { time: number; event: ServerEvent }[] = [];
+  private replayedAt: number | null = null;
   private events: { time: number; event: ServerEvent }[] = [];
   /** This computer's clock minus the clock of the match. */
   private offset: number | null = null;
@@ -80,6 +87,7 @@ export class Motion {
   private seen = { x: 0, z: 0 };
 
   push(update: Update, now: number) {
+    this.replayedAt = null;
     const time = timeOf(update);
     const offset = now - time;
     const previous = this.updates[this.updates.length - 1];
@@ -92,9 +100,36 @@ export class Motion {
       if (previous && time > timeOf(previous)) this.delay = mix(this.delay, time - timeOf(previous) + SPARE_MS, 0.1);
     }
     this.updates.push(update);
+    // Enough for the replay: a second at the highest rate of updates
     if (this.updates.length > 30) this.updates.shift();
-    this.events.push(...update.events.map((event) => ({ time, event })));
+    const events = update.events.map((event) => ({ time, event }));
+    this.events.push(...events);
+    this.recent.push(...events);
+    if (this.recent.length > 20) this.recent.splice(0, this.recent.length - 20);
     this.receivedAt = now;
+  }
+
+  get isReplaying() {
+    return this.replayedAt !== null;
+  }
+
+  /** Shows the last point again, slowly. Returns how long that takes, or 0 when the match did not end with one. */
+  replay(now: number) {
+    const last = this.latest();
+    if (!last?.events.some(({ type }) => type === 'score')) return 0;
+    const length = Math.min(REPLAY_MS, timeOf(last) - timeOf(this.updates[0]));
+    this.replayedAt = now;
+    const from = timeOf(last) - length;
+    this.events = this.recent.filter(({ time }) => time > from);
+    return length / REPLAY_SPEED;
+  }
+
+  /** Which moment of the match the picture shows. */
+  private timeAt(now: number) {
+    const last = this.latest();
+    if (this.replayedAt === null || !last) return now - this.offset! - this.delay;
+    const length = Math.min(REPLAY_MS, timeOf(last) - timeOf(this.updates[0]));
+    return Math.min(timeOf(last), timeOf(last) - length + (now - this.replayedAt) * REPLAY_SPEED);
   }
 
   /** Whether the game is running, and not paused or waiting for somebody. */
@@ -117,7 +152,10 @@ export class Motion {
   private locate(now: number): Positions | null {
     const last = this.latest();
     if (!last || this.offset === null) return null;
-    const time = now - this.offset - this.delay;
+    const time = this.timeAt(now);
+    // The replay ends where the ball went out
+    if (this.replayedAt !== null && time >= timeOf(last))
+      return { x: last.ball_position_x, z: last.ball_position_z, paddles: last.paddles, arcade: last.arcade };
     const next = this.updates.findIndex((update) => timeOf(update) > time);
     if (next === -1) {
       const guess = Math.min(time - timeOf(last), MAX_GUESS_MS) * STEPS_PER_MS;
@@ -144,7 +182,7 @@ export class Motion {
   /** The events that the picture has reached since the last call. */
   takeEvents(now: number): ServerEvent[] {
     if (this.offset === null) return [];
-    const time = now - this.offset - this.delay;
+    const time = this.timeAt(now);
     const count = this.events.findIndex((event) => event.time > time);
     return this.events.splice(0, count === -1 ? this.events.length : count).map(({ event }) => event);
   }

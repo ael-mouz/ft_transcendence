@@ -329,6 +329,85 @@
       "view": "See the match"
     }
   },
+  "match": {
+    "searching": "Finding an opponent",
+    "waiting": "Waiting for your friend",
+    "waited": "{time} in the queue",
+    "requeued": "Your opponent didn’t accept. You’re back in the queue.",
+    "nobody": "Nobody else is looking for a match yet. You can keep waiting or play the computer.",
+    "friendTold": "They have a notification with your challenge.",
+    "playComputer": "Play the computer",
+    "leaveQueue": "Leave the queue",
+    "getReady": "First to 7",
+    "paused": "Paused",
+    "reconnecting": "Reconnecting",
+    "found": {
+      "title": "Match found",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted",
+      "wait": "Waiting for your opponent",
+      "seconds": "{count} seconds left",
+      "missedTitle": "You missed it",
+      "missed": "You didn’t accept in time, so you left the queue.",
+      "again": "Find a match",
+      "back": "Back"
+    },
+    "select": {
+      "title": "Choose your character",
+      "lock": "Lock in",
+      "locked": "Locked in",
+      "rivalChoosing": "Your opponent is choosing",
+      "rivalLocked": "Your opponent is ready",
+      "secret": "Neither of you sees the other’s choice until the match starts.",
+      "second": "Player 2, choose",
+      "first": "Player 1, choose"
+    },
+    "versus": {
+      "label": "{first} against {second}",
+      "level": "Level {level}",
+      "rank": "Rank {rank}",
+      "unranked": "Unranked",
+      "computer": "The computer"
+    },
+    "result": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "won": "{name} wins",
+      "level": "Level {level}",
+      "levelUp": "Level up",
+      "experience": "+{count} XP",
+      "rank": "Rank {rank}",
+      "rankUp": "Up {count}",
+      "rankDown": "Down {count}",
+      "rankSame": "No change",
+      "rankNew": "First rank",
+      "practice": "Practice doesn’t change your level or rank.",
+      "counting": "Counting your experience",
+      "rally": "Longest rally",
+      "speed": "Fastest ball",
+      "time": "Time played",
+      "rematch": "Rematch",
+      "rematchAsked": "Waiting for {name}",
+      "rematchAccept": "Accept rematch",
+      "rematchWanted": "{name} wants a rematch.",
+      "gone": "{name} left, so there is no rematch here.",
+      "newMatch": "New match",
+      "playAgain": "Play again",
+      "home": "Home",
+      "bracket": "Back to the bracket in a moment.",
+      "changeLevel": "Change level",
+      "changeCharacter": "Change character",
+      "otherGame": "Other matches"
+    },
+    "energy": "Energy: {energy} of {full}",
+    "attack": "Use {attack}",
+    "attackKey": {
+      "left": "E",
+      "right": "Enter"
+    },
+    "attackShort": "Attack"
+  },
   "arsenal": {
     "style": {
       "arcade": {
@@ -452,15 +531,6 @@
         "text": "Stops one goal."
       }
     }
-  },
-  "match": {
-    "energy": "Energy: {energy} of {full}",
-    "attack": "Use {attack}",
-    "attackKey": {
-      "left": "E",
-      "right": "Enter"
-    },
-    "attackShort": "Attack"
   },
   "matchChoice": {
     "title": "Match setup",
