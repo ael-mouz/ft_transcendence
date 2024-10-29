@@ -28,19 +28,8 @@ const nextConfig = {
   // A back end on a free plan can need a minute to wake up. The default gives up after 30 seconds.
   experimental: { proxyTimeout: 120_000 },
   compress: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-      },
-      { hostname: 'cdn.cloudflare.steamstatic.com' },
-      { hostname: 'ddragon.leagueoflegends.com' },
-      { hostname: 'lh3.googleusercontent.com' },
-      { hostname: 'cdn.intra.42.fr' },
-      { hostname: 'avatars.githubusercontent.com' },
-    ],
-  },
+  // Pages use plain <img>. This turns off /_next/image, which has security holes that Next.js 14 won't get fixes for.
+  images: { unoptimized: true },
   reactStrictMode: false,
 };
 
