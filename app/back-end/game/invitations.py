@@ -1,8 +1,15 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db.models import Q
+from django.utils import timezone
 
 from dashboards.models import Friendship, Notification
 from dashboards.notify import push
+
+from .models import Match
+
+REMATCH_TIME = timedelta(days=1)
 
 
 def are_friends(user_id, other_id):
@@ -12,6 +19,22 @@ def are_friends(user_id, other_id):
         u_one_is_blocked_u_two=False,
         u_two_is_blocked_u_one=False,
     ).exists()
+
+
+def can_rematch(user_id, other_id):
+    """People who played each other lately can ask for another match, unless one blocked the other."""
+    is_blocked = Friendship.objects.filter(
+        Q(user_from=user_id, user_to=other_id) | Q(user_from=other_id, user_to=user_id),
+        Q(u_one_is_blocked_u_two=True) | Q(u_two_is_blocked_u_one=True),
+    ).exists()
+    return not is_blocked and Match.objects.filter(
+        Q(user_one=user_id, user_two=other_id) | Q(user_one=other_id, user_two=user_id),
+        match_end__gt=timezone.now() - REMATCH_TIME,
+    ).exists()
+
+
+def can_invite(user_id, other_id):
+    return are_friends(user_id, other_id) or can_rematch(user_id, other_id)
 
 
 def invite(user, friend, match_id):

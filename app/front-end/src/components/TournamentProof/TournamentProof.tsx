@@ -11,7 +11,7 @@ export default function TournamentProof({ proof, matches }: { proof: Proof; matc
   const seats = matches.slice(0, 4).flatMap((match) => match.players);
 
   return (
-    <section className={`panel ${status === 'verified' ? 'gilded' : ''}`}>
+    <section className="panel">
       <div className={`panel-head ${styles.head}`}>
         <h2 className="panel-title">{t('tournament.proof.title')}</h2>
         <span className={`result ${chip[status]} ${styles.status}`} role="status">

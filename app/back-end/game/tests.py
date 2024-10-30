@@ -22,6 +22,7 @@ from ft_transcendence.asgi import application
 from . import Tournament
 from .achievements import award_match, get_win_streak
 from .engine import registry
+from .engine.live import MODES
 from .invitations import announce_tournament_match, invite
 from .models import (
     Achievements,
@@ -138,11 +139,15 @@ class SettingsTest(APITestCase):
         self.assertEqual(self.client.post(url, data).status_code, 201)
         self.assertEqual(self.client.post(url, data).status_code, 400)
         mine = self.client.get("/api/tournaments").data["my_tournaments"]
-        self.assertEqual(len(mine), 1)
+        self.assertEqual([cup["style"] for cup in mine], ["arcade"])
+        classic = {**data, "tournament_name": "old school", "style": "classic"}
+        self.assertEqual(self.client.post(url, classic).status_code, 201)
+        mine = self.client.get("/api/tournaments").data["my_tournaments"]
+        self.assertEqual({cup["style"] for cup in mine}, {"arcade", "classic"})
         self.client.force_authenticate(create_user("other"))
         data = self.client.get("/api/tournaments").data
         self.assertEqual(data["my_tournaments"], [])
-        self.assertEqual(len(data["all_tournaments"]), 1)
+        self.assertEqual(len(data["all_tournaments"]), 2)
 
     def test_a_new_user_has_no_achievements(self):
         data = self.client.get("/api/achievements").data
@@ -229,6 +234,8 @@ class GameTestCase(TransactionTestCase):
             mock.patch("asyncio.sleep", fast_sleep),
             # The game itself runs as fast as the computer can.
             mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0)),
+            # Most tests start at the match. LobbyTest is about the steps before it.
+            mock.patch.object(MODES["online"], "accept_seconds", 0),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -333,8 +340,10 @@ class MatchTest(GameTestCase):
         await self.wait_for(stranger, "created")
         intruder = await self.open(self.eve, "", query)
         await self.wait_for(intruder, "error")
-        alice = await self.open(self.alice, "", query)
-        bob = await self.open(self.bob, "", query)
+        alice = await self.open(self.alice, "", f"{query}&character=rusk")
+        bob = await self.open(self.bob, "", f"{query}&character=lumen")
+        opponents = await self.wait_for(alice, "opponents")
+        self.assertEqual(opponents["characters"], ["rusk", "lumen"])
         await self.wait_for(alice, "end_game")
         await self.wait_for(bob, "end_game")
         for socket in (invite, stranger, intruder, alice, bob):
@@ -345,6 +354,30 @@ class MatchTest(GameTestCase):
         invite = await self.open(self.alice, "private/", query)
         await self.wait_for(invite, "error")
         self.assertEqual(await Notification.objects.acount(), 0)
+        await invite.disconnect()
+
+
+    async def test_an_opponent_of_today_can_be_invited(self):
+        match = await database_sync_to_async(add_match)(
+            self.alice, self.bob, 7, 3, start=timezone.now()
+        )
+        query = f"&private={self.alice.id}_{self.bob.id}"
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "generated")
+        await invite.disconnect()
+        # Not after one of them blocked the other, or a day later.
+        blocked = await Friendship.objects.acreate(
+            user_from=self.bob, user_to=self.alice, u_one_is_blocked_u_two=True
+        )
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "error")
+        await invite.disconnect()
+        await blocked.adelete()
+        await Match.objects.filter(match_id=match.match_id).aupdate(
+            match_end=timezone.now() - timedelta(days=2)
+        )
+        invite = await self.open(self.alice, "private/", query)
+        await self.wait_for(invite, "error")
         await invite.disconnect()
 
 
