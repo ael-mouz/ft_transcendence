@@ -1,0 +1,57 @@
+.kind {
+  margin: -12px 0 20px;
+  color: var(--muted);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0 14px 10px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 14px 12px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.rider {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+  border-left: 4px solid var(--rider);
+  font-weight: 650;
+}
+
+.rider a {
+  color: var(--text);
+}
+
+.crest {
+  --size: 44px;
+}
+
+.rounds {
+  margin-top: var(--gap);
+}
+
+.crashes {
+  margin: 0;
+  padding: 0;
+  color: var(--soft);
+  list-style: none;
+  line-height: 1.6;
+}

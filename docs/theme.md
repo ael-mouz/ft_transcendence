@@ -50,6 +50,18 @@ Latin letters only.
 - Every error in `src/lib/errors.ts` also has its own address, such as `/error/503`, for redirects from the back end.
   Its words are under `error` in `src/text/en.json`.
 
+## Around a match
+
+`components/MatchScreens` holds the screens before and after a match, for every kind of match:
+
+- `<MatchStage>` shows the right one for a match on the server: match found, character select, versus, the table and
+  the result. Pages only add the buttons of the result.
+- `<CharacterSelect>`, `<VersusIntro>` and `<MatchResult>` also work alone, as in the matches at one keyboard.
+- A slab next to a portrait has the background color of that portrait, from `lib/game/characters.ts`. That is why the
+  picture has no visible edge. A new portrait needs its color there.
+
+The trail, sparks, screen shake and slow motion are in `components/PongGame`: `trail.ts`, `sparks.ts` and `effects.ts`.
+
 ## Sounds
 
 `src/lib/sound.ts` makes every sound in the browser, so there are no audio files. Play one with

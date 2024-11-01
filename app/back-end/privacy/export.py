@@ -7,6 +7,7 @@ from django.utils import timezone
 from chat.models import Messages
 from dashboards.models import Friendship, Notification
 from game.models import GameTable, MatchPlayer, Tournaments, UserAchievements
+from trails.models import TrailsRating
 
 ACCOUNT = (
     "email", "username", "display_name", "first_name", "last_name", "image_url", "location",
@@ -17,6 +18,7 @@ TABLE = ("table_color", "ball_color", "paddle_color", "table_position", "game_di
 SEAT = (
     "name", "score", "hits", "is_winner", "top_ball_speed", "paddle_distance", "pauses",
     "disconnects", "experience_gained", "level_after", "hit_zones", "conceded_zones",
+    "character", "attacks", "orbs",
 )
 
 
@@ -34,6 +36,9 @@ def export_data(user):
         ],
         "matches": get_matches(user),
         "rank_history": list(user.rank_history.values("day", "rank")),
+        "light_trails_rating": TrailsRating.objects.filter(user=user)
+        .values("rating", "best", "played", "wins")
+        .first(),
         "achievements": list(
             UserAchievements.objects.filter(user=user)
             .order_by("achive_date")
@@ -84,6 +89,8 @@ def get_matches(user):
                 "end": match.match_end,
                 "ended_by": match.ended_by,
                 "computer_level": match.level,
+                "arena": match.arena,
+                "style": match.style,
                 "you": pick(seat, SEAT),
                 "your_statistics": stats and model_to_dict(stats, exclude=["player"]),
                 "opponents": [

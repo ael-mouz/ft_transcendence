@@ -54,6 +54,11 @@
   animation: breathe 1.8s ease-in-out infinite;
 }
 
+/* Nothing is being waited for */
+.still .overlayTitle {
+  animation: none;
+}
+
 .victory {
   color: var(--honor);
 }

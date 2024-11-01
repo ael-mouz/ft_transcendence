@@ -62,6 +62,7 @@ class Tournament:
         self.id = details.tournament_id
         self.name = details.tournament_name
         self.difficulty = details.game_difficulty
+        self.style = details.style
         self.players = {}
         self.spectators = set()
         self.has_started = False
@@ -170,7 +171,7 @@ class Tournament:
         for place, player in zip(places.values(), players):
             place.update(name=player.user.display_name, photoUrl=player.user.image_url)
 
-        match = registry.add("tournament", BALL_SPEEDS[self.difficulty])
+        match = registry.add("tournament", BALL_SPEEDS[self.difficulty], style=self.style)
         match.tournament = {
             "id": self.id,
             "round": round_name,
@@ -185,8 +186,8 @@ class Tournament:
             await database_sync_to_async(announce_tournament_match)(player.user, self.id)
         match.status = "starting"
         winner = await match.run()
-        # Leave the result on the screen for a moment.
-        await asyncio.sleep(2)
+        # The last point is shown again, then the result and what the match was worth.
+        await asyncio.sleep(9)
         for player in players:
             player.match = None
         if winner is None:

@@ -24,6 +24,7 @@ from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
 from chat import routing as chat_routing
 from dashboards import routing as dashboard_routing
 from game import routing as game_routing
+from trails import routing as trails_routing
 
 
 class ActiveUsersOnly:
@@ -52,6 +53,7 @@ application = ProtocolTypeRouter(
                     dashboard_routing.websocket_urlpatterns
                     + game_routing.websocket_urlpatterns
                     + chat_routing.websocket_urlpatterns
+                    + trails_routing.websocket_urlpatterns
                     + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
                 )
             )
