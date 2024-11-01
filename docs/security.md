@@ -30,6 +30,7 @@ Some normal requests look like attacks. [`before.conf`](../services/nginx/rules/
 | The picture in `/api/upload` | It is Base64. The route checks its type and size. |
 | `--` in a player's quote and intro | It is a dash, and SQL's start of a comment |
 | The answers of 42, Google and GitHub | Random codes, and Google's addresses |
+| The names of Next.js scripts | They hold brackets, such as `[username]` |
 | Answers with a 5xx status | Players should see the page that says the game is starting |
 
 All other rules still check these requests.

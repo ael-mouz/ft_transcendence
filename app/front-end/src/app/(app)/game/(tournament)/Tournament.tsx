@@ -107,7 +107,7 @@ function RemoteTournamentHTML({ obj, currentTab, setTournamentID }: RemoteTourna
         pageUrl={`/game/Tournament/${obj.tournament_id}`}
         buttonText={obj.tournament_end === null && currentTab === 'Ongoing' ? 'WATCH' : 'JOIN'}
         setTournamentID={setTournamentID}
-        isDisabled={obj.tournament_end !== null ? true : false}
+        isFinished={obj.tournament_end !== null}
       />
     </div>
   );

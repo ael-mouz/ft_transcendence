@@ -111,6 +111,10 @@ random() {
     printf 'p%s' "$(head -c 512 /dev/urandom | tr -dc 'A-Za-z0-9' | head -c 47)"
 }
 
+wallet() {
+    printf '0x%s' "$(head -c 32 /dev/urandom | od -An -v -tx1 | tr -d ' \n')"
+}
+
 # The value of a line in .env, read as Docker Compose reads it
 from_env() {
     line=$(grep -E "^[[:space:]]*(export[[:space:]]+)?$1[[:space:]]*=" "$env_file" | tail -n 1 | tr -d '\r') || return 0
@@ -154,6 +158,7 @@ fill() {
         has "$name" && continue
         case $(field "$name" 3) in
             random*) random | save "$name"; echo "Created $name" ;;
+            wallet) wallet | save "$name"; echo "Created $name" ;;
             *) printf '' | save "$name" ;;
         esac
     done

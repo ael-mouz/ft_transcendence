@@ -21,6 +21,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.urls import re_path
 from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
 
+from blockchain import publisher
 from chat import routing as chat_routing
 from dashboards import routing as dashboard_routing
 from game import routing as game_routing
@@ -60,3 +61,6 @@ application = ProtocolTypeRouter(
         ),
     }
 )
+
+# Tournaments that ended while the blockchain was out of reach, or just before the last stop.
+publisher.wake()
