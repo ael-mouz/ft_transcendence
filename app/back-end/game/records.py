@@ -167,6 +167,7 @@ def reward_players(live):
                 seat.user_id,
                 live.game.scores[seat.number],
                 live.game.players[seat.number].hits,
+                won=seat.number == live.game.winner,
             )
             match.players.filter(seat=seat.number).update(
                 experience_gained=gained, level_after=level
@@ -187,11 +188,15 @@ def reward_players(live):
     return {seat: reward for seat, reward in rewards.items() if "rank_after" in reward}
 
 
-def add_experience(user_id, points, hits):
+# Worth ten hits. A loser can have a few more hits than the winner, and must not earn more for them.
+WIN_BONUS = 50
+
+
+def add_experience(user_id, points, hits, won=False):
     """Returns the experience gained and the new level."""
     with transaction.atomic():
         user = User.objects.select_for_update().get(id=user_id)
-        gained = points * 2 + hits * 5
+        gained = points * 2 + hits * 5 + (WIN_BONUS if won else 0)
         experience = (user.score or 0) + gained
         # The fraction is only progress towards the next level.
         level = int(user.level)
