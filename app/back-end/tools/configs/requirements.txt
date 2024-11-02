@@ -17,3 +17,4 @@ drf-spectacular
 django-prometheus
 whitenoise
 faker
+web3>=7,<9

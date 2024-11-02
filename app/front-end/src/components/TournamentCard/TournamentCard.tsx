@@ -5,6 +5,7 @@ import styles from './TournamentCard.module.css';
 import Link from 'next/link';
 import { toast } from 'react-toastify';
 import { LocalTournamentProps } from '@/lib/game/Tournament';
+import { t } from '@/lib/text';
 
 const defaultCover = '/assets/images/art/tournament.jpg';
 
@@ -14,7 +15,7 @@ interface TournamentCardProps {
   participantsJoined: number;
   imageUrl: string;
   pageUrl?: string;
-  isDisabled?: boolean;
+  isFinished?: boolean;
   buttonText: string;
   id: string;
   setTournamentID?: React.Dispatch<React.SetStateAction<string>>;
@@ -30,7 +31,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
   buttonText = 'JOIN',
   id = '',
   setTournamentID = () => {},
-  isDisabled = false,
+  isFinished = false,
   setRerenderLocalTourn = () => {},
 }: TournamentCardProps) => {
   function deleteLocalTournament() {
@@ -55,9 +56,9 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
 
   // Tournaments created without a cover used to get a banner from Steam
   const cover = imageUrl?.includes('steamstatic.com') ? defaultCover : imageUrl;
-  const label = { WATCH: 'Watch', GO: 'Open bracket' }[buttonText] ?? (isDisabled ? 'Finished' : 'Join');
+  const label = { WATCH: 'Watch', GO: 'Open bracket' }[buttonText] ?? 'Join';
   const mainButton = (
-    <button type="button" className="button small" onClick={() => setTournamentID(id)} disabled={isDisabled}>
+    <button type="button" className="button small" onClick={() => setTournamentID(id)}>
       {label}
     </button>
   );
@@ -80,7 +81,15 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
         ))}
       </div>
       <div className={styles.actions}>
-        {buttonText === 'WATCH' || isDisabled ? mainButton : <Link href={pageUrl}>{mainButton}</Link>}
+        {isFinished ? (
+          <Link href={`${pageUrl}/results`} className="button quiet small">
+            {t('tournament.results')}
+          </Link>
+        ) : buttonText === 'WATCH' ? (
+          mainButton
+        ) : (
+          <Link href={pageUrl}>{mainButton}</Link>
+        )}
         {buttonText === 'GO' && (
           <button
             type="button"
