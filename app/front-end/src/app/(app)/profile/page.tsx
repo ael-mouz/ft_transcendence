@@ -4,7 +4,7 @@ import ProfileView from '@/components/profileView';
 import { MatchRow } from '@/components/table';
 import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
@@ -42,7 +42,15 @@ interface ProfileData {
   achievements: string[];
 }
 
-export default function () {
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<Loader size="page" />}>
+      <MyProfile />
+    </Suspense>
+  );
+}
+
+function MyProfile() {
   const { data: profile, status, failed, reload } = usePageData<ProfileData>('profile');
 
   const [modalShow, setModalShow] = useState<boolean>(false);
@@ -105,6 +113,7 @@ export default function () {
       {!failed && !profile && <Loader size="page" label="Loading your profile" />}
       {profile && (
         <ProfileView
+          isMe
           profile={profile}
           actions={
             <>

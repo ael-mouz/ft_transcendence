@@ -23,24 +23,10 @@
   gap: 10px;
 }
 
-.honors {
-  display: flex;
-  gap: 32px;
-  margin: 0;
-  text-align: right;
-}
-
-.honors dt,
 .figures dt {
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 400;
-}
-
-.honors dd {
-  margin: 0;
-  font-size: 2.6rem;
-  line-height: 1.1;
 }
 
 .highlights {
@@ -129,17 +115,25 @@
   .header {
     grid-template-columns: auto minmax(0, 1fr);
   }
-
-  .honors {
-    grid-column: 1 / -1;
-    text-align: left;
-  }
 }
 
 @media (max-width: 575px) {
   .header {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    padding: 24px 20px;
+    align-items: start;
+    gap: 24px 18px;
+    padding: 28px 20px 24px;
+  }
+
+  .crest {
+    --size: 100px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .actions :global(.button) {
+    padding: 0 14px;
+    font-size: 0.95rem;
   }
 }

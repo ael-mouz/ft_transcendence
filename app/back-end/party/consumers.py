@@ -3,11 +3,12 @@
 from channels.db import database_sync_to_async
 
 from career.ranks import get_crests
+from dashboards.notify import push
 from game.consumers import PlayerConsumer
 from trails.invitations import find_friend
 
 from . import lobby
-from .invitations import invite
+from .invitations import forget_invitation, invite
 
 
 class PartyConsumer(PlayerConsumer):
@@ -18,13 +19,14 @@ class PartyConsumer(PlayerConsumer):
     async def open(self):
         crests = await database_sync_to_async(get_crests)(self.user)
         wanted, left = self.params.get("party"), None
+        character = self.params.get("character")
         # Nothing is awaited until the player has their place, so two can't take the last one.
         problem = lobby.find_refusal(wanted, self.user.id) if wanted else None
         if wanted and not problem:
-            left, before = lobby.move(self.user, crests, self, wanted)
+            left, before = lobby.move(self.user, crests, self, wanted, character)
             self.party = lobby.parties[wanted]
         else:
-            self.party, before = lobby.enter(self.user, crests, self)
+            self.party, before = lobby.enter(self.user, crests, self, character)
         if before:
             before.party = None
             # Two pages would otherwise take the place from each other again and again.
@@ -33,7 +35,13 @@ class PartyConsumer(PlayerConsumer):
             await left.tell()
         if problem:
             await self.tell(action="problem", problem=problem)
+        if wanted:
+            await database_sync_to_async(self.clear_invitation)(wanted)
         await self.party.tell()
+
+    def clear_invitation(self, party_id):
+        forget_invitation(self.user, party_id)
+        push(self.user)
 
     async def disconnect(self, close_code):
         if self.party:
@@ -49,6 +57,9 @@ class PartyConsumer(PlayerConsumer):
             await self.invite(party, str(message.get("username")))
         elif action == "leave" and len(party.members) > 1:
             await self.leave(party)
+        elif action == "show_as":
+            party.show_as(self.user.id, message.get("character"))
+            await party.tell()
         elif action == "choose" and is_host:
             party.choose(message)
             await party.tell()
@@ -71,9 +82,9 @@ class PartyConsumer(PlayerConsumer):
             await party.tell()
 
     async def leave(self, party):
-        crests = party.members[self.user.id].crests
+        me = party.members[self.user.id]
         party.remove(self.user.id)
-        self.party, _ = lobby.enter(self.user, crests, self)
+        self.party, _ = lobby.enter(self.user, me.crests, self, me.character)
         await party.tell()
         await self.party.tell()
 

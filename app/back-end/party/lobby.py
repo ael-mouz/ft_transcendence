@@ -9,7 +9,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from game.engine.arsenal import ARENAS, STYLES
+from game.engine.arsenal import ARENAS, CHARACTERS, STYLES
 from game.engine.live import deliver, encode
 
 from . import games
@@ -34,6 +34,7 @@ def now():
 class Member:
     user: Any
     crests: dict
+    character: str | None = None  # Whose portrait stands for them.
     connection: Any = None
     # When their place is given up. Only while they are away.
     leaves_at: float = 0
@@ -58,8 +59,9 @@ class Party:
 
     # ---- Who is here ----
 
-    def add(self, user, crests, connection):
-        self.members[user.id] = Member(user, crests, connection)
+    def add(self, member):
+        user = member.user
+        self.members[user.id] = member
         self.invited.pop(user.id, None)
 
     def remove(self, user_id):
@@ -108,6 +110,10 @@ class Party:
         self.invited[friend.id] = {"name": friend.username, "at": now()}
 
     # ---- The match ----
+
+    def show_as(self, user_id, character):
+        if character in CHARACTERS:
+            self.members[user_id].character = character
 
     def choose(self, message):
         """The host changes what the party plays. Anything unknown is left as it was."""
@@ -171,6 +177,7 @@ class Party:
                     "image_url": member.user.image_url,
                     "level": int(member.user.level or 1),
                     "crests": member.crests,
+                    "character": member.character,
                     "state": self._state_of(member),
                 }
                 for member in self.members.values()
@@ -197,17 +204,19 @@ def find_party(user_id):
     return next((party for party in parties.values() if user_id in party.members), None)
 
 
-def enter(user, crests, connection):
+def enter(user, crests, connection, character=None):
     """Return to the player's party, or open one. Also returns the page this one replaces."""
     party = find_party(user.id)
     if party:
         # Their name, picture and level may have changed since.
         member = party.members[user.id]
         member.user, member.crests = user, crests
+        party.show_as(user.id, character)
         return party, party.connect(user.id, connection)
     party = Party()
     parties[party.id] = party
-    party.add(user, crests, connection)
+    party.add(Member(user, crests, connection=connection))
+    party.show_as(user.id, character)
     return party, None
 
 
@@ -223,7 +232,7 @@ def find_refusal(party_id, user_id):
     return "full" if len(party.members) >= MAX_MEMBERS else None
 
 
-def move(user, crests, connection, party_id):
+def move(user, crests, connection, party_id, character=None):
     """Join another party. Returns the one left behind, and the page this one replaces."""
     left, before = find_party(user.id), None
     party = parties[party_id]
@@ -232,7 +241,8 @@ def move(user, crests, connection, party_id):
     if left:
         before = left.members[user.id].connection
         left.remove(user.id)
-    party.add(user, crests, connection)
+    party.add(Member(user, crests, connection=connection))
+    party.show_as(user.id, character)
     return left, before
 
 

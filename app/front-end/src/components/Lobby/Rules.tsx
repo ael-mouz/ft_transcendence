@@ -1,40 +1,9 @@
-'use client';
-import Link from 'next/link';
-import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import { orbIds, orbText } from '@/lib/game/arsenal';
-import MatchOptions from '@/components/MatchOptions/MatchOptions';
 import { t } from '@/lib/text';
-import styles from './styles.module.css';
+import styles from './Rules.module.css';
 
-const modes = [
-  {
-    href: '/game/RemoteMatchGame',
-    title: 'Online match',
-    text: 'Get paired with another player who is online now.',
-    image: '/assets/images/art/online.jpg',
-  },
-  {
-    href: '/game/Tournament',
-    title: 'Tournament',
-    text: 'Eight players, single elimination, one champion.',
-    image: '/assets/images/art/tournament.jpg',
-  },
-  {
-    href: '/game/Local',
-    title: 'Local match',
-    text: 'Two players, one keyboard.',
-    image: '/assets/images/art/local.jpg',
-  },
-  {
-    href: '/game/Computer',
-    title: 'Versus computer',
-    text: 'Practice alone, at three levels.',
-    image: '/assets/images/players/player-4.jpg',
-  },
-];
-
-function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
+export default function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
   return (
     <Modal show={show} onHide={onClose} centered scrollable size="lg" aria-labelledby="rules-title">
       <Modal.Header closeButton closeVariant="white">
@@ -121,40 +90,3 @@ function Rules({ show, onClose }: { show: boolean; onClose: () => void }) {
     </Modal>
   );
 }
-
-function ChooseOpponent() {
-  const [showRules, setShowRules] = useState(false);
-
-  return (
-    <div className={`page ${styles.choose}`}>
-      <div className="page-head">
-        <h1 className="page-title">Choose your match</h1>
-        <button type="button" className="button quiet" onClick={() => setShowRules(true)}>
-          Rules and controls
-        </button>
-      </div>
-      <div className={styles.modes}>
-        {modes.map(({ href, title, text, image }) => (
-          <Link key={href} href={href} className={styles.mode} data-hover-sound data-sound="confirm">
-            <img src={image} alt="" />
-            <span className={styles.label}>
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-      <Link href="/game/trails" className={`${styles.mode} ${styles.otherGame}`} data-hover-sound data-sound="confirm">
-        <img src="/assets/images/art/trails.jpg" alt="" />
-        <span className={styles.label}>
-          <strong>{t('trails.name')}</strong>
-          <span>{t('trails.pitch')}</span>
-        </span>
-      </Link>
-      <MatchOptions />
-      <Rules show={showRules} onClose={() => setShowRules(false)} />
-    </div>
-  );
-}
-
-export default ChooseOpponent;
