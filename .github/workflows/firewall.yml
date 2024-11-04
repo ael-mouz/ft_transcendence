@@ -37,13 +37,19 @@ jobs:
           NEXT_PUBLIC_BACKEND_HOST=https://localhost
           NEXT_PUBLIC_BACKEND_WS_HOST=wss://localhost
           END
+          # GitHub's machine already uses port 443. Docker Compose adds this file by itself.
+          cat > docker-compose.override.yml <<END
+          services:
+            nginx:
+              ports: !override ['8443:8443']
+          END
 
       - name: Start the site
         run: |
           make create-data-dir
           docker compose up -d --build nginx front-end back-end data-base redis
           for _ in $(seq 60); do
-            curl -fsk https://localhost/api/health && curl -fsk -o /dev/null https://localhost/ && exit 0
+            curl -fsk https://localhost:8443/api/health && curl -fsk -o /dev/null https://localhost:8443/ && exit 0
             sleep 3
           done
           exit 1
@@ -54,7 +60,7 @@ jobs:
           [ "$(make -s secret-show name=GITHUB_CLIENT_SECRET | tail -n 1)" = moved-to-vault ]
 
       - name: Send attacks and normal requests
-        run: python3 services/nginx/tests/check_firewall.py
+        run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
 
       - name: Show the logs
         if: failure()
