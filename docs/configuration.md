@@ -51,6 +51,17 @@ The Google button is hidden for now. To show it, take `google` out of `turnedOff
 
 The first OAuth sign-in creates an account for that email address. If one already exists, it signs in to it.
 
+### Blockchain
+
+| Variable | Local value |
+| --- | --- |
+| `BLOCKCHAIN_RPC_URL` | `http://blockchain:8545` (the test chain that Docker Compose starts) |
+| `BLOCKCHAIN_PRIVATE_KEY` | The output of `echo 0x$(openssl rand -hex 32)` |
+
+The key is that of the wallet that signs the scores. On the local chain, the server gives a new wallet test ether by itself. Without a key, scores stay in the database only and the results page shows no proof.
+
+To use a public test network, set the address of one of its nodes, for example for Sepolia or Hoodi, and the key of a wallet that got test ether from a faucet. Use a wallet made for this purpose only, never one that holds real money. Test networks are shut down after some years. When you move to another one, all tournaments are recorded there again.
+
 ### Monitoring
 
 | Variable | Local value |
@@ -122,6 +133,6 @@ Prometheus reads the back end's `/metrics` page with the `METRICS_TOKEN` that Re
 
 ## Stored data
 
-PostgreSQL data lives in `~/Desktop/data` on the host. Grafana, Prometheus, Alertmanager and the ELK stack use Docker volumes. `make clean` and `make re` delete all of it.
+PostgreSQL data lives in `~/Desktop/data` on the host. The local blockchain, Grafana, Prometheus, Alertmanager and the ELK stack use Docker volumes. `make clean` and `make re` delete all of it.
 
 A PostgreSQL server only reads data written by its own major version. If the `data-base` container reports `database files are incompatible with server`, set `POSTGRES_VERSION` in `.env` to the version named in that message and run `make build`.
