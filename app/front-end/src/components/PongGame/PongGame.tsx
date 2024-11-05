@@ -102,8 +102,13 @@ const PongGame: React.FC<Props> = ({
               own.right?.reset();
               effects.play({ type });
             } else if (type === 'wall') effects.play({ type, ...place });
-            else if (type === 'score') effects.play({ type, ...place, side: sideOf(seat) });
-            else if (type === 'hit') effects.play({ type, ...place, side: sideOf(seat), rally });
+            else if (type === 'score' || type === 'hit') {
+              const side = sideOf(seat);
+              const towards: [number, number] = [place.x > 0 ? -1 : 1, 0];
+              // Two people at one keyboard both see and hear a point won
+              if (type === 'score') effects.play({ type, ...place, isGood: shared || side === 'right', towards });
+              else effects.play({ type, ...place, color: table[side].mesh.material.color, towards, rally });
+            }
           });
           if (positions.arcade) {
             const { energy, effects, armed } = positions.arcade;
@@ -132,7 +137,7 @@ const PongGame: React.FC<Props> = ({
         effects.update(seconds);
       },
     });
-    const effects = createEffects(table, shared);
+    const effects = createEffects(table);
     const arcade = style === 'arcade' ? createArcade(table, arena) : null;
     tableRef.current = table;
     replayRef.current = () => {

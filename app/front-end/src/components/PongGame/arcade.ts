@@ -22,7 +22,7 @@ export interface ArcadeTable {
 
 const guards = ['barrier', 'shield'] as const;
 
-function iconTexture(path: string, color: string) {
+export function iconTexture(path: string, color: string) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const context = canvas.getContext('2d')!;
@@ -43,7 +43,7 @@ function iconTexture(path: string, color: string) {
 }
 
 /** Arrows on the table, for the wind. They point down the picture. */
-function windTexture(color: string) {
+export function windTexture(color: string, across = 5, down = 2.5) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const context = canvas.getContext('2d')!;
@@ -56,11 +56,12 @@ function windTexture(color: string) {
   context.stroke();
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(5, 2.5);
+  texture.repeat.set(across, down);
   return texture;
 }
 
-const see = (color: string, opacity: number) =>
+/** For something that shines and can be seen through. */
+export const see = (color: string, opacity: number) =>
   new THREE.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
 /* Everything the arcade style adds to the table: orbs, the gate, the wind, what stands behind a paddle, and what attacks
@@ -143,7 +144,7 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
       gate.visible = state.gate !== null;
       gate.position.z = (state.gate ?? 0) * factor;
 
-      const direction = state.wind * factor;
+      const direction = (state.wind ?? 0) * factor;
       wind.visible = direction !== 0;
       wind.rotation.z = direction > 0 ? 0 : Math.PI;
       if (direction && !motionIsReduced()) wind.material.map!.offset.y += seconds * 0.7;

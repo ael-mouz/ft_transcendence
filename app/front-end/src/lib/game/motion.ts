@@ -4,7 +4,7 @@
 import type { AttackId, EffectId, OrbId } from './arsenal';
 
 export interface ServerEvent {
-  type: 'hit' | 'wall' | 'score' | 'serve' | 'gate' | 'orb' | 'attack' | 'strike' | 'block';
+  type: 'hit' | 'wall' | 'score' | 'serve' | 'gate' | 'orb' | 'attack' | 'strike' | 'block' | 'out';
   x: number;
   z: number;
   seat?: number;
@@ -12,18 +12,21 @@ export interface ServerEvent {
   kind?: AttackId | OrbId;
 }
 
-/** What the arcade style adds. Lists hold the left player, then the right one. */
+/** What the arcade style adds. Lists hold the left player, then the right one. In a match for four, they go from seat 1
+    to seat 4. */
 export interface Arcade {
   is_hidden: boolean;
-  lengths: [number, number];
-  energy: [number, number];
-  effects: [EffectId[], EffectId[]];
+  lengths: number[];
+  energy: number[];
+  effects: EffectId[][];
   /** What the ball will do after their next hit. */
-  armed: [(AttackId | OrbId)[], (AttackId | OrbId)[]];
-  orb: { kind: OrbId; x: number; z: number; side: 1 | -1 } | null;
-  /** Where the gate of Tidegate is, across the table. */
+  armed: (AttackId | OrbId)[][];
+  /** On its way to one side. */
+  orb: { kind: OrbId; x: number; z: number; side: number } | null;
+  /** Where the gate of Tidegate is, across the table. In a match for four, the angle it has turned to. */
   gate: number | null;
-  wind: -1 | 0 | 1;
+  /** Which way it blows: 1, -1, or 0 for no wind. In a match for four, the angle, or null. */
+  wind: number | null;
 }
 
 export interface Update {
@@ -34,8 +37,8 @@ export interface Update {
   /** Per step. */
   ball_velocity_x: number;
   ball_velocity_z: number;
-  /** The left paddle, then the right one. */
-  paddles: [number, number];
+  /** The left paddle, then the right one. In a match for four, from seat 1 to 4 on their own sides. */
+  paddles: number[];
   arcade?: Arcade;
   events: ServerEvent[];
 }
@@ -43,7 +46,7 @@ export interface Update {
 export interface Positions {
   x: number;
   z: number;
-  paddles: [number, number];
+  paddles: number[];
   arcade?: Arcade;
 }
 
@@ -68,7 +71,7 @@ const mixArcade = (from: Arcade, to: Arcade, part: number): Arcade => ({
   ...from,
   orb:
     from.orb && to.orb && from.orb.side === to.orb.side
-      ? { ...from.orb, x: mix(from.orb.x, to.orb.x, part) }
+      ? { ...from.orb, x: mix(from.orb.x, to.orb.x, part), z: mix(from.orb.z, to.orb.z, part) }
       : from.orb,
   gate: from.gate !== null && to.gate !== null ? mix(from.gate, to.gate, part) : from.gate,
 });
@@ -85,6 +88,9 @@ export class Motion {
   private receivedAt = -Infinity;
   /** Where the ball was last seen. A hidden ball has no place. */
   private seen = { x: 0, z: 0 };
+
+  /** How far from the middle the ball can get. */
+  constructor(private reach = { x: 5.1, z: 2.45 }) {}
 
   push(update: Update, now: number) {
     this.replayedAt = null;
@@ -160,8 +166,8 @@ export class Motion {
     if (next === -1) {
       const guess = Math.min(time - timeOf(last), MAX_GUESS_MS) * STEPS_PER_MS;
       return {
-        x: clamp(last.ball_position_x + last.ball_velocity_x * guess, 5.1),
-        z: clamp(last.ball_position_z + last.ball_velocity_z * guess, 2.45),
+        x: clamp(last.ball_position_x + last.ball_velocity_x * guess, this.reach.x),
+        z: clamp(last.ball_position_z + last.ball_velocity_z * guess, this.reach.z),
         paddles: last.paddles,
         arcade: last.arcade,
       };
@@ -174,7 +180,7 @@ export class Motion {
     return {
       x: mix(from.ball_position_x, to.ball_position_x, part),
       z: mix(from.ball_position_z, to.ball_position_z, part),
-      paddles: [mix(from.paddles[0], to.paddles[0], part), mix(from.paddles[1], to.paddles[1], part)],
+      paddles: from.paddles.map((paddle, index) => mix(paddle, to.paddles[index], part)),
       arcade: from.arcade && to.arcade && mixArcade(from.arcade, to.arcade, part),
     };
   }
@@ -201,8 +207,11 @@ export class OwnPaddle {
   private pace = 1;
   z = 0;
 
-  /** With a grip, the paddle slides: it needs time to reach its speed and to stop. */
-  constructor(private grip = 0) {}
+  /** With a grip, the paddle slides: it needs time to reach its speed and to stop. "width" is the room it has. */
+  constructor(
+    private grip = 0,
+    private width = TABLE_WIDTH,
+  ) {}
 
   move(speed: number) {
     this.wanted = speed;
@@ -225,7 +234,7 @@ export class OwnPaddle {
     this.speed = this.grip ? this.speed + clamp(wanted - this.speed, this.grip * steps) : wanted;
     if (this.speed) {
       this.movedAt = now;
-      this.z = clamp(this.z + this.speed * steps, (TABLE_WIDTH - this.length) / 2);
+      this.z = clamp(this.z + this.speed * steps, (this.width - this.length) / 2);
       // Much further away than a slow connection explains
       if (Math.abs(serverZ - this.z) > 2) this.z = serverZ;
     } else if (now - this.movedAt > SETTLE_MS) {

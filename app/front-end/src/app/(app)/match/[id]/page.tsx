@@ -28,6 +28,7 @@ import {
 } from '@/lib/stats';
 import { readAccess } from '@/lib/session';
 import { t, type TextKey } from '@/lib/text';
+import { colorOfPlace, Goals, Lives } from './Four';
 import styles from './styles.module.css';
 
 /** The winner is always green and the loser red, wherever they sat. */
@@ -44,8 +45,13 @@ export default function MatchPage({ params }: { params: { id: string } }) {
     return <ErrorScreen code={errorFor(status)} message={status === 404 ? t('stats.match.notFound') : undefined} />;
   if (!match) return <Loader size="page" label={t('stats.match.loading')} />;
 
-  const { players, points, head_to_head: duels } = match;
+  const { points, placing, head_to_head: duels } = match;
+  const isFour = match.game === 'four' && placing !== null;
+  const goals = match.goals ?? [];
+  const placeOf = (player: MatchSeat) => (placing?.indexOf(player.seat) ?? 0) + 1;
+  const players = isFour ? [...match.players].sort((one, other) => placeOf(one) - placeOf(other)) : match.players;
   const kind = [
+    isFour && t('four.record.kind'),
     match.tournament
       ? `${match.tournament.name}, ${t(`stats.round.${match.tournament.round}` as TextKey)}`
       : t(`stats.mode.${match.mode}` as TextKey),
@@ -60,9 +66,9 @@ export default function MatchPage({ params }: { params: { id: string } }) {
     <div className="page">
       <section className={`panel gilded crowned ${styles.header}`}>
         <h1 className={styles.title}>{t('stats.match.summary')}</h1>
-        <div className={styles.board}>
+        <div className={`${styles.board} ${isFour ? styles.four : ''}`}>
           {players.map((player) => (
-            <Player key={player.seat} player={player} />
+            <Player key={player.seat} player={player} place={isFour ? placeOf(player) : undefined} />
           ))}
         </div>
         <p className={styles.kind}>{kind.join(' · ')}</p>
@@ -88,13 +94,17 @@ export default function MatchPage({ params }: { params: { id: string } }) {
           />
         </section>
 
-        {points.length > 0 ? (
+        {points.length > 0 || goals.length > 0 ? (
           <>
             <section className={`panel ${styles.timeline}`}>
               <div className="panel-head">
-                <h2 className="panel-title">{t('stats.match.timeline')}</h2>
+                <h2 className="panel-title">{t(isFour ? 'four.record.lives' : 'stats.match.timeline')}</h2>
               </div>
-              <Timeline players={players} points={points} />
+              {isFour ? (
+                <Lives players={players} goals={goals} seconds={match.seconds} />
+              ) : (
+                <Timeline players={players} points={points} />
+              )}
             </section>
             <section className="panel">
               <div className="panel-head">
@@ -118,9 +128,9 @@ export default function MatchPage({ params }: { params: { id: string } }) {
             )}
             <section className={`panel ${styles.full}`}>
               <div className="panel-head">
-                <h2 className="panel-title">{t('stats.match.points')}</h2>
+                <h2 className="panel-title">{t(isFour ? 'four.record.goals' : 'stats.match.points')}</h2>
               </div>
-              <Points players={players} points={points} />
+              {isFour ? <Goals players={players} goals={goals} /> : <Points players={players} points={points} />}
             </section>
             <p className={`${statStyles.note} ${styles.full}`}>{t('stats.realSize')}</p>
           </>
@@ -131,7 +141,13 @@ export default function MatchPage({ params }: { params: { id: string } }) {
         )}
       </div>
       <div className={styles.actions}>
-        <Rematch players={players} />
+        {isFour ? (
+          <Link href="/game/four" className="button">
+            {t('match.result.newMatch')}
+          </Link>
+        ) : (
+          <Rematch players={players} />
+        )}
         <Link href="/game" className="button quiet">
           {t('stats.match.playAgain')}
         </Link>
@@ -160,7 +176,7 @@ function Rematch({ players }: { players: MatchSeat[] }) {
   );
 }
 
-function Player({ player }: { player: MatchSeat }) {
+function Player({ player, place }: { player: MatchSeat; place?: number }) {
   return (
     <div className={`${styles.player} ${player.is_winner ? styles.winner : ''}`}>
       <Crest src={player.image_url} gold={player.is_winner} className={styles.crest} />
@@ -169,10 +185,10 @@ function Player({ player }: { player: MatchSeat }) {
           {player.username ? <Link href={`/profile/${player.username}`}>{player.name}</Link> : player.name}
         </strong>
         <span className={`result ${player.is_winner ? 'win' : 'loss'}`}>
-          {t(player.is_winner ? 'stats.result.win' : 'stats.result.loss')}
+          {place ? t(`four.place.${place}` as TextKey) : t(player.is_winner ? 'stats.result.win' : 'stats.result.loss')}
         </span>
       </div>
-      <span className={styles.score}>{player.score}</span>
+      {!place && <span className={styles.score}>{player.score}</span>}
     </div>
   );
 }
@@ -245,9 +261,14 @@ function Comparison({ players }: { players: MatchSeat[] }) {
       <thead>
         <tr>
           <td />
-          {players.map((player) => (
+          {players.map((player, index) => (
             <th key={player.seat} scope="col">
-              <span className={`${statStyles.wonBy} ${player.is_winner ? '' : statStyles.byLoser}`}>{player.name}</span>
+              <span
+                className={`${statStyles.wonBy} ${player.is_winner ? '' : statStyles.byLoser}`}
+                style={players.length > 2 ? ({ '--fill': colorOfPlace(index + 1) } as React.CSSProperties) : undefined}
+              >
+                {player.name}
+              </span>
             </th>
           ))}
         </tr>

@@ -147,7 +147,7 @@ class LiveMatch:
         self.on_end = on_end
         self.on_refusal = on_refusal
         self.lobby = Lobby(self)
-        self.is_rematch = False
+        self.is_agreed = False  # Everyone said yes already, so nobody has to accept.
         self.rematch_seats = set()  # Whose players want to play again.
         self.tick = 0
 
@@ -210,6 +210,18 @@ class LiveMatch:
         """The player used the API, so they are here."""
         for seat in self.seats_of(user_id):
             seat.present_until = self.now() + API_PRESENCE_SECONDS
+
+    def holds(self, user_id):
+        """Whether the user has to come back to this match before they play another one."""
+        return bool(self.seats_of(user_id))
+
+    def admit(self, user, connection=None):
+        """Let a player in by the address of the match. Returns how they came, or None."""
+        return "joined" if self.seats_of(user.id) else None
+
+    def rematch_voters(self):
+        """The seats that have to agree to play again. Nobody can when a player is gone."""
+        return [] if self.absent_seats() else self.seats
 
     def connect(self, connection, user_id):
         """The newest page of a player replaces the one before."""
@@ -404,7 +416,7 @@ class LiveMatch:
 
     async def _start(self):
         seconds = self.rules.accept_seconds
-        if seconds and not self.is_rematch:
+        if seconds and not self.is_agreed:
             accepted = await self.lobby.accept(seconds)
             if len(accepted) < len(self.seats):
                 self._end()
