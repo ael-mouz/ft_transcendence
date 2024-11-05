@@ -37,7 +37,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 </table>
 
 <img src="docs/assets/screenshots/lobby.webp" alt="A party of three in the lobby, ready for light trails" width="100%">
-<img src="docs/assets/screenshots/career.webp" alt="A career page with the ranks in both games and the match history" width="100%">
+<img src="docs/assets/screenshots/career.webp" alt="A career page with the ranks in both games and the badges" width="100%">
 
 <sub>Screenshots show sample data.</sub>
 
