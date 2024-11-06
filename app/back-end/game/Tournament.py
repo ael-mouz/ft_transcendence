@@ -9,6 +9,8 @@ from typing import Any
 from channels.db import database_sync_to_async
 from django.utils import timezone
 
+from blockchain import publisher
+
 from .engine import registry
 from .engine.live import deliver, encode
 from .invitations import announce_tournament_match
@@ -133,6 +135,7 @@ class Tournament:
             ]
             champion = await self._play("final", 1, await asyncio.gather(*semi_finals))
             await set_end(self.id)
+            publisher.wake()
             updates.cancel()
             await self._send(
                 self._everyone(),

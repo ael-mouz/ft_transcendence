@@ -16,7 +16,7 @@ from .engine.computer import LEVELS, STEPS_BETWEEN_LOOKS, Computer
 from .engine.pong import LEFT, RIGHT, STEPS_BETWEEN_ORBS, STEPS_PER_SECOND, Pong
 from .engine.table import MAX_PADDLE_SPEED, gate_z
 from .models import Match, MatchPlayer
-from .records import add_experience
+from .records import WIN_BONUS, add_experience
 from .tests import GameTestCase, real_sleep
 
 
@@ -447,7 +447,9 @@ class MatchApiTest(GameTestCase):
         match = await Match.objects.aget(match_id=done["record_id"])
         self.assertEqual((match.user_one_id, match.user_two_id), (self.alice.id, self.bob.id))
         winner = await MatchPlayer.objects.aget(match=match, is_winner=True)
-        self.assertEqual(winner.experience_gained, winner.score * 2 + winner.hits * 5)
+        self.assertEqual(
+            winner.experience_gained, winner.score * 2 + winner.hits * 5 + WIN_BONUS
+        )
         self.assertGreater(winner.level_after, 1)
 
     async def test_only_players_control_a_match(self):

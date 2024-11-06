@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "stats.apps.StatsConfig",
     "trails.apps.TrailsConfig",
     "privacy.apps.PrivacyConfig",
+    "blockchain.apps.BlockchainConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
@@ -298,3 +299,8 @@ METRICS_ENABLED = os.environ.get('METRICS_ENABLED', 'true').lower() == 'true'
 # When it is set, /metrics only answers requests that send it as a bearer token. Public deployments
 # need it, because the page has no login.
 METRICS_TOKEN = os.environ.get('METRICS_TOKEN')
+
+# Finished tournaments are copied to a contract on an Ethereum test network. Without these two,
+# nothing is. The key is that of a wallet, and must be kept secret.
+BLOCKCHAIN_RPC_URL = os.environ.get('BLOCKCHAIN_RPC_URL')
+BLOCKCHAIN_PRIVATE_KEY = os.environ.get('BLOCKCHAIN_PRIVATE_KEY')
