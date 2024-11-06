@@ -13,6 +13,7 @@ import Wordmark from '@/components/Wordmark/Wordmark';
 import { gameName } from '@/lib/brand';
 import { preload } from '@/lib/pageData';
 import { statisticsPath } from '@/lib/stats';
+import { t } from '@/lib/text';
 
 interface Destination {
   href: string;
@@ -27,7 +28,7 @@ const links: Destination[] = [
   { href: '/game', label: 'Play', Icon: IoGameController },
   { href: '/chat', label: 'Chat', Icon: IoChatbubble },
   { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar, data: 'leaderboard' },
-  { href: '/achievements', label: 'Achievements', Icon: FaTrophy, data: 'achievements' },
+  { href: '/profile', label: t('career.nav'), Icon: FaTrophy, data: 'career/me' },
   { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: () => statisticsPath() },
   { href: '/settings', label: 'Settings', Icon: IoMdSettings },
 ];
@@ -50,7 +51,8 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
       </Link>
       <ul className={styles.links}>
         {links.map(({ href, label, Icon, data }) => {
-          const active = pathname.startsWith(href);
+          // The profile of somebody else is not your career
+          const active = href === '/profile' ? pathname === href : pathname.startsWith(href);
           return (
             <li key={href}>
               <Link

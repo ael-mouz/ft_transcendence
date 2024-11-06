@@ -36,7 +36,8 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
   </tr>
 </table>
 
-<img src="docs/assets/screenshots/achievements.webp" alt="Six achievements, three of them unlocked" width="100%">
+<img src="docs/assets/screenshots/lobby.webp" alt="A party of three in the lobby, ready for light trails" width="100%">
+<img src="docs/assets/screenshots/career.webp" alt="A career page with the ranks in both games and the badges" width="100%">
 
 <sub>Screenshots show sample data.</sub>
 
@@ -44,6 +45,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 ### Play
 
+- **A lobby for every match.** Pick a mode, invite up to three friends into your party, and the host takes everybody into the match.
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
 - **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
 - **Four at one table.** On a square table everyone guards one side with five lives, and the last player left wins. Four people meet through the queue, and computers can take the empty places.
@@ -59,11 +61,11 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - **Live chat** between friends, with blocking and invitations to a private match.
 - **Friends and presence**, with real-time online status and notifications.
-- **Profiles** with avatar, level, rank, achievements, latest matches and your record against that player.
+- **Careers** with a rank emblem for each game, from Bronze III to Master, every match with filters, badges, and your record against that player.
 
 ### Progress
 
-- **Twelve achievements** with visible progress, such as winning 7–0 in under three minutes or ten matches in a row.
+- **Twelve badges** with visible progress and how many players have them, such as winning 7–0 in under three minutes or ten matches in a row.
 - **XP, levels and a leaderboard**, updated after each online match.
 - **Statistics** with win rate, scores and a forecast of future scores built with [Prophet](https://facebook.github.io/prophet/).
 - **CSV export** of game history from the dashboard.
@@ -155,6 +157,8 @@ To try the app with sample users and matches, run `make data-generator`.
 │   ├── back-end/          Django project
 │   │   ├── authentication/   accounts, OAuth, 2FA
 │   │   ├── game/             matches, tournaments, achievements
+│   │   ├── party/            the lobby: parties of friends
+│   │   ├── career/           ranks, match history, badges
 │   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications

@@ -81,8 +81,9 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
                 {t('stats.match.summary')}
               </Link>
             )}
-            <Link href="/dashboard" className="button quiet">
-              {t('match.result.home')}
+            {/* A party meets again where it started */}
+            <Link href={room === null ? '/dashboard' : '/game'} className="button quiet">
+              {t(room === null ? 'match.result.home' : 'lobby.back')}
             </Link>
           </>
         }

@@ -24,6 +24,7 @@ from .engine.four import (
 from .engine.four_computer import FourComputer
 from .engine.live import MODES
 from .models import Match, MatchPlayer
+from .records import WIN_BONUS
 from .tests import GameTestCase, real_sleep
 
 
@@ -283,7 +284,8 @@ class FourMatchTest(GameTestCase):
         for seat, reward in zip(seats, rewards):
             rivals_beaten = 3 - match.summary["placing"].index(seat.seat)
             self.assertEqual(
-                seat.experience_gained, rivals_beaten * 16 + seat.hits * 5
+                seat.experience_gained,
+                rivals_beaten * 16 + seat.hits * 5 + (WIN_BONUS if rivals_beaten == 3 else 0),
             )
             self.assertEqual(reward["experience"], seat.experience_gained)
             self.assertEqual(seat.is_winner, rivals_beaten == 3)

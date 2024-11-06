@@ -67,6 +67,8 @@ class TrailsConsumer(PlayerConsumer):
         else:
             self.room = room
             await room.tell_members()
+            if room.is_complete:
+                room.start()
 
     async def disconnect(self, close_code):
         lobby.matchmaker.remove(self)

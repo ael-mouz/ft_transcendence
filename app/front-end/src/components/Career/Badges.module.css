@@ -1,8 +1,19 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 16px 0;
+}
+
 .progress {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 16px;
-  margin-bottom: 28px;
+  min-width: min(100%, 280px);
+  max-width: 460px;
 }
 
 .progress strong {
@@ -67,4 +78,11 @@
   color: var(--muted);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+
+.share {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
 }

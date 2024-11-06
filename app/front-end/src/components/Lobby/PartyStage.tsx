@@ -1,0 +1,140 @@
+import { IoAdd, IoClose } from 'react-icons/io5';
+import { FaCrown } from 'react-icons/fa6';
+import RankEmblem from '@/components/RankEmblem/RankEmblem';
+import Avatar from '@/components/Avatar/Avatar';
+import { characterOf, characters } from '@/lib/game/characters';
+import { Member, Mode, modes, Party } from '@/lib/party';
+import { rankName } from '@/lib/ranks';
+import { t } from '@/lib/text';
+import styles from './PartyStage.module.css';
+
+interface Props {
+  mode: Mode;
+  members: Member[];
+  you: number;
+  /** Null while the player is alone. */
+  host: number | null;
+  invited: Party['invited'];
+  canInvite: boolean;
+  isHost: boolean;
+  onRemove: (id: number) => void;
+  onChange: () => void;
+  onInvite: () => void;
+  /** Under the banners: the button that starts it all. */
+  children: React.ReactNode;
+}
+
+/** One banner for every player that the mode has a place for, in front of the art of the mode. */
+export default function PartyStage(props: Props) {
+  const { mode, members, you, host, invited, canInvite, isHost, onRemove, onChange, onInvite, children } = props;
+  const places = Math.max(modes[mode].size, members.length);
+  const pending = invited.slice(0, places - members.length);
+  const free = places - members.length - pending.length;
+  const owner = members.find(({ id }) => id === host);
+
+  return (
+    <section className={styles.stage} aria-labelledby="party-title">
+      <img key={mode} className={styles.art} src={modes[mode].image} alt="" />
+      <h2 id="party-title" className="visually-hidden">
+        {owner && owner.id !== you ? t('lobby.partyOf', { name: owner.name }) : t('lobby.party')}
+      </h2>
+      <ul className={styles.banners} data-places={places}>
+        {members.map((member) => (
+          <Banner
+            key={member.id}
+            member={member}
+            game={mode === 'trails' ? 'trails' : 'pong'}
+            isYou={member.id === you}
+            isHost={member.id === host}
+            onRemove={isHost && member.id !== you ? () => onRemove(member.id) : undefined}
+            onChange={onChange}
+          />
+        ))}
+        {pending.map(({ id, name }) => (
+          <li key={`invited-${id}`} className={`${styles.banner} ${styles.pending}`}>
+            <span className={styles.empty}>
+              <span className={styles.pulse} aria-hidden />
+              <strong className="truncate">{name}</strong>
+              <span>{t('lobby.waiting')}</span>
+            </span>
+            {isHost && (
+              <button
+                type="button"
+                className={`icon-button ${styles.remove}`}
+                aria-label={t('lobby.cancelInvite', { name })}
+                onClick={() => onRemove(id)}
+                data-sound="back"
+              >
+                <IoClose />
+              </button>
+            )}
+          </li>
+        ))}
+        {Array.from({ length: free }, (_, index) => (
+          <li key={`free-${index}`} className={`${styles.banner} ${styles.free}`}>
+            <button type="button" className={styles.empty} disabled={!canInvite} onClick={onInvite}>
+              <IoAdd aria-hidden />
+              <span>{t('lobby.inviteSlot')}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {children}
+    </section>
+  );
+}
+
+interface BannerProps {
+  member: Member;
+  game: 'pong' | 'trails';
+  isYou: boolean;
+  isHost: boolean;
+  onRemove?: () => void;
+  onChange: () => void;
+}
+
+function Banner({ member, game, isYou, isHost, onRemove, onChange }: BannerProps) {
+  const { id, name, state } = member;
+  const character = characterOf(member.character) ?? characters[id % characters.length];
+  const rank = member.crests[game];
+
+  return (
+    <li
+      className={`${styles.banner} ${isYou ? styles.you : ''} ${state === 'here' ? '' : styles.absent}`}
+      style={{ '--color': character.color } as React.CSSProperties}
+    >
+      <img key={character.id} className={styles.portrait} src={character.image} alt="" />
+      {isHost && (
+        <span className={styles.host}>
+          <FaCrown aria-hidden /> {t('lobby.host')}
+        </span>
+      )}
+      {onRemove && (
+        <button
+          type="button"
+          className={`icon-button ${styles.remove}`}
+          aria-label={t('lobby.remove', { name })}
+          onClick={onRemove}
+          data-sound="back"
+        >
+          <IoClose />
+        </button>
+      )}
+      <div className={styles.plate}>
+        <RankEmblem rank={rank} className={styles.emblem} />
+        <span className={styles.player}>
+          <Avatar src={member.image_url} width={26} height={26} />
+          <strong className="truncate">{name}</strong>
+        </span>
+        <span className={rank && state === 'here' ? 'honor' : styles.unranked}>
+          {state === 'here' ? rankName(rank) : t(`lobby.${state}`)}
+        </span>
+        {isYou && (
+          <button type="button" className={styles.change} onClick={onChange}>
+            {t('lobby.change')}
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

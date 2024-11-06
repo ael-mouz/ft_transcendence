@@ -1,0 +1,67 @@
+import type { ArenaId, CharacterId, Style } from '@/lib/game/arsenal';
+import type { Ranks } from '@/lib/ranks';
+
+/* What the lobby and its server agree on. See the back end's "party" app. */
+
+export type Mode = 'duel' | 'four' | 'trails' | 'tournament' | 'computer' | 'local';
+
+export interface Choice {
+  mode: Mode;
+  style: Style;
+  /** Null for a different one every time. */
+  arena: ArenaId | null;
+}
+
+export interface Member {
+  id: number;
+  name: string;
+  image_url: string | null;
+  level: number;
+  crests: Ranks;
+  character: CharacterId | null;
+  state: 'here' | 'away' | 'playing';
+}
+
+export interface Party {
+  id: string;
+  host: number;
+  you: number;
+  size: number;
+  choice: Choice;
+  /** Those the server can start. */
+  modes: Mode[];
+  members: Member[];
+  invited: { id: number; name: string }[];
+}
+
+export type Problem =
+  | 'closed'
+  | 'uninvited'
+  | 'full'
+  | 'not_friends'
+  | 'invited'
+  | 'removed'
+  | 'alone'
+  | 'too_many'
+  | 'away'
+  | 'busy';
+
+export type PartyMessage =
+  | ({ action: 'party' } & Party)
+  | { action: 'problem'; problem: Problem }
+  | { action: 'launch'; link: string }
+  | { action: 'moved' };
+
+export const modes: Record<Mode, { size: number; image: string; href: string }> = {
+  duel: { size: 2, image: '/assets/images/art/online.jpg', href: '/game/RemoteMatchGame' },
+  four: { size: 4, image: '/assets/images/art/four.jpg', href: '/game/four' },
+  trails: { size: 4, image: '/assets/images/art/trails.jpg', href: '/game/trails/play?mode=online' },
+  tournament: { size: 1, image: '/assets/images/art/tournament.jpg', href: '/game/Tournament' },
+  computer: { size: 1, image: '/assets/images/players/player-4.jpg', href: '/game/Computer' },
+  local: { size: 1, image: '/assets/images/art/local.jpg', href: '/game/Local' },
+};
+
+export const isMode = (value: unknown): value is Mode => typeof value === 'string' && value in modes;
+
+/** The party that the link of a notification leads to, if it is an invitation. */
+export const partyOf = (link: string | null | undefined) => /\/game\?party=(\w+)$/.exec(link ?? '')?.[1] ?? null;

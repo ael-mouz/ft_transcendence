@@ -745,7 +745,6 @@
     }
   },
   "matchChoice": {
-    "title": "Pong match setup",
     "style": "Style",
     "arena": "Arena",
     "any": "Surprise me",
@@ -759,6 +758,178 @@
     "attackKeys": "Attack (player 2, local: E)",
     "attacks": "Every character has one attack. Four returns charge it, and so does each goal you let in. Classic matches have no attacks, orbs or arena rules.",
     "orbs": "Orbs drift from the middle to one side and then the other. Catch one with your paddle to use it:"
+  },
+  "rank": {
+    "name": "{tier} {division}",
+    "none": "Unranked",
+    "next": "{progress}% of the way to {rank}",
+    "top": "The highest rank",
+    "pong": "Pong",
+    "trails": "Light trails"
+  },
+  "lobby": {
+    "title": "Lobby",
+    "modes": "Choose a mode",
+    "party": "Your party",
+    "partyOf": "{name}’s party",
+    "mode": {
+      "duel": {
+        "name": "Duel",
+        "text": "One against one"
+      },
+      "four": {
+        "name": "Four players",
+        "text": "Everybody for themselves"
+      },
+      "trails": {
+        "name": "Light trails",
+        "text": "The last one riding wins"
+      },
+      "tournament": {
+        "name": "Tournament",
+        "text": "Eight players, one champion"
+      },
+      "computer": {
+        "name": "Computer",
+        "text": "Practice at three levels"
+      },
+      "local": {
+        "name": "Local",
+        "text": "Two players, one keyboard"
+      }
+    },
+    "solo": {
+      "duel": "You will be paired with a player who is online now.",
+      "four": "You will be placed with other players who are online now.",
+      "trails": "You will be placed with other riders who are online now.",
+      "tournament": "Join a tournament or open one of your own.",
+      "computer": "You choose the level next. It doesn’t count for your rank.",
+      "local": "Play against a friend beside you."
+    },
+    "together": {
+      "duel": "You play against each other.",
+      "four": "You play against each other. The computer takes the empty seats.",
+      "trails": "You ride against each other."
+    },
+    "play": "Play",
+    "start": "Start match",
+    "starting": "Starting",
+    "waitHost": "Waiting for {name} to start",
+    "waitAway": "{name} has to come back first",
+    "tooMany": "{mode} is for {count} players at most. Choose another mode.",
+    "tooManyOne": "{mode} is for one player. Choose another mode.",
+    "fits": "Up to {count} players",
+    "fitsOne": "One player",
+    "host": "Host",
+    "away": "Away",
+    "playing": "In a match",
+    "waiting": "Invited",
+    "change": "Change character",
+    "character": "Choose your character",
+    "characterNote": "It stands for you here, and is picked first when a match starts.",
+    "invite": "Invite",
+    "inviteSlot": "Invite a friend",
+    "invited": "Invited",
+    "inParty": "In your party",
+    "cancelInvite": "Withdraw the invitation to {name}",
+    "remove": "Remove {name} from the party",
+    "leave": "Leave party",
+    "friends": "Friends",
+    "online": "Online",
+    "offline": "Offline",
+    "noFriends": "Add a friend to play together.",
+    "noneOnline": "None of your friends is online.",
+    "findPlayers": "Find players",
+    "offlineNote": "The party can’t be reached right now. You can still play alone.",
+    "movedTitle": "Your lobby is open in another tab",
+    "moved": "A party lives in one tab at a time.",
+    "useHere": "Use it here",
+    "setup": "Match setup",
+    "setupHost": "{name} chooses the style and the arena.",
+    "join": "Join",
+    "decline": "Decline",
+    "problem": {
+      "closed": "That party is gone.",
+      "uninvited": "You need a new invitation to join that party.",
+      "full": "That party is full.",
+      "not_friends": "You can only invite friends.",
+      "invited": "They were just invited. Wait half a minute before you ask again.",
+      "removed": "The host took you out of the party.",
+      "alone": "Your party is just you again. Press Play to go alone.",
+      "too_many": "This mode is for fewer players.",
+      "away": "Somebody in the party is away.",
+      "busy": "All tables are taken. Try again in a minute."
+    },
+    "trailsMore": "Rules, practice and ranking of light trails",
+    "back": "Back to the lobby"
+  },
+  "career": {
+    "nav": "Career",
+    "loadFailed": "The career can’t be loaded right now. Try again in a moment.",
+    "tab": {
+      "label": "Career",
+      "overview": "Overview",
+      "matches": "Match history",
+      "badges": "Badges"
+    },
+    "place": "{game}, number {place}",
+    "unplaced": "{game}",
+    "rating": "Rating {rating}, best {best}",
+    "unranked": {
+      "pong": "Win or lose one online match to get a rank.",
+      "trails": "Ride one online match to get a rank."
+    },
+    "game": {
+      "label": "Game",
+      "all": "All games",
+      "pong": "Pong",
+      "four": "Four players",
+      "trails": "Light trails"
+    },
+    "mode": {
+      "label": "Mode",
+      "all": "All modes",
+      "online": "Online",
+      "private": "Friends",
+      "tournament": "Tournament",
+      "computer": "Computer"
+    },
+    "result": {
+      "label": "Result",
+      "all": "All results",
+      "won": "Wins",
+      "lost": "Losses"
+    },
+    "totals": {
+      "played": "Played",
+      "wins": "Won",
+      "rate": "Win rate",
+      "time": "Time played"
+    },
+    "victory": "Victory",
+    "defeat": "Defeat",
+    "forfeit": "ended early",
+    "against": "Against",
+    "deleted": "Deleted player",
+    "open": "Open the match of {date}",
+    "experience": "+{count} XP",
+    "empty": "No matches yet.",
+    "emptyFilter": "No matches like that. Change the filters to see others.",
+    "older": "Show older matches",
+    "allMatches": "All matches",
+    "allBadges": "All badges",
+    "badge": {
+      "all": "All",
+      "match": "Match",
+      "tournament": "Tournament",
+      "career": "Career",
+      "count": "{count} of {total} unlocked",
+      "unlocked": "Unlocked {date}",
+      "locked": "Locked",
+      "progress": "{value} of {target}",
+      "share": "{share}% of players have it",
+      "shareNone": "Nobody has it yet"
+    }
   },
   "four": {
     "connecting": "Connecting",
