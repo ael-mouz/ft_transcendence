@@ -1,3 +1,5 @@
+'use client';
+
 import LineChart from '@/components/LineChart/LineChart';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import MatchHistory, { MatchRow } from './table';
@@ -6,6 +8,14 @@ import styles from './styles/profileView.module.css';
 import Highlights from '@/components/stats/Highlights';
 import Crest from '@/components/Crest/Crest';
 import Meter from '@/components/Meter/Meter';
+import Loader from '@/components/Loader/Loader';
+import Badges from '@/components/Career/Badges';
+import CareerTabs, { TabLink, useCareerTab } from '@/components/Career/CareerTabs';
+import Ladders from '@/components/Career/Ladders';
+import MatchList from '@/components/Career/MatchList';
+import { Career, careerPath } from '@/lib/career';
+import usePageData from '@/lib/pageData';
+import { t } from '@/lib/text';
 
 interface Profile {
   id: number;
@@ -33,22 +43,22 @@ interface Profile {
 interface Props {
   profile: Profile;
   actions: React.ReactNode;
+  isMe?: boolean;
 }
 
 const share = (part: number, total: number) => (total ? ((part / total) * 100).toFixed(1) : '0.0') + '%';
 
-/** The player card shared by "my profile" and other players' profiles. */
-export default function ProfileView({ profile, actions }: Props) {
-  const level = profile.level ?? 0;
-  const progress = Math.round((level % 1) * 100);
-  const badges = profile.achievements.filter((name) => name in achievementDetails);
-  const duels = profile.head_to_head;
+/** A player's career: their ranks, matches and badges. For "my profile" and the profiles of others. */
+export default function ProfileView({ profile, actions, isMe = false }: Props) {
+  const tab = useCareerTab();
+  const player = isMe ? null : profile.username;
+  const { data: career, failed } = usePageData<Career>(careerPath(player));
   const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
 
   return (
     <div className="page">
       <section className={`panel gilded crowned ${styles.header}`}>
-        <Crest src={profile.image_url} level={level} />
+        <Crest className={styles.crest} src={profile.image_url} level={profile.level ?? 0} />
         <div className={styles.identity}>
           <h1 className={`page-title ${styles.name}`}>{profile.username}</h1>
           <p className={styles.meta}>
@@ -58,18 +68,33 @@ export default function ProfileView({ profile, actions }: Props) {
           </p>
           <div className={styles.actions}>{actions}</div>
         </div>
-        <dl className={styles.honors}>
-          <div>
-            <dt>Rank</dt>
-            <dd className="honor">{profile.rank || '–'}</dd>
-          </div>
-          <div>
-            <dt>Score</dt>
-            <dd className="honor">{profile.score ?? 0}</dd>
-          </div>
-        </dl>
+        {career && <Ladders ranks={career.ranks} />}
       </section>
 
+      <CareerTabs tab={tab} />
+
+      {tab === 'matches' && <MatchList player={player} />}
+      {tab === 'badges' &&
+        (career ? (
+          <Badges badges={career.badges} />
+        ) : failed ? (
+          <p className="empty">{t('career.loadFailed')}</p>
+        ) : (
+          <Loader />
+        ))}
+      {tab === 'overview' && <Overview profile={profile} />}
+    </div>
+  );
+}
+
+function Overview({ profile }: { profile: Profile }) {
+  const level = profile.level ?? 0;
+  const progress = Math.round((level % 1) * 100);
+  const badges = profile.achievements.filter((name) => name in achievementDetails).slice(0, 8);
+  const duels = profile.head_to_head;
+
+  return (
+    <>
       <div className={styles.highlights}>
         <Highlights player={profile.username} zones />
       </div>
@@ -92,6 +117,10 @@ export default function ProfileView({ profile, actions }: Props) {
             <div>
               <dt>Played</dt>
               <dd>{profile.total_games}</dd>
+            </div>
+            <div>
+              <dt>Score</dt>
+              <dd className="honor">{profile.score ?? 0}</dd>
             </div>
             <div>
               <dt>Won</dt>
@@ -125,7 +154,10 @@ export default function ProfileView({ profile, actions }: Props) {
         </section>
 
         <section className="panel">
-          <h2 className="panel-title">Achievements</h2>
+          <div className="panel-head">
+            <h2 className="panel-title">{t('career.tab.badges')}</h2>
+            <TabLink tab="badges">{t('career.allBadges')}</TabLink>
+          </div>
           {badges.length > 0 ? (
             <ul className={styles.badges}>
               {badges.map((name) => (
@@ -143,10 +175,11 @@ export default function ProfileView({ profile, actions }: Props) {
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">Latest matches</h2>
+            <TabLink tab="matches">{t('career.allMatches')}</TabLink>
           </div>
           <MatchHistory matches={profile.recent_matches} empty="No matches yet." />
         </section>
       </div>
-    </div>
+    </>
   );
 }

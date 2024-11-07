@@ -33,6 +33,8 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
   screen.
 - `honor` colors a rank, level or score.
 - `<Crest>` frames a portrait, `<Meter>` is a gold bar that fills up, and `<Wordmark>` writes the name of the game.
+- `<RankEmblem>` draws the emblem of a rank, with more feathers for a higher tier. The picture is hidden from screen
+  readers, so always write the name.
 - Bootstrap classes such as `btn btn-primary`, `form-control` and `nav-tabs` already match.
 
 The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers

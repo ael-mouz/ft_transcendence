@@ -16,6 +16,8 @@ import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { partyOf } from '@/lib/party';
+import { showInvitation } from '@/components/InviteToast/InviteToast';
 
 interface FriendSocket {
   id: number;
@@ -66,6 +68,11 @@ const RefreshFrameContext = createContext(() => {});
 /** Loads the player's picture, friends and notifications again, after a change made on a page. */
 export const useRefreshFrame = () => useContext(RefreshFrameContext);
 
+const FriendsContext = createContext<{ me: User | null; friends: FriendSocket[] }>({ me: null, friends: [] });
+
+/** The player, and their friends with who is online. "me" is null until they are loaded. */
+export const useFriends = () => useContext(FriendsContext);
+
 export default function MainContainer({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [show, setShow] = useState<boolean>(false);
@@ -98,7 +105,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         case 'notification':
           setWebSocketNotifications((prevNotifications: any) => [...prevNotifications, data]);
           // Chat messages only count on the bell, so a conversation doesn't fill the screen
-          if (data.title) {
+          const party = partyOf(data.link);
+          if (party) showInvitation(party, data, (link) => router.push(link));
+          else if (data.title) {
             toast.info(`${data.title}: ${data.message}`, { onClick: () => router.push(data.link) });
           }
           break;
@@ -180,6 +189,11 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     fetchNotifications();
   }, [webSocketNotifications, userStatus, friendModal, signedIn, reconnections, refreshes]);
 
+  const people = useMemo(
+    () => ({ me: userData.id ? userData : null, friends: friendsfetched }),
+    [userData, friendsfetched],
+  );
+
   const memoizedSideBar = useMemo(() => <SideBar />, []);
 
   const memorizedSrightBar = useMemo(
@@ -227,7 +241,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       <div className={styles.sidebar}>{memoizedSideBar}</div>
       <main className={styles.main}>
         <RefreshFrameContext.Provider value={refresh}>
-          {signedIn ? children : <Loader size="page" />}
+          <FriendsContext.Provider value={people}>
+            {signedIn ? children : <Loader size="page" />}
+          </FriendsContext.Provider>
         </RefreshFrameContext.Provider>
       </main>
       <aside className={styles.rail} aria-label="Friends">

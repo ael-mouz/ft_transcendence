@@ -1,7 +1,6 @@
 .options {
   display: grid;
   gap: 20px;
-  margin-top: var(--gap);
   padding: 24px;
 }
 
@@ -56,6 +55,16 @@
 
 .choice:has(input:focus-visible) {
   box-shadow: inset 0 0 0 3px var(--text);
+}
+
+/* Whoever can't change it only sees what was chosen */
+fieldset:disabled .choice {
+  cursor: default;
+}
+
+fieldset:disabled .choice:not(:has(input:checked)) {
+  background: var(--surface-2);
+  opacity: 0.45;
 }
 
 .choice input {

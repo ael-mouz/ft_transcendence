@@ -7,6 +7,8 @@ import showErrors from '@/utils/showErrors';
 import { sessionExpired } from '@/utils/notify';
 import { useState } from 'react';
 import Avatar from '@/components/Avatar/Avatar';
+import { declineInvitation } from '@/components/InviteToast/InviteToast';
+import { partyOf } from '@/lib/party';
 
 interface Notif {
   notification_id: number;
@@ -135,6 +137,9 @@ function Notification({ notification }: Props) {
   };
 
   const dismiss = () => deleteNotification(notification.notification_id);
+  // Whoever invited you sees that you declined
+  const party = partyOf(notification.link);
+  const decline = () => (party ? declineInvitation(party) : dismiss());
   const open = () => {
     goToLink();
     dismiss();
@@ -186,7 +191,7 @@ function Notification({ notification }: Props) {
               <button type="button" className="button small" onClick={open}>
                 Accept
               </button>
-              <button type="button" className="button quiet small" onClick={dismiss}>
+              <button type="button" className="button quiet small" onClick={decline}>
                 Decline
               </button>
             </>
