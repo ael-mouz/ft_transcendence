@@ -229,6 +229,7 @@ class Four:
         self.rally_speed = 0
         self.last_hit = None
         self.goals = []
+        self.gave_up = {}  # When, by seat.
         self.wind = None  # The angle it blows to.
         self.curve = 0
         self.strikes = []  # What the ball does until somebody returns it.
@@ -317,6 +318,7 @@ class Four:
         if self.winner or self.is_out(seat):
             return
         self.players[seat].lives = 0
+        self.gave_up[seat] = self._seconds(self.steps_played)
         self._leave(seat)
         # It ended by giving up only if that decided it.
         self.is_forfeit = self.winner is not None
@@ -425,6 +427,7 @@ class Four:
             ),
             # Seats, from the winner to the first who was out.
             "placing": self.placing,
+            "gave_up": self.gave_up,
             "goals": [
                 {**goal, "top_speed": self._speed(goal["top_speed"])} for goal in self.goals
             ],

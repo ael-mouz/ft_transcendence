@@ -48,7 +48,8 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
   const asked = rematch.seats.includes(seat);
   const takenBy = (other: number) =>
     summary.goals.filter((goal) => goal.last_hit === other && goal.seat !== other).length;
-  const outAt = (other: number) => summary.goals.find((goal) => goal.seat === other && goal.lives === 0)?.seconds;
+  const outAt = (other: number) =>
+    summary.gave_up[other] ?? summary.goals.find((goal) => goal.seat === other && goal.lives === 0)?.seconds;
 
   return (
     <section className={`${end.details} ${look}`} style={color} aria-label={word}>

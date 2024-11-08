@@ -42,7 +42,13 @@ export interface FourResult {
   /** Seats, from the winner to the first who was out. */
   placing: number[];
   record_id: number | null;
-  summary: { seconds: number; longest_rally: number; top_ball_speed: number; goals: Goal[] };
+  summary: {
+    seconds: number;
+    longest_rally: number;
+    top_ball_speed: number;
+    goals: Goal[];
+    gave_up: Record<number, number>;
+  };
 }
 
 export type Phase =

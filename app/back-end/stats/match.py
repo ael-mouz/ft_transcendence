@@ -33,6 +33,7 @@ def get_match_statistics(match):
         # Matches with more than two players have these instead of points.
         "placing": summary.get("placing"),
         "goals": summary.get("goals"),
+        "gave_up": summary.get("gave_up"),
         "longest_rally": summary.get("longest_rally"),
         "top_ball_speed": summary.get("top_ball_speed"),
         "lead_changes": count_lead_changes(points) if points else None,
