@@ -5,6 +5,8 @@ SHELL := /bin/bash
 DOCKER_COMPOSE		:= $(shell command -v docker-compose || echo docker compose)
 DOCKER_COMPOSE_FILE	:= docker-compose.yml
 DATA_DIR			:= ${HOME}/Desktop/data
+VAULT_VOLUMES		:= vault-data vault-keys vault-agent
+VAULT_SETUP			:= $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) run --rm -T vault-setup setup.sh
 HOST_NAME			:= $(shell hostname)
 IP_ADDRESS			:= $(shell dig +short $(HOST_NAME))
 CONTAINERS			:= $(shell docker ps --format '{{.Names}}')
@@ -20,7 +22,7 @@ WHITE	:= $(shell tput -Txterm setaf 7)
 RESET	:= $(shell tput -Txterm sgr0)
 
 # Define targets
-.PHONY: help start build up down restart logs create-data-dir remove-data-dir remove-volumes clean re check tools
+.PHONY: help start build up down restart logs create-data-dir remove-data-dir remove-volumes clean re check tools secrets secret-show secret-set remove-secrets
 
 help: ## Show this help message
 	@echo "$(YELLOW)Usage: make [target]$(RESET)"
@@ -101,13 +103,31 @@ build-container: ## Build a specific Docker container
 	echo "$(YELLOW)Building the $$container_name container...$(RESET)"; \
 	$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) build --no-cache $$container_name
 
-create-data-dir: ## Create the data directory
+create-data-dir: ## Create the data directory and the volumes of Vault
 	@echo "$(GREEN)Creating data directory $(DATA_DIR)...$(RESET)"
 	@mkdir -p $(DATA_DIR)
+	@for volume in $(VAULT_VOLUMES); do docker volume create $$volume > /dev/null; done
 
 remove-data-dir: ## Remove the data directory
 	@echo "$(YELLOW)Removing data directory $(DATA_DIR)...$(RESET)"
 	@${sudo} rm -rf $(DATA_DIR)
+
+secrets: ## List the secrets in Vault, without their values
+	@$(VAULT_SETUP) list
+
+secret-show: ## Show a secret: make secret-show name=POSTGRES_PASSWORD
+	@$(VAULT_SETUP) get $(name)
+
+secret-set: ## Change a secret: make secret-set name=GITHUB_CLIENT_SECRET
+	@read -r -s -p "New value of $(name): " value; echo; \
+	printf %s "$$value" | $(VAULT_SETUP) set $(name)
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) restart vault-agent
+
+remove-secrets: ## Delete Vault with every secret in it
+	@echo "$(RED)This deletes every password and key. Run make clean too: the old data can't be opened without them.$(RESET)"
+	@read -p "Type delete to continue: " answer; [ "$$answer" = delete ]
+	@$(MAKE) --no-print-directory down
+	@docker volume rm $(VAULT_VOLUMES)
 
 remove-volumes: ## Remove Docker volumes
 	@echo "$(YELLOW)Removing Docker volumes...$(RESET)"
@@ -125,7 +145,7 @@ remove-containers: ## Remove Docker containers
 	@echo "$(YELLOW)Removing Docker containers...$(RESET)"
 	@docker rm -f $(shell docker ps -a -q)
 
-clean: down remove-volumes remove-data-dir ## Clean up build artifacts and temporary files
+clean: down remove-volumes remove-data-dir ## Clean up build artifacts, data and temporary files, but keep the secrets
 	@echo "$(YELLOW)Cleaning up build artifacts and temporary files...$(RESET)"
 	@${sudo} rm -rf ./app/front-end/node_modules
 	@${sudo} rm -rf ./app/front-end/.next
