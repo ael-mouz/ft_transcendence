@@ -172,8 +172,19 @@ export interface Point {
   last_hit: 1 | 2 | null;
 }
 
+/** One lost life in a match for four. */
+export interface Goal {
+  /** Who lost it. */
+  seat: number;
+  last_hit: number | null;
+  lives: number;
+  seconds: number;
+  hits: number;
+  top_speed: number;
+}
+
 export interface MatchSeat {
-  seat: 1 | 2;
+  seat: number;
   name: string;
   /** Null for the computer and for deleted accounts, like the name below. */
   user_id: number | null;
@@ -212,6 +223,7 @@ export interface MatchSeat {
 
 export interface MatchStatistics {
   match_id: number;
+  game: string;
   mode: string;
   arena: ArenaId | null;
   style: Style | null;
@@ -223,6 +235,11 @@ export interface MatchStatistics {
   tournament: { name: string; round: string } | null;
   players: MatchSeat[];
   points: Point[];
+  /** Only for more than two players: seats from first to last, and every lost life. */
+  placing: number[] | null;
+  goals: Goal[] | null;
+  /** The second in which players gave up, by seat. */
+  gave_up: Record<number, number> | null;
   longest_rally: number | null;
   top_ball_speed: number | null;
   lead_changes: number | null;

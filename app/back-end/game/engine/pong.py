@@ -62,6 +62,8 @@ def zone_of(z, side, reach):
 class Seat:
     """What the match remembers about one player."""
 
+    full_length = PADDLE_DEPTH
+
     def __init__(self):
         self.hits = 0
         self.top_speed = 0  # Of the balls they sent back.
@@ -72,7 +74,7 @@ class Seat:
         self.energy = 0
         self.effects = {}  # The steps each one has left.
         self.armed = []  # What the ball will do after their next hit.
-        self.length = PADDLE_DEPTH
+        self.length = self.full_length
         self.pace = 1
         self.attacks = 0
         self.orbs = 0
@@ -80,7 +82,7 @@ class Seat:
     def refresh(self):
         """Work out the paddle after its effects changed."""
         effects = [EFFECTS[name] for name in self.effects]
-        self.length = PADDLE_DEPTH * math.prod(effect.length for effect in effects)
+        self.length = self.full_length * math.prod(effect.length for effect in effects)
         self.pace = math.prod(effect.pace for effect in effects)
 
 

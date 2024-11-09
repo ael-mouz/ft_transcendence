@@ -18,6 +18,7 @@ from .table import (
     CONTACT_X,
     MAX_PADDLE_SPEED,
     STEPS_PER_SECOND,
+    TABLE_WIDTH,
     move_ball,
     move_paddle,
 )
@@ -54,11 +55,17 @@ class Plan:
 
 
 class Computer:
+    width = TABLE_WIDTH  # The room its paddle has.
+    length = 1
+
     def __init__(self, seat, level):
         self.seat = seat
         self.side = SIDES[seat]
         self.name = level
         self.level = LEVELS[level]
+        self.start()
+
+    def start(self):
         self.plan = Plan()
         self.steps = 0  # Since the last look.
         self.next_look = 0
@@ -66,7 +73,7 @@ class Computer:
         # What it feels under its fingers: the key it holds, and where that took the paddle.
         self.key = 0
         self.place = self.speed = 0
-        self.length = self.pace = 1
+        self.pace = 1
         self.orb = None
         self.wants_orb = False
 
@@ -81,7 +88,12 @@ class Computer:
             self.key = key
             self._press(game, key)
         self.place, self.speed = move_paddle(
-            self.place, self.speed, key * self.pace * MAX_PADDLE_SPEED, game.rule, self.length
+            self.place,
+            self.speed,
+            key * self.pace * MAX_PADDLE_SPEED,
+            game.rule,
+            self.length,
+            self.width,
         )
         self.steps += 1
 
@@ -113,7 +125,7 @@ class Computer:
                 curve=0,
             )
             self.plan = self._foresee(ball, game.rule, game.steps_played)
-        self._plan_orb(game.orb)
+        self._plan_orb(game.orb if game.orb and game.orb["side"] == self.side else None)
         self._plan_attack(me)
         self.next_look = self._choose_next_look(game.steps_to_serve)
 
@@ -148,13 +160,13 @@ class Computer:
 
     def _plan_orb(self, orb):
         """Fetch an orb that comes its way, if there is time before and after the ball."""
-        if orb is None or orb["side"] != self.side:
+        if orb is None:
             self.orb = None
             return
         if self.orb != (orb["kind"], orb["z"]):
             self.orb = (orb["kind"], orb["z"])
             self.wants_orb = random.random() < self.level["eagerness"]
-        arrival = round((CONTACT_X - orb["x"] * self.side) / ORB_SPEED) + 2
+        arrival = self._orb_arrival(orb)
         if not self.wants_orb or arrival < 0:
             return
         targets = sorted([*self.plan.targets, (arrival, orb["z"])])
@@ -167,6 +179,9 @@ class Computer:
             for (earlier, here), (later, there) in ((before, targets[index]), (targets[index], after))
         ):
             self.plan.targets = targets
+
+    def _orb_arrival(self, orb):
+        return round((CONTACT_X - orb["x"] * self.side) / ORB_SPEED) + 2
 
     def _plan_attack(self, me):
         if not me.character or me.energy < FULL_ENERGY:

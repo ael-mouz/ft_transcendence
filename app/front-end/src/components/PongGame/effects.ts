@@ -5,11 +5,12 @@ import createSparks from './sparks';
 import type { Table } from './table';
 import createTrail from './trail';
 
-/** Something that happened in the match, as this player sees the table: their paddle is on the right. */
+/** Something that happened in the match, as this player sees the table. Sparks fly "towards" the middle, and "isGood"
+    says whether a point pleases them. */
 export type TableEvent =
-  | { type: 'hit'; x: number; z: number; side: 'left' | 'right'; rally: number }
+  | { type: 'hit'; x: number; z: number; color: THREE.Color; towards: [x: number, z: number]; rally: number }
   | { type: 'wall'; x: number; z: number }
-  | { type: 'score'; x: number; z: number; side: 'left' | 'right' }
+  | { type: 'score'; x: number; z: number; isGood: boolean; towards: [x: number, z: number] }
   | { type: 'serve' };
 
 export interface TableEffects {
@@ -35,9 +36,8 @@ const WON = new THREE.Color('#57d9c1');
 const LOST = new THREE.Color('#ff4755');
 
 /* Everything that makes the match feel alive, apart from the table itself: the trail, sparks, shakes and sounds. A
-   light follows the ball, and flashes when a paddle hits it. Reduced motion leaves only the light and the sounds.
-   "shared" is for a match between two people at this keyboard. */
-export default function createEffects({ scene, camera, ball, left, right }: Table, shared = false): TableEffects {
+   light follows the ball, and flashes when a paddle hits it. Reduced motion leaves only the light and the sounds. */
+export default function createEffects({ scene, camera, ball }: Pick<Table, 'scene' | 'camera' | 'ball'>): TableEffects {
   const light = new THREE.PointLight(0xffffff, LIGHT);
   scene.add(light);
   const trail = createTrail(scene, ball);
@@ -46,9 +46,6 @@ export default function createEffects({ scene, camera, ball, left, right }: Tabl
   let zoom = 1;
   let isSlow = false;
   const place = new THREE.Vector3();
-
-  const colorOf = (side: 'left' | 'right') =>
-    ((side === 'left' ? left : right).mesh.material as THREE.MeshStandardMaterial).color;
 
   /* Moves the finished picture, so that it never disturbs where the player turned the camera. */
   const moveCamera = (seconds: number) => {
@@ -81,23 +78,19 @@ export default function createEffects({ scene, camera, ball, left, right }: Tabl
         playSound('hit', 1 + RISE * heat);
         trail.heat(heat);
         if (isStill) return;
-        // Away from the paddle
-        const away = event.side === 'right' ? -1 : 1;
         sparks.burst(event.x, event.z, {
           count: 10 + Math.round(12 * heat),
-          color: colorOf(event.side),
-          towards: away,
+          color: event.color,
+          towards: event.towards,
         });
         shake = Math.max(shake, SHAKE.hit + SHAKE.longRally * heat);
       } else if (event.type === 'score') {
-        // Two people at one keyboard both see and hear a point won
-        const isGood = shared || event.side === 'right';
-        playSound(isGood ? 'score' : 'conceded');
+        playSound(event.isGood ? 'score' : 'conceded');
         if (isStill) return;
         sparks.burst(event.x, event.z, {
           count: 64,
-          color: isGood ? WON : LOST,
-          towards: event.x > 0 ? -1 : 1,
+          color: event.isGood ? WON : LOST,
+          towards: event.towards,
           speed: 2,
           ring: true,
         });
