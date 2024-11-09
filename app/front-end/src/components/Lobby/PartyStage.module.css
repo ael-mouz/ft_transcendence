@@ -12,22 +12,22 @@
   clip-path: var(--cut-corner);
 }
 
-/* The mode's art fills the room behind the banners, dark enough to read on */
-.art {
+/* The hall is a wide picture, like the stage. The pictures of the modes are tall, and only fit on their cards. */
+.hall {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.38;
-  animation: arrive 0.5s var(--ease-out);
+  object-position: 60% 50%;
+  opacity: 0.8;
 }
 
 .stage::after {
   content: '';
   position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(0deg, var(--bg) 30%, transparent);
+  inset: 55% 0 0;
+  background: linear-gradient(0deg, var(--bg) 25%, transparent);
   pointer-events: none;
 }
 
@@ -35,7 +35,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-auto-columns: minmax(0, 190px);
+  grid-auto-columns: minmax(0, 200px);
   grid-auto-flow: column;
   justify-content: center;
   gap: 14px;
@@ -56,7 +56,7 @@
   --pennant: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
   position: relative;
   isolation: isolate;
-  height: 440px;
+  height: clamp(320px, 100vh - 470px, 440px);
   padding: 0 2px 2px;
   background: var(--edge);
   clip-path: var(--pennant);
@@ -81,14 +81,12 @@
 
 .portrait {
   position: absolute;
-  inset: 0 2px 2px;
+  inset: 0 2px auto;
   z-index: -1;
   width: calc(100% - 4px);
-  height: calc(100% - 2px);
+  height: calc(100% - 140px);
   object-fit: cover;
   object-position: 50% 0;
-  background: var(--color);
-  clip-path: var(--pennant);
   transition: filter var(--base) ease;
 }
 
@@ -166,6 +164,7 @@
   background: none;
   color: var(--soft);
   font-size: 0.85rem;
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -226,15 +225,15 @@ button.empty:enabled:hover {
   }
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes pulse {
   to {
     background: var(--text);
+  }
+}
+
+@media (max-height: 800px) {
+  .emblem {
+    --size: 58px;
   }
 }
 
@@ -261,8 +260,8 @@ button.empty:enabled:hover {
     height: 270px;
   }
 
-  .banner:nth-child(n + 3) {
-    height: 210px;
+  .portrait {
+    height: calc(100% - 96px);
   }
 
   .banners[data-places='3'] .banner:nth-child(3) {
