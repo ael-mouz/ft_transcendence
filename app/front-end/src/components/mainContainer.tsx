@@ -84,7 +84,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   const showToggle = () => setShowSide(true);
   const [webSocketNotifications, setWebSocketNotifications] = useState<Notification[]>([]);
   const [userStatus, setUserStatus] = useState<User[]>([]);
-  const { socket, reconnections } = useGlobalContext();
+  const { socket, connections } = useGlobalContext();
   const signedIn = useSignedIn();
   const [refreshes, setRefreshes] = useState(0);
   const refresh = useCallback(() => setRefreshes((count) => count + 1), []);
@@ -121,6 +121,8 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   }, [socket]);
   useEffect(() => {
     if (friendModal || !signedIn) return;
+    // An older answer can arrive after a newer one
+    let isCurrent = true;
     const fetchRightBarData = async () => {
       const access = Cookies.get('access');
       if (access) {
@@ -131,6 +133,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           });
           if (response.ok) {
             const data = await response.json();
+            if (!isCurrent) return;
             const transformedData = data.friends
               .filter((friend: Friend) => friend.is_accepted == true)
               .map((friend: Friend) => ({
@@ -162,6 +165,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           });
           if (response.ok) {
             const data = await response.json();
+            if (!isCurrent) return;
             const notificationFetch = data.notifications.map((notification: Notification) => ({
               notification_id: notification.notification_id,
               message: notification.message,
@@ -187,7 +191,10 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       }
     };
     fetchNotifications();
-  }, [webSocketNotifications, userStatus, friendModal, signedIn, reconnections, refreshes]);
+    return () => {
+      isCurrent = false;
+    };
+  }, [webSocketNotifications, userStatus, friendModal, signedIn, connections, refreshes]);
 
   const people = useMemo(
     () => ({ me: userData.id ? userData : null, friends: friendsfetched }),

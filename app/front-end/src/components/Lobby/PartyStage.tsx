@@ -24,7 +24,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-/** One banner for every player that the mode has a place for, in front of the art of the mode. */
+/** One banner for every player that the mode has a place for, hanging in the hall. */
 export default function PartyStage(props: Props) {
   const { mode, members, you, host, invited, canInvite, isHost, onRemove, onChange, onInvite, children } = props;
   const places = Math.max(modes[mode].size, members.length);
@@ -34,7 +34,7 @@ export default function PartyStage(props: Props) {
 
   return (
     <section className={styles.stage} aria-labelledby="party-title">
-      <img key={mode} className={styles.art} src={modes[mode].image} alt="" />
+      <img className={styles.hall} src="/assets/images/art/arena.jpg" alt="" />
       <h2 id="party-title" className="visually-hidden">
         {owner && owner.id !== you ? t('lobby.partyOf', { name: owner.name }) : t('lobby.party')}
       </h2>
