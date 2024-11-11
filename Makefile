@@ -22,7 +22,7 @@ WHITE	:= $(shell tput -Txterm setaf 7)
 RESET	:= $(shell tput -Txterm sgr0)
 
 # Define targets
-.PHONY: help start build up down restart logs create-data-dir remove-data-dir remove-volumes clean re check tools secrets secret-show secret-set remove-secrets
+.PHONY: help start build up down restart logs create-data-dir remove-data-dir remove-volumes clean re check tools secrets secret-show secret-set remove-secrets play
 
 help: ## Show this help message
 	@echo "$(YELLOW)Usage: make [target]$(RESET)"
@@ -31,6 +31,9 @@ help: ## Show this help message
 	@egrep '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(GREEN)%-20s$(RESET) %s\n", $$1, $$2}'
 
 start: build up ## Start Docker containers
+
+play: ## Play from this terminal, against people in their browser
+	@python3 app/terminal/pong.py
 
 build: create-data-dir ## Build Docker images
 	@echo "$(GREEN)Building Docker images...$(RESET)"
