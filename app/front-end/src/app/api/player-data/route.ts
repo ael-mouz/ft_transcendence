@@ -1,4 +1,5 @@
-import { backend, deletePictures, playerOf } from '@/lib/pictures';
+import { backend } from '@/lib/backend';
+import { deletePictures, playerOf } from '@/lib/pictures';
 
 const actions = ['anonymize', 'delete'];
 

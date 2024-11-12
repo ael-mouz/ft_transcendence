@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { arenaText } from '@/lib/game/arsenal';
 import { formatDay } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 import type { SavedMatch, SavedPlayer } from '@/lib/trails/types';
 import Change from './Change';
@@ -12,6 +13,7 @@ export const byPlace = (players: SavedPlayer[]) => [...players].sort((a, b) => (
 
 /* A player's matches, each told from their side. */
 export default function History({ matches, username }: { matches: SavedMatch[]; username: string }) {
+  const timeZone = useTimeZone();
   if (!matches.length) return <p className="empty">{t('trails.history.empty')}</p>;
   return (
     <ul className={styles.list}>
@@ -27,7 +29,7 @@ export default function History({ matches, username }: { matches: SavedMatch[]; 
               <span className={styles.main}>
                 <span className="truncate">{rivals.map(({ name }) => name).join(', ')}</span>
                 <span className={styles.meta}>
-                  {t(`trails.mode.${match.mode}`)}, {arenaText(match.arena).name}, {formatDay(match.date)}
+                  {t(`trails.mode.${match.mode}`)}, {arenaText(match.arena).name}, {formatDay(match.date, timeZone)}
                 </span>
               </span>
               {me?.rating && (

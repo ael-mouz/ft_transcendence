@@ -1,3 +1,4 @@
+import When from '@/components/When/When';
 import type { ChainRecord, Proof, ResultMatch } from '@/lib/game/results';
 import { t, type TextKey } from '@/lib/text';
 import styles from './TournamentProof.module.css';
@@ -89,7 +90,9 @@ function Details({ record }: { record: ChainRecord }) {
       </div>
       <div>
         <dt>{t('tournament.proof.recorded')}</dt>
-        <dd>{new Date(record.recorded_at).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' })}</dd>
+        <dd>
+          <When date={record.recorded_at} />
+        </dd>
       </div>
       <div className={styles.long}>
         <dt>{t('tournament.proof.transaction')}</dt>

@@ -28,6 +28,8 @@ export type Proof =
       players: { hash: string; is_same: boolean | null }[];
     } & ChainRecord);
 
+export const resultsPath = (id: string) => `tournaments/${encodeURIComponent(id)}/results`;
+
 export interface TournamentResults {
   tournament_id: number;
   tournament_name: string;

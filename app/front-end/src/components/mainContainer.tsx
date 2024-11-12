@@ -9,14 +9,15 @@ import SrightBar from './srightBar';
 import styles from './styles/mainContainer.module.css';
 import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
-import { useSignedIn } from './authChecker';
+import { useSignedIn } from '@/lib/signedIn';
 import Wordmark from '@/components/Wordmark/Wordmark';
 import Loader from '@/components/Loader/Loader';
 import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { partyOf } from '@/lib/party';
+import { isServerPage } from '@/lib/serverPages';
 import { showInvitation } from '@/components/InviteToast/InviteToast';
 
 interface FriendSocket {
@@ -75,6 +76,7 @@ export const useFriends = () => useContext(FriendsContext);
 
 export default function MainContainer({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [show, setShow] = useState<boolean>(false);
   const [showSide, setShowSide] = useState<boolean>(false);
   const [friendModal, setFriendModal] = useState<boolean>(false);
@@ -249,7 +251,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       <main className={styles.main}>
         <RefreshFrameContext.Provider value={refresh}>
           <FriendsContext.Provider value={people}>
-            {signedIn ? children : <Loader size="page" />}
+            {signedIn || isServerPage(pathname) ? children : <Loader size="page" />}
           </FriendsContext.Provider>
         </RefreshFrameContext.Provider>
       </main>

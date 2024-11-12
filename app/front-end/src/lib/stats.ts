@@ -259,11 +259,18 @@ export interface PlatformStatistics {
 }
 
 /** What to ask for a player's statistics. Without a name, your own. */
-export function statisticsPath(player: string | null = null, mode = 'ranked', period = 'all') {
+export function statisticsPath(timezone: string, player: string | null = null, mode = 'ranked', period = 'all') {
   const who = player ? `players/${encodeURIComponent(player)}` : 'me';
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return `statistics/${who}?${new URLSearchParams({ mode, period, timezone })}`;
 }
+
+/** What to ask for the figures on the home and profile pages. Without a name, your own. */
+export const highlightsPath = (player?: string) =>
+  `statistics/${player ? `players/${encodeURIComponent(player)}` : 'me'}/highlights`;
+
+export const matchPath = (id: string) => `statistics/matches/${encodeURIComponent(id)}`;
+
+export const profilePath = (player: string) => `profile/${encodeURIComponent(player)}`;
 
 export const none = '–';
 
@@ -300,5 +307,10 @@ export function formatDuration(value: number | null | undefined) {
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-export const formatDay = (value: string) =>
-  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+/* The server writes dates too, so they need the zone of the player: see useTimeZone. */
+
+export const formatDay = (value: string, timeZone: string) =>
+  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone });
+
+export const formatMoment = (value: string, timeZone: string, dateStyle: 'medium' | 'long' = 'long') =>
+  new Date(value).toLocaleString('en-US', { dateStyle, timeStyle: 'short', timeZone });

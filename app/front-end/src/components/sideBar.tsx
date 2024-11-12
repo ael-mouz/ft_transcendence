@@ -13,6 +13,7 @@ import Wordmark from '@/components/Wordmark/Wordmark';
 import { gameName } from '@/lib/brand';
 import { preload } from '@/lib/pageData';
 import { statisticsPath } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 
 interface Destination {
@@ -20,7 +21,7 @@ interface Destination {
   label: string;
   Icon: IconType;
   /** What the page asks the back end for. It starts loading when the player points at the link. */
-  data?: string | (() => string);
+  data?: string | ((timeZone: string) => string);
 }
 
 const links: Destination[] = [
@@ -29,7 +30,7 @@ const links: Destination[] = [
   { href: '/chat', label: 'Chat', Icon: IoChatbubble },
   { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar, data: 'leaderboard' },
   { href: '/profile', label: t('career.nav'), Icon: FaTrophy, data: 'career/me' },
-  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: () => statisticsPath() },
+  { href: '/statistics', label: 'Statistics', Icon: IoStatsChart, data: (timeZone) => statisticsPath(timeZone) },
   { href: '/settings', label: 'Settings', Icon: IoMdSettings },
 ];
 
@@ -42,10 +43,11 @@ interface Props {
 export default function SideBar({ expanded = false, onNavigate }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+  const timeZone = useTimeZone();
 
   return (
     <nav className={`${styles.nav} ${expanded ? styles.expanded : ''}`} aria-label="Main">
-      <Link href="/dashboard" className={styles.brand} onClick={onNavigate} aria-label={`${gameName} home`}>
+      <Link href="/dashboard" className={styles.brand} prefetch onClick={onNavigate} aria-label={`${gameName} home`}>
         <img src="/assets/images/icons/LOGO.svg" width={40} height={40} alt="" />
         <Wordmark className={styles.label} />
       </Link>
@@ -60,8 +62,10 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
                 className={`${styles.link} ${active ? styles.active : ''}`}
                 aria-current={active ? 'page' : undefined}
                 title={label}
+                // The whole page, not only its loading screen, so that it opens at once
+                prefetch
                 onClick={onNavigate}
-                onPointerEnter={() => data && !active && preload(typeof data === 'string' ? data : data())}
+                onPointerEnter={() => data && !active && preload(typeof data === 'string' ? data : data(timeZone))}
               >
                 <Icon className={styles.icon} aria-hidden />
                 <span className={styles.label}>{label}</span>
