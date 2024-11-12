@@ -129,6 +129,12 @@ upgrade = {"Connection": "Upgrade", "Upgrade": "websocket", "Sec-WebSocket-Versi
 for path in ("user_data?", "chat/lobby?", "pingpong/?private=false&room=&", "trails/?"):
     allowed(f"WebSocket {path}", send("GET", f"/ws/{path}token={access}", headers=upgrade), 101)
 
+# The game for the terminal isn't a browser, and doesn't say where it comes from
+terminal = {"User-Agent": "PongTerminal/1.0", "Accept": "application/json"}
+allowed("sign-in from the terminal", send("POST", "/api/sign-in", {"email": email, "password": password + "!"}, terminal), 200)
+allowed("WebSocket from the terminal", send("GET", f"/ws/pingpong/?token={access}&style=arcade", headers={
+    **terminal, **{name: value for name, value in upgrade.items() if name != "Origin"}}), 101)
+
 # Attacks
 for kind, value in {
     "SQL injection": "1' OR '1'='1' -- ",

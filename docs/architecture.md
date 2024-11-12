@@ -106,6 +106,8 @@ Any program can play through the API, with the same access token as the website.
 | `DELETE /api/matches/<id>` | Leave |
 | `GET /api/matches/records/<record id>` | A finished match, point by point |
 
+The [game for the terminal](terminal.md) uses this API and the WebSockets above.
+
 A player without a WebSocket stays in the match by calling the API at least every 20 seconds.
 
 ## Life of an online match
