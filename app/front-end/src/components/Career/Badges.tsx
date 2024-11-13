@@ -4,6 +4,7 @@ import NavBar from '@/components/NavBar/NavBar';
 import { achievementDetails } from '@/lib/achievements';
 import type { Badge } from '@/lib/career';
 import { formatDay, formatNumber } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 import styles from './Badges.module.css';
 
@@ -11,6 +12,7 @@ const kinds = ['all', 'match', 'tournament', 'career'] as const;
 const kindText = Object.fromEntries(kinds.map((kind) => [t(`career.badge.${kind}`), kind]));
 
 function BadgeCard({ name, unlocked, date, value, target, share }: Badge) {
+  const timeZone = useTimeZone();
   const { title, description, image } = achievementDetails[name];
 
   return (
@@ -26,7 +28,9 @@ function BadgeCard({ name, unlocked, date, value, target, share }: Badge) {
           </div>
         ) : (
           <span className={styles.state}>
-            {unlocked && date ? t('career.badge.unlocked', { date: formatDay(date) }) : t('career.badge.locked')}
+            {unlocked && date
+              ? t('career.badge.unlocked', { date: formatDay(date, timeZone) })
+              : t('career.badge.locked')}
           </span>
         )}
         <span className={styles.share}>

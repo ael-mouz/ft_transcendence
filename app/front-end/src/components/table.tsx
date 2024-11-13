@@ -1,7 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
+import { formatDay, formatMoment } from '@/lib/stats';
 import { t } from '@/lib/text';
+import { useTimeZone } from '@/lib/timeZone';
 import styles from './styles/table.module.css';
 
 /** One match, told from the side of the player whose history it is. */
@@ -23,16 +25,15 @@ interface Props {
   empty?: string;
 }
 
-const formatDate = (value: string) => {
-  const date = new Date(value);
-  const thisYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: thisYear ? undefined : 'numeric' });
+const formatDate = (value: string, timeZone: string) => {
+  const yearOf = (date: Date) => date.toLocaleDateString('en-US', { year: 'numeric', timeZone });
+  const day = formatDay(value, timeZone);
+  const year = yearOf(new Date());
+  return yearOf(new Date(value)) === year ? day.replace(`, ${year}`, '') : day;
 };
 
-const formatFull = (value: string) =>
-  new Date(value).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' });
-
 export default function MatchHistory({ matches, empty = 'No matches yet. Play one and it shows up here.' }: Props) {
+  const timeZone = useTimeZone();
   if (matches.length === 0) return <p className="empty">{empty}</p>;
 
   return (
@@ -72,8 +73,8 @@ export default function MatchHistory({ matches, empty = 'No matches yet. Play on
                   {match.score}–{match.opponent_score}
                 </Link>
               </td>
-              <td className={styles.date} title={formatFull(match.date)}>
-                {formatDate(match.date)}
+              <td className={styles.date} title={formatMoment(match.date, timeZone)}>
+                {formatDate(match.date, timeZone)}
               </td>
             </tr>
           ))}

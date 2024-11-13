@@ -55,7 +55,13 @@ export default function SrightBar({
 
   return (
     <div className={styles.rail}>
-      <Link href="/profile" className={styles.me} title="Your profile" onPointerEnter={() => preload('profile')}>
+      <Link
+        href="/profile"
+        prefetch
+        className={styles.me}
+        title="Your profile"
+        onPointerEnter={() => preload('profile')}
+      >
         <Avatar width={48} height={48} src={userdata.image_url} alt="Your profile" />
       </Link>
       <NotificationMenu notifications={notifications_data} />

@@ -218,12 +218,16 @@ After a change to the contract, compile it with `npm ci && npm run build` in [`b
 | Pages | Rendering |
 | --- | --- |
 | Landing, sign-in, sign-up | Static files made at build time. The 3D scene loads after the text. |
-| Signed-in pages | A static frame (menus and friends) made at build time. The browser then loads the player's data and changes pages inside the frame. |
-| `/profile/[username]`, tournament pages | Rendered by the Next.js server on request, because the address holds a name or an id. |
+| Home, leaderboard, career and profiles, statistics, match pages, tournament results | Rendered by the Next.js server for each visit, with the player's data in the page. |
+| Play, chat, settings and the games | A static frame (menus and friends) made at build time. The browser then loads the data. |
 
 - [`(app)/layout.tsx`](<../app/front-end/src/app/(app)/layout.tsx>) holds the frame, the session and the WebSocket for all the signed-in pages, so they stay in place when the page changes.
-- [`pageData.ts`](../app/front-end/src/lib/pageData.ts) remembers what each page loaded. A page that is opened again shows it at once, then updates.
+- [`ServerData.tsx`](../app/front-end/src/components/ServerData/ServerData.tsx) asks Django for a page's data on the server, with the player's own access token. The frame and a loading screen are sent at once, and the finished page follows in the same answer. When the token has ended or Django needs more than four seconds, the browser asks instead.
+- [`pageData.ts`](../app/front-end/src/lib/pageData.ts) hands that data to the page, so the browser doesn't ask for it again. It also remembers what each page loaded. A page that is opened again from a link shows it at once, then updates.
+- [`timeZone.ts`](../app/front-end/src/lib/timeZone.ts) keeps the browser's time zone in a cookie, so that the server writes dates the way the player reads them.
 - [`middleware.ts`](../app/front-end/src/middleware.ts) sends visitors without a session to the sign-in page.
+
+To render another page on the server, wrap it in `ServerData` with the paths it needs, and add its address to [`serverPages.ts`](../app/front-end/src/lib/serverPages.ts). To see the result, open a page's source in the browser: the names and scores are in it.
 
 ## Data model
 

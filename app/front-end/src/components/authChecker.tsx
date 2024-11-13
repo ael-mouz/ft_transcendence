@@ -1,15 +1,12 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { serverUnreachable } from '@/utils/notify';
 import { accessIsAccepted, accessTimeLeft, renewAccess } from '@/lib/session';
 import { clearPageData } from '@/lib/pageData';
-
-const SignedInContext = createContext(false);
-
-/** False until the player is known to have a session, so nothing asks the back end too early. */
-export const useSignedIn = () => useContext(SignedInContext);
+import { rememberTimeZone } from '@/lib/timeZone';
+import { SignedInContext } from '@/lib/signedIn';
 
 /**
  * Keeps the session going. A token that has not ended opens the page at once, and the back end confirms it in
@@ -71,6 +68,7 @@ const AuthChecker = ({ children }: { children: React.ReactNode }) => {
       renew();
     }
     document.addEventListener('visibilitychange', onVisible);
+    rememberTimeZone();
 
     return () => {
       stopped = true;

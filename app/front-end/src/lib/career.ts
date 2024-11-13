@@ -37,6 +37,12 @@ export const games = ['pong', 'four', 'trails'] as const;
 export const matchModes = ['online', 'private', 'tournament', 'computer'] as const;
 export const results = ['won', 'lost'] as const;
 
+export const tabs = ['overview', 'matches', 'badges'] as const;
+export type CareerTab = (typeof tabs)[number];
+
+/** The tab that an address asks for. */
+export const tabOf = (wanted: string | null | undefined): CareerTab => tabs.find((tab) => tab === wanted) ?? 'overview';
+
 export interface CareerMatch {
   match_id: number;
   game: (typeof games)[number];

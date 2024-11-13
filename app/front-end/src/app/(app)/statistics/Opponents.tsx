@@ -3,12 +3,14 @@ import Avatar from '@/components/Avatar/Avatar';
 import Figures from '@/components/stats/Figures';
 import statStyles from '@/components/stats/stats.module.css';
 import { formatDay, formatShare, type PlayerStatistics } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 import styles from './styles.module.css';
 
 const roles = ['rival', 'favourite', 'nemesis'] as const;
 
 export default function Opponents({ data: { opponents, rivals } }: { data: PlayerStatistics }) {
+  const timeZone = useTimeZone();
   if (opponents.length === 0)
     return (
       <section className="panel">
@@ -61,7 +63,9 @@ export default function Opponents({ data: { opponents, rivals } }: { data: Playe
                 <td className={statStyles.wide}>
                   {opponent.points_for}–{opponent.points_against}
                 </td>
-                <td className={`${statStyles.wide} ${statStyles.quiet}`}>{formatDay(opponent.last_played)}</td>
+                <td className={`${statStyles.wide} ${statStyles.quiet}`}>
+                  {formatDay(opponent.last_played, timeZone)}
+                </td>
               </tr>
             ))}
           </tbody>

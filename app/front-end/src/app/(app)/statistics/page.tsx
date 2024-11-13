@@ -1,13 +1,12 @@
-import { Suspense } from 'react';
-import Loader from '@/components/Loader/Loader';
-import { t } from '@/lib/text';
+import ServerData from '@/components/ServerData/ServerData';
+import { statisticsPath } from '@/lib/stats';
 import Statistics from './Statistics';
 
 /** Your statistics, or those of the player in "?player=". */
-export default function StatisticsPage() {
+export default function StatisticsPage({ searchParams: { player } }: { searchParams: { player?: string } }) {
   return (
-    <Suspense fallback={<Loader size="page" label={t('stats.page.loading')} />}>
+    <ServerData load={(get, timeZone) => get(statisticsPath(timeZone, player))}>
       <Statistics />
-    </Suspense>
+    </ServerData>
   );
 }
