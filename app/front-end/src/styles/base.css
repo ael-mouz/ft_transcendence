@@ -90,3 +90,18 @@ button {
   color: var(--honor);
   font-weight: 700;
 }
+
+/* Instructions for a keyboard, or for a touch screen */
+.by-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .by-touch {
+    display: revert;
+  }
+
+  .by-key {
+    display: none !important;
+  }
+}

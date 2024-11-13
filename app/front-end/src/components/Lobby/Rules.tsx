@@ -21,7 +21,8 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
         </section>
         <section>
           <h3>Controls</h3>
-          <dl className={styles.keys}>
+          <p className="by-touch">{t('rules.touch')}</p>
+          <dl className={`by-key ${styles.keys}`}>
             <div>
               <dt>Player 1, local</dt>
               <dd>
@@ -82,7 +83,7 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
         <section>
           <h3>Tournaments</h3>
           <p>
-            In a local tournament, eight players take turns on the same keyboard. An online tournament starts once eight
+            In a local tournament, eight players take turns on the same device. An online tournament starts once eight
             players have joined. Both are knockouts: lose a match and you’re out.
           </p>
         </section>

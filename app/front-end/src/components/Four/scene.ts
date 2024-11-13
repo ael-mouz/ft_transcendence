@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import createRenderer from '@/lib/game/renderer';
 import Ball from '@/components/PongGame/Ball';
 import { iconTexture, see, windTexture } from '@/components/PongGame/arcade';
 import createEffects from '@/components/PongGame/effects';
@@ -92,10 +93,8 @@ export default function createFourScene(container: HTMLElement, { colors, arena,
 
   const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(18, 20, 10);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = createRenderer(container);
   renderer.setSize(...size());
-  container.appendChild(renderer.domElement);
   const tableCamera = createTableCamera(camera, renderer.domElement, VIEW, [HALF + 0.5, HALF + 0.5]);
   tableCamera.show(VIEW, motionIsReduced() ? 0 : 2);
 
