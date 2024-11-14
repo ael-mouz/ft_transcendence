@@ -1,6 +1,6 @@
 'use client';
 
-import type { ErrorCode } from '@/lib/errors';
+import { isErrorCode, type ErrorCode } from '@/lib/errors';
 import { t } from '@/lib/text';
 import styles from './ErrorScreen.module.css';
 
@@ -28,7 +28,7 @@ export default function ErrorScreen({ code = '500', message, link, fullscreen = 
 
   return (
     <div className={`${styles.screen} ${fullscreen ? styles.fullscreen : ''}`} role="alert">
-      {code !== 'offline' && (
+      {isErrorCode(code) && (
         <p className={styles.code} aria-hidden>
           {code}
         </p>

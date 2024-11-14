@@ -35,8 +35,21 @@
 }
 
 /* Keep the near end of the table above the touch buttons */
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .canvas {
     height: calc(100% - 116px);
+  }
+}
+
+/* On a phone on its side, the table has the whole height under the score */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .scoreboard {
+    top: 6px;
+    width: min(400px, 56%);
+  }
+
+  .canvas {
+    top: 36px;
+    height: calc(100% - 36px);
   }
 }

@@ -188,6 +188,7 @@ const PongGame: React.FC<Props> = ({
   }, [isOver]);
 
   const isLocal = connectionInfo.mode === 'local';
+  const floatOf = (seat: number): 'center' | 'left' | 'right' => (!isLocal ? 'center' : seat === 2 ? 'left' : 'right');
   const board = [scores.user1, scores.user2].map((score, index) => {
     const seat = index + 1;
     const isMine = isLocal || connectionInfo.index === seat;
@@ -201,7 +202,7 @@ const PongGame: React.FC<Props> = ({
         character: characters[index],
         energy: powers.energy[list],
         effects: [...powers.effects[list], ...powers.armed[list]],
-        floats: isMine && !isLocal,
+        floats: isMine ? floatOf(seat) : undefined,
         attackKey: isMine ? attackKeys[isLocal && seat === 2 ? 'left' : 'right'] : undefined,
       },
     };

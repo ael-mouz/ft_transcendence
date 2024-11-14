@@ -181,7 +181,7 @@
   }
 }
 
-@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+@media (max-width: 640px), (pointer: coarse) {
   .leave {
     top: 118px;
     right: 8px;
@@ -192,5 +192,41 @@
   .places td {
     padding-right: 5px;
     padding-left: 5px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .leave {
+    top: 8px;
+    right: 8px;
+  }
+
+  .riders {
+    margin-bottom: 0;
+  }
+
+  .crest {
+    --size: 76px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .intro {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .countdown strong {
+    font-size: 6rem;
+  }
+
+  .result {
+    justify-content: flex-start;
+  }
+
+  .places td {
+    padding-block: 5px;
   }
 }

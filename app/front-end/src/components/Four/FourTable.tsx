@@ -151,7 +151,7 @@ export default function FourTable({ match, onReplayed }: Props) {
                   character={player.character}
                   energy={powers.energy[index]}
                   effects={[...powers.effects[index], ...powers.armed[index]]}
-                  floats={isMe}
+                  floats={isMe ? 'center' : undefined}
                   attackKey={isMe ? attackKeys.right : undefined}
                 />
               )}

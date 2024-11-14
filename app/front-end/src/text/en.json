@@ -49,7 +49,20 @@
     "offline": {
       "title": "No connection",
       "message": "We can’t reach the server. Check your internet connection, then try again."
+    },
+    "graphics": {
+      "title": "No 3D graphics",
+      "message": "This browser can’t draw the table. Turn on hardware acceleration in its settings, update it, or try another browser."
     }
+  },
+  "touch": {
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "pause": "Pause or resume",
+    "player": "Player {player}",
+    "practice": "Move with the buttons under the table, and pause with the one between them. These matches are practice, so they don’t change your level or rank."
   },
   "deviceSettings": {
     "title": "Sound and motion",
@@ -597,7 +610,7 @@
       "online": "Online",
       "private": "With friends",
       "computer": "Against the computer",
-      "local": "One keyboard"
+      "local": "On one device"
     },
     "level": {
       "easy": "Rookie",
@@ -617,7 +630,7 @@
       "guestDefault": "Guest",
       "computer": "Ride against the computer",
       "private": "Open a room for friends",
-      "local": "Two on one keyboard"
+      "local": "Two on this device"
     },
     "style": {
       "arcade": "Orbs to catch, and a rule for each arena.",
@@ -648,6 +661,7 @@
       "rules": "Every rider leaves a wall of light. Touch a wall or any trail, your own included, and you’re out of the round.",
       "energy": "Boosting uses energy. Ride close beside a rival’s trail to fill it three times as fast.",
       "second": "On one keyboard, the first rider has the arrows and Enter, the second W A S D and Space.",
+      "secondTouch": "On one screen, the first rider swipes on the right half and the second on the left.",
       "orbs": "Orbs"
     },
     "queue": {
@@ -755,6 +769,7 @@
   },
   "rules": {
     "arcade": "Arcade matches",
+    "touch": "The buttons at the edges move your paddle, and the one between them pauses. Your attack lights up when it is ready. In light trails, swipe to turn and hold Boost.",
     "attackKeys": "Attack (player 2, local: E)",
     "attacks": "Every character has one attack. Four returns charge it, and so does each goal you let in. Classic matches have no attacks, orbs or arena rules.",
     "orbs": "Orbs drift from the middle to one side and then the other. Catch one with your paddle to use it:"
@@ -795,7 +810,7 @@
       },
       "local": {
         "name": "Local",
-        "text": "Two players, one keyboard"
+        "text": "Two players, one device"
       }
     },
     "solo": {

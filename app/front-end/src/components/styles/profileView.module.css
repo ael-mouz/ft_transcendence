@@ -13,6 +13,7 @@
 }
 
 .meta {
+  overflow-wrap: anywhere;
   margin: 8px 0 20px;
   color: var(--muted);
 }
@@ -107,13 +108,16 @@
   object-fit: contain;
 }
 
+/* Less room than this would break the name in two */
+@media (max-width: 1439px) {
+  .header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 1023px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .header {
-    grid-template-columns: auto minmax(0, 1fr);
   }
 }
 

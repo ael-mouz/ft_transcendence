@@ -151,14 +151,14 @@
   display: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .boost {
     display: block;
     flex: none;
     width: 128px;
     height: 72px;
     border: 0;
-    background: var(--red);
+    background: var(--fill, var(--red));
     clip-path: var(--cut-corner);
     color: var(--on-red);
     font-size: 1.15rem;
@@ -189,5 +189,86 @@
   .portrait {
     width: 28px;
     height: 28px;
+  }
+}
+
+/* Each of two riders has a button in their own corner, and the pause button is between them */
+@media (pointer: coarse) {
+  .shared .second {
+    order: -2;
+  }
+
+  .shared .energy {
+    order: -1;
+  }
+
+  .shared .energy ~ .energy {
+    order: 1;
+  }
+
+  .shared .energy ~ .energy ~ .boost {
+    order: 2;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 640px) {
+  .shared {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .shared .boost {
+    width: 88px;
+  }
+}
+
+/* On a phone on its side, the arena has the whole height between the riders and the buttons */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .match {
+    position: relative;
+    flex-direction: row;
+  }
+
+  .board {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 132px;
+    padding: 8px 0 8px 8px;
+  }
+
+  .board li {
+    flex: none;
+    padding: 4px 6px;
+  }
+
+  .portrait {
+    width: 28px;
+    height: 28px;
+  }
+
+  .controls {
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 132px;
+    gap: 12px;
+    padding: 8px;
+  }
+
+  .energy {
+    flex: none;
+    align-self: stretch;
+  }
+
+  .boost,
+  .shared .boost {
+    width: 116px;
+    height: 84px;
+  }
+
+  .shared .second {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
   }
 }
