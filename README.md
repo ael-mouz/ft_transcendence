@@ -54,6 +54,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard or one touch screen, as a single match or a full local tournament.
+- **Play now.** A visitor can try a match against the computer from the landing page, without an account.
 - **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you.
 - **Phones and tablets.** Every screen fits a phone or a tablet, upright or on its side, and every game mode has touch controls.
 - **Your browser.** Chrome, Edge, Firefox and Safari. If a browser can't draw 3D, the game says so and explains what to change.
@@ -170,6 +171,7 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── authentication/   accounts, OAuth, 2FA
 │   │   ├── game/             matches, tournaments, achievements
 │   │   ├── party/            the lobby: parties of friends
+│   │   ├── guests/           matches without an account
 │   │   ├── career/           ranks, match history, badges
 │   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
