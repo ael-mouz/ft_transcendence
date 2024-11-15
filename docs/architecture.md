@@ -42,6 +42,7 @@ A player in a running match or tournament has to finish it first. A new table th
 | `authentication` | User model, sign-up, sign-in, OAuth (42, Google, GitHub), two-factor codes |
 | `game` | Match engine and API, matchmaking, tournaments, achievements, game settings |
 | `party` | The lobby: parties of up to four friends, invitations, and starting a match together |
+| `guests` | Matches against the computer for visitors without an account |
 | `career` | The rank in each game, the history of all matches, and badges with how rare they are |
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
@@ -61,6 +62,7 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | `/ws/pingpong/` | Online matches, public or private |
 | `/ws/pingpong/private/` | Creates a private room and notifies the invited player |
 | `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
+| `/ws/pingpong/guest/` | Opens and plays a match against the computer, without an access token |
 | `/ws/pingpong/tournament/<id>/` | Tournament matches, or spectating with `watch=true` |
 
 Before a match the client sends `accept` or `decline`, then `choose` and `lock` for the character. During a match it only sends `paddle_move`, `paddle_stop`, `pause`, `resume` and `attack`, and after one `rematch`. Everything else is decided by the server.
@@ -91,6 +93,14 @@ The computer opponent looks at the table once a second. Between looks it plays f
 The game moves 60 steps a second. Players receive 30 updates a second, or 20 and then 15 when many matches run at once. [`motion.ts`](../app/front-end/src/lib/game/motion.ts) draws the movement in between, and moves the player's own paddle without waiting for the server. [`load_test.py`](../app/back-end/tools/scripts/load_test.py) measures how many matches a server can run.
 
 [`table.ts`](../app/front-end/src/components/PongGame/table.ts) draws the 3D table. What a hit, a bounce or a point looks like belongs in [`effects.ts`](../app/front-end/src/components/PongGame/effects.ts), which receives those events.
+
+## Playing without an account
+
+"Play now" on the landing page opens `/play`, where a visitor plays the computer at once. Their match runs in the same engine, and [`guests/matches.py`](../app/back-end/guests/matches.py) changes three things:
+
+- A guest is only known by their WebSocket. The match ends when it closes, and nobody else can enter it.
+- Nothing is saved: no user, no match and no table settings. Ranks, statistics and the leaderboard can't change.
+- Guests never take the places of players. At most `GUEST_LIMIT` of them play at once, and none can start while half of `MATCH_LIMIT` is running.
 
 ## Match API
 
@@ -217,7 +227,7 @@ After a change to the contract, compile it with `npm ci && npm run build` in [`b
 
 | Pages | Rendering |
 | --- | --- |
-| Landing, sign-in, sign-up | Static files made at build time. The 3D scene loads after the text. |
+| Landing, sign-in, sign-up, the match for guests | Static files made at build time. The 3D scene loads after the text. |
 | Home, leaderboard, career and profiles, statistics, match pages, tournament results | Rendered by the Next.js server for each visit, with the player's data in the page. |
 | Play, chat, settings and the games | A static frame (menus and friends) made at build time. The browser then loads the data. |
 

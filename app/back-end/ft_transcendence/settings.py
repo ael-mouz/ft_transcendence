@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "trails.apps.TrailsConfig",
     "privacy.apps.PrivacyConfig",
     "party.apps.PartyConfig",
+    "guests.apps.GuestsConfig",
     "career.apps.CareerConfig",
     "blockchain.apps.BlockchainConfig",
     "django.contrib.sessions",

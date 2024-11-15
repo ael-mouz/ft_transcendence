@@ -92,6 +92,7 @@ services:
             - HOST_IP=${HOST_IP}
             - FRONTEND_HOST=${FRONTEND_HOST}
             - MATCH_LIMIT=${MATCH_LIMIT:-}
+            - GUEST_LIMIT=${GUEST_LIMIT:-}
             - BLOCKCHAIN_RPC_URL=${BLOCKCHAIN_RPC_URL:-http://blockchain:8545}
             - SECRETS_DIR=/run/secrets
         depends_on:
