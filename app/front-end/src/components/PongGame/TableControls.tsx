@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { IoColorPalette } from 'react-icons/io5';
 import { toast } from 'react-toastify';
 import { TableColors, defaultColors, tableViews } from '@/lib/game/tableView';
+import { usePreferences, contrastIsHigh } from '@/lib/preferences';
+import { t } from '@/lib/text';
 import { saveTable } from '@/lib/game/tableSettings';
 import styles from './TableControls.module.css';
 
@@ -31,6 +33,9 @@ const TableControls: React.FC<Props> = ({
   hasTableColor = true,
 }: Props) => {
   const [open, setOpen] = useState<boolean>(false);
+  // Drawn again when the choice changes
+  usePreferences();
+  const hasOwnColors = !contrastIsHigh();
   const rootRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Parameters<typeof saveTable>[0]>({});
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -96,30 +101,34 @@ const TableControls: React.FC<Props> = ({
               </button>
             ))}
           </div>
-          <div className={styles.colors}>
-            {colorFields
-              .filter(({ key }) => hasTableColor || key !== 'table_color')
-              .map(({ key, label }) => (
-                <label key={key}>
-                  <input
-                    type="color"
-                    value={colors[key]}
-                    onChange={(event) => changeColors({ [key]: event.target.value })}
-                  />
-                  {label}
-                </label>
-              ))}
-          </div>
-          <button
-            type="button"
-            className="button quiet small"
-            onClick={(event) => {
-              release(event);
-              changeColors(defaultColors);
-            }}
-          >
-            Default colors
-          </button>
+          {hasOwnColors && (
+            <>
+              <div className={styles.colors}>
+                {colorFields
+                  .filter(({ key }) => hasTableColor || key !== 'table_color')
+                  .map(({ key, label }) => (
+                    <label key={key}>
+                      <input
+                        type="color"
+                        value={colors[key]}
+                        onChange={(event) => changeColors({ [key]: event.target.value })}
+                      />
+                      {label}
+                    </label>
+                  ))}
+              </div>
+              <button
+                type="button"
+                className="button quiet small"
+                onClick={(event) => {
+                  release(event);
+                  changeColors(defaultColors);
+                }}
+              >
+                Default colors
+              </button>
+            </>
+          )}
           <p className={styles.hint}>Drag the table to turn it. Scroll or pinch to zoom.</p>
         </div>
       )}

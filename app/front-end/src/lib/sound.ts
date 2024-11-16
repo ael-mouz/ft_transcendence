@@ -49,6 +49,9 @@ const sounds = {
   back: [wood(560, 0.2), wood(380, 0.18, 0.06)],
   toggle: [tick(2600, 0.16), wood(980, 0.14, 0.02)],
   message: [tone(880, 0, 0.12, 0.16), tone(1174.7, 0.09, 0.2, 0.16)],
+  /** The ball guide: the paddle has to move, or is in line with the ball. */
+  guideMove: [{ length: 0.07, gain: 0.34, from: 392, wave: 'triangle' }],
+  guideHold: [{ length: 0.06, gain: 0.3, from: 988, wave: 'triangle' }],
   success: [tone(587.3, 0, 0.12, 0.16), tone(880, 0.08, 0.26, 0.18)],
   error: [tone(196, 0, 0.14, 0.2, 'square'), tone(146.8, 0.11, 0.22, 0.18, 'square')],
   /** An opponent was found and the player has to answer. */
@@ -115,6 +118,8 @@ function playNote(
   start: number,
   { at = 0, length, gain, from, to = from, wave }: Note,
   pitchFactor: number,
+  /** From -1, the left ear, to 1, the right one. */
+  side = 0,
 ) {
   const begin = start + at;
   const end = begin + length;
@@ -122,7 +127,10 @@ function playNote(
   level.gain.setValueAtTime(0.0001, begin);
   level.gain.exponentialRampToValueAtTime(gain, begin + Math.min(0.006, length / 4));
   level.gain.exponentialRampToValueAtTime(0.0001, end);
-  level.connect(output);
+  const panner = side ? audio.createStereoPanner() : undefined;
+  if (panner) panner.pan.value = side;
+  if (panner) level.connect(panner).connect(output);
+  else level.connect(output);
 
   let source: AudioScheduledSourceNode;
   let pitch: AudioParam;
@@ -146,14 +154,17 @@ function playNote(
   pitch.exponentialRampToValueAtTime(to * pitchFactor, end);
   source.start(begin);
   source.stop(end);
-  source.onended = () => level.disconnect();
+  source.onended = () => {
+    level.disconnect();
+    panner?.disconnect();
+  };
 }
 
 /**
  * Plays a sound, unless the player muted them or has not touched the page yet, when browsers refuse sound.
- * A pitch of 2 is an octave higher.
+ * A pitch of 2 is an octave higher, and a side of -1 is the left ear.
  */
-export async function playSound(name: SoundName, pitch = 1) {
+export async function playSound(name: SoundName, pitch = 1, side = 0) {
   const { sound, volume } = getPreferences();
   if (!sound || volume === 0 || document.hidden) return;
   if (!context && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
@@ -167,7 +178,7 @@ export async function playSound(name: SoundName, pitch = 1) {
     }
     // Loudness is heard on a curve, so half way on the slider sounds like half
     output.gain.value = (volume / 100) ** 2;
-    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note, pitch));
+    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note, pitch, side));
   } catch {
     // No sound output on this device
   }

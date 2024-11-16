@@ -17,6 +17,10 @@ interface Controls {
   onPause: () => void;
 }
 
+/* Something that has a use of its own for the keys that act in a match. */
+const isControl = ({ target }: Event) =>
+  target instanceof Element && target.closest('button, input, select, textarea, summary') !== null;
+
 /* Listens to the keyboard. The touch buttons press the same keys. Returns a function that stops listening. */
 export default function listenToKeys({ shared, onMove, onAttack, onPause }: Controls) {
   const pressed: Record<Side, string[]> = { left: [], right: [] };
@@ -45,12 +49,15 @@ export default function listenToKeys({ shared, onMove, onAttack, onPause }: Cont
       return;
     }
     const side = sideOf(code);
+    // The page behind the table must not scroll
+    if ((side || code === 'Space') && !isControl(event)) event.preventDefault();
     if (!side || pressed[side].includes(code)) return;
     pressed[side].push(code);
     apply(side);
   };
-  const release = ({ code }: KeyboardEvent) => {
-    if (code === 'Space') onPause();
+  const release = (event: KeyboardEvent) => {
+    const { code } = event;
+    if (code === 'Space' && !isControl(event)) onPause();
     const side = sideOf(code);
     if (!side) return;
     pressed[side] = pressed[side].filter((key) => key !== code);
