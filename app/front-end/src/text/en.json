@@ -5,6 +5,20 @@
     "on": "Sound on",
     "off": "Sound off"
   },
+  "guest": {
+    "play": "Play now",
+    "free": "No account needed.",
+    "createAccount": "Create account",
+    "home": "Home",
+    "you": "Guest",
+    "move": "move",
+    "attack": "attack",
+    "pause": "pause",
+    "waking": "The server was asleep and is starting up. This can take a minute.",
+    "full": "All the places for guests are taken. Try again in a minute, or sign in to play.",
+    "unreachable": "The server could not start the match.",
+    "practice": "This match isn’t saved. With an account you play other people, climb the ranks and keep your results."
+  },
   "error": {
     "retry": "Try again",
     "home": "Back to home",

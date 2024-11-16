@@ -203,9 +203,13 @@ def add_party(users, *, ball_speed, arena=None, style="arcade"):
     return match
 
 
-def _is_busy():
+def count_running():
     # Players who still wait for an opponent cost nothing.
-    return sum(match.is_practice or match.status != "waiting" for match in matches.values()) >= MATCH_LIMIT
+    return sum(match.is_practice or match.status != "waiting" for match in matches.values())
+
+
+def _is_busy():
+    return count_running() >= MATCH_LIMIT
 
 
 def add_practice(
