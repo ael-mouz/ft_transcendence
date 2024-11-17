@@ -1,49 +1,49 @@
-export type AchievementType = 'match' | 'tournament' | 'career';
+import { t } from '@/lib/text';
 
-interface AchievementDetails {
-  title: string;
-  description: string;
-  image: string;
-}
+export type AchievementType = 'match' | 'tournament' | 'career';
 
 const badge = (file: string) => `/assets/images/badges/${file}`;
 
-/* The rules that unlock these are in the back end, in game/achievements.py. */
-export const achievementDetails: Record<string, AchievementDetails> = {
-  first_win: {
-    title: 'First blood',
-    description: 'Win your first online match',
-    image: badge('first_win.svg'),
-  },
-  speedy: {
-    title: 'Speedy victory',
-    description: 'Win a match 7–0 within three minutes',
-    image: badge('speedy.webp'),
-  },
-  win20: { title: 'Twenty wins', description: 'Win 20 matches', image: badge('win20.webp') },
-  king: {
-    title: 'Table king / queen',
-    description: 'Win ten matches in a row',
-    image: badge('king.webp'),
-  },
-  early: {
-    title: 'Early bird',
-    description: 'Win a quarter-final within three minutes',
-    image: badge('early.webp'),
-  },
-  front: {
-    title: 'Frontrunner',
-    description: 'Win a tournament final within five minutes',
-    image: badge('front.webp'),
-  },
-  champion: { title: 'Champion', description: 'Win a tournament', image: badge('champion.svg') },
-  unstoppable: {
-    title: 'Unstoppable force',
-    description: 'Win a tournament at the highest ball speed',
-    image: badge('unstoppable.webp'),
-  },
-  veteran: { title: 'Veteran', description: 'Play 50 online matches', image: badge('veteran.svg') },
-  rally: { title: 'Rally master', description: 'Hit the ball 500 times', image: badge('rally.svg') },
-  squad: { title: 'Squad up', description: 'Make five friends', image: badge('squad.svg') },
-  level5: { title: 'Rising star', description: 'Reach level 5', image: badge('level5.svg') },
+/* The rules that unlock these are in the back end, in game/achievements.py. Their names and descriptions are in
+   src/text, under "achievement". */
+export const badgeImages = {
+  first_win: badge('first_win.svg'),
+  speedy: badge('speedy.webp'),
+  win20: badge('win20.webp'),
+  king: badge('king.webp'),
+  early: badge('early.webp'),
+  front: badge('front.webp'),
+  champion: badge('champion.svg'),
+  unstoppable: badge('unstoppable.webp'),
+  veteran: badge('veteran.svg'),
+  rally: badge('rally.svg'),
+  squad: badge('squad.svg'),
+  level5: badge('level5.svg'),
 };
+
+export type AchievementName = keyof typeof badgeImages;
+
+export const isAchievement = (name: string): name is AchievementName => name in badgeImages;
+
+export const achievementText = (name: AchievementName) => ({
+  title: t(`achievement.${name}.title`),
+  description: t(`achievement.${name}.text`),
+});
+
+/** The titles that the back end writes in notifications. */
+const savedTitles: Record<string, AchievementName> = {
+  'First blood': 'first_win',
+  'Speedy victory': 'speedy',
+  'Twenty wins': 'win20',
+  'Table king / queen': 'king',
+  'Early bird': 'early',
+  Frontrunner: 'front',
+  Champion: 'champion',
+  'Unstoppable force': 'unstoppable',
+  Veteran: 'veteran',
+  'Rally master': 'rally',
+  'Squad up': 'squad',
+  'Rising star': 'level5',
+};
+
+export const achievementOf = (title: string): AchievementName | undefined => savedTitles[title];

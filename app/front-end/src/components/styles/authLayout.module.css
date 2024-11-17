@@ -29,9 +29,15 @@
   max-width: 440px;
 }
 
-.brand {
-  display: inline-block;
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 40px;
+}
+
+.brand {
   font-size: 1.7rem;
   color: var(--text);
   text-decoration: none;

@@ -43,13 +43,13 @@ export default function TournamentPage() {
       {gameState === 'lobby' && (
         <div className={styles.overlay} role="status">
           <Rally />
-          <p className={styles.overlayTitle}>Finding opponent</p>
-          <p className={styles.note}>You play when your bracket match is ready.</p>
+          <p className={styles.overlayTitle}>{t('tournaments.finding')}</p>
+          <p className={styles.note}>{t('tournaments.findingNote')}</p>
         </div>
       )}
       {gameState === 'winnerpage' && (
         <div className={styles.overlay}>
-          <p className={`${styles.overlayTitle} ${styles.victory}`}>Champion</p>
+          <p className={`${styles.overlayTitle} ${styles.victory}`}>{t('tournaments.champion')}</p>
           <PlayerCard {...winner} />
           <Link href={`/game/Tournament/${id}/results`} className="button">
             {t('tournament.results')}

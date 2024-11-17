@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import CharacterSelect from '@/components/MatchScreens/CharacterSelect';
 import MatchResult from '@/components/MatchScreens/MatchResult';
 import VersusIntro, { Fighter } from '@/components/MatchScreens/VersusIntro';
+import Phrase, { Keys } from '@/components/Phrase/Phrase';
 import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
@@ -14,21 +15,13 @@ import { t } from '@/lib/text';
 import useStep from '@/lib/useStep';
 import styles from './Computer.module.css';
 
-const levels: { level: ComputerLevel; title: string; text: string }[] = [
-  {
-    level: 'easy',
-    title: 'Rookie',
-    text: 'A slow ball and an opponent who often misses. Good for learning the table.',
-  },
-  { level: 'medium', title: 'Contender', text: 'A regular match. It reads the ball, but it can be caught out.' },
-  { level: 'hard', title: 'Overdrive', text: 'A fast ball and an opponent who rarely gives a point away.' },
-];
+const levels: ComputerLevel[] = ['easy', 'medium', 'hard'];
 
-const computer = { name: 'Computer', image: '/assets/images/players/player-4.jpg', character: 'nulla' };
+const computer = { image: '/assets/images/players/player-4.jpg', character: 'nulla' };
 
 export default function Computer() {
   const router = useRouter();
-  const [me, setMe] = useState({ name: 'You', image: '/assets/images/gameProfiles/default_profile.png' });
+  const [me, setMe] = useState({ name: t('common.you'), image: '/assets/images/gameProfiles/default_profile.png' });
   const { step, round, go: goTo } = useStep<'level' | 'character' | 'versus' | 'match'>('level');
   const [level, setLevel] = useState<ComputerLevel>('medium');
   const [character, setCharacter] = useState<string | null>(null);
@@ -51,10 +44,10 @@ export default function Computer() {
   const fighters: [Fighter, Fighter] = [
     { name: me.name, imageUrl: me.image, character: isArcade ? character : null },
     {
-      name: computer.name,
+      name: t('common.computer'),
       imageUrl: computer.image,
       character: isArcade ? computer.character : null,
-      note: levels.find(({ level: value }) => value === level)?.title,
+      note: t(`stats.level.${level}`),
     },
   ];
 
@@ -62,15 +55,15 @@ export default function Computer() {
     return (
       <div className="page">
         <div className="page-head">
-          <h1 className="page-title">Play the computer</h1>
+          <h1 className="page-title">{t('practice.title')}</h1>
           <button type="button" className="button quiet" onClick={() => router.push('/game')}>
-            Back
+            {t('practice.back')}
           </button>
         </div>
         <div className={styles.layout}>
           <img className={styles.portrait} src={computer.image} alt="" />
           <div className={styles.levels}>
-            {levels.map(({ level: value, title, text }) => (
+            {levels.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -80,14 +73,20 @@ export default function Computer() {
                   go(isArcade ? 'character' : 'versus');
                 }}
               >
-                <strong>{title}</strong>
-                <span>{text}</span>
+                <strong>{t(`stats.level.${value}`)}</strong>
+                <span>{t(`practice.${value}`)}</span>
               </button>
             ))}
             <p className={`by-touch ${styles.note}`}>{t('touch.practice')}</p>
             <p className={`by-key ${styles.note}`}>
-              Move with <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd>, and pause with <kbd>Space</kbd>. These
-              matches are practice, so they don’t change your level or rank.
+              <Phrase
+                text="practice.keys"
+                values={{
+                  arrows: <Keys names={['↑', '↓']} />,
+                  letters: <Keys names={['W', 'S']} />,
+                  space: <Keys names={[t('common.space')]} />,
+                }}
+              />
             </p>
           </div>
         </div>
@@ -114,7 +113,7 @@ export default function Computer() {
           characters={isArcade ? [character!, computer.character] : undefined}
           players={[
             { name: me.name, imageUrl: me.image },
-            { name: computer.name, imageUrl: computer.image },
+            { name: t('common.computer'), imageUrl: computer.image },
           ]}
           onEnd={(result, scores) => setEnd({ result, scores })}
         />

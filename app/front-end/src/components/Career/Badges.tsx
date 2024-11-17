@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Meter from '@/components/Meter/Meter';
 import NavBar from '@/components/NavBar/NavBar';
-import { achievementDetails } from '@/lib/achievements';
+import { type AchievementName, achievementText, badgeImages, isAchievement } from '@/lib/achievements';
 import type { Badge } from '@/lib/career';
 import { formatDay, formatNumber } from '@/lib/stats';
 import { useTimeZone } from '@/lib/timeZone';
@@ -9,15 +9,16 @@ import { t } from '@/lib/text';
 import styles from './Badges.module.css';
 
 const kinds = ['all', 'match', 'tournament', 'career'] as const;
-const kindText = Object.fromEntries(kinds.map((kind) => [t(`career.badge.${kind}`), kind]));
 
-function BadgeCard({ name, unlocked, date, value, target, share }: Badge) {
+const isKnown = (badge: Badge): badge is Badge & { name: AchievementName } => isAchievement(badge.name);
+
+function BadgeCard({ name, unlocked, date, value, target, share }: Badge & { name: AchievementName }) {
   const timeZone = useTimeZone();
-  const { title, description, image } = achievementDetails[name];
+  const { title, description } = achievementText(name);
 
   return (
     <article className={`panel ${unlocked ? 'gilded' : styles.locked} ${styles.card}`}>
-      <img src={image} alt="" />
+      <img src={badgeImages[name]} alt="" />
       <div className={styles.text}>
         <h2 className="panel-title">{title}</h2>
         <p>{description}</p>
@@ -43,17 +44,17 @@ function BadgeCard({ name, unlocked, date, value, target, share }: Badge) {
 
 /** Every badge, also those the player doesn't have yet, and how rare they are. */
 export default function Badges({ badges }: { badges: Badge[] }) {
-  const [tab, setTab] = useState(t('career.badge.all'));
-  const kind = kindText[tab];
+  const [kind, setKind] = useState<(typeof kinds)[number]>('all');
   const shown = badges
-    .filter(({ name, type }) => name in achievementDetails && (kind === 'all' || kind === type))
+    .filter(isKnown)
+    .filter(({ type }) => kind === 'all' || kind === type)
     .sort((one, other) => Number(other.unlocked) - Number(one.unlocked));
   const unlocked = shown.filter((badge) => badge.unlocked).length;
 
   return (
     <>
       <div className={styles.head}>
-        <NavBar options={Object.keys(kindText)} setChoosenTab={setTab} />
+        <NavBar tabs={kinds} label={(name) => t(`career.badge.${name}`)} onChange={setKind} />
         <div className={styles.progress}>
           <Meter value={unlocked} max={shown.length} label={t('career.tab.badges')} />
           <strong>{t('career.badge.count', { count: unlocked, total: shown.length })}</strong>

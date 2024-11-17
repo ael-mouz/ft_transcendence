@@ -48,7 +48,7 @@ const postFormData = async ({
       if (promise !== null && typeof promise === 'string') {
         valuesToPost['image_url'] = promise;
       } else {
-        toast.error('The picture couldn’t be uploaded, so nothing was saved.');
+        toast.error(t('settings.pictureFailed'));
         return false;
       }
     }
@@ -71,7 +71,7 @@ const postFormData = async ({
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success('Settings saved.');
+        toast.success(t('settings.saved'));
         onSaved();
         const saved = { ...currentAccoutValues, new_password: '', repeat_password: '' };
         setOldAccountValues(saved);
@@ -89,7 +89,7 @@ const postFormData = async ({
       }
       showErrors(data);
     } catch (error) {
-      toast.error('Your changes couldn’t be saved. Try again.');
+      toast.error(t('settings.saveFailed'));
     }
     // Let the same changes be sent again
     isFormChanged.current = true;
@@ -99,22 +99,28 @@ const postFormData = async ({
   return postData();
 };
 
-const deviceTab = t('deviceSettings.title');
-const privacyTab = t('privacy.title');
+type Tab = 'account' | 'security' | 'game' | 'device' | 'privacy';
+
+const tabName = (tab: Tab) => {
+  if (tab === 'device') return t('deviceSettings.title');
+  return tab === 'privacy' ? t('privacy.title') : t(`settings.${tab}`);
+};
 
 function SettingsPage() {
   const [valuesToPost, setValuesToPost] = useState<SettingsProps['oldAccountValues']>({});
   const [oldAccountValues, setOldAccountValues] = useState<SettingsProps['oldAccountValues']>({});
   const [currentAccoutValues, setCurrentAccoutValues] = useState<SettingsProps['currentAccoutValues']>({});
-  const [tab, setTab] = useState<string>('Account');
+  const [tab, setTab] = useState<Tab>('account');
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const isFormChanged = useRef<boolean>(false);
   const refreshFrame = useRefreshFrame();
-  const options = ['Account'];
-  if (currentAccoutValues.is_local) {
-    options.push('Security');
-  }
-  options.push('Game', deviceTab, privacyTab);
+  const tabs: Tab[] = [
+    'account',
+    ...(currentAccoutValues.is_local ? ['security' as const] : []),
+    'game',
+    'device',
+    'privacy',
+  ];
 
   /* Updates a specific field of the input */
   const updateField = (key: string, value: string | boolean) => {
@@ -197,8 +203,8 @@ function SettingsPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1 className="page-title">Settings</h1>
-        <NavBar options={options} setChoosenTab={setTab} />
+        <h1 className="page-title">{t('settings.title')}</h1>
+        <NavBar tabs={tabs} label={tabName} onChange={setTab} />
       </div>
       <form className={`panel ${styles.form}`}>
         <FormContext.Provider
@@ -210,14 +216,14 @@ function SettingsPage() {
             setCurrentAccoutValues,
           }}
         >
-          {(Object.keys(oldAccountValues).length === 0 && <Loader label="Loading your settings" />) ||
-            (tab === 'Account' && <AccountTab />) ||
-            (tab === 'Security' && <SecurityTab />) ||
-            (tab === 'Game' && <GameTab />) ||
-            (tab === deviceTab && <DeviceTab />) ||
-            (tab === privacyTab && <PrivacyTab onAnonymized={onAnonymized} />)}
+          {(Object.keys(oldAccountValues).length === 0 && <Loader label={t('settings.loading')} />) ||
+            (tab === 'account' && <AccountTab />) ||
+            (tab === 'security' && <SecurityTab />) ||
+            (tab === 'game' && <GameTab />) ||
+            (tab === 'device' && <DeviceTab />) ||
+            (tab === 'privacy' && <PrivacyTab onAnonymized={onAnonymized} />)}
         </FormContext.Provider>
-        <div className={styles.footer} hidden={tab === deviceTab || tab === privacyTab}>
+        <div className={styles.footer} hidden={tab === 'device' || tab === 'privacy'}>
           <button
             type="submit"
             className="button"
@@ -233,7 +239,7 @@ function SettingsPage() {
               }
             }}
           >
-            Save changes
+            {t('settings.saveChanges')}
           </button>
         </div>
       </form>

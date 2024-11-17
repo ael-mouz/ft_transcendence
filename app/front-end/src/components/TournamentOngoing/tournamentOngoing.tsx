@@ -12,6 +12,7 @@ import {
   FinalMatchTypes,
 } from '@/lib/tournament-ongoing-type/ongoingTypes';
 import React from 'react';
+import { t } from '@/lib/text';
 
 interface connectSocketTypes {
   pageUrl: string;
@@ -93,7 +94,7 @@ function RenderUpcomingMatches({ round, setmatchToRenderLive }: RenderUpcomingMa
       {Object.keys(round).map((key) => (
         <button key={key} type="button" className={styles.match} onClick={() => setmatchToRenderLive(key)}>
           <MatchPlayer user={round[key].user1} />
-          <span className={styles.versus}>vs</span>
+          <span className={styles.versus}>{t('tournaments.versus')}</span>
           <MatchPlayer user={round[key].user2} />
         </button>
       ))}
@@ -101,21 +102,22 @@ function RenderUpcomingMatches({ round, setmatchToRenderLive }: RenderUpcomingMa
   );
 }
 
+const rounds = ['quarter_final', 'semi_final', 'final'] as const;
+
 function TournamentOngoing({ pageUrl }: { pageUrl: string }): JSX.Element {
-  const options = ['Quarter Final', 'Semi Final', 'Final'];
-  const [currentOptionTab, setcurrentOptionTab] = useState<string>('Quarter Final');
+  const [currentOptionTab, setcurrentOptionTab] = useState<(typeof rounds)[number]>('quarter_final');
   const [matchToRenderLive, setmatchToRenderLive] = useState<string>('match1');
   const [data, setData] = useState<LiveMatchesTypes>(initData);
   // Disconnect from old socket endpoint and connect to a new one
   useEffect(() => connectToSocket({ pageUrl, setData }), [pageUrl]);
 
-  const round = data.data[currentOptionTab.replace(' ', '_').toLowerCase()];
+  const round = data.data[currentOptionTab];
   const live = round[matchToRenderLive] ?? round['match1'];
 
   return (
     <section className={styles.ongoing}>
       <LiveTournamentMatches user1={live.user1} user2={live.user2} />
-      <NavBar options={options} setChoosenTab={setcurrentOptionTab} />
+      <NavBar tabs={rounds} label={(name) => t(`stats.round.${name}`)} onChange={setcurrentOptionTab} />
       <RenderUpcomingMatches round={round} setmatchToRenderLive={setmatchToRenderLive} />
     </section>
   );

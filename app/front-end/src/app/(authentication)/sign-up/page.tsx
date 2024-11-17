@@ -11,6 +11,7 @@ import { serverUnreachable } from '@/utils/notify';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import showErrors from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 export default function SignUp() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function SignUp() {
       const data = await response.json();
       if (response.ok) {
         const { access, refresh } = data;
-        toast.success('Account created. Good luck out there.');
+        toast.success(t('auth.created'));
         Cookies.set('access', access);
         Cookies.set('refresh', refresh);
         router.push('/dashboard');
@@ -57,46 +58,46 @@ export default function SignUp() {
     }
   };
   return (
-    <AuthLayout title="Create your account" subtitle="Pick a name and start playing.">
+    <AuthLayout title={t('auth.create')} subtitle={t('auth.createNote')}>
       <form className={styles.form} onSubmit={signUpPost}>
         <div className={styles.pair}>
           <label className="field">
-            <span>First name</span>
+            <span>{t('field.first_name')}</span>
             <input className="text-input" type="text" autoComplete="given-name" name="first_name" required />
           </label>
           <label className="field">
-            <span>Last name</span>
+            <span>{t('field.last_name')}</span>
             <input className="text-input" type="text" autoComplete="family-name" name="last_name" required />
           </label>
           <label className="field">
-            <span>Username</span>
+            <span>{t('field.username')}</span>
             <input className="text-input" type="text" autoComplete="username" name="user_name" required />
           </label>
           <label className="field">
-            <span>Display name</span>
+            <span>{t('field.display_name')}</span>
             <input className="text-input" type="text" autoComplete="nickname" name="display_name" required />
           </label>
         </div>
         <label className="field">
-          <span>Email</span>
+          <span>{t('field.email_name')}</span>
           <input className="text-input" type="email" autoComplete="email" name="email" required />
         </label>
         <label className="field">
-          <span>Password</span>
+          <span>{t('field.password')}</span>
           <input className="text-input" type="password" autoComplete="new-password" name="password" required />
         </label>
         <button className="button" type="submit" disabled={isBusy}>
-          {isBusy ? 'Creating account…' : 'Create account'}
+          {isBusy ? t('auth.creating') : t('auth.createButton')}
         </button>
       </form>
-      <p className={styles.divider}>or continue with</p>
+      <p className={styles.divider}>{t('auth.orWith')}</p>
       <div className={styles.social}>
         <SocialAuth className="button quiet" platform="google" />
         <SocialAuth className="button quiet" platform="github" />
         <SocialAuth className="button quiet" platform="42" />
       </div>
       <p className={styles.switch}>
-        Already have an account? <Link href="/sign-in">Sign in</Link>
+        {t('auth.haveAccount')} <Link href="/sign-in">{t('auth.signIn')}</Link>
       </p>
     </AuthLayout>
   );

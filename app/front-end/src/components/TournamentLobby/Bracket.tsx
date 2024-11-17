@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './Bracket.module.css';
 import Avatar from '@/components/Avatar/Avatar';
 import { TournamentData, TournamentData_User } from '@/lib/game/Tournament';
+import { t } from '@/lib/text';
 
 const Player = ({ user }: { user?: TournamentData_User }) => {
   const known = Boolean(user?.name);
@@ -9,7 +10,7 @@ const Player = ({ user }: { user?: TournamentData_User }) => {
     <div className={`${styles.player} ${known && !user?.status ? styles.out : ''}`}>
       <span className={styles.picture}>{user?.photoUrl && <Avatar className="" src={user.photoUrl} />}</span>
       <span className={`truncate ${styles.name}`} title={user?.name}>
-        {user?.name || 'To be decided'}
+        {user?.name || t('tournaments.undecided')}
       </span>
       <span className={styles.score}>{known ? user?.score : ''}</span>
     </div>
@@ -36,13 +37,17 @@ const Bracket: React.FC<TournamentData> = ({ TournamentName, side1, side2 }: Tou
 
   return (
     <div className={styles.page}>
-      <h1 className="page-title">{TournamentName || 'Tournament'}</h1>
+      <h1 className="page-title">{TournamentName || t('tournaments.one')}</h1>
       <div className={styles.bracket}>
-        {round('Quarterfinals', 'quarterLeft', matches(side1.quarterfinals))}
-        {round('Semifinal', 'semiLeft', matches(side1.semifinals))}
-        {round('Final', 'final', <Match user1={side1.finals[0]?.user1} user2={side2.finals[0]?.user1} />)}
-        {round('Semifinal', 'semiRight', matches(side2.semifinals))}
-        {round('Quarterfinals', 'quarterRight', matches(side2.quarterfinals))}
+        {round(t('tournaments.quarterFinals'), 'quarterLeft', matches(side1.quarterfinals))}
+        {round(t('tournaments.semiFinal'), 'semiLeft', matches(side1.semifinals))}
+        {round(
+          t('tournaments.final'),
+          'final',
+          <Match user1={side1.finals[0]?.user1} user2={side2.finals[0]?.user1} />,
+        )}
+        {round(t('tournaments.semiFinal'), 'semiRight', matches(side2.semifinals))}
+        {round(t('tournaments.quarterFinals'), 'quarterRight', matches(side2.quarterfinals))}
       </div>
     </div>
   );

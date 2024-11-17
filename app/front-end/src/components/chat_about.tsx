@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import { sessionExpired } from '@/utils/notify';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
+import { t } from '@/lib/text';
 
 interface Props {
   handleClose: () => void;
@@ -71,11 +72,16 @@ export default function ChatAbout({ handleClose, selectedChat, quiet = false }: 
   }, [selectedChat]);
 
   if (selectedChat === 'none') return null;
-  if (!profile) return quiet ? null : <Loader label="Loading this player" />;
+  if (!profile) return quiet ? null : <Loader label={t('chat.loadingPlayer')} />;
 
   return (
     <div className={styles.about}>
-      <button type="button" className={`icon-button ${styles.close}`} aria-label="Close" onClick={handleClose}>
+      <button
+        type="button"
+        className={`icon-button ${styles.close}`}
+        aria-label={t('common.close')}
+        onClick={handleClose}
+      >
         <IoClose />
       </button>
       <Avatar className={styles.portrait} width={132} height={148} src={profile.image_url} alt="" />
@@ -86,12 +92,12 @@ export default function ChatAbout({ handleClose, selectedChat, quiet = false }: 
       {profile.quote && <p className={styles.quote}>{profile.quote}</p>}
       <dl className={styles.figures}>
         {[
-          ['Rank', profile.rank],
-          ['Score', profile.score],
-          ['Wins', profile.win_games],
-          ['Losses', profile.lose_games],
-          ['Matches', profile.total_games],
-          ['Minutes played', profile.all_time_minutes],
+          [t('chat.rank'), profile.rank],
+          [t('chat.score'), profile.score],
+          [t('chat.wins'), profile.win_games],
+          [t('chat.losses'), profile.lose_games],
+          [t('chat.matches'), profile.total_games],
+          [t('chat.minutes'), profile.all_time_minutes],
         ].map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
@@ -100,7 +106,7 @@ export default function ChatAbout({ handleClose, selectedChat, quiet = false }: 
         ))}
       </dl>
       <Link className="button quiet" href={`/profile/${selectedChat}`}>
-        View profile
+        {t('chat.viewProfile')}
       </Link>
     </div>
   );
