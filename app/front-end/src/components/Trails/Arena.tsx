@@ -101,7 +101,7 @@ export default function Arena({ match, setup, colors }: Props) {
   const boost = (seat: number, on: boolean) => () => send({ action: 'boost', seat, on });
 
   return (
-    <div className={styles.match}>
+    <div className={styles.match} dir="ltr">
       <ol className={styles.board}>
         {setup.players.map(({ seat, name, image_url }) => (
           <li

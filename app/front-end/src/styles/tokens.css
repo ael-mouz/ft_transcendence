@@ -24,18 +24,30 @@
   --honor: #f0dba6;
   --gold-edge: linear-gradient(160deg, var(--honor), var(--gold) 35%, var(--gold-dim) 70%, var(--gold));
 
-  /* Signature shape: the lower-right corner is always cut */
+  /* Signature shape: the corner where a line ends, at the bottom, is always cut */
   --cut: 14px;
   --cut-corner: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
   --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 
+  /* The way of reading, for what logical properties can't turn around: linear-gradient(var(--to-end), …) and
+     translateX(calc(48px * var(--flip))) */
+  --to-end: 90deg;
+  --flip: 1;
+
   --radius: 2px;
   --gap: 20px;
 
-  --font: 'Tektur', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Tektur has no Arabic letters, so those come from Changa */
+  --font: 'Tektur', 'Changa', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Fast cuts: things arrive quickly and settle, and leave faster than they came */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --fast: 0.15s;
   --base: 0.22s;
+}
+
+:root[dir='rtl'] {
+  --cut-corner: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  --to-end: -90deg;
+  --flip: -1;
 }

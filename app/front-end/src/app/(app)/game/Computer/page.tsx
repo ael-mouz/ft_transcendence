@@ -1,5 +1,5 @@
-'use client';
-
 import Computer from '../(computer)/Computer';
 
-export default Computer;
+export default function ComputerPage() {
+  return <Computer />;
+}

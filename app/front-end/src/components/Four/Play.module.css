@@ -11,7 +11,7 @@
 
 .leave {
   position: absolute;
-  right: 16px;
+  inset-inline-end: 16px;
   bottom: 16px;
   z-index: 2;
   display: flex;
@@ -50,7 +50,7 @@
 /* Above the buttons that move the paddle */
 @media (pointer: coarse) {
   .leave {
-    right: 12px;
+    inset-inline-end: 12px;
     bottom: calc(112px + env(safe-area-inset-bottom));
   }
 }
@@ -59,7 +59,7 @@
   .leave {
     top: 108px;
     bottom: auto;
-    right: 8px;
+    inset-inline-end: 8px;
   }
 
   .out {

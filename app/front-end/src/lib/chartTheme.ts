@@ -10,7 +10,7 @@ export const chartColors = {
   surface: '#161625',
 };
 
-export const chartFont = { family: 'Tektur, system-ui, sans-serif', size: 12 };
+export const chartFont = { family: 'Tektur, Changa, system-ui, sans-serif', size: 12 };
 
 const tooltip = {
   backgroundColor: '#2c3143',

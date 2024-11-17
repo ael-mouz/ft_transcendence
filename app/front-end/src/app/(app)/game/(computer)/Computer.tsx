@@ -9,6 +9,7 @@ import Phrase, { Keys } from '@/components/Phrase/Phrase';
 import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
+import { favourite } from '@/lib/game/characters';
 import { useMatchChoice } from '@/lib/game/matchChoice';
 import type { MatchResult as Result, Scores } from '@/lib/game/messages';
 import { t } from '@/lib/text';
@@ -19,18 +20,27 @@ const levels: ComputerLevel[] = ['easy', 'medium', 'hard'];
 
 const computer = { image: '/assets/images/players/player-4.jpg', character: 'nulla' };
 
-export default function Computer() {
+interface Props {
+  /** A visitor without an account. They start right away against the easiest computer. */
+  isGuest?: boolean;
+}
+
+export default function Computer({ isGuest = false }: Props) {
   const router = useRouter();
-  const [me, setMe] = useState({ name: t('common.you'), image: '/assets/images/gameProfiles/default_profile.png' });
-  const { step, round, go: goTo } = useStep<'level' | 'character' | 'versus' | 'match'>('level');
-  const [level, setLevel] = useState<ComputerLevel>('medium');
-  const [character, setCharacter] = useState<string | null>(null);
+  const [me, setMe] = useState({
+    name: isGuest ? t('guest.you') : t('common.you'),
+    image: '/assets/images/gameProfiles/default_profile.png',
+  });
+  const { step, round, go: goTo } = useStep<'level' | 'character' | 'versus' | 'match'>(isGuest ? 'versus' : 'level');
+  const [level, setLevel] = useState<ComputerLevel>(isGuest ? 'easy' : 'medium');
+  const [character, setCharacter] = useState<string | null>(() => (isGuest ? favourite() : null));
   // A classic match has no characters
   const [{ style, arena }] = useMatchChoice();
   const isArcade = style === 'arcade';
   const [end, setEnd] = useState<{ result: Result; scores: Scores } | null>(null);
 
   useEffect(() => {
+    if (isGuest) return;
     api<{ username: string; image_url: string | null }>('profile').then(({ ok, data }) => {
       if (ok && data) setMe((old) => ({ name: data.username, image: data.image_url || old.image }));
     });
@@ -56,7 +66,7 @@ export default function Computer() {
       <div className="page">
         <div className="page-head">
           <h1 className="page-title">{t('practice.title')}</h1>
-          <button type="button" className="button quiet" onClick={() => router.push('/game')}>
+          <button type="button" className="button quiet" onClick={() => router.push(isGuest ? '/' : '/game')}>
             {t('practice.back')}
           </button>
         </div>
@@ -109,6 +119,7 @@ export default function Computer() {
       <div className={gameStyles.fill}>
         <PracticeMatch
           key={round}
+          isGuest={isGuest}
           match={{ mode: 'computer', level }}
           characters={isArcade ? [character!, computer.character] : undefined}
           players={[
@@ -124,9 +135,14 @@ export default function Computer() {
           fighters={fighters}
           score={[end.scores.user1, end.scores.user2]}
           summary={end.result.summary}
-          note={t('match.result.practice')}
+          note={t(isGuest ? 'guest.practice' : 'match.result.practice')}
         >
-          <button type="button" className="button hero" onClick={() => go('match')}>
+          {isGuest && (
+            <Link href="/sign-up" className="button hero">
+              {t('guest.createAccount')}
+            </Link>
+          )}
+          <button type="button" className={`button ${isGuest ? '' : 'hero'}`} onClick={() => go('match')}>
             {t('match.result.playAgain')}
           </button>
           {isArcade && (
@@ -140,6 +156,11 @@ export default function Computer() {
           {end.result.recordId && (
             <Link href={`/match/${end.result.recordId}`} className="button quiet">
               {t('stats.match.summary')}
+            </Link>
+          )}
+          {isGuest && (
+            <Link href="/" className="button quiet" data-sound="back">
+              {t('guest.home')}
             </Link>
           )}
         </MatchResult>

@@ -56,7 +56,7 @@
 .place {
   position: absolute;
   top: -4px;
-  left: 0;
+  inset-inline-start: 0;
   font-size: 2.8rem;
   line-height: 1;
 }
@@ -85,7 +85,7 @@
 
 .table th:nth-child(n + 3),
 .table td:nth-child(n + 3) {
-  text-align: right;
+  text-align: end;
 }
 
 .rank {
@@ -145,7 +145,7 @@
 
   .place {
     top: -8px;
-    left: 2px;
+    inset-inline-start: 2px;
     z-index: 1;
     font-size: 1.3rem;
   }

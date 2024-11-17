@@ -63,25 +63,31 @@
 }
 
 .stage {
+  --slant: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
   grid-area: 1 / 2;
   position: relative;
-  margin-left: -9vw;
+  margin-inline-start: -9vw;
   background: var(--color);
-  clip-path: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: var(--slant);
   animation: slide 0.4s var(--ease-out);
+}
+
+:global([dir='rtl']) .stage {
+  --slant: polygon(0 0, calc(100% - 16vw) 0, 100% 100%, 0 100%);
 }
 
 .stage img {
   position: absolute;
   bottom: 0;
-  left: 54%;
+  inset-inline-start: 54%;
   height: min(100%, 60vw);
   aspect-ratio: 1;
   object-fit: cover;
   mask-image: linear-gradient(to top, #000 88%, transparent),
-    linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+    linear-gradient(var(--to-end), transparent, #000 8% 92%, transparent);
   mask-composite: intersect;
-  translate: -50% 0;
+  translate: calc(-50% * var(--flip)) 0;
+  scale: var(--flip) 1;
 }
 
 /* Losing drains the color */
@@ -168,7 +174,7 @@
 
 @keyframes sweep {
   from {
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% * var(--flip)));
   }
 }
 
@@ -181,7 +187,7 @@
 
 @keyframes slide {
   from {
-    transform: translateX(40%);
+    transform: translateX(calc(40% * var(--flip)));
   }
 }
 
@@ -194,11 +200,15 @@
   .stage {
     grid-area: 1 / 1;
     margin: 0;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+    --slant: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+  }
+
+  :global([dir='rtl']) .stage {
+    --slant: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 56px));
   }
 
   .stage img {
-    left: 66%;
+    inset-inline-start: 66%;
     height: 100%;
   }
 

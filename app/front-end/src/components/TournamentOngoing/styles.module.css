@@ -77,7 +77,7 @@
   padding: 10px 14px;
   border: 1px solid var(--line);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
 }
 
 .match:hover {

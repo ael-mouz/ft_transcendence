@@ -36,13 +36,14 @@ const LandingPage = () => {
           </h1>
           <p className={styles.lead}>{t('landing.lead')}</p>
           <div className={styles.actions}>
-            <Link className="button hero" href="/sign-up">
-              {t('landing.createAccount')}
+            <Link className="button hero" href="/play">
+              {t('guest.play')}
             </Link>
-            <Link className={`button quiet ${styles.cta}`} href="/sign-in">
-              {t('landing.signIn')}
+            <Link className={`button quiet ${styles.cta}`} href="/sign-up">
+              {t('guest.createAccount')}
             </Link>
           </div>
+          <p className={styles.free}>{t('guest.free')}</p>
         </div>
       </main>
       <footer className={styles.footer}>

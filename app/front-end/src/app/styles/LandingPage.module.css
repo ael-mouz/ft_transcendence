@@ -6,7 +6,7 @@
   min-height: 100dvh;
   overflow: hidden;
   background:
-    linear-gradient(90deg, var(--bg) 20%, rgb(13 13 23 / 0.35) 75%, rgb(13 13 23 / 0.7)),
+    linear-gradient(var(--to-end), var(--bg) 20%, rgb(13 13 23 / 0.35) 75%, rgb(13 13 23 / 0.7)),
     linear-gradient(0deg, var(--bg), transparent 35%),
     url('/assets/images/art/arena.jpg') 92% top / auto 155% no-repeat var(--bg);
 }
@@ -41,7 +41,8 @@
 
 .scene {
   position: absolute;
-  inset: 0 0 0 auto;
+  inset-block: 0;
+  inset-inline: auto 0;
   width: 62%;
   cursor: grab;
 }
@@ -87,6 +88,11 @@
   font-size: 1.2rem;
 }
 
+.free {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
 .footer {
   flex-wrap: wrap;
   color: var(--muted);
@@ -118,8 +124,15 @@
     position: relative;
     inset: auto;
     width: 100%;
-    height: 34vh;
-    min-height: 220px;
+    height: 22vh;
+    min-height: 130px;
+  }
+
+  /* Keeps the buttons in sight on small phones */
+  .lead {
+    margin: 20px 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
   }
 }
 

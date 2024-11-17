@@ -213,7 +213,7 @@ const PongGame: React.FC<Props> = ({
   if (isPractice) board.reverse();
 
   return (
-    <div className={styles.table}>
+    <div className={styles.table} dir="ltr">
       <div className={styles.scoreboard}>
         {board.map(({ name, imageUrl, score, seat }) => (
           <BoardItem
