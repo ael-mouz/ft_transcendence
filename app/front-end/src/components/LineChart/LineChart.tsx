@@ -15,28 +15,31 @@ export default function LineChart(props: Props) {
   return (
     <>
       <Picture {...props} aria-hidden />
-      <table className="visually-hidden">
-        <thead>
-          <tr>
-            <th scope="col">{t('access.chart.when')}</th>
-            {datasets.map(({ label }) => (
-              <th key={label} scope="col">
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {labels.map((name, row) => (
-            <tr key={row}>
-              <th scope="row">{String(name)}</th>
-              {datasets.map(({ label, data }) => (
-                <td key={label}>{String(data[row] ?? '–')}</td>
+      {/* A table can’t be made small enough to hide by itself */}
+      <div className="visually-hidden">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t('access.chart.when')}</th>
+              {datasets.map(({ label }) => (
+                <th key={label} scope="col">
+                  {label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {labels.map((name, row) => (
+              <tr key={row}>
+                <th scope="row">{String(name)}</th>
+                {datasets.map(({ label, data }) => (
+                  <td key={label}>{String(data[row] ?? '–')}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

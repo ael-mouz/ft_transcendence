@@ -43,6 +43,7 @@ const AFTER_REPLAY_MS = 250;
 const PADDLE_SPEED = 0.1;
 /* How far from the middle the paddles stand. */
 const PADDLE_OUT = 4.8;
+const WALL = 2.45;
 
 /* The same numbers as in game/engine/arsenal.py, so that the player's own paddle moves like the server's. */
 const paces: Partial<Record<EffectId, number>> = { slow: 0.65, stasis: 0.35, crossed: -1 };
@@ -142,12 +143,14 @@ const PongGame: React.FC<Props> = ({
           if (!shared && !motion.isReplaying && motion.isRunning(now) && !positions.arcade?.is_hidden)
             guide(now, {
               ball: { x: positions.x * factor, z: positions.z * factor },
-              speed: latest.ball_velocity_x * factor,
+              speed: { x: latest.ball_velocity_x * factor, z: latest.ball_velocity_z * factor },
               paddle: {
                 z: table.right.mesh.position.z,
                 length: latest.arcade?.lengths[seatOf('right') === 2 ? 0 : 1] ?? 1,
               },
               reach: PADDLE_OUT,
+              width: WALL,
+              hasWalls: true,
             });
           if (positions.arcade) arcade?.show(positions.arcade, seconds, isTurned);
         }

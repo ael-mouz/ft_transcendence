@@ -70,6 +70,7 @@ function apply() {
   dataset.motion = motionIsReduced() ? 'reduced' : 'full';
   dataset.contrast = contrastIsHigh() ? 'high' : 'standard';
   style.fontSize = textSize > 100 ? `${textSize}%` : '';
+  dataset.text = textSize > 100 ? 'large' : 'standard';
   listeners.forEach((listener) => listener());
 }
 
