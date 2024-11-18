@@ -97,7 +97,11 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
       {overlays[gameState] && (
         <div className={styles.overlay} role="status">
           <p className={styles.overlayTitle}>{overlays[gameState]}</p>
-          {gameState !== 'load_game' && <p className={styles.count}>{countDown}</p>}
+          {gameState !== 'load_game' && (
+            <p className={styles.count} aria-live="off">
+              {countDown}
+            </p>
+          )}
         </div>
       )}
       <PongGame

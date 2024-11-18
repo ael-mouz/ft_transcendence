@@ -1,5 +1,6 @@
 import '@/styles';
 import type { Metadata, Viewport } from 'next';
+import Announcer from '@/components/Announcer';
 import Hints from '@/components/Hints/Hints';
 import ToastProvider from '@/components/ToastProvider';
 import { gameName } from '@/lib/brand';
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ToastProvider children={children} />
         <Hints />
+        <Announcer />
       </body>
     </html>
   );

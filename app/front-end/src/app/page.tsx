@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LandingScene from '@/components/LandingScene/LandingScene';
+import ContrastToggle from '@/components/ContrastToggle';
 import InterfaceSounds from '@/components/InterfaceSounds';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
@@ -15,6 +16,7 @@ const LandingPage = () => {
       <header className={styles.header}>
         <Wordmark />
         <div className={styles.tools}>
+          <ContrastToggle />
           <SoundToggle />
           <Link className="button quiet small" href="/sign-in">
             Sign in

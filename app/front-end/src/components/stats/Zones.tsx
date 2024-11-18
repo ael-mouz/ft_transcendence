@@ -34,7 +34,8 @@ export default function Zones({ title, counts, conceded = false }: Props) {
               style={{ '--part': `${(100 * count) / most}%` } as React.CSSProperties}
               title={t('stats.style.zone', { place: t(places[index]), count, share })}
             >
-              <span>{share}</span>
+              <b className="visually-hidden">{t('stats.style.zone', { place: t(places[index]), count, share })}</b>
+              <span aria-hidden>{share}</span>
             </li>
           );
         })}

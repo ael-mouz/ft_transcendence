@@ -10,6 +10,7 @@ import SecurityTab from '@/components/SettingsForm/security-tab/security';
 import ConfirmIdentity from '@/components/SettingsForm/security-tab/confirmIdentity';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
 import DeviceTab from '@/components/SettingsForm/device-tab/deviceTab';
+import AccessTab from '@/components/SettingsForm/access-tab/accessTab';
 import PrivacyTab from '@/components/SettingsForm/privacy-tab/privacyTab';
 import NavBar from '@/components/NavBar/NavBar';
 import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/uploadToCloudinary';
@@ -100,6 +101,7 @@ const postFormData = async ({
 };
 
 const deviceTab = t('deviceSettings.title');
+const accessTab = t('access.settings.title');
 const privacyTab = t('privacy.title');
 
 function SettingsPage() {
@@ -114,7 +116,7 @@ function SettingsPage() {
   if (currentAccoutValues.is_local) {
     options.push('Security');
   }
-  options.push('Game', deviceTab, privacyTab);
+  options.push('Game', deviceTab, accessTab, privacyTab);
 
   /* Updates a specific field of the input */
   const updateField = (key: string, value: string | boolean) => {
@@ -215,9 +217,10 @@ function SettingsPage() {
             (tab === 'Security' && <SecurityTab />) ||
             (tab === 'Game' && <GameTab />) ||
             (tab === deviceTab && <DeviceTab />) ||
+            (tab === accessTab && <AccessTab />) ||
             (tab === privacyTab && <PrivacyTab onAnonymized={onAnonymized} />)}
         </FormContext.Provider>
-        <div className={styles.footer} hidden={tab === deviceTab || tab === privacyTab}>
+        <div className={styles.footer} hidden={[deviceTab, accessTab, privacyTab].includes(tab)}>
           <button
             type="submit"
             className="button"

@@ -54,7 +54,12 @@ export default function UserChat({
       <button type="button" className={styles.picture} aria-label={`About ${username}`} onClick={openAbout}>
         <Avatar src={image_url} height={46} width={46} alt="" />
       </button>
-      <button type="button" className={styles.text} onClick={fullscreen ? handleShow : undefined}>
+      <button
+        type="button"
+        className={styles.text}
+        aria-current={selected || undefined}
+        onClick={fullscreen ? handleShow : undefined}
+      >
         <span className={styles.top}>
           <span className={`truncate ${styles.name}`}>{username}</span>
           <span className={styles.time}>{waiting_msg ? <b className={styles.fresh}>New</b> : time}</span>
