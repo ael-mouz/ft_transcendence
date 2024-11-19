@@ -13,6 +13,7 @@ import {
   effectName,
 } from '@/lib/game/arsenal';
 import type { attackKeys } from '@/lib/game/controls';
+import { announce } from '@/lib/announce';
 import { playSound } from '@/lib/sound';
 import { t } from '@/lib/text';
 import styles from './Energy.module.css';
@@ -35,7 +36,10 @@ export default function Energy({ character, energy, effects, attackKey, floats }
   const isReady = energy === FULL_ENERGY;
   const isFirst = useRef(true);
   useEffect(() => {
-    if (!isFirst.current && isReady && attackKey) playSound('ready');
+    if (!isFirst.current && isReady && attackKey && character) {
+      playSound('ready');
+      announce(t('access.match.attackReady', { attack: attackText(characters[character].attack).name }));
+    }
     isFirst.current = false;
   }, [isReady]);
 
@@ -56,6 +60,11 @@ export default function Energy({ character, energy, effects, attackKey, floats }
           // Keep the keyboard with the game
           event.preventDefault();
           if (attackKey) press(attackKey);
+        }}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={(event) => {
+          // From a keyboard or a screen reader, which don't point at anything
+          if (attackKey && event.detail === 0) press(attackKey);
         }}
       >
         <ArsenalIcon path={attackIcons[attack]} />

@@ -3,7 +3,10 @@ import { TableColors } from '@/lib/game/tableView';
 import listenToKeys, { Side, attackKeys } from '@/lib/game/controls';
 import { EffectId, ICE_GRIP } from '@/lib/game/arsenal';
 import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
+import createBallGuide from '@/lib/game/ballGuide';
+import { announce } from '@/lib/announce';
 import { motionIsReduced } from '@/lib/preferences';
+import { t } from '@/lib/text';
 import type { ConnectionInfo, Scores } from '@/lib/game/messages';
 import styles from './PongGame.module.css';
 import BoardItem from '../BoardItem/BoardItem';
@@ -14,7 +17,6 @@ import TableControls from './TableControls';
 import createEffects from './effects';
 import createTable, { Table } from './table';
 import { writtenName } from '@/lib/serverWords';
-import { t } from '@/lib/text';
 
 interface Player {
   name: string;
@@ -40,6 +42,9 @@ const BEFORE_REPLAY_MS = 350;
 const AFTER_REPLAY_MS = 250;
 
 const PADDLE_SPEED = 0.1;
+/* How far from the middle the paddles stand. */
+const PADDLE_OUT = 4.8;
+const WALL = 2.45;
 
 /* The same numbers as in game/engine/arsenal.py, so that the player's own paddle moves like the server's. */
 const paces: Partial<Record<EffectId, number>> = { slow: 0.65, stasis: 0.35, crossed: -1 };
@@ -85,6 +90,7 @@ const PongGame: React.FC<Props> = ({
     const createPaddle = () => new OwnPaddle(isIcy ? ICE_GRIP : 0);
     const own: Partial<Record<Side, OwnPaddle>> = { right: createPaddle(), ...(shared && { left: createPaddle() }) };
     let shownPowers = '';
+    const guide = createBallGuide();
 
     const table = createTable(container, {
       colors,
@@ -134,6 +140,19 @@ const PongGame: React.FC<Props> = ({
                 : paddle?.z ?? positions.paddles[index] * factor;
             table[side].moveTo(z);
           });
+          // Two people at one keyboard would hear the same tones for different paddles
+          if (!shared && !motion.isReplaying && motion.isRunning(now) && !positions.arcade?.is_hidden)
+            guide(now, {
+              ball: { x: positions.x * factor, z: positions.z * factor },
+              speed: { x: latest.ball_velocity_x * factor, z: latest.ball_velocity_z * factor },
+              paddle: {
+                z: table.right.mesh.position.z,
+                length: latest.arcade?.lengths[seatOf('right') === 2 ? 0 : 1] ?? 1,
+              },
+              reach: PADDLE_OUT,
+              width: WALL,
+              hasWalls: true,
+            });
           if (positions.arcade) arcade?.show(positions.arcade, seconds, isTurned);
         }
         effects.update(seconds);
@@ -190,6 +209,29 @@ const PongGame: React.FC<Props> = ({
   }, [isOver]);
 
   const isLocal = connectionInfo.mode === 'local';
+  const nameOf = (seat: number) => players[seat - 1].name || `Player ${seat}`;
+
+  // What the scoreboard shows, for players who can't see it
+  useEffect(() => {
+    announce(t('access.match.start', { one: nameOf(1), two: nameOf(2) }));
+    if (!isLocal) announce(t(style === 'arcade' ? 'access.match.keysArcade' : 'access.match.keys'));
+  }, []);
+  const lastScores = useRef(scores);
+  useEffect(() => {
+    const { user1, user2 } = lastScores.current;
+    lastScores.current = scores;
+    if (scores.user1 + scores.user2 <= user1 + user2) return;
+    announce(
+      t('access.match.point', {
+        name: nameOf(scores.user1 > user1 ? 1 : 2),
+        one: nameOf(1),
+        first: scores.user1,
+        two: nameOf(2),
+        second: scores.user2,
+      }),
+    );
+  }, [scores]);
+
   const floatOf = (seat: number): 'center' | 'left' | 'right' => (!isLocal ? 'center' : seat === 2 ? 'left' : 'right');
   const board = [scores.user1, scores.user2].map((score, index) => {
     const seat = index + 1;
@@ -226,7 +268,7 @@ const PongGame: React.FC<Props> = ({
         {board.map(({ seat, energy }) => energy && <Energy key={`energy-${seat}`} {...energy} />)}
       </div>
       {style === 'arcade' && <ArenaRule arena={arena} />}
-      <div className={styles.canvas} ref={containerRef} />
+      <div className={styles.canvas} ref={containerRef} role="img" aria-label={t('access.match.table')} />
       <TableControls
         colors={colors}
         hasTableColor={arena === 'court'}

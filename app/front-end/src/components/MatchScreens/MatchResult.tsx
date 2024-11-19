@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Avatar from '@/components/Avatar/Avatar';
 import { characterOf } from '@/lib/game/characters';
 import type { MatchResult as Result, Reward } from '@/lib/game/messages';
@@ -38,6 +38,11 @@ export default function MatchResult({ won, title, fighters, score, summary, rewa
     const timer = setTimeout(() => setIsBanner(false), BANNER_MS);
     return () => clearTimeout(timer);
   }, []);
+  // The table is gone, and with it the place of the keyboard
+  const details = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!isBanner) details.current?.focus({ preventScroll: true });
+  }, [isBanner]);
 
   const look = `${won ? styles.won : styles.lost} ${character ? '' : styles.plain}`;
   const color = character && ({ '--color': character.color } as React.CSSProperties);
@@ -52,7 +57,13 @@ export default function MatchResult({ won, title, fighters, score, summary, rewa
     );
 
   return (
-    <section className={`${styles.details} ${look}`} style={color} aria-label={word}>
+    <section
+      ref={details}
+      tabIndex={-1}
+      className={`${styles.details} ${look}`}
+      style={color}
+      aria-label={`${word}, ${score[0]}–${score[1]}`}
+    >
       <div className={styles.stage}>
         {character ? <img src={character.image} alt="" /> : <Avatar className="" src={me.imageUrl} />}
       </div>

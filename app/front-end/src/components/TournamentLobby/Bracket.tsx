@@ -1,8 +1,8 @@
 import React from 'react';
 import styles from './Bracket.module.css';
 import Avatar from '@/components/Avatar/Avatar';
-import { TournamentData, TournamentData_User } from '@/lib/game/Tournament';
 import { t } from '@/lib/text';
+import { TournamentData, TournamentData_User } from '@/lib/game/Tournament';
 
 const Player = ({ user }: { user?: TournamentData_User }) => {
   const known = Boolean(user?.name);
@@ -13,6 +13,7 @@ const Player = ({ user }: { user?: TournamentData_User }) => {
         {user?.name || t('tournaments.undecided')}
       </span>
       <span className={styles.score}>{known ? user?.score : ''}</span>
+      {known && !user?.status && <span className="visually-hidden">{t('access.bracket.out')}</span>}
     </div>
   );
 };

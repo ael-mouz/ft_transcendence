@@ -79,13 +79,20 @@ export default function Hints() {
       setHint(null);
     };
     const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && clear();
-    const onFocusOut = () => setHint((current) => (current?.problem ? null : current));
+    // With a keyboard, the name of an icon shows at once. The title stays, for screen readers.
+    const onFocusIn = ({ target }: FocusEvent) => {
+      const element = target as HTMLElement;
+      if (element.title && element.matches(':focus-visible') && needsHint(element, element.title))
+        setHint({ text: element.title, anchor: element, problem: false });
+    };
+    const onFocusOut = () => setHint(null);
 
     document.addEventListener('pointerover', onPointerOver);
     document.documentElement.addEventListener('pointerleave', leave);
     document.addEventListener('invalid', onInvalid, true);
     document.addEventListener('pointerdown', clear, true);
     document.addEventListener('input', clear, true);
+    document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     document.addEventListener('keydown', onKeyDown);
     return () => {
@@ -95,6 +102,7 @@ export default function Hints() {
       document.removeEventListener('invalid', onInvalid, true);
       document.removeEventListener('pointerdown', clear, true);
       document.removeEventListener('input', clear, true);
+      document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('keydown', onKeyDown);
     };

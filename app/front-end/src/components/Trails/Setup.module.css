@@ -105,6 +105,7 @@
 
 .segments {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .segments label {

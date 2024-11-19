@@ -1,12 +1,16 @@
 import ServerData from '@/components/ServerData/ServerData';
 import { careerPath, tabOf } from '@/lib/career';
 import { highlightsPath, profilePath } from '@/lib/stats';
+import { pageTitle } from '@/lib/pageTitle';
 import Player from './Player';
 
 interface Props {
   params: { username: string };
   searchParams: { tab?: string };
 }
+
+/** Their name is the name of the page. */
+export const generateMetadata = ({ params }: Props) => pageTitle(decodeURIComponent(params.username));
 
 export default function PlayerPage({ params, searchParams }: Props) {
   const username = decodeURIComponent(params.username);

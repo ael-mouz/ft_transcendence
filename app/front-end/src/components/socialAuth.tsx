@@ -30,9 +30,9 @@ export default function SocialAuth({ className, platform }: Props) {
       type="button"
       aria-label={t('auth.with', { platform: platform ?? '' })}
     >
-      {platform === 'google' && <FaGoogle />}
-      {platform === 'github' && <FaGithub />}
-      {platform === '42' && <Si42 />}
+      {platform === 'google' && <FaGoogle aria-hidden />}
+      {platform === 'github' && <FaGithub aria-hidden />}
+      {platform === '42' && <Si42 aria-hidden />}
     </button>
   );
 }

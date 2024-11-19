@@ -71,7 +71,7 @@ button {
 
 /* A match looks the same in every language, so its parts keep their sides. The words in them don't. */
 [dir='rtl'] [dir='ltr'] {
-  text-align: left;
+  text-align: start;
 }
 
 [dir='rtl'] [dir='ltr'] :is(p, strong, span, button, label) {

@@ -1567,5 +1567,65 @@
       "title": "Étoile montante",
       "text": "Atteignez le niveau 5"
     }
+  },
+  "access": {
+    "skip": "Aller à la page",
+    "title": {
+      "home": "Accueil",
+      "play": "Jouer",
+      "chat": "Discussion",
+      "leaderboard": "Classement",
+      "statistics": "Statistiques",
+      "settings": "Réglages",
+      "tournaments": "Tournois",
+      "signIn": "Se connecter",
+      "signUp": "Créer un compte"
+    },
+    "settings": {
+      "title": "Accessibilité",
+      "contrast": "Contraste",
+      "contrastNote": "Le contraste élevé affiche un texte clair et des bords nets sur fond noir. La table, la balle et les raquettes prennent aussi des couleurs vives, à la place des vôtres.",
+      "contrastHigh": "Élevé",
+      "contrastStandard": "Normal",
+      "textSize": "Taille du texte",
+      "textSizeNote": "Agrandit le texte de toutes les pages.",
+      "size": {
+        "100": "Normale",
+        "115": "Grande",
+        "130": "Plus grande",
+        "150": "Maximale"
+      },
+      "guide": "Guide sonore de la balle",
+      "guideNote": "De courts sons indiquent où la balle va arriver pendant qu’elle vient vers vous. Un son dans une oreille veut dire d’appuyer sur la flèche de ce côté, et plus il est grave, plus vous êtes loin. Un son aigu dans les deux oreilles veut dire que votre raquette est bien placée. Mettez un casque.",
+      "guideMuted": "Activez les sons pour utiliser le guide sonore.",
+      "reader": "Lecteurs d’écran",
+      "readerNote": "Pendant les matchs, le score, les joueurs éliminés et l’attaque prête sont annoncés. Il n’y a rien à activer."
+    },
+    "match": {
+      "table": "La table. Les points sont annoncés dès qu’ils sont marqués.",
+      "start": "{one} contre {two}.",
+      "keys": "Déplacez-vous avec les flèches gauche et droite. Pause avec Espace.",
+      "keysArcade": "Déplacez-vous avec les flèches gauche et droite. Attaquez avec Entrée. Pause avec Espace.",
+      "point": "Point pour {name}. {one} {first}, {two} {second}.",
+      "life": "{name} a perdu une vie. Vies restantes : {count}.",
+      "out": "{name} est éliminé.",
+      "attackReady": "{attack} : attaque prête."
+    },
+    "chart": {
+      "when": "Date",
+      "calendar": "Matchs joués : {count}. Jours avec un match : {days}."
+    },
+    "chat": {
+      "log": "Messages avec {name}",
+      "you": "Vous"
+    },
+    "friend": {
+      "online": "en ligne",
+      "offline": "hors ligne"
+    },
+    "bracket": {
+      "out": "éliminé"
+    },
+    "contrast": "Contraste élevé"
   }
 }
