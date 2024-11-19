@@ -1,5 +1,6 @@
 import re
 
+from django.utils.translation import gettext
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -82,7 +83,7 @@ class CreateTournament(APIView):
         serializer = TournamentCreationSerializer(data=request.data, context=context_)
         if serializer.is_valid():
             serializer.save()
-            res_message = {"success": "Tournament created"}
+            res_message = {"success": gettext("Tournament created")}
             return Response(res_message, status=status.HTTP_201_CREATED)
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -172,7 +173,7 @@ class GameSettingsView(APIView):
                 **table_serializer.validated_data,
             },
         )
-        return Response({"success": "Settings updated"}, status=status.HTTP_200_OK)
+        return Response({"success": gettext("Settings updated")}, status=status.HTTP_200_OK)
 
     @staticmethod
     def location_error(field, value):
