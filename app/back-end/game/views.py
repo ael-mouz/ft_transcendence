@@ -9,10 +9,9 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 
-from dashboards.models import Notification
+from ft_transcendence.calls import call
 
 from .achievements import award_past_matches
-from .models import GameTable
 from .serializer import (
     GameSettingsSerializer,
     GameTableUpdateSerializer,
@@ -152,26 +151,12 @@ class GameSettingsView(APIView):
         if new_password:
             user.set_password(new_password)
             update_fields.append("password")
+        # The account comes last. If another service can't be reached, the player can send all of it again.
+        call("games.save_table", user_id=user.id, **table_serializer.validated_data)
+        if user.username != old_username:
+            call("social.rename_player", old=old_username, new=user.username)
         if update_fields:
             user.save(update_fields=update_fields)
-        if user.username != old_username:
-            # Notifications are found by this name, for example when the account is deleted.
-            Notification.objects.filter(action_by=old_username, is_tourn_notif=False).update(
-                action_by=user.username
-            )
-
-        GameTable.objects.update_or_create(
-            user=user,
-            defaults=table_serializer.validated_data,
-            create_defaults={
-                "table_color": "#161625",
-                "ball_color": "#ffffff",
-                "paddle_color": "#ff4655",
-                "game_difficulty": 1,
-                "table_position": "6,8,0",
-                **table_serializer.validated_data,
-            },
-        )
         return Response({"success": "Settings updated"}, status=status.HTTP_200_OK)
 
     @staticmethod

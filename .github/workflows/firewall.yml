@@ -47,7 +47,7 @@ jobs:
       - name: Start the site
         run: |
           make create-data-dir
-          docker compose up -d --build nginx front-end back-end data-base redis
+          docker compose up -d --build nginx front-end accounts social games statistics redis
           for _ in $(seq 60); do
             curl -fsk https://localhost:8443/api/health && curl -fsk -o /dev/null https://localhost:8443/ && exit 0
             sleep 3

@@ -1,5 +1,5 @@
 # This script is not for django, it is a custom script to check if the database is available and
-# then run the migrations and start the server [Kolchi moujtahid, m3ndnach m3a lkousala]
+# then prepare it for the services: migrations, first rows and rights. The services start after it [Kolchi moujtahid, m3ndnach m3a lkousala]
 
 import socket
 import time
@@ -58,17 +58,14 @@ def database_connection():
             time.sleep(1)
 
 
-def migrate_and_run_server():
+def prepare_database():
     logging.info("Applying migrations...")
     migrate_cmd = "python manage.py migrate"
     subprocess.run(migrate_cmd.split(), check=True)
-    time.sleep(3)
     create_superuser()
     create_achievements()
-    reset_online_status()
-    logging.info("Starting server...")
-    server_cmd = "python manage.py runserver 0.0.0.0:8000"
-    subprocess.run(server_cmd.split(), check=True)
+    logging.info("Setting the rights of the services...")
+    subprocess.run("python tools/scripts/service_rights.py".split(), check=True)
 
 
 def create_superuser():
@@ -103,19 +100,7 @@ def create_achievements():
     subprocess.run(cmd.split(), check=True)
 
 
-def reset_online_status():
-    """Nobody is connected yet. Counts left by a crash would show users as online."""
-    with psycopg2.connect(
-        host=POSTGRES_HOST,
-        port=POSTGRES_PORT,
-        user=POSTGRES_USER,
-        password=POSTGRES_PASSWORD,
-        dbname=POSTGRES_DB,
-    ) as conn, conn.cursor() as cursor:
-        cursor.execute("UPDATE authentication_users SET is_online = 0")
-
-
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     database_connection()
-    migrate_and_run_server()
+    prepare_database()
