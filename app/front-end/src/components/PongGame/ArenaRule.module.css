@@ -19,7 +19,7 @@
   font-size: 1.6rem;
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--tall));
   text-transform: uppercase;
 }
 

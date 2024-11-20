@@ -69,7 +69,7 @@
   font-size: clamp(3.4rem, 2rem + 4vw, 6rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--tall));
 }
 
 .winner .score {

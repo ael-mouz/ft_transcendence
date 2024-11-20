@@ -42,7 +42,7 @@
   font-size: 2.2rem;
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 0.95;
+  line-height: calc(0.95 * var(--tall));
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }

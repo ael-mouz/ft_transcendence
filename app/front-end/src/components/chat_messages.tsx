@@ -198,7 +198,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
                 <span className="visually-hidden">
                   {message.sender === selectedChat ? message.sender : t('access.chat.you')}:{' '}
                 </span>
-                {message.message}
+                <span dir="auto">{message.message}</span>
                 <time dateTime={message.timestamp}>{formatTime(message.timestamp)}</time>
               </p>
             </Fragment>
@@ -208,6 +208,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
       <div className={styles.composer}>
         <textarea
           className="text-input"
+          dir={inputValue ? 'auto' : undefined}
           rows={1}
           placeholder={t('chat.writeTo', { name: searchedChat.username })}
           aria-label={t('chat.message')}

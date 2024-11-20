@@ -70,7 +70,9 @@ export default function UserChat({
           <span className={`truncate ${styles.name}`}>{username}</span>
           <span className={styles.time}>{waiting_msg ? <b className={styles.fresh}>{t('chat.new')}</b> : time}</span>
         </span>
-        <span className={`truncate ${styles.last}`}>{last_message}</span>
+        <span className={`truncate ${styles.last}`}>
+          <bdi>{last_message}</bdi>
+        </span>
       </button>
     </div>
   );

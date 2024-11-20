@@ -34,7 +34,7 @@
   font-size: min(25vw, 52vh);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.8;
+  line-height: calc(0.8 * var(--tall));
   text-transform: uppercase;
   white-space: nowrap;
   animation: land 0.45s 0.12s var(--ease-out) both;
@@ -111,13 +111,13 @@
   font-size: clamp(4.4rem, 12vw, 12rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.8;
+  line-height: calc(0.8 * var(--tall));
   text-transform: uppercase;
 }
 
 .word.long {
   font-size: clamp(3rem, 6vw, 6rem);
-  line-height: 0.95;
+  line-height: calc(0.95 * var(--tall));
   overflow-wrap: anywhere;
 }
 
@@ -137,7 +137,7 @@
   font-stretch: 75%;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
   white-space: nowrap;
 }
 

@@ -15,7 +15,7 @@
 
 .filters label {
   flex: 1 1 150px;
-  width: 215px;
+  width: 240px;
 }
 
 .tabs {
@@ -82,7 +82,7 @@
   font-size: 5rem;
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--tall));
 }
 
 .breakdown {

@@ -28,3 +28,9 @@ export function countryName(name: string) {
   const code = (regions ??= findRegions()).get(name);
   return (code && new Intl.DisplayNames(currentLocale(), { type: 'region' }).of(code)) || name;
 }
+
+/** Where a player lives, which is saved as "Morocco/Khouribga". */
+export function placeName(location: string) {
+  const [country, ...rest] = location.split('/');
+  return [countryName(country), ...rest].join('/');
+}

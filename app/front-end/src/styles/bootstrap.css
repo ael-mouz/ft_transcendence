@@ -269,17 +269,17 @@ kbd {
 
 /* Bootstrap's style sheet is the one for left to right */
 [dir='rtl'] .offcanvas-start {
-  inset-inline-end: 0;
-  inset-inline-start: auto;
-  border-inline-end: 0;
-  border-inline-start: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
+  right: 0;
+  left: auto;
+  border-right: 0;
+  border-left: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
 }
 
 [dir='rtl'] .offcanvas-end {
-  inset-inline-end: auto;
-  inset-inline-start: 0;
-  border-inline-end: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
-  border-inline-start: 0;
+  right: auto;
+  left: 0;
+  border-right: var(--bs-offcanvas-border-width) solid var(--bs-offcanvas-border-color);
+  border-left: 0;
 }
 
 [dir='rtl'] .offcanvas-start:not(.show, .showing),
@@ -293,12 +293,12 @@ kbd {
 }
 
 [dir='rtl'] .modal-header .btn-close {
-  margin-inline-end: auto;
-  margin-inline-start: calc(-0.5 * var(--bs-modal-header-padding-x));
+  margin-right: auto;
+  margin-left: calc(-0.5 * var(--bs-modal-header-padding-x));
 }
 
 [dir='rtl'] .dropdown-menu {
-  text-align: end;
+  text-align: right;
 }
 
 .btn-close:focus-visible {

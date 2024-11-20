@@ -37,7 +37,7 @@ msgid "Your sign-in has expired. Please sign in again."
 msgstr "انتهت صلاحية تسجيل الدخول. سجّل الدخول من جديد."
 
 msgid "No verified email on this GitHub account"
-msgstr "لا يوجد بريد إلكتروني مؤكَّد في حساب GitHub هذا"
+msgstr "لا يوجد بريد إلكتروني مؤكّد في حساب GitHub هذا"
 
 #, python-format
 msgid "Failed to fetch user data from %s"
@@ -59,7 +59,7 @@ msgid "display_name already exists"
 msgstr "الاسم المعروض محجوز"
 
 msgid "2FA is already enabled"
-msgstr "التحقق بخطوتين مُفعَّل من قبل"
+msgstr "التحقق بخطوتين مُفعّل من قبل"
 
 msgid "User does not exist"
 msgstr "هذا اللاعب غير موجود"

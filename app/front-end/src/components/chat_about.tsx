@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import { sessionExpired } from '@/utils/notify';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
+import { placeName } from '@/lib/names';
 import { t } from '@/lib/text';
 
 interface Props {
@@ -88,8 +89,12 @@ export default function ChatAbout({ handleClose, selectedChat, quiet = false }: 
       <h2 className={styles.name}>
         {profile.first_name} {profile.last_name}
       </h2>
-      {profile.location && <p className={styles.location}>{profile.location}</p>}
-      {profile.quote && <p className={styles.quote}>{profile.quote}</p>}
+      {profile.location && <p className={styles.location}>{placeName(profile.location)}</p>}
+      {profile.quote && (
+        <p className={styles.quote} dir="auto">
+          {profile.quote}
+        </p>
+      )}
       <dl className={styles.figures}>
         {[
           [t('chat.rank'), profile.rank],
