@@ -80,6 +80,13 @@
   box-shadow: none;
 }
 
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
 .form-control::placeholder {
   color: var(--muted);
 }

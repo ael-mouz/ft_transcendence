@@ -12,6 +12,8 @@ import { useRouter } from 'next/navigation';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
 import challenge from '@/lib/game/challenge';
+import { t } from '@/lib/text';
+
 interface Users {
   id: number;
   username: string;
@@ -177,7 +179,13 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
           <FaTableTennisPaddleBall aria-hidden /> Challenge
         </button>
       </header>
-      <div className={styles.log} ref={chatLogRef}>
+      <div
+        className={styles.log}
+        ref={chatLogRef}
+        role="log"
+        tabIndex={0}
+        aria-label={t('access.chat.log', { name: searchedChat.username })}
+      >
         {conversation.length === 0 && <p className="empty">No messages yet. Say hello.</p>}
         {conversation.map((message, index) => {
           const day = formatDay(message.timestamp);
@@ -187,6 +195,9 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
                 <p className={styles.day}>{day}</p>
               )}
               <p className={`${styles.message} ${message.sender === selectedChat ? '' : styles.mine}`}>
+                <span className="visually-hidden">
+                  {message.sender === selectedChat ? message.sender : t('access.chat.you')}:{' '}
+                </span>
                 {message.message}
                 <time dateTime={message.timestamp}>{formatTime(message.timestamp)}</time>
               </p>

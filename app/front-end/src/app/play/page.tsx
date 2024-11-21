@@ -1,14 +1,18 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import ContrastToggle from '@/components/ContrastToggle';
 import InterfaceSounds from '@/components/InterfaceSounds';
 import Loader from '@/components/Loader/Loader';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import Wordmark from '@/components/Wordmark/Wordmark';
+import { titled } from '@/lib/pageTitle';
 import { t } from '@/lib/text';
 import styles from './play.module.css';
 
 /** What the match shows depends on what this browser remembers, so the server can't draw it. */
 const GuestMatch = dynamic(() => import('./GuestMatch'), { ssr: false, loading: () => <Loader size="page" /> });
+
+export const generateMetadata = titled('access.title.play');
 
 /** A match against the computer for visitors without an account. */
 export default function PlayPage() {
@@ -24,6 +28,7 @@ export default function PlayPage() {
           {t('guest.pause')}
         </p>
         <div className={styles.tools}>
+          <ContrastToggle />
           <SoundToggle />
           <Link className="button quiet small" href="/sign-in">
             {t('error.signIn')}

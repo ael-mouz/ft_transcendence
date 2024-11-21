@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { IoFlash, IoPause } from 'react-icons/io5';
 import Avatar from '@/components/Avatar/Avatar';
 import { orbs, orbText } from '@/lib/game/arsenal';
+import { announce } from '@/lib/announce';
 import { playSound } from '@/lib/sound';
 import { t } from '@/lib/text';
 import listen from '@/lib/trails/controls';
@@ -62,6 +63,7 @@ export default function Arena({ match, setup, colors }: Props) {
       message.events.forEach((event) => {
         if (event.type === 'crash') {
           setOut((old) => [...old, event.seat]);
+          announce(t('access.match.out', { name: nameOf(event.seat) }));
           playSound('wall', you.includes(event.seat) ? 0.7 : 1);
         } else if (event.type === 'shield') playSound('hit');
         else {

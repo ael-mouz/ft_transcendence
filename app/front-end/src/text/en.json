@@ -1019,5 +1019,65 @@
       "out": "Out",
       "time": "Time"
     }
+  },
+  "access": {
+    "skip": "Skip to the page",
+    "title": {
+      "home": "Home",
+      "play": "Play",
+      "chat": "Chat",
+      "leaderboard": "Leaderboard",
+      "statistics": "Statistics",
+      "settings": "Settings",
+      "tournaments": "Tournaments",
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "settings": {
+      "title": "Accessibility",
+      "contrast": "Contrast",
+      "contrastNote": "High contrast shows light text and clear edges on black. The table, ball and paddles get strong colors too, in place of your own.",
+      "contrastHigh": "High",
+      "contrastStandard": "Standard",
+      "textSize": "Text size",
+      "textSizeNote": "Makes the words of every page larger.",
+      "size": {
+        "100": "Standard",
+        "115": "Large",
+        "130": "Larger",
+        "150": "Largest"
+      },
+      "guide": "Ball guide",
+      "guideNote": "Short tones tell you where the ball will arrive while it comes to you. A tone in one ear means press that arrow key, and a lower tone means you are further away. A high tone in both ears means your paddle is in line. Wear headphones.",
+      "guideMuted": "Turn sounds on to use the ball guide.",
+      "reader": "Screen readers",
+      "readerNote": "Matches read out the score, who is out and when your attack is ready. There is nothing to turn on."
+    },
+    "match": {
+      "table": "The table. Points are read out as they are won.",
+      "start": "{one} against {two}.",
+      "keys": "Move with the left and right arrow keys. Pause with Space.",
+      "keysArcade": "Move with the left and right arrow keys. Attack with Enter. Pause with Space.",
+      "point": "Point for {name}. {one} {first}, {two} {second}.",
+      "life": "{name} lost a life. Lives left: {count}.",
+      "out": "{name} is out.",
+      "attackReady": "{attack} is ready."
+    },
+    "chart": {
+      "when": "Date",
+      "calendar": "Matches played: {count}. Days with a match: {days}."
+    },
+    "chat": {
+      "log": "Messages with {name}",
+      "you": "You"
+    },
+    "friend": {
+      "online": "online",
+      "offline": "offline"
+    },
+    "bracket": {
+      "out": "out"
+    },
+    "contrast": "High contrast"
   }
 }
