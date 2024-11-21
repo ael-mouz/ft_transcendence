@@ -18,7 +18,7 @@ interface Props {
 export default function Intro({ players, viewer, arena, style }: Props) {
   const { name, rule } = arenaText(arena);
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} dir="ltr">
       <ol className={styles.players}>
         {players.map((player, index) => {
           const character = characterOf(player.character);

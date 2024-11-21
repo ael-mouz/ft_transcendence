@@ -8,6 +8,7 @@ import challenge from '@/lib/game/challenge';
 
 import { useRouter } from 'next/navigation';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 interface PlayerProps {
   nickname: string;
@@ -21,8 +22,8 @@ function Player({ nickname, id, image, isConnected }: PlayerProps) {
 
   const block = async () => {
     const { ok } = await api('friends-block', 'POST', { username: nickname });
-    if (ok) toast.success(`${nickname} is blocked. You can undo this on their profile.`);
-    else toast.error(`${nickname} could not be blocked. Try again.`);
+    if (ok) toast.success(t('friends.done.isBlockedNote', { name: nickname }));
+    else toast.error(t('friends.done.blockFailed', { name: nickname }));
   };
 
   return (
@@ -34,19 +35,26 @@ function Player({ nickname, id, image, isConnected }: PlayerProps) {
         <p className={`truncate ${styles.name}`} title={nickname}>
           {nickname}
         </p>
-        <p className={styles.status}>{isConnected ? 'Online' : 'Offline'}</p>
+        <p className={styles.status}>{isConnected ? t('common.online') : t('common.offline')}</p>
       </div>
       <Dropdown align="end">
-        <Dropdown.Toggle bsPrefix="icon-button" as="button" type="button" aria-label={`Options for ${nickname}`}>
+        <Dropdown.Toggle
+          bsPrefix="icon-button"
+          as="button"
+          type="button"
+          aria-label={t('friends.options', { name: nickname })}
+        >
           <RxDotsVertical />
         </Dropdown.Toggle>
         <Dropdown.Menu>
-          <Dropdown.Item onClick={() => router.push(`/chat?username=${nickname}`)}>Message</Dropdown.Item>
-          <Dropdown.Item disabled={!isConnected} onClick={() => challenge(id, router.push)}>
-            {isConnected ? 'Challenge' : 'Challenge (offline)'}
+          <Dropdown.Item onClick={() => router.push(`/chat?username=${nickname}`)}>
+            {t('friends.message')}
           </Dropdown.Item>
-          <Dropdown.Item onClick={() => router.push(`/profile/${nickname}`)}>View profile</Dropdown.Item>
-          <Dropdown.Item onClick={block}>Block</Dropdown.Item>
+          <Dropdown.Item disabled={!isConnected} onClick={() => challenge(id, router.push)}>
+            {isConnected ? t('friends.challenge') : t('friends.challengeOffline')}
+          </Dropdown.Item>
+          <Dropdown.Item onClick={() => router.push(`/profile/${nickname}`)}>{t('friends.viewProfile')}</Dropdown.Item>
+          <Dropdown.Item onClick={block}>{t('friends.block')}</Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown>
     </div>

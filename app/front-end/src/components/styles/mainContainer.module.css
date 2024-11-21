@@ -75,7 +75,7 @@
     justify-content: flex-start;
     gap: 8px;
     padding: 8px 0;
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
     border-bottom: 0;
   }
 

@@ -146,7 +146,7 @@ export default function FourTable({ match, onReplayed }: Props) {
   }, [isOver]);
 
   return (
-    <div className={styles.table}>
+    <div className={styles.table} dir="ltr">
       <ol className={styles.players} aria-label={t('four.play.players')}>
         {players.map((player) => {
           const index = SEATS.indexOf(player.seat);

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
 import { formatDay, formatMoment } from '@/lib/stats';
+import { writtenName } from '@/lib/serverWords';
 import { t } from '@/lib/text';
 import { useTimeZone } from '@/lib/timeZone';
 import styles from './styles/table.module.css';
@@ -27,12 +28,10 @@ interface Props {
 
 const formatDate = (value: string, timeZone: string) => {
   const yearOf = (date: Date) => date.toLocaleDateString('en-US', { year: 'numeric', timeZone });
-  const day = formatDay(value, timeZone);
-  const year = yearOf(new Date());
-  return yearOf(new Date(value)) === year ? day.replace(`, ${year}`, '') : day;
+  return formatDay(value, timeZone, yearOf(new Date(value)) !== yearOf(new Date()));
 };
 
-export default function MatchHistory({ matches, empty = 'No matches yet. Play one and it shows up here.' }: Props) {
+export default function MatchHistory({ matches, empty = t('history.empty') }: Props) {
   const timeZone = useTimeZone();
   if (matches.length === 0) return <p className="empty">{empty}</p>;
 
@@ -41,10 +40,10 @@ export default function MatchHistory({ matches, empty = 'No matches yet. Play on
       <table className={styles.table}>
         <thead>
           <tr>
-            <th scope="col">Result</th>
-            <th scope="col">Opponent</th>
-            <th scope="col">Score</th>
-            <th scope="col">Date</th>
+            <th scope="col">{t('history.result')}</th>
+            <th scope="col">{t('history.opponent')}</th>
+            <th scope="col">{t('history.score')}</th>
+            <th scope="col">{t('history.date')}</th>
           </tr>
         </thead>
         <tbody>
@@ -52,14 +51,14 @@ export default function MatchHistory({ matches, empty = 'No matches yet. Play on
             <tr key={match.match_id}>
               <td>
                 <span className={`result ${match.result === 'WIN' ? 'win' : 'loss'}`}>
-                  {match.result === 'WIN' ? 'Win' : 'Loss'}
+                  {match.result === 'WIN' ? t('stats.result.win') : t('stats.result.loss')}
                 </span>
               </td>
               <td className={styles.opponent}>
                 {match.is_computer || !match.opponent ? (
                   <span className={styles.player}>
                     <Avatar src={match.opponent_image} />
-                    <span className="truncate">{match.opponent ?? '–'}</span>
+                    <span className="truncate">{writtenName(match.opponent) ?? '–'}</span>
                   </span>
                 ) : (
                   <Link href={`/profile/${match.opponent}`} className={styles.player}>

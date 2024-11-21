@@ -6,7 +6,7 @@
   padding: 2px;
   background: var(--gold-edge);
   clip-path: var(--cut-corner);
-  text-align: left;
+  text-align: start;
 }
 
 .inner {
@@ -42,7 +42,7 @@
   font-size: 2.2rem;
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 0.95;
+  line-height: calc(0.95 * var(--tall));
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -71,14 +71,14 @@
 @keyframes from-left {
   from {
     opacity: 0;
-    transform: translateX(-60px);
+    transform: translateX(calc(-60px * var(--flip)));
   }
 }
 
 @keyframes from-right {
   from {
     opacity: 0;
-    transform: translateX(60px);
+    transform: translateX(calc(60px * var(--flip)));
   }
 }
 

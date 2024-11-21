@@ -1,6 +1,7 @@
 import { toast } from 'react-toastify';
 import Avatar from '@/components/Avatar/Avatar';
 import api from '@/lib/api';
+import { notificationText } from '@/lib/serverWords';
 import { playSound } from '@/lib/sound';
 import { t } from '@/lib/text';
 import styles from './InviteToast.module.css';
@@ -24,13 +25,14 @@ export function showInvitation(party: string, invitation: Invitation, open: (lin
     if (join) open(`/game?party=${party}`);
     else declineInvitation(party);
   };
+  const { title, message } = notificationText(invitation);
   playSound('found');
   toast(
     <div className={styles.invitation}>
       <Avatar src={invitation.image_url} />
       <div>
-        <strong>{invitation.title}</strong>
-        <p>{invitation.message}</p>
+        <strong>{title}</strong>
+        <p>{message}</p>
         <div className={styles.actions}>
           <button type="button" className="button small" onClick={() => answer(true)}>
             {t('lobby.join')}

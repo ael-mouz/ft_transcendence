@@ -5,7 +5,7 @@
   gap: 6px;
   height: 100%;
   padding: 16px 6px;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--surface);
 }
 

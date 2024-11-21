@@ -1,3 +1,5 @@
+'use client';
+
 import Loader from '@/components/Loader/Loader';
 import { t } from '@/lib/text';
 

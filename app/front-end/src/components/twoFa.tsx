@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { serverUnreachable } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 interface QrCode {
   value?: string;
@@ -40,13 +41,13 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
             if (!qr) {
               const data = await response.json();
               const { access, refresh } = data;
-              toast.success('Welcome back.');
+              toast.success(t('auth.welcomeDone'));
               Cookies.set('access', access);
               Cookies.set('refresh', refresh);
               router.push('/dashboard');
             } else {
               setPassOTP(true);
-              toast.success('Code accepted. Save changes to turn on two-factor authentication.');
+              toast.success(t('auth.codeAccepted'));
               setShowModal(false);
             }
           } else {
@@ -78,13 +79,13 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
     >
       <Modal.Header closeButton={qr} closeVariant="white">
         <Modal.Title id="two-fa-title" as="h2" className="panel-title">
-          Two-factor authentication
+          {t('auth.twoFactor')}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className="p-4">
         {qr && (
           <>
-            <p>Scan this QR code with an authenticator app such as Google Authenticator, Duo Mobile or Authy.</p>
+            <p>{t('auth.scan')}</p>
             <div className="d-flex justify-content-center mb-4">
               <div className="bg-white p-3 rounded">
                 <QRCode value={value} size={200} />
@@ -92,7 +93,7 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
             </div>
           </>
         )}
-        <p>Enter the 6-digit code shown in the app.</p>
+        <p>{t('auth.enterCode')}</p>
         <OtpInput
           value={otp}
           onChange={setOtp}
@@ -104,7 +105,7 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
               id={`otp-input-${index}`}
               className="text-input text-center px-0"
               inputMode="numeric"
-              aria-label={`Digit ${index + 1}`}
+              aria-label={t('auth.digit', { number: index + 1 })}
             />
           )}
           inputStyle={{ width: 46, height: 56, fontSize: '1.4rem', fontWeight: 700 }}

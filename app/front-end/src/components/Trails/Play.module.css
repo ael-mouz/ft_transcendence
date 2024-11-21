@@ -8,7 +8,7 @@
   font-size: clamp(2.4rem, 1.6rem + 3.6vw, 5rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.92;
+  line-height: calc(0.92 * var(--tall));
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -45,7 +45,7 @@
   gap: 8px;
   width: clamp(120px, 15vw, 190px);
   padding-bottom: 14px;
-  background: linear-gradient(90deg, transparent, var(--rider)) left bottom / 100% 5px no-repeat;
+  background: linear-gradient(var(--to-end), transparent, var(--rider)) left bottom / 100% 5px no-repeat;
   animation: ride 0.5s var(--ease-out) backwards;
 }
 
@@ -93,27 +93,28 @@
   font-size: clamp(7rem, 5rem + 9vw, 13rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
   animation: land 0.35s var(--ease-out);
 }
 
 .banner {
   position: absolute;
   top: 50%;
-  right: 0;
-  left: 0;
+  inset-inline-end: 0;
+  inset-inline-start: 0;
   z-index: 2;
   padding: 22px 16px;
   background: rgb(13 13 23 / 0.86);
   font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--tall));
   text-align: center;
   overflow-wrap: anywhere;
   transform: translateY(-50%);
 }
 
+/* On the right in every language, because the table keeps its sides */
 .leave {
   position: absolute;
   right: 16px;
@@ -155,13 +156,13 @@
 .places th:nth-child(2),
 .places td:nth-child(2) {
   width: 50%;
-  text-align: left;
+  text-align: start;
 }
 
 .name {
   display: inline-block;
-  padding-left: 10px;
-  border-left: 4px solid var(--rider);
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid var(--rider);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -170,7 +171,7 @@
   from {
     opacity: 0;
     background-size: 0 5px;
-    transform: translateX(-48px);
+    transform: translateX(calc(-48px * var(--flip)));
   }
 }
 
@@ -190,8 +191,8 @@
 
   .places th,
   .places td {
-    padding-right: 5px;
-    padding-left: 5px;
+    padding-inline-end: 5px;
+    padding-inline-start: 5px;
   }
 }
 
