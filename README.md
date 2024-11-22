@@ -90,10 +90,16 @@ flowchart LR
     Browser["Browser"] -->|HTTPS / WSS| Nginx["Nginx + ModSecurity"]
     Terminal["Terminal"] -->|HTTPS / WSS| Nginx
     Nginx -->|pages| Next["Next.js + Three.js"]
-    Nginx -->|"/api, /ws"| Django["Django REST + Channels"]
+    Nginx -->|"/api, /ws"| Django
+    subgraph Django["Django REST + Channels"]
+        Accounts["accounts"]
+        Social["social"]
+        Games["games"]
+        Statistics["statistics"]
+    end
     Django --> Postgres[("PostgreSQL")]
     Django <--> Redis[("Redis")]
-    Django -->|tournament scores| Chain["Ethereum test chain"]
+    Games -->|tournament scores| Chain["Ethereum test chain"]
     Vault["Vault"] -.->|secrets| Django
     Django -.->|metrics| Monitoring["Prometheus + Grafana"]
     Django -.->|container logs| Logging["Filebeat + ELK"]
@@ -109,9 +115,9 @@ flowchart LR
 | Security | ModSecurity with the OWASP Core Rule Set, HashiCorp Vault |
 | Observability | Prometheus, Alertmanager, Grafana, Elasticsearch, Logstash, Kibana, Filebeat |
 
-The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end and a PostgreSQL database.
+The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end with its four services in one process, and a PostgreSQL database.
 
-The [architecture guide](docs/architecture.md) covers the match lifecycle, the WebSocket messages and the data model. The [theme guide](docs/theme.md) covers the colors, components, sounds and motion.
+The [architecture guide](docs/architecture.md) covers the services, the match lifecycle, the WebSocket messages and the data model. The [theme guide](docs/theme.md) covers the colors, components, sounds and motion.
 
 ## Getting started
 
@@ -168,7 +174,8 @@ To try the app with sample users and matches, run `make data-generator`.
 ```text
 .
 ├── app/
-│   ├── back-end/          Django project
+│   ├── back-end/          Django project, run as four services
+│   │   ├── ft_transcendence/ settings, the services and their calls
 │   │   ├── authentication/   accounts, OAuth, 2FA
 │   │   ├── game/             matches, tournaments, achievements
 │   │   ├── party/            the lobby: parties of friends
@@ -177,6 +184,7 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
+│   │   ├── stats/            the numbers of each match and rank
 │   │   ├── compu_ai/         statistics and score forecast
 │   │   ├── blockchain/       smart contract for tournament scores
 │   │   └── privacy/          data export, anonymization, account deletion
@@ -197,7 +205,7 @@ To try the app with sample users and matches, run `make data-generator`.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): request flow, match lifecycle, WebSocket messages, data model
+- [Architecture](docs/architecture.md): request flow, the four services, match lifecycle, WebSocket messages, data model
 - [Terminal](docs/terminal.md): playing from a terminal, its keys and how it works
 - [Security](docs/security.md): the firewall, its rules and exceptions, and the vault
 - [Configuration](docs/configuration.md): every environment variable, with values for local use

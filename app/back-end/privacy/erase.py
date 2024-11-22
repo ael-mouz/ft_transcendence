@@ -23,7 +23,7 @@ from blockchain.models import PlayerSecret
 from chat.models import Messages
 from dashboards.models import Friendship, Notification
 from dashboards.notify import push
-from ft_transcendence.calls import call, tell
+from ft_transcendence.calls import call, check_running, tell
 from game.models import GameTable, Match, MatchPlayer, Tournaments, UserAchievements
 from stats.models import RankHistory
 from trails.models import TrailsRating
@@ -129,9 +129,11 @@ def forget_elsewhere(user, name, is_leaving=False):
     """Let the other services do their part, before the account itself changes.
 
     When all services share a process, this is part of one transaction. Otherwise each service saves
-    its own part. If one can't be reached then, the account is still there, and the player can ask
-    again: doing a part twice changes nothing.
+    its own part, so nothing starts while one of them is down. If one stops halfway, the parts that
+    are done stay done. The account is still there then, and the player can ask again: doing a part
+    twice changes nothing.
     """
+    check_running("social", "games", "statistics")
     told = call(
         "social.forget_player",
         user_id=user.pk,
