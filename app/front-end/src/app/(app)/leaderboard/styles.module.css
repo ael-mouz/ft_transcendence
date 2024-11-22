@@ -45,7 +45,7 @@
   font-size: 1.9rem;
   font-stretch: 75%;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: calc(1.05 * var(--tall));
   text-transform: uppercase;
 }
 
@@ -56,9 +56,9 @@
 .place {
   position: absolute;
   top: -4px;
-  left: 0;
+  inset-inline-start: 0;
   font-size: 2.8rem;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
 }
 
 .meta {
@@ -85,7 +85,7 @@
 
 .table th:nth-child(n + 3),
 .table td:nth-child(n + 3) {
-  text-align: right;
+  text-align: end;
 }
 
 .rank {
@@ -145,7 +145,7 @@
 
   .place {
     top: -8px;
-    left: 2px;
+    inset-inline-start: 2px;
     z-index: 1;
     font-size: 1.3rem;
   }

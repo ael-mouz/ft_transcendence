@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import { sessionExpired } from '@/utils/notify';
 import { IoIosSearch } from 'react-icons/io';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 interface Props {
   show: boolean;
@@ -127,7 +128,7 @@ export default function InviteFriend({ show, close }: Props) {
         });
 
         if (!res.ok) {
-          if (res.status === 400) return toast.error('That action isn’t allowed.');
+          if (res.status === 400) return toast.error(t('problem.notAllowed'));
           else throw new Error('Failed to fetch data');
         }
 
@@ -182,7 +183,7 @@ export default function InviteFriend({ show, close }: Props) {
         });
 
         if (!res.ok) {
-          if (res.status === 400) return toast.error('That action isn’t allowed.');
+          if (res.status === 400) return toast.error(t('problem.notAllowed'));
           else throw new Error('Failed to fetch data');
         }
 
@@ -256,20 +257,23 @@ export default function InviteFriend({ show, close }: Props) {
   const friendActions = (friend: Friend_) => {
     if (friend.is_accepted)
       return [
-        action('Remove', () => fetchUser('friends-remove', 'Friend removed.', friend)),
-        action('Block', () => fetchUser('friends-block', 'Player blocked.', friend)),
+        action(t('friends.remove'), () => fetchUser('friends-remove', t('friends.done.removed'), friend)),
+        action(t('friends.block'), () => fetchUser('friends-block', t('friends.done.blocked'), friend)),
       ];
-    if (friend.is_user_from) return <span className={styles.waiting}>Request sent</span>;
-    return action('Add', () => fetchUser('friends-add', 'Friend request sent.', friend), false);
+    if (friend.is_user_from) return <span className={styles.waiting}>{t('friends.requestSent')}</span>;
+    return action(t('friends.add'), () => fetchUser('friends-add', t('friends.done.sent'), friend), false);
   };
 
   const pendingActions = (friend: Friend_) => [
-    !friend.is_user_from && action('Accept', () => fetchUser('friends-accept', 'Friend added.', friend), false),
-    action(friend.is_user_from ? 'Cancel' : 'Decline', () => fetchUser('friends-remove', 'Request declined.', friend)),
+    !friend.is_user_from &&
+      action(t('friends.accept'), () => fetchUser('friends-accept', t('friends.done.added'), friend), false),
+    action(friend.is_user_from ? t('friends.cancel') : t('friends.decline'), () =>
+      fetchUser('friends-remove', t('friends.done.declined'), friend),
+    ),
   ];
 
   const blockedActions = (friend: Friend_) =>
-    action('Unblock', () => fetchUser('friends-unblock', 'Player unblocked.', friend));
+    action(t('friends.unblock'), () => fetchUser('friends-unblock', t('friends.done.unblocked'), friend));
 
   const pane = (
     list: Friend_[],
@@ -294,7 +298,7 @@ export default function InviteFriend({ show, close }: Props) {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <button type="submit" className="button" aria-label="Search">
+        <button type="submit" className="button" aria-label={t('common.search')}>
           <IoIosSearch size="1.3em" />
         </button>
       </form>
@@ -317,31 +321,31 @@ export default function InviteFriend({ show, close }: Props) {
     <Modal show={show} onHide={close} centered aria-labelledby="friends-title">
       <Modal.Header closeButton closeVariant="white">
         <Modal.Title id="friends-title" as="h2" className="panel-title">
-          Friends
+          {t('friends.title')}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className={styles.body}>
         <Tabs activeKey={selectedTab} className={styles.tabs} onSelect={(key) => setSelectedTab(key || undefined)}>
-          <Tab eventKey="friends" title="Find">
-            {pane(
-              searchedFriends,
-              handle_search,
-              friendActions,
-              'Search players by username',
-              'Search for a username to add someone.',
-            )}
+          <Tab eventKey="friends" title={t('friends.find')}>
+            {pane(searchedFriends, handle_search, friendActions, t('friends.searchPlayers'), t('friends.searchHint'))}
           </Tab>
-          <Tab eventKey="pending" title="Requests">
+          <Tab eventKey="pending" title={t('friends.requests')}>
             {pane(
               searchedPendingFriends,
               handle_pending_search,
               pendingActions,
-              'Search requests',
-              'No pending requests.',
+              t('friends.searchRequests'),
+              t('friends.noRequests'),
             )}
           </Tab>
-          <Tab eventKey="blocked" title="Blocked">
-            {pane(blockedUsers, handle_blocked_search, blockedActions, 'Search blocked players', 'Nobody is blocked.')}
+          <Tab eventKey="blocked" title={t('friends.blocked')}>
+            {pane(
+              blockedUsers,
+              handle_blocked_search,
+              blockedActions,
+              t('friends.searchBlocked'),
+              t('friends.noneBlocked'),
+            )}
           </Tab>
         </Tabs>
       </Modal.Body>

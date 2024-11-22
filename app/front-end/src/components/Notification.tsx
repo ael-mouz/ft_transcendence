@@ -8,7 +8,9 @@ import { sessionExpired } from '@/utils/notify';
 import { useState } from 'react';
 import Avatar from '@/components/Avatar/Avatar';
 import { declineInvitation } from '@/components/InviteToast/InviteToast';
+import { notificationText } from '@/lib/serverWords';
 import { partyOf } from '@/lib/party';
+import { t } from '@/lib/text';
 
 interface Notif {
   notification_id: number;
@@ -95,7 +97,7 @@ function Notification({ notification }: Props) {
           // The request is gone, so its notification is out of date
           deleteNotification(notification_id);
           if (res.status === 400) {
-            return toast.error(data.error || 'That action isn’t allowed.');
+            return toast.error(data.error || t('problem.notAllowed'));
           } else throw new Error('Failed to fetch data');
         }
 
@@ -136,6 +138,7 @@ function Notification({ notification }: Props) {
     }
   };
 
+  const { title, message } = notificationText(notification);
   const dismiss = () => deleteNotification(notification.notification_id);
   // Whoever invited you sees that you declined
   const party = partyOf(notification.link);
@@ -150,9 +153,9 @@ function Notification({ notification }: Props) {
       <Avatar src={notification.image_url} width={40} height={40} alt="" onClick={goToLink} />
       <div className={styles.body}>
         <p className={styles.title} onClick={goToLink}>
-          {notification.title}
+          {title}
         </p>
-        <p className={styles.message}>{notification.message}</p>
+        <p className={styles.message}>{message}</p>
         <div className={styles.actions}>
           {notification.is_friend_notif == true && (
             <>
@@ -162,13 +165,13 @@ function Notification({ notification }: Props) {
                 onClick={() =>
                   fetchUserState(
                     'friends-accept',
-                    'Friend added.',
+                    t('friends.done.added'),
                     notification.action_by,
                     notification.notification_id,
                   )
                 }
               >
-                Accept
+                {t('notification.accept')}
               </button>
               <button
                 type="button"
@@ -176,34 +179,34 @@ function Notification({ notification }: Props) {
                 onClick={() =>
                   fetchUserState(
                     'friends-remove',
-                    'Friend request declined.',
+                    t('friends.done.declined'),
                     notification.action_by,
                     notification.notification_id,
                   )
                 }
               >
-                Decline
+                {t('notification.decline')}
               </button>
             </>
           )}
           {notification.is_match_notif == true && (
             <>
               <button type="button" className="button small" onClick={open}>
-                Accept
+                {t('notification.accept')}
               </button>
               <button type="button" className="button quiet small" onClick={decline}>
-                Decline
+                {t('notification.decline')}
               </button>
             </>
           )}
           {(notification.is_chat_notif == true || notification.is_tourn_notif) && (
             <button type="button" className="button small" onClick={open}>
-              {notification.is_chat_notif == true ? 'Open chat' : 'Open tournament'}
+              {notification.is_chat_notif == true ? t('notification.openChat') : t('notification.openTournament')}
             </button>
           )}
         </div>
       </div>
-      <button type="button" className="icon-button" aria-label="Dismiss notification" onClick={dismiss}>
+      <button type="button" className="icon-button" aria-label={t('notification.dismiss')} onClick={dismiss}>
         <IoClose />
       </button>
     </article>

@@ -11,6 +11,7 @@ import type {
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import useMatchMessages from '@/lib/game/messages';
+import { t } from '@/lib/text';
 
 const initialUser = {
   name: '',
@@ -30,7 +31,7 @@ const initialMatchFinal = {
 const initialRound = [{ ...initialMatch }, { ...initialMatch }];
 
 const initialTournamentData = {
-  TournamentName: 'Local Tournament',
+  TournamentName: '',
   difficulty: '0',
   side1: {
     index: 1,
@@ -136,7 +137,7 @@ const useWebSocketTournament = (url: string) => {
       }
       if (data.message.action === 'remake') {
         router.push('/game/Tournament');
-        toast.error('The tournament was reset because more than one player left.');
+        toast.error(t('tournaments.reset'));
       }
     };
 

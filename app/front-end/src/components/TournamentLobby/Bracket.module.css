@@ -64,13 +64,13 @@
 }
 
 .quarterLeft .match::after {
-  left: 100%;
-  border-right-width: 2px;
+  inset-inline-start: 100%;
+  border-inline-end-width: 2px;
 }
 
 .quarterRight .match::after {
-  right: 100%;
-  border-left-width: 2px;
+  inset-inline-end: 100%;
+  border-inline-start-width: 2px;
 }
 
 .quarterLeft .match:last-child::after,
@@ -103,12 +103,12 @@
 
 .semiLeft .match::before,
 .semiRight .match::after {
-  right: 100%;
+  inset-inline-end: 100%;
 }
 
 .semiLeft .match::after,
 .semiRight .match::before {
-  left: 100%;
+  inset-inline-start: 100%;
 }
 
 .final .match {

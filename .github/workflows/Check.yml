@@ -32,6 +32,11 @@ jobs:
             echo "TypeScript check passed."
           fi
 
+      - name: Compare the languages
+        run: |
+          cd app/front-end/
+          npm run check-text
+
     #   - name: Run Prettier Check
     #     run: |
     #       cd app/front-end/

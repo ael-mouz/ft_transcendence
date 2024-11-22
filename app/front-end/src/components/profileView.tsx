@@ -3,7 +3,7 @@
 import LineChart from '@/components/LineChart/LineChart';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import MatchHistory, { MatchRow } from './table';
-import { achievementDetails } from '@/lib/achievements';
+import { achievementText, badgeImages, isAchievement } from '@/lib/achievements';
 import styles from './styles/profileView.module.css';
 import Highlights from '@/components/stats/Highlights';
 import Crest from '@/components/Crest/Crest';
@@ -15,6 +15,8 @@ import Ladders from '@/components/Career/Ladders';
 import MatchList from '@/components/Career/MatchList';
 import { Career, careerPath } from '@/lib/career';
 import usePageData from '@/lib/pageData';
+import { placeName } from '@/lib/names';
+import { formatShare } from '@/lib/stats';
 import { t } from '@/lib/text';
 
 interface Profile {
@@ -46,7 +48,7 @@ interface Props {
   isMe?: boolean;
 }
 
-const share = (part: number, total: number) => (total ? ((part / total) * 100).toFixed(1) : '0.0') + '%';
+const share = (part: number, total: number) => formatShare(total ? Math.round((1000 * part) / total) / 10 : 0);
 
 /** A player's career: their ranks, matches and badges. For "my profile" and the profiles of others. */
 export default function ProfileView({ profile, actions, isMe = false }: Props) {
@@ -62,9 +64,9 @@ export default function ProfileView({ profile, actions, isMe = false }: Props) {
         <div className={styles.identity}>
           <h1 className={`page-title ${styles.name}`}>{profile.username}</h1>
           <p className={styles.meta}>
-            {fullName}
+            <bdi>{fullName}</bdi>
             {fullName && profile.location ? ', ' : ''}
-            {profile.location}
+            <bdi>{profile.location && placeName(profile.location)}</bdi>
           </p>
           <div className={styles.actions}>{actions}</div>
         </div>
@@ -90,7 +92,7 @@ export default function ProfileView({ profile, actions, isMe = false }: Props) {
 function Overview({ profile }: { profile: Profile }) {
   const level = profile.level ?? 0;
   const progress = Math.round((level % 1) * 100);
-  const badges = profile.achievements.filter((name) => name in achievementDetails).slice(0, 8);
+  const badges = profile.achievements.filter(isAchievement).slice(0, 8);
   const duels = profile.head_to_head;
 
   return (
@@ -101,38 +103,44 @@ function Overview({ profile }: { profile: Profile }) {
 
       <div className={styles.grid}>
         <section className="panel">
-          <h2 className="panel-title">About</h2>
-          {profile.quote && <blockquote className={styles.quote}>{profile.quote}</blockquote>}
-          <p className={styles.intro}>{profile.intro || 'No bio yet.'}</p>
+          <h2 className="panel-title">{t('profile.about')}</h2>
+          {profile.quote && (
+            <blockquote className={styles.quote} dir="auto">
+              {profile.quote}
+            </blockquote>
+          )}
+          <p className={styles.intro} dir="auto">
+            {profile.intro || t('profile.noBio')}
+          </p>
           <div className={styles.levelRow}>
-            <span>Level {Math.floor(level)}</span>
-            <span>{progress}% to next</span>
+            <span>{t('profile.level', { level: Math.floor(level) })}</span>
+            <span>{t('profile.toNext', { progress })}</span>
           </div>
-          <Meter value={progress} max={100} label="Progress to next level" />
+          <Meter value={progress} max={100} label={t('profile.progress')} />
         </section>
 
         <section className="panel">
-          <h2 className="panel-title">Matches</h2>
+          <h2 className="panel-title">{t('profile.matches')}</h2>
           <dl className={styles.figures}>
             <div>
-              <dt>Played</dt>
+              <dt>{t('profile.played')}</dt>
               <dd>{profile.total_games}</dd>
             </div>
             <div>
-              <dt>Score</dt>
+              <dt>{t('profile.score')}</dt>
               <dd className="honor">{profile.score ?? 0}</dd>
             </div>
             <div>
-              <dt>Won</dt>
+              <dt>{t('profile.won')}</dt>
               <dd>{share(profile.win_games, profile.total_games)}</dd>
             </div>
             <div>
-              <dt>Lost</dt>
+              <dt>{t('profile.lost')}</dt>
               <dd>{share(profile.lose_games, profile.total_games)}</dd>
             </div>
             {duels && duels.won + duels.lost > 0 && (
               <div>
-                <dt>You against them</dt>
+                <dt>{t('profile.duels')}</dt>
                 <dd>
                   {duels.won}–{duels.lost}
                 </dd>
@@ -145,8 +153,8 @@ function Overview({ profile }: { profile: Profile }) {
               data={{
                 labels: profile.monthly_stats?.months ?? [],
                 datasets: [
-                  { label: 'Won', data: profile.monthly_stats?.win ?? [], ...lineStyle(chartColors.win) },
-                  { label: 'Lost', data: profile.monthly_stats?.lose ?? [], ...lineStyle(chartColors.loss) },
+                  { label: t('profile.won'), data: profile.monthly_stats?.win ?? [], ...lineStyle(chartColors.win) },
+                  { label: t('profile.lost'), data: profile.monthly_stats?.lose ?? [], ...lineStyle(chartColors.loss) },
                 ],
               }}
             />
@@ -161,23 +169,23 @@ function Overview({ profile }: { profile: Profile }) {
           {badges.length > 0 ? (
             <ul className={styles.badges}>
               {badges.map((name) => (
-                <li key={name} title={achievementDetails[name].description}>
-                  <img src={achievementDetails[name].image} alt="" />
-                  <span>{achievementDetails[name].title}</span>
+                <li key={name} title={achievementText(name).description}>
+                  <img src={badgeImages[name]} alt="" />
+                  <span>{achievementText(name).title}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty">None unlocked yet.</p>
+            <p className="empty">{t('profile.noBadges')}</p>
           )}
         </section>
 
         <section className="panel">
           <div className="panel-head">
-            <h2 className="panel-title">Latest matches</h2>
+            <h2 className="panel-title">{t('profile.latest')}</h2>
             <TabLink tab="matches">{t('career.allMatches')}</TabLink>
           </div>
-          <MatchHistory matches={profile.recent_matches} empty="No matches yet." />
+          <MatchHistory matches={profile.recent_matches} empty={t('profile.noMatches')} />
         </section>
       </div>
     </>

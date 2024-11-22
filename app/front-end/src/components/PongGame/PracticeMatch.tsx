@@ -79,7 +79,7 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
     api<{ id: string; error?: string[] }>('matches', 'POST', { ...choice, ...match }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
-        setProblem(data?.error?.[0] ?? 'The server could not start the match.');
+        setProblem(data?.error?.[0] ?? t('practice.notStarted'));
         return;
       }
       setUrl(`${host}/ws/pingpong/match/${data.id}/?token=${Cookies.get('access')}`);
@@ -112,11 +112,11 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
   if (reason || (isLost && !result))
     return (
       <div className={styles.overlay} role="alert">
-        <p className={styles.overlayTitle}>{reason ? 'No match' : 'Connection lost'}</p>
-        <p className={styles.note}>{reason ?? 'The match stopped because the server was out of reach.'}</p>
+        <p className={styles.overlayTitle}>{reason ? t('practice.noMatch') : t('practice.lost')}</p>
+        <p className={styles.note}>{reason ?? t('practice.lostNote')}</p>
         <div className={styles.actions}>
           <button type="button" className="button" onClick={() => setAttempt((old) => old + 1)}>
-            Start again
+            {t('practice.again')}
           </button>
           {isGuest && (
             <Link href="/sign-in" className="button quiet">
@@ -131,7 +131,7 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
     return (
       <div className={`${styles.fill} ${styles.searching}`} role="status">
         <Rally />
-        <p className={styles.overlayTitle}>Get ready</p>
+        <p className={styles.overlayTitle}>{t('practice.ready')}</p>
         {isSlow && <p className={styles.note}>{t('guest.waking')}</p>}
       </div>
     );
@@ -153,9 +153,9 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
       />
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
-          <p className={styles.overlayTitle}>Paused</p>
-          <p className={`by-key ${styles.note}`}>Press Space to go on.</p>
-          <p className={`by-touch ${styles.note}`}>Press the pause button to go on.</p>
+          <p className={styles.overlayTitle}>{t('practice.paused')}</p>
+          <p className={`by-key ${styles.note}`}>{t('practice.pausedKey')}</p>
+          <p className={`by-touch ${styles.note}`}>{t('practice.pausedTouch')}</p>
         </div>
       )}
       {!result && (

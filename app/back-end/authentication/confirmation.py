@@ -5,13 +5,14 @@ from datetime import timedelta
 import pyotp
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy
 from rest_framework import serializers
 
 from .models import User
 
 MAX_FAILURES = 5
 LOCK_TIME = timedelta(minutes=15)
-LOCKED_MESSAGE = "Too many wrong attempts. Try again in 15 minutes."
+LOCKED_MESSAGE = gettext_lazy("Too many wrong attempts. Try again in 15 minutes.")
 
 
 def _check(user, is_correct):
@@ -63,13 +64,13 @@ def confirm_identity(user, password=None, code=None):
     proof = get_proof(user)
     if proof == "code":
         if not code:
-            raise serializers.ValidationError({"otp": "Enter your 2FA code to confirm."})
+            raise serializers.ValidationError({"otp": gettext("Enter your 2FA code to confirm.")})
         if not check_two_fa_code(user, code):
-            raise serializers.ValidationError({"error": "Invalid 2FA code."})
+            raise serializers.ValidationError({"error": gettext("Invalid 2FA code.")})
     elif proof == "password":
         if not password:
             raise serializers.ValidationError(
-                {"current_password": "Enter your current password to confirm."}
+                {"current_password": gettext("Enter your current password to confirm.")}
             )
         if not check_password(user, password):
-            raise serializers.ValidationError({"error": "Wrong password."})
+            raise serializers.ValidationError({"error": gettext("Wrong password.")})

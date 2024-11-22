@@ -16,6 +16,8 @@ import LineChart from '@/components/LineChart/LineChart';
 import Highlights from '@/components/stats/Highlights';
 import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
+import { monthName } from '@/lib/names';
+import { t } from '@/lib/text';
 
 interface TotalMinutes {
   months: string[];
@@ -97,7 +99,7 @@ export default function Dashboard() {
     router.push('/game');
   }
 
-  const chartLabels = dashboardData?.total_minutes.months || [];
+  const chartLabels = dashboardData?.total_minutes.months.map(monthName) ?? [];
   const chartData = dashboardData?.total_minutes.minutes_months || [];
 
   const labels: string[] = chartLabels;
@@ -105,7 +107,7 @@ export default function Dashboard() {
     labels,
     datasets: [
       {
-        label: 'Minutes played',
+        label: t('dashboard.minutes'),
         data: chartData,
         ...lineStyle(chartColors.win),
       },
@@ -118,25 +120,25 @@ export default function Dashboard() {
     <div className="page">
       <section className={`panel gilded crowned ${styles.hero}`}>
         <h1 className={styles.greeting}>
-          Your serve
+          {t('dashboard.greeting')}
           {dashboardData && <span className="truncate">{dashboardData.username}</span>}
         </h1>
         {dashboardData && dashboardData.recent_matches.length > 0 ? (
           <p className={styles.record}>
-            {dashboardData.win_games} won, {dashboardData.lose_games} lost so far. First to seven takes the next one.
+            {t('dashboard.record', { wins: dashboardData.win_games, losses: dashboardData.lose_games })}
           </p>
         ) : isLoading ? (
-          <p className={styles.record}>First to seven takes it.</p>
+          <p className={styles.record}>{t('dashboard.firstTo')}</p>
         ) : (
-          <p className={styles.record}>Your first match is waiting. First to seven takes it.</p>
+          <p className={styles.record}>{t('dashboard.first')}</p>
         )}
         <button type="button" className={'button hero'} onClick={clickButton}>
-          Play
+          {t('dashboard.play')}
         </button>
       </section>
 
       {isLoading ? (
-        <Loader label="Loading your matches and play time" />
+        <Loader label={t('dashboard.loading')} />
       ) : (
         <div className={styles.grid}>
           <div className={styles.full}>
@@ -144,15 +146,17 @@ export default function Dashboard() {
           </div>
           <section className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Match history</h2>
+              <h2 className="panel-title">{t('history.title')}</h2>
               <Dropdown align="end">
                 <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
-                  Export CSV
+                  {t('dashboard.export')}
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
-                  <Dropdown.Item onClick={() => handleDropdownSelect('day')}>Today</Dropdown.Item>
-                  <Dropdown.Item onClick={() => handleDropdownSelect('month')}>This month</Dropdown.Item>
-                  <Dropdown.Item onClick={() => handleDropdownSelect('year')}>This year</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('day')}>{t('dashboard.today')}</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('month')}>
+                    {t('dashboard.thisMonth')}
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('year')}>{t('dashboard.thisYear')}</Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>
             </div>
@@ -161,15 +165,19 @@ export default function Dashboard() {
 
           <section className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Minutes played per month</h2>
+              <h2 className="panel-title">{t('dashboard.minutesPerMonth')}</h2>
               <Dropdown align="end">
                 <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
-                  Export CSV
+                  {t('dashboard.export')}
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
-                  <Dropdown.Item onClick={() => handleDropdownSelect2('month')}>This month</Dropdown.Item>
-                  <Dropdown.Item onClick={() => handleDropdownSelect2('3_months')}>Last 3 months</Dropdown.Item>
-                  <Dropdown.Item onClick={() => handleDropdownSelect2('year')}>Last year</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('month')}>
+                    {t('dashboard.thisMonth')}
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('3_months')}>
+                    {t('dashboard.last3Months')}
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('year')}>{t('dashboard.lastYear')}</Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>
             </div>

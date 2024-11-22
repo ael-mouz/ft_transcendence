@@ -13,6 +13,7 @@ import { characterOf } from '@/lib/game/characters';
 import usePageData from '@/lib/pageData';
 import { formatDuration, formatMoment, formatNumber, formatShare } from '@/lib/stats';
 import { useTimeZone } from '@/lib/timeZone';
+import { writtenName } from '@/lib/serverWords';
 import { t, TextKey } from '@/lib/text';
 import styles from './MatchList.module.css';
 
@@ -161,7 +162,7 @@ function Row({ match }: { match: CareerMatch }) {
           const name = (
             <>
               <Avatar src={other.image_url} width={24} height={24} />
-              <span className="truncate">{other.name || t('career.deleted')}</span>
+              <span className="truncate">{writtenName(other.name) || t('career.deleted')}</span>
             </>
           );
           return (

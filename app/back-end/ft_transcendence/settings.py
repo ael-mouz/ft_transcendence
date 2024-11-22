@@ -75,6 +75,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -200,6 +201,12 @@ AUTH_USER_MODEL = 'authentication.User'
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
+
+# The languages of the front end, which keeps the player's choice in this cookie (src/lib/languages.ts). Without the
+# cookie, the browser's languages decide. After a change of a message: manage.py makemessages -a, then compilemessages.
+LANGUAGES = [('en', 'English'), ('fr', 'Français'), ('ar', 'العربية')]
+LANGUAGE_COOKIE_NAME = 'language'
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'Etc/GMT-1'
 
