@@ -59,11 +59,12 @@ jobs:
           grep -x 'GITHUB_CLIENT_SECRET=' .env
           [ "$(make -s secret-show name=GITHUB_CLIENT_SECRET | tail -n 1)" = moved-to-vault ]
 
-      - name: Send attacks and normal requests
-        run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
-
       - name: Use what takes several services of the back end
         run: python3 services/nginx/tests/check_services.py https://localhost:8443
+
+      # Last, because it uses up the tries that sign-in allows in a minute
+      - name: Send attacks and normal requests
+        run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
 
       - name: Show the logs
         if: failure()
