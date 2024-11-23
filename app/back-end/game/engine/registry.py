@@ -5,6 +5,7 @@ always meet.
 """
 
 import asyncio
+import contextvars
 import os
 import random
 
@@ -257,6 +258,12 @@ async def _call(function, *args):
     return await result if hasattr(result, "__await__") else result
 
 
+async def _call_apart(function, *args):
+    # A match that starts here goes on after the request. In the request's own context it would keep
+    # using the request's thread for the database, which is gone when the match has to be saved.
+    return await asyncio.create_task(_call(function, *args), context=contextvars.Context())
+
+
 def on_event_loop(function, *args):
     """Run a function where the matches live. For views, which run in threads."""
-    return async_to_sync(_call)(function, *args)
+    return async_to_sync(_call_apart)(function, *args)

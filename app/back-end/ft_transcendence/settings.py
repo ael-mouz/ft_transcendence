@@ -17,6 +17,7 @@ from datetime import timedelta
 from corsheaders.defaults import default_headers
 from django.core.management.utils import get_random_secret_key
 
+from .services import CURRENT, SERVICES, get_database_user, get_password_variable
 from .vault import load_secrets
 
 load_secrets()
@@ -112,9 +113,10 @@ DATABASES = {
         'ENGINE': 'django_prometheus.db.backends.postgresql',
         # 'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('POSTGRES_DB'),
-        'USER': os.environ.get('POSTGRES_USER'),
+        # A separate service has its own database user, who can only write to its own tables.
+        'USER': get_database_user(CURRENT) if CURRENT else os.environ.get('POSTGRES_USER'),
         'HOST': os.environ.get('POSTGRES_HOST'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
+        'PASSWORD': os.environ.get(get_password_variable(CURRENT) if CURRENT else 'POSTGRES_PASSWORD'),
         'PORT': os.environ.get('POSTGRES_PORT'),
         'OPTIONS': {'sslmode': os.environ.get('POSTGRES_SSLMODE', 'prefer')},
     }
@@ -230,6 +232,12 @@ FRONTEND_HOST = os.environ.get('FRONTEND_HOST')
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
 ALLOWED_HOSTS = [host for host in (HOST_IP, RENDER_EXTERNAL_HOSTNAME, "back-end") if host]
+if CURRENT:
+    # What the services call each other.
+    ALLOWED_HOSTS += SERVICES
+
+# Shows a service that a request comes from another one, see calls.py.
+INTERNAL_TOKEN = os.environ.get('INTERNAL_TOKEN')
 
 # The platform's proxy terminates TLS and sets this header.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -263,8 +271,8 @@ CORS_ALLOW_CREDENTIALS = True
 
 ASGI_APPLICATION = 'ft_transcendence.asgi.application'
 
-# Live matches are kept in the memory of the server process, so the app always runs as a single
-# process. Game updates therefore stay in memory too: about 60 a second would only slow down on a
+# Live matches are kept in the memory of the process that runs the games service, so there is only
+# ever one of it. Game updates therefore stay in memory too: about 60 a second would only slow down on a
 # trip through Redis. Everything else, such as chat and notifications, uses the default layer.
 IN_MEMORY_LAYER = {"BACKEND": "channels.layers.InMemoryChannelLayer"}
 
