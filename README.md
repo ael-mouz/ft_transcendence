@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white">
+  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white">
   <img alt="TypeScript 5" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
   <img alt="Django" src="https://img.shields.io/badge/Django-REST%20%2B%20Channels-092E20?logo=django&logoColor=white">
@@ -102,7 +102,7 @@ flowchart LR
 
 | Layer | Technology |
 | --- | --- |
-| Front end | Next.js 14, React 18, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
+| Front end | Next.js 15, React 18, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
 | Back end | Django, Django REST Framework, Channels, Simple JWT, drf-spectacular |
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
 | Blockchain | Solidity, web3.py, Anvil (local test chain) |

@@ -1,23 +1,19 @@
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import ContrastToggle from '@/components/ContrastToggle';
 import InterfaceSounds from '@/components/InterfaceSounds';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
-import Loader from '@/components/Loader/Loader';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import Wordmark from '@/components/Wordmark/Wordmark';
 import { titled } from '@/lib/pageTitle';
 import { getText } from '@/lib/serverText';
+import GuestMatchLoader from './GuestMatchLoader';
 import styles from './play.module.css';
-
-/** What the match shows depends on what this browser remembers, so the server can't draw it. */
-const GuestMatch = dynamic(() => import('./GuestMatch'), { ssr: false, loading: () => <Loader size="page" /> });
 
 export const generateMetadata = titled('access.title.play');
 
 /** A match against the computer for visitors without an account. */
-export default function PlayPage() {
-  const t = getText();
+export default async function PlayPage() {
+  const t = await getText();
 
   return (
     <div className={styles.page}>
@@ -40,7 +36,7 @@ export default function PlayPage() {
         </div>
       </header>
       <main className={styles.main}>
-        <GuestMatch />
+        <GuestMatchLoader />
       </main>
     </div>
   );
