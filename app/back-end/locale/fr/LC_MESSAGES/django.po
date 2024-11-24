@@ -154,6 +154,9 @@ msgstr "Vous ne pouvez inviter que des amis"
 msgid "Too many matches are running. Try again in a minute."
 msgstr "Trop de matchs sont en cours. Réessayez dans une minute."
 
+msgid "A part of the game can't be reached right now. Try again in a minute."
+msgstr "Une partie du jeu est injoignable pour le moment. Réessayez dans une minute."
+
 msgid "This can't be done now"
 msgstr "Ce n’est pas possible maintenant"
 

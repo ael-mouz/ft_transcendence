@@ -66,7 +66,7 @@ flowchart LR
     Env[".env"] -->|"moved once"| Setup["vault-setup"]
     Setup -->|adds what is missing| Vault[("vault")]
     Vault -->|reads| Agent["vault-agent"]
-    Agent -->|only its own secrets| Services["back-end, data-base, grafana, ..."]
+    Agent -->|only its own secrets| Services["accounts, games, data-base, grafana, ..."]
 ```
 
 | Container | Role |
@@ -75,7 +75,7 @@ flowchart LR
 | `vault-setup` | Runs before each start. Creates Vault the first time, moves secrets out of `.env`, creates missing passwords, then ends. |
 | `vault-agent` | Can only read. Writes each secret to a file in memory, in the folder of the services that need it. |
 
-A service sees its own secrets in `/run/secrets` and nothing else. For example, the front end can't read the database password. [`secrets.conf`](../services/vault/secrets.conf) lists every secret and who gets it. The administrator token is destroyed at the end of the first start, and Vault logs each access without showing values.
+A service sees its own secrets in `/run/secrets` and nothing else. For example, the front end can't read a database password, and each service of the back end only has the one of its own database user. [`secrets.conf`](../services/vault/secrets.conf) lists every secret and who gets it. The administrator token is destroyed at the end of the first start, and Vault logs each access without showing values.
 
 ### Everyday use
 
@@ -90,7 +90,7 @@ PostgreSQL, Django's admin, Grafana and Elasticsearch store their password at th
 
 ### Coming from an older version
 
-Run `make build`, then `make up`. The values in your `.env` move into Vault, so your data still opens. Keep a copy of `.env` until you have checked that everything works.
+Run `make build`, then `make up`. This also replaces the single `back-end` container with [four services](architecture.md#the-four-services), and the database stays as it is. The values in your `.env` move into Vault, so your data still opens. Keep a copy of `.env` until you have checked that everything works.
 
 If you had Cloudinary keys in `app/front-end/.env`, move them to the root `.env`.
 
