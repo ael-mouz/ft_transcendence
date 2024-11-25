@@ -9,8 +9,8 @@ import Wordmark from '@/components/Wordmark/Wordmark';
 import { getText } from '@/lib/serverText';
 import styles from './styles/LandingPage.module.css';
 
-const LandingPage = () => {
-  const t = getText();
+const LandingPage = async () => {
+  const t = await getText();
   return (
     <div className={styles.page}>
       <WakeServer />

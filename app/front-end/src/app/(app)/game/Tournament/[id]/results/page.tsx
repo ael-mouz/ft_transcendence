@@ -5,7 +5,8 @@ import { titled } from '@/lib/pageTitle';
 
 export const generateMetadata = titled('tournament.results');
 
-export default function ResultsPage({ params: { id } }: { params: { id: string } }) {
+export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   return (
     <ServerData load={(get) => get(resultsPath(id))}>
       <Results id={id} />

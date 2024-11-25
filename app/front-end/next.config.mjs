@@ -26,9 +26,15 @@ const nextConfig = {
     ];
   },
   // A back end on a free plan can need a minute to wake up. The default gives up after 30 seconds.
-  experimental: { proxyTimeout: 120_000 },
+  experimental: {
+    proxyTimeout: 120_000,
+    // Going back to a page seen in the last half minute shows it at once, instead of its loading screen
+    staleTimes: { dynamic: 30 },
+  },
+  // Every page is sent with its title in the head, not only to search engines. Screen readers say it first.
+  htmlLimitedBots: /.*/,
   compress: true,
-  // Pages use plain <img>. This turns off /_next/image, which has security holes that Next.js 14 won't get fixes for.
+  // Pages use plain <img>. This turns off /_next/image, so that nobody can make the server resize pictures.
   images: { unoptimized: true },
   reactStrictMode: false,
 };

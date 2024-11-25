@@ -9,15 +9,16 @@ import fr from '@/text/fr.json';
 // Other languages have plural forms in more places than English. scripts/check-text.mjs compares the rest.
 const texts = { en, fr, ar } as unknown as Record<Language, Texts>;
 
-export function getLanguage() {
-  const language = pickLanguage(cookies().get(languageCookie)?.value, headers().get('accept-language'));
+export async function getLanguage() {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const language = pickLanguage(cookieStore.get(languageCookie)?.value, headerStore.get('accept-language'));
   return { language, texts: texts[language] };
 }
 
 const translators: Partial<Record<Language, Translate>> = {};
 
-/** The words for a server component, in the language of the visitor: const t = getText(). */
-export function getText(): Translate {
-  const { language } = getLanguage();
+/** The words for a server component, in the language of the visitor: const t = await getText(). */
+export async function getText(): Promise<Translate> {
+  const { language } = await getLanguage();
   return (translators[language] ??= translator(language, texts[language]));
 }

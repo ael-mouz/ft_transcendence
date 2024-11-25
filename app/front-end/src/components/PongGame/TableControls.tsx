@@ -38,7 +38,7 @@ const TableControls: React.FC<Props> = ({
   const hasOwnColors = !contrastIsHigh();
   const rootRef = useRef<HTMLDivElement>(null);
   const pending = useRef<Parameters<typeof saveTable>[0]>({});
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const flush = () => {
     clearTimeout(timer.current);

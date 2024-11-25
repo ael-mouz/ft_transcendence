@@ -5,16 +5,16 @@ import { pageTitle } from '@/lib/pageTitle';
 import Player from './Player';
 
 interface Props {
-  params: { username: string };
-  searchParams: { tab?: string };
+  params: Promise<{ username: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }
 
 /** Their name is the name of the page. */
-export const generateMetadata = ({ params }: Props) => pageTitle(decodeURIComponent(params.username));
+export const generateMetadata = async ({ params }: Props) => pageTitle(decodeURIComponent((await params).username));
 
-export default function PlayerPage({ params, searchParams }: Props) {
-  const username = decodeURIComponent(params.username);
-  const tab = tabOf(searchParams.tab);
+export default async function PlayerPage({ params, searchParams }: Props) {
+  const username = decodeURIComponent((await params).username);
+  const tab = tabOf((await searchParams).tab);
   return (
     <ServerData
       load={(get) =>
