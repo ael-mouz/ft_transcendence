@@ -8,7 +8,7 @@ import { RxDotsVertical } from 'react-icons/rx';
 import { toast } from 'react-toastify';
 import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
-import ProfileView from '@/components/profileView';
+import ProfileView from '@/components/Career/ProfileView';
 import { useGlobalContext } from '@/components/webSocket';
 import api from '@/lib/api';
 import { errorFor } from '@/lib/errors';

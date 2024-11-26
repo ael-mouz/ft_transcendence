@@ -337,6 +337,46 @@
   scale: 0.94;
 }
 
+/* What the colors of a chart mean */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background: var(--jade);
+}
+
+.key.lost::before {
+  background: var(--red);
+}
+
+.key.average::before {
+  width: 20px;
+  height: 0;
+  border-top: 2px dashed var(--muted);
+  background: none;
+}
+
+/* A line under a chart */
+.chart-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* Fields */
 .field {
   display: block;

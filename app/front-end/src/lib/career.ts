@@ -1,6 +1,7 @@
 import type { AchievementType } from '@/lib/achievements';
 import type { ArenaId, CharacterId, Style } from '@/lib/game/arsenal';
 import type { Rank } from '@/lib/ranks';
+import { statisticsPath } from '@/lib/stats';
 
 /* The answers of the back end's "career" app. */
 
@@ -37,7 +38,7 @@ export const games = ['pong', 'four', 'trails'] as const;
 export const matchModes = ['online', 'private', 'tournament', 'computer'] as const;
 export const results = ['won', 'lost'] as const;
 
-export const tabs = ['overview', 'matches', 'badges'] as const;
+export const tabs = ['overview', 'matches', 'statistics', 'badges'] as const;
 export type CareerTab = (typeof tabs)[number];
 
 /** The tab that an address asks for. */
@@ -85,3 +86,12 @@ export interface CareerMatches {
 /** Of the player who is signed in, without a name. */
 export const careerPath = (player: string | null, rest = '') =>
   `career/${player === null ? 'me' : `players/${encodeURIComponent(player)}`}${rest}`;
+
+/** What one tab shows, to ask for it before the page arrives. */
+export const tabPaths = (tab: CareerTab, player: string | null, timeZone: string): string[] =>
+  ({
+    overview: [statisticsPath(timeZone, player), careerPath(player, '/matches')],
+    matches: [careerPath(player, '/matches')],
+    statistics: [statisticsPath(timeZone, player)],
+    badges: [],
+  })[tab];

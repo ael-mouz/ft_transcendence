@@ -1,6 +1,6 @@
 import ServerData from '@/components/ServerData/ServerData';
-import { careerPath, tabOf } from '@/lib/career';
-import { highlightsPath, profilePath } from '@/lib/stats';
+import { careerPath, tabOf, tabPaths } from '@/lib/career';
+import { profilePath } from '@/lib/stats';
 import { pageTitle } from '@/lib/pageTitle';
 import Player from './Player';
 
@@ -17,13 +17,10 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   const tab = tabOf((await searchParams).tab);
   return (
     <ServerData
-      load={(get) =>
-        Promise.all([
-          get(profilePath(username)),
-          get(careerPath(username)),
-          tab === 'overview' && get(highlightsPath(username)),
-          tab === 'matches' && get(careerPath(username, '/matches')),
-        ])
+      load={(get, timeZone) =>
+        Promise.all(
+          [profilePath(username), careerPath(username), ...tabPaths(tab, username, timeZone)].map((path) => get(path)),
+        )
       }
     >
       <Player username={username} />
