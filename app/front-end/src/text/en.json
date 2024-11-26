@@ -346,16 +346,27 @@
       "tab": "Records",
       "loading": "Loading the records",
       "failed": "The records could not be loaded. Reload the page to try again.",
-      "holder": "Holder",
-      "record": "Record",
-      "date": "Date",
       "open": "Nobody yet",
       "matches": "Ranked matches",
       "practice": "Matches against the computer",
       "players": "Players",
       "points": "Points scored",
       "hits": "Balls hit",
-      "view": "See the match"
+      "view": "See the match",
+      "title": "Records of the platform",
+      "by": "{name}, {date}"
+    },
+    "lastMatches": {
+      "title": "Your last ten",
+      "of": "Last ten matches",
+      "won": "Won",
+      "wonValue": "{won} of {played}",
+      "points": "Points",
+      "empty": "Your results show up here after the first online match.",
+      "all": "All statistics",
+      "streak": "Streak",
+      "run": "{count} won",
+      "runLost": "{count} lost"
     }
   },
   "tournament": {
@@ -799,26 +810,22 @@
     "trails": "Light trails"
   },
   "lobby": {
-    "title": "Lobby",
+    "title": "Play",
     "modes": "Choose a mode",
     "party": "Your party",
     "partyOf": "{name}’s party",
     "mode": {
       "duel": {
-        "name": "Duel",
+        "name": "Pong",
         "text": "One against one"
       },
       "four": {
         "name": "Four players",
-        "text": "Everybody for themselves"
+        "text": "One table, four sides"
       },
       "trails": {
         "name": "Light trails",
         "text": "The last one riding wins"
-      },
-      "tournament": {
-        "name": "Tournament",
-        "text": "Eight players, one champion"
       },
       "computer": {
         "name": "Computer",
@@ -830,10 +837,9 @@
       }
     },
     "solo": {
-      "duel": "You will be paired with a player who is online now.",
+      "duel": "One against one, first to seven. You will be paired with a player who is online now.",
       "four": "You will be placed with other players who are online now.",
       "trails": "You will be placed with other riders who are online now.",
-      "tournament": "Join a tournament or open one of your own.",
       "computer": "You choose the level next. It doesn’t count for your rank.",
       "local": "Play against a friend beside you."
     },
@@ -859,7 +865,7 @@
     "character": "Choose your character",
     "characterNote": "It stands for you here, and is picked first when a match starts.",
     "invite": "Invite",
-    "inviteSlot": "Invite a friend",
+    "inviteSlot": "Free seat",
     "invited": "Invited",
     "inParty": "In your party",
     "cancelInvite": "Withdraw the invitation to {name}",
@@ -875,7 +881,6 @@
     "movedTitle": "Your lobby is open in another tab",
     "moved": "A party lives in one tab at a time.",
     "useHere": "Use it here",
-    "setup": "Match setup",
     "setupHost": "{name} chooses the style and the arena.",
     "join": "Join",
     "decline": "Decline",
@@ -891,17 +896,31 @@
       "away": "Somebody in the party is away.",
       "busy": "All tables are taken. Try again in a minute."
     },
-    "trailsMore": "Rules, practice and ranking of light trails",
-    "back": "Back to the lobby"
+    "back": "Back to Play",
+    "trails": {
+      "against": "Against",
+      "online": "Online",
+      "computer": "Computer",
+      "local": "Same device"
+    },
+    "rank": {
+      "title": "Your rank",
+      "failed": "Your rank can’t be loaded right now.",
+      "record": "Won and lost",
+      "rate": "Win rate",
+      "run": "Best run",
+      "rating": "Number {place}, rating {rating}",
+      "level": "Number {place}, level {level}"
+    }
   },
   "career": {
-    "nav": "Career",
     "loadFailed": "The career can’t be loaded right now. Try again in a moment.",
     "tab": {
       "label": "Career",
       "overview": "Overview",
       "matches": "Match history",
-      "badges": "Badges"
+      "badges": "Badges",
+      "statistics": "Statistics"
     },
     "place": "{game}, number {place}",
     "unplaced": "{game}",
@@ -1023,20 +1042,18 @@
     }
   },
   "nav": {
-    "home": "Home",
     "play": "Play",
-    "chat": "Chat",
-    "leaderboard": "Leaderboard",
-    "statistics": "Statistics",
     "settings": "Settings",
     "signOut": "Sign out",
     "signedOut": "Signed out.",
     "main": "Main",
     "homeLink": "{game} home",
-    "menu": "Menu",
-    "openMenu": "Open menu",
-    "openFriends": "Open friends",
-    "profile": "Your profile"
+    "profile": "Your profile",
+    "tournaments": "Tournaments",
+    "rankings": "Rankings",
+    "career": "Career",
+    "friends": "Friends",
+    "account": "Your account"
   },
   "language": {
     "label": "Language"
@@ -1186,23 +1203,22 @@
     "empty": "Play a few more matches to get a prediction."
   },
   "leaderboard": {
-    "title": "Leaderboard",
     "everyone": "Everyone",
     "friends": "Friends",
     "loading": "Loading the leaderboard",
-    "rank": "Rank",
+    "rank": "Place",
     "player": "Player",
     "level": "Level",
-    "wins": "Wins",
-    "losses": "Losses",
     "rate": "Win rate",
-    "summary": {
-      "one": "Level {level}, {count} win",
-      "other": "Level {level}, {count} wins"
-    },
     "empty": "Nobody has played an online match yet.",
-    "unranked": "You get a rank after your first online match.",
-    "playNow": "Play one now"
+    "playNow": "Play one now",
+    "scope": "Whose places",
+    "rest": "Everyone else",
+    "all": "All places",
+    "tier": "Tier",
+    "standing": "{rank}, level {value}",
+    "standingRating": "{rank}, rating {value}",
+    "record": "{wins} won, {losses} lost"
   },
   "chat": {
     "title": "Chat",
@@ -1424,18 +1440,17 @@
     "loading": "Loading tournaments",
     "opening": "Opening the tournament",
     "tab": {
-      "all": "All",
       "ongoing": "Ongoing",
       "completed": "Completed",
-      "mine": "My tournaments",
-      "local": "Local"
+      "mine": "Mine",
+      "open": "Open"
     },
     "none": {
-      "all": "No tournaments here yet.",
       "mine": "You haven’t created a tournament yet.",
-      "local": "No local tournaments on this device yet.",
       "ongoing": "No tournament is being played right now.",
-      "search": "No tournament matches that name."
+      "search": "No tournament matches that name.",
+      "open": "No tournament is waiting for players. Create one.",
+      "completed": "No tournament has been won yet."
     },
     "watch": "Watch",
     "open": "Open bracket",
@@ -1443,8 +1458,6 @@
     "players": "{count} of 8 players",
     "delete": "Delete tournament",
     "deleteName": "Delete {name}",
-    "newLocal": "New local tournament",
-    "newOnline": "New online tournament",
     "create": "Create tournament",
     "creating": "Creating…",
     "created": "Tournament created.",
@@ -1470,7 +1483,38 @@
     "semiFinal": "Semifinal",
     "final": "Final",
     "versus": "vs",
-    "pick": "Pick a tournament and press Watch to follow it live."
+    "pick": "Pick a tournament and press Watch to follow it live.",
+    "hero": {
+      "first": "Eight enter,",
+      "second": "one wins",
+      "text": "Win three matches in a row to take the cup."
+    },
+    "state": {
+      "open": "Open",
+      "ongoing": "Being played",
+      "finished": "Finished",
+      "local": "This device"
+    },
+    "seatsLeft": {
+      "one": "{count} seat left",
+      "other": "{count} seats left"
+    },
+    "seats": "{count} of 8",
+    "by": "Created by {name}, {date}",
+    "finished": "Finished {date}",
+    "onDevice": "Eight players around one screen",
+    "rejoin": "Your bracket",
+    "createOwn": "Create your own",
+    "createWhere": "Online or on this device",
+    "cups": "Your cups",
+    "where": {
+      "online": "Online",
+      "local": "On this device"
+    },
+    "whereText": {
+      "online": "Anybody can take one of the eight seats. It starts when all are taken.",
+      "local": "Eight friends take turns on this screen. Only this device keeps it."
+    }
   },
   "card": {
     "wins": "Wins",
@@ -1547,15 +1591,13 @@
   "access": {
     "skip": "Skip to the page",
     "title": {
-      "home": "Home",
       "play": "Play",
-      "chat": "Chat",
-      "leaderboard": "Leaderboard",
-      "statistics": "Statistics",
       "settings": "Settings",
       "tournaments": "Tournaments",
       "signIn": "Sign in",
-      "signUp": "Create account"
+      "signUp": "Create account",
+      "rankings": "Rankings",
+      "friends": "Friends"
     },
     "settings": {
       "title": "Accessibility",

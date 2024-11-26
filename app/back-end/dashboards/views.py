@@ -17,6 +17,7 @@ from rest_framework import status
 from rest_framework.generics import GenericAPIView
 from django.db.models import F, Q
 from django.utils.translation import gettext
+from career.ranks import get_crest
 from ft_transcendence.calls import tell
 from .notify import notify, push
 from .utils import get_ranked_players, get_records
@@ -92,6 +93,7 @@ class LeaderboardView(APIView):
             'image_url': user.image_url,
             'is_online': user.is_online > 0,
             'level': user.level,
+            'crest': get_crest('pong', user.level),
             'played': record['played'],
             'wins': record['wins'],
             'losses': record['played'] - record['wins'],

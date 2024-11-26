@@ -14,7 +14,7 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  height: 160px;
+  height: 126px;
   overflow: hidden;
   background: var(--line-strong);
   clip-path: var(--cut-corner);
@@ -78,7 +78,7 @@
 }
 
 .mode:has(:checked) .label {
-  box-shadow: inset 0 -3px 0 var(--red);
+  box-shadow: inset 0 -4px 0 var(--red);
 }
 
 .mode:has(:focus-visible)::after {
@@ -98,30 +98,32 @@
   opacity: 0.45;
 }
 
-/* Low windows, so that the button to play stays in sight */
-@media (max-height: 800px) {
+/* Two lines of description would cover the picture. The text beside the button to play says more anyway. */
+@media (max-height: 800px), (max-width: 1023px) {
   .mode {
-    height: 118px;
+    height: 108px;
   }
-}
 
-/* Two lines of description would cover the picture. The text under the button to play says more anyway. */
-@media (max-height: 800px), (max-width: 1365px) {
   .label span {
     display: none;
   }
 }
 
-@media (max-width: 1023px) {
-  .modes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: row;
-  }
-}
-
 @media (max-width: 575px) {
   .modes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row;
     gap: 8px;
+  }
+
+  /* Three in a row, and two in the last row when that is what is left */
+  .mode {
+    grid-column: span 2;
+  }
+
+  .mode:nth-of-type(n + 4):last-of-type:nth-of-type(3n + 2),
+  .mode:nth-of-type(3n + 1):nth-last-of-type(2) {
+    grid-column: span 3;
   }
 
   .mode {

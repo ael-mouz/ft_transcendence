@@ -46,7 +46,7 @@ export default function TrailsMatch({ id }: { id: string }) {
         <h1 className="page-title">
           {t('trails.name')}: {players[0].name}
         </h1>
-        <Link href="/game/trails" className="button quiet">
+        <Link href="/game?mode=trails" className="button quiet">
           {t('trails.back')}
         </Link>
       </div>

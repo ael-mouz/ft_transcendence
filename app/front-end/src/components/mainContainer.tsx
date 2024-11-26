@@ -1,13 +1,11 @@
 'use client';
-import { FaUserFriends } from 'react-icons/fa';
-import { IoMenu } from 'react-icons/io5';
-import Offcanvas from 'react-bootstrap/Offcanvas';
 import React, { createContext, useCallback, useContext, useState, useEffect, useMemo, useRef } from 'react';
-import SideBar from './sideBar';
-import RightBar from './rightBar';
-import SrightBar from './srightBar';
+import Link from 'next/link';
+import NotificationMenu from './notificationMenu';
 import styles from './styles/mainContainer.module.css';
-import InviteFriend from './inviteFriend';
+import AccountMenu from '@/components/Frame/AccountMenu';
+import Menu from '@/components/Frame/Menu';
+import { isMatch, nameOf } from '@/components/Frame/pages';
 import { useGlobalContext } from './webSocket';
 import { useSignedIn } from '@/lib/signedIn';
 import Wordmark from '@/components/Wordmark/Wordmark';
@@ -16,6 +14,7 @@ import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { gameName } from '@/lib/brand';
 import { t } from '@/lib/text';
 import { partyOf } from '@/lib/party';
 import { notificationText } from '@/lib/serverWords';
@@ -34,11 +33,6 @@ interface User {
   username: string;
   image_url: string;
   is_online: number;
-}
-
-interface UserNotification {
-  id: number;
-  username: string;
 }
 
 interface Notification {
@@ -79,13 +73,6 @@ export const useFriends = () => useContext(FriendsContext);
 export default function MainContainer({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [show, setShow] = useState<boolean>(false);
-  const [showSide, setShowSide] = useState<boolean>(false);
-  const [friendModal, setFriendModal] = useState<boolean>(false);
-  const handleClose = () => setShow(false);
-  const toggleShow = () => setShow((s) => !s);
-  const handleToggle = () => setShowSide(false);
-  const showToggle = () => setShowSide(true);
   const [webSocketNotifications, setWebSocketNotifications] = useState<Notification[]>([]);
   const [userStatus, setUserStatus] = useState<User[]>([]);
   const { socket, connections } = useGlobalContext();
@@ -126,7 +113,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     };
   }, [socket]);
   useEffect(() => {
-    if (friendModal || !signedIn) return;
+    if (!signedIn) return;
     // An older answer can arrive after a newer one
     let isCurrent = true;
     const fetchRightBarData = async () => {
@@ -200,7 +187,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     return () => {
       isCurrent = false;
     };
-  }, [webSocketNotifications, userStatus, friendModal, signedIn, connections, refreshes]);
+  }, [webSocketNotifications, userStatus, signedIn, connections, refreshes]);
 
   // A new page starts at its beginning for the keyboard and for screen readers too
   const main = useRef<HTMLElement>(null);
@@ -216,41 +203,12 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     [userData, friendsfetched],
   );
 
-  const memoizedSideBar = useMemo(() => <SideBar />, []);
-
-  const memorizedSrightBar = useMemo(
-    () => (
-      <SrightBar
-        webSocketNotifications={webSocketNotifications}
-        notifications_data={notificationFetch}
-        userdata={userData}
-        friends_data={friendsfetched}
-        setfriendModal={() => setFriendModal(true)}
-        toggleShow={toggleShow}
-      />
-    ),
-    [webSocketNotifications, notificationFetch, userData, friendsfetched, toggleShow],
-  );
-
-  const memorizedRightBar = useMemo(
-    () => (
-      <RightBar
-        webSocketNotifications={webSocketNotifications}
-        notifications_data={notificationFetch}
-        userdata={userData}
-        friends_data={friendsfetched}
-        setfriendModal={() => setFriendModal(true)}
-        show={show}
-        setShow={setShow}
-        handleClose={handleClose}
-        toggleShow={toggleShow}
-      />
-    ),
-    [webSocketNotifications, notificationFetch, userData, friendsfetched, setShow, handleClose, toggleShow],
-  );
+  const name = nameOf(pathname);
+  const account = <AccountMenu name={userData.username} image={userData.image_url} />;
+  const bell = <NotificationMenu notifications={notificationFetch} />;
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${isMatch(pathname) ? styles.match : ''}`}>
       <a
         href="#main"
         className="button small skip-link"
@@ -263,15 +221,24 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         {t('access.skip')}
       </a>
       <header className={styles.topbar}>
-        <button type="button" className="icon-button" aria-label={t('nav.openMenu')} onClick={showToggle}>
-          <IoMenu />
-        </button>
-        <Wordmark />
-        <button type="button" className="icon-button" aria-label={t('nav.openFriends')} onClick={toggleShow}>
-          <FaUserFriends />
-        </button>
+        <Link href="/game" aria-label={t('nav.homeLink', { game: gameName })}>
+          <img src="/assets/images/icons/LOGO.svg" width={34} height={34} alt="" />
+        </Link>
+        {name ? <span aria-hidden>{t(name)}</span> : <Wordmark />}
+        {bell}
+        {account}
       </header>
-      <div className={styles.sidebar}>{memoizedSideBar}</div>
+      <div className={styles.sidebar}>
+        <Link href="/game" className={styles.brand} prefetch aria-label={t('nav.homeLink', { game: gameName })}>
+          <img src="/assets/images/icons/LOGO.svg" width={40} height={40} alt="" />
+          <Wordmark />
+        </Link>
+        <Menu />
+        <div className={styles.me}>
+          {account}
+          {bell}
+        </div>
+      </div>
       <main id="main" ref={main} tabIndex={-1} className={styles.main}>
         <RefreshFrameContext.Provider value={refresh}>
           <FriendsContext.Provider value={people}>
@@ -279,20 +246,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           </FriendsContext.Provider>
         </RefreshFrameContext.Provider>
       </main>
-      <aside className={styles.rail} aria-label={t('friends.title')}>
-        {memorizedSrightBar}
-      </aside>
-      <Offcanvas
-        className={styles.menu}
-        show={showSide}
-        placement="start"
-        onHide={handleToggle}
-        aria-label={t('nav.menu')}
-      >
-        <SideBar expanded onNavigate={handleToggle} />
-      </Offcanvas>
-      {memorizedRightBar}
-      <InviteFriend show={friendModal} close={() => setFriendModal(false)} />
+      <div className={styles.dock}>
+        <Menu isBar />
+      </div>
     </div>
   );
 }

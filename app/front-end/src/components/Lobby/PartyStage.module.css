@@ -2,11 +2,10 @@
   --cut: 28px;
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
+  gap: 30px;
   min-width: 0;
-  padding: 0 24px 18px;
+  min-height: 446px;
+  padding: 0 26px;
   overflow: hidden;
   background: var(--surface);
   clip-path: var(--cut-corner);
@@ -26,8 +25,9 @@
 .stage::after {
   content: '';
   position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(0deg, var(--bg) 25%, transparent);
+  inset: 0;
+  background: linear-gradient(0deg, rgb(13 13 23 / 0.7), transparent 40%),
+    linear-gradient(var(--to-end), rgb(13 13 23 / 0.2), rgb(13 13 23 / 0.62) 50%, rgb(13 13 23 / 0.78));
   pointer-events: none;
 }
 
@@ -35,18 +35,23 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-auto-columns: minmax(0, 200px);
+  grid-auto-columns: minmax(0, 196px);
   grid-auto-flow: column;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
+  gap: 12px;
+  flex: 0 1 auto;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.stage > :last-child {
-  z-index: 1;
+/* Four share the room of three */
+.banners[data-places='3'],
+.banners[data-places='4'] {
+  grid-auto-columns: minmax(0, 142px);
+}
+
+.banners[data-places='3'] {
+  grid-auto-columns: minmax(0, 170px);
 }
 
 /* A pennant that hangs from the top edge of the stage */
@@ -56,7 +61,9 @@
   --pennant: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
   position: relative;
   isolation: isolate;
-  height: clamp(320px, 100vh - 470px, 440px);
+  width: 196px;
+  max-width: 100%;
+  height: 402px;
   padding: 0 2px 2px;
   background: var(--edge);
   clip-path: var(--pennant);
@@ -84,9 +91,9 @@
   inset: 0 2px auto;
   z-index: -1;
   width: calc(100% - 4px);
-  height: calc(100% - 140px);
+  height: 68%;
   object-fit: cover;
-  object-position: 50% 0;
+  object-position: 50% 20%;
   transition: filter var(--base) ease;
 }
 
@@ -101,7 +108,7 @@
   justify-items: center;
   gap: 3px;
   padding: 76px 12px 44px;
-  background: linear-gradient(0deg, var(--bg) 52%, transparent);
+  background: linear-gradient(0deg, #10101b 58%, transparent);
   clip-path: var(--pennant);
   line-height: 1.3;
 }
@@ -112,7 +119,7 @@
 }
 
 .emblem {
-  --size: 82px;
+  --size: 70px;
 }
 
 .player {
@@ -200,6 +207,29 @@
   font-size: 2.4rem;
 }
 
+/* Two gold lines hang inside the banner */
+.banner::after {
+  content: '';
+  position: absolute;
+  inset: 0 9px 34px;
+  border-inline: 1px solid rgb(201 168 106 / 0.45);
+  pointer-events: none;
+}
+
+.invite {
+  padding: 8px 14px;
+  background: var(--surface-2);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+button.empty:enabled:hover .invite {
+  background: var(--surface-3);
+}
+
 .empty strong {
   max-width: 100%;
   color: var(--text);
@@ -230,37 +260,62 @@ button.empty:enabled:hover {
   }
 }
 
-@media (max-height: 800px) {
-  .emblem {
-    --size: 58px;
+@media (max-width: 1023px) {
+  .stage {
+    gap: 20px;
+    padding: 0 18px;
+  }
+
+  .banners {
+    grid-auto-columns: minmax(0, 168px);
+  }
+}
+
+/* A row of four leaves no room beside it */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .stage:has([data-places='4']) {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .stage .banners[data-places='4'] {
+    grid-auto-columns: minmax(0, 170px);
+    justify-content: center;
   }
 }
 
 @media (max-width: 767px) {
-  /* A cut corner would also cut the bar at the bottom of the screen, which is inside */
   .stage {
-    padding: 0 12px 20px;
-    clip-path: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-height: 0;
+    padding: 0 12px 18px;
+    /* The bar with the button to play is inside, and stands at the bottom of the screen */
     overflow: visible;
+    clip-path: none;
   }
 
   .banners {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 160px));
     grid-auto-flow: row;
+    justify-content: center;
     gap: 10px;
+    width: 100%;
   }
 
   .banners[data-places='1'] {
-    grid-template-columns: minmax(0, 220px);
+    grid-template-columns: minmax(0, 180px);
   }
 
   .banner {
-    --tip: 20px;
+    --tip: 22px;
+    width: auto;
     height: 270px;
   }
 
-  .portrait {
-    height: calc(100% - 96px);
+  .banner::after {
+    inset: 0 7px 25px;
   }
 
   .banners[data-places='3'] .banner:nth-child(3) {

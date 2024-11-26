@@ -54,7 +54,7 @@ export default function TournamentPage() {
           <Link href={`/game/Tournament/${id}/results`} className="button">
             {t('tournament.results')}
           </Link>
-          <Link href="/game/Tournament" className="button quiet">
+          <Link href="/tournaments" className="button quiet">
             {t('tournament.back')}
           </Link>
         </div>

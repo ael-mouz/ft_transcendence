@@ -3,6 +3,7 @@
 [data-contrast='high'] {
   --bg: #000;
   --surface: #000;
+  --panel-light: #000;
   --surface-2: #141414;
   --surface-3: #333;
   --line: #8c8c8c;

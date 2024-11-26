@@ -47,7 +47,7 @@ export default function SignUp() {
         toast.success(t('auth.created'));
         Cookies.set('access', access);
         Cookies.set('refresh', refresh);
-        router.push('/dashboard');
+        router.push('/game');
       } else {
         showErrors(data);
       }

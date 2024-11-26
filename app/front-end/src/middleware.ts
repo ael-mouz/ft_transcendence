@@ -28,15 +28,13 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/_next/static/chunks/app/%28app%29/:path*',
-    '/achievements/:path*',
-    '/chat/:path*',
-    '/dashboard/:path*',
     '/error/:path*',
+    '/friends/:path*',
     '/game/:path*',
-    '/leaderboard/:path*',
     '/match/:path*',
     '/profile/:path*',
+    '/rankings/:path*',
     '/settings/:path*',
-    '/statistics/:path*',
+    '/tournaments/:path*',
   ],
 };

@@ -1,6 +1,6 @@
 /** Pages that the server sends with their data in them. All others start in the browser, once the player is known. */
 const serverPages = [
-  /^\/(dashboard|leaderboard|profile|statistics)$/,
+  /^\/(rankings|profile)$/,
   /^\/(profile|match|game\/trails\/match)\/[^/]+$/,
   /^\/game\/Tournament\/[^/]+\/results$/,
 ];
