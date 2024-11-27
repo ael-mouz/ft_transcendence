@@ -1,4 +1,4 @@
-import styles from '@/app/(app)/settings/styles.module.css';
+import styles from '@/components/SettingsForm/Settings.module.css';
 import { useContext } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetInput, GetCheckboxInput, Props } from '../form-components/input';
@@ -51,7 +51,7 @@ function GenerateInputFields() {
 
 function SecurityTab() {
   return (
-    <div className={`${styles.fields} ${styles.wide}`}>
+    <div className={`${styles.fields}`}>
       <GenerateInputFields />
     </div>
   );

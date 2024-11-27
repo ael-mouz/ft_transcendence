@@ -79,7 +79,7 @@
     "practice": "Move with the buttons under the table, and pause with the one between them. These matches are practice, so they don’t change your level or rank."
   },
   "deviceSettings": {
-    "title": "Sound and motion",
+    "title": "Language and sound",
     "note": "These settings are saved on this device as soon as you change them.",
     "sounds": "Sounds",
     "soundsNote": "Menu clicks, messages and results.",
@@ -1482,7 +1482,6 @@
     "title": "Settings",
     "account": "Account",
     "security": "Security",
-    "game": "Game",
     "loading": "Loading your settings",
     "saveChanges": "Save changes",
     "saved": "Settings saved.",
@@ -1490,7 +1489,6 @@
     "pictureFailed": "The picture couldn’t be uploaded, so nothing was saved.",
     "pictureUnreadable": "That image can’t be read. Try another one.",
     "passwords": "The two passwords don’t match.",
-    "picture": "Your profile picture",
     "changePicture": "Change picture",
     "chooseCountry": "Choose a country",
     "reset": "Reset",
@@ -1499,7 +1497,12 @@
     "paddleColor": "Paddle color",
     "camera": "Camera",
     "defaultColors": "Default colors",
-    "savedColors": "Saved colors"
+    "savedColors": "Saved colors",
+    "table": "Table",
+    "undo": "Undo",
+    "pictureNote": "JPG, PNG, GIF or WebP, up to 10 MB",
+    "quote": "Quote, up to 25 letters",
+    "intro": "Introduction, up to 45 letters"
   },
   "upload": {
     "unreachable": "The server can’t be reached.",

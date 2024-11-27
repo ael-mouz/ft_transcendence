@@ -201,8 +201,8 @@ class GameSettingsSerializer(serializers.ModelSerializer):
                                     validators=[only_alphabet_validator])
     display_name = serializers.CharField(min_length=3, max_length=30, required=False,
                                         validators=[reg_validator])
-    quote = serializers.CharField(max_length=25, required=False)
-    intro = serializers.CharField(max_length=45, required=False)
+    quote = serializers.CharField(max_length=25, required=False, allow_blank=True)
+    intro = serializers.CharField(max_length=45, required=False, allow_blank=True)
     is_2fa_enabled = serializers.BooleanField(required=False)
     new_password = serializers.CharField(
         write_only=True, max_length=100, min_length=8, required=False, allow_blank=True
