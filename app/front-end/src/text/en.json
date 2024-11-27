@@ -1338,7 +1338,9 @@
     "writeTo": "Message {name}",
     "message": "Message",
     "send": "Send",
-    "new": "New"
+    "new": "New",
+    "you": "You: {message}",
+    "matchIn": "{game} in {arena}"
   },
   "friends": {
     "title": "Friends",
@@ -1390,7 +1392,19 @@
       "blockFailed": "{name} could not be blocked. Try again.",
       "isUnblocked": "{name} is unblocked.",
       "invited": "{name} has been invited."
-    }
+    },
+    "tab": {
+      "chats": "Chats",
+      "requests": "Requests",
+      "blocked": "Blocked"
+    },
+    "received": "They sent you a request",
+    "sent": "Waiting for an answer",
+    "isFriend": "Already a friend",
+    "noPlayer": "No player’s name starts like that.",
+    "loadFailed": "Your friends can’t be loaded right now. Try again in a moment.",
+    "back": "All chats",
+    "unread": "{count} new"
   },
   "notification": {
     "title": "Notifications",

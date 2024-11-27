@@ -1362,7 +1362,9 @@
     "writeTo": "Écrire à {name}",
     "message": "Message",
     "send": "Envoyer",
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "you": "Vous : {message}",
+    "matchIn": "{game}, {arena}"
   },
   "friends": {
     "title": "Amis",
@@ -1414,7 +1416,19 @@
       "blockFailed": "Impossible de bloquer {name}. Réessayez.",
       "isUnblocked": "Vous avez débloqué {name}.",
       "invited": "Invitation envoyée à {name}."
-    }
+    },
+    "tab": {
+      "chats": "Discussions",
+      "requests": "Demandes",
+      "blocked": "Bloqués"
+    },
+    "received": "Vous a envoyé une demande",
+    "sent": "En attente d’une réponse",
+    "isFriend": "Déjà ami(e)",
+    "noPlayer": "Aucun joueur n’a un nom qui commence ainsi.",
+    "loadFailed": "Impossible de charger vos amis pour l’instant. Réessayez dans un moment.",
+    "back": "Toutes les discussions",
+    "unread": "{count} nouveaux"
   },
   "notification": {
     "title": "Notifications",

@@ -1386,7 +1386,9 @@
     "writeTo": "راسل {name}",
     "message": "الرسالة",
     "send": "إرسال",
-    "new": "جديد"
+    "new": "جديد",
+    "you": "أنت: {message}",
+    "matchIn": "{game} في {arena}"
   },
   "friends": {
     "title": "الأصدقاء",
@@ -1438,7 +1440,19 @@
       "blockFailed": "تعذّر حظر {name}. أعد المحاولة.",
       "isUnblocked": "ألغيت حظر {name}.",
       "invited": "أُرسلت الدعوة إلى {name}."
-    }
+    },
+    "tab": {
+      "chats": "المحادثات",
+      "requests": "الطلبات",
+      "blocked": "المحظورون"
+    },
+    "received": "أرسل لك طلبًا",
+    "sent": "بانتظار الرد",
+    "isFriend": "صديق بالفعل",
+    "noPlayer": "لا يوجد لاعب يبدأ اسمه هكذا.",
+    "loadFailed": "تعذر تحميل أصدقائك الآن. أعد المحاولة بعد قليل.",
+    "back": "كل المحادثات",
+    "unread": "{count} جديدة"
   },
   "notification": {
     "title": "الإشعارات",
