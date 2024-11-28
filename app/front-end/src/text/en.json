@@ -361,7 +361,7 @@
     "match": {
       "loading": "Loading the match",
       "notFound": "This match does not exist.",
-      "summary": "Match summary",
+      "summary": "Match report",
       "forfeit": "Won by forfeit",
       "duration": "Time played",
       "rally": "Longest rally",
@@ -371,7 +371,6 @@
       "headToHead": "Between these two, ranked",
       "timeline": "Score timeline",
       "timelineTime": "{time} into the match",
-      "points": "Point by point",
       "noPoints": "No points were played before the match ended.",
       "notRecorded": "This match was played before the game recorded each point.",
       "scorer": "Won by",
@@ -387,7 +386,7 @@
       "openings": "Opening balls missed",
       "late": "Late touches",
       "run": "Most points in a row",
-      "lead": "Biggest lead",
+      "lead": "The lead, point by point",
       "saved": "Match points saved",
       "distance": "Ground covered",
       "pauses": "Pauses",
@@ -399,7 +398,12 @@
       "playAgain": "Play a match",
       "orbs": "Orbs caught",
       "attacks": "Attacks used",
-      "character": "Character"
+      "character": "Character",
+      "biggestLead": "Biggest lead",
+      "moments": "Key moments",
+      "rallies": "Every rally",
+      "ralliesNote": "Hits in each point, in the color of who won it.",
+      "pointFor": "Point for {name}"
     },
     "platform": {
       "tab": "Records",
@@ -428,7 +432,13 @@
       "runLost": "{count} lost"
     },
     "of": "of {count}",
-    "half": "line at 50%"
+    "half": "line at 50%",
+    "moment": {
+      "lead": "{name} takes the lead and keeps it",
+      "rally": "Longest rally, {hits}, won by {name}",
+      "speed": "Fastest ball of the match, {speed}",
+      "last": "{name} wins the last point after {time}"
+    }
   },
   "tournament": {
     "loading": "Opening the results",

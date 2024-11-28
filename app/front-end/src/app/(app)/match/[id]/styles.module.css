@@ -4,19 +4,11 @@
   padding: 30px;
 }
 
-.title {
-  margin: 0 0 22px;
-  color: var(--muted);
-  font-size: 1rem;
-  font-weight: 700;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 .board {
+  /* From the winner to the first who was out */
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 56px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .player {
@@ -24,18 +16,6 @@
   align-items: center;
   gap: 20px;
   min-width: 0;
-}
-
-/* From the winner to the first who was out */
-.four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-}
-
-/* The two scores meet in the middle */
-.board:not(.four) .player:last-child {
-  flex-direction: row-reverse;
-  text-align: end;
 }
 
 .crest {
@@ -64,22 +44,14 @@
   color: var(--red-text);
 }
 
-.score {
-  color: var(--muted);
-  font-size: clamp(3.4rem, 2rem + 4vw, 6rem);
-  font-stretch: 75%;
-  font-weight: 900;
-  line-height: calc(0.9 * var(--tall));
-}
-
-.winner .score {
-  color: var(--text);
-}
-
 .kind {
   margin: 24px 0 0;
   color: var(--soft);
   text-align: center;
+}
+
+.kind > span {
+  display: block;
 }
 
 .grid {
@@ -93,9 +65,28 @@
   grid-column: 1 / -1;
 }
 
-.zones {
+/* What happened, beside the points to remember */
+.story {
   display: grid;
-  gap: 28px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.zones,
+.zones > div {
+  display: grid;
+  gap: 24px;
+}
+
+.zones {
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 
 .chart {
@@ -124,37 +115,20 @@
   font-weight: 700;
 }
 
-.rally {
-  width: 40%;
-}
-
 .actions {
   display: flex;
-  justify-content: center;
-  margin-top: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--gap);
 }
 
-@media (max-width: 1023px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 700px) {
-  .header {
-    padding: 24px 18px;
-  }
-
+@media (max-width: 1279px) {
   .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
   }
 
-  .four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .player,
-  .board:not(.four) .player:last-child {
+  .player {
     flex-direction: column;
     gap: 12px;
     text-align: center;
@@ -167,5 +141,46 @@
 
   .crest {
     --size: 64px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .grid,
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 24px 18px;
+  }
+
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The words over the numbers, so that four players fit next to each other */
+  .compare tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .compare thead td {
+    display: none;
+  }
+
+  .compare tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .compare tbody td {
+    border: 0;
+  }
+
+  .compare td,
+  .compare thead th {
+    text-align: start;
   }
 }

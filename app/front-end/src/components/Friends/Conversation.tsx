@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Dropdown from 'react-bootstrap/Dropdown';
@@ -45,6 +45,8 @@ function dayOf(timestamp: string) {
 
 /** What was said to one friend, and the latest matches against them in between. */
 export default function Conversation({ friend, me, messages, send, act }: Props) {
+  // The menu makes up a name of its own otherwise, and another one on the server
+  const menuId = useId();
   const { id, username, image_url, is_online } = friend;
   const router = useRouter();
   const { data: career } = usePageData<Career>(careerPath(username));
@@ -97,6 +99,7 @@ export default function Conversation({ friend, me, messages, send, act }: Props)
         </button>
         <Dropdown align="end">
           <Dropdown.Toggle
+            id={menuId}
             as="button"
             type="button"
             bsPrefix="icon-button"

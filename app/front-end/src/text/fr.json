@@ -370,7 +370,7 @@
     "match": {
       "loading": "Chargement du match",
       "notFound": "Ce match n’existe pas.",
-      "summary": "Résumé du match",
+      "summary": "Rapport du match",
       "forfeit": "Gagné par forfait",
       "duration": "Temps de jeu",
       "rally": "Plus long échange",
@@ -379,8 +379,7 @@
       "ball": "Vitesse de la balle au service",
       "headToHead": "Entre ces deux joueurs, en classé",
       "timeline": "Évolution du score",
-      "timelineTime": "à {time} du match",
-      "points": "Point par point",
+      "timelineTime": "{time} de match",
       "noPoints": "Aucun point n’a été joué avant la fin du match.",
       "notRecorded": "Ce match a été joué avant que le jeu n’enregistre chaque point.",
       "scorer": "Gagné par",
@@ -396,7 +395,7 @@
       "openings": "Premières balles manquées",
       "late": "Touches tardives",
       "run": "Plus de points d’affilée",
-      "lead": "Plus grande avance",
+      "lead": "L’avance, point par point",
       "saved": "Balles de match sauvées",
       "distance": "Distance parcourue",
       "pauses": "Pauses",
@@ -408,7 +407,12 @@
       "playAgain": "Jouer un match",
       "orbs": "Orbes attrapés",
       "attacks": "Attaques utilisées",
-      "character": "Personnage"
+      "character": "Personnage",
+      "biggestLead": "Plus grande avance",
+      "moments": "Moments clés",
+      "rallies": "Chaque échange",
+      "ralliesNote": "Les frappes de chaque point, dans la couleur de son gagnant.",
+      "pointFor": "Point pour {name}"
     },
     "platform": {
       "tab": "Records",
@@ -443,7 +447,13 @@
       }
     },
     "of": "sur {count}",
-    "half": "repère à 50 %"
+    "half": "repère à 50 %",
+    "moment": {
+      "lead": "{name} prend l’avance et la garde",
+      "rally": "Plus long échange, {hits}, gagné par {name}",
+      "speed": "Balle la plus rapide du match, {speed}",
+      "last": "{name} gagne le dernier point après {time}"
+    }
   },
   "tournament": {
     "loading": "Ouverture des résultats",

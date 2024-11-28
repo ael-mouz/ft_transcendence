@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Dropdown from 'react-bootstrap/Dropdown';
@@ -18,12 +19,14 @@ interface Props {
 
 /** The player's picture, and what belongs to the player and not to a page. */
 export default function AccountMenu({ name, image }: Props) {
+  // The menu makes up a name of its own otherwise, and another one on the server
+  const menuId = useId();
   const router = useRouter();
   const item = `dropdown-item ${styles.item}`;
 
   return (
     <Dropdown className={styles.account} autoClose="outside">
-      <Dropdown.Toggle as="button" type="button" bsPrefix={styles.toggle} title={t('nav.account')}>
+      <Dropdown.Toggle id={menuId} as="button" type="button" bsPrefix={styles.toggle} title={t('nav.account')}>
         <span className={styles.picture}>
           <Avatar src={image} width={40} height={40} alt="" />
         </span>
