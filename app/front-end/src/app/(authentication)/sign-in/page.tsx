@@ -62,7 +62,7 @@ export default function SignInPage() {
     }
   };
   return (
-    <AuthLayout title={t('auth.welcome')} subtitle={t('auth.welcomeNote')}>
+    <AuthLayout title={t('auth.welcome')} titleEnd={t('auth.welcomeEnd')} character="vireo">
       {twoFaToken && <TwoFa token={twoFaToken} qr={false} />}
       <form className={styles.form} onSubmit={signInPost}>
         <label className="field">

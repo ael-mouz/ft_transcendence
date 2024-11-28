@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import Avatar from '@/components/Avatar/Avatar';
+import Slab from '@/components/Slab/Slab';
+import slab from '@/components/Slab/Slab.module.css';
+import Figures from '@/components/stats/Figures';
+import Phrase from '@/components/Phrase/Phrase';
+import { type ArenaId, arenaText } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
 import type { MatchResult as Result, Reward } from '@/lib/game/messages';
 import { playSound } from '@/lib/sound';
@@ -17,6 +21,9 @@ interface Props {
   fighters: [Fighter, Fighter];
   score: [number, number];
   summary: Result['summary'];
+  arena?: ArenaId | null;
+  /** The seat of the first fighter. */
+  seat: 1 | 2;
   /** Undefined for practice, and null until the server has counted a ranked match. */
   reward?: Reward | null;
   note?: string;
@@ -26,8 +33,28 @@ interface Props {
 
 const BANNER_MS = 1700;
 
+/** The most points in a row. */
+function longestRun({ points }: Result['summary'], seat: number) {
+  let run = 0;
+  return points.reduce((best, point) => {
+    run = point.seat === seat ? run + 1 : 0;
+    return Math.max(best, run);
+  }, 0);
+}
+
 /** The end of a match: one word across the screen, then what the match was worth and where to go next. */
-export default function MatchResult({ won, title, fighters, score, summary, reward, note, children }: Props) {
+export default function MatchResult({
+  won,
+  title,
+  fighters,
+  score,
+  summary,
+  arena,
+  seat,
+  reward,
+  note,
+  children,
+}: Props) {
   const [isBanner, setIsBanner] = useState(true);
   const [me, rival] = fighters;
   const character = characterOf(me.character);
@@ -44,12 +71,16 @@ export default function MatchResult({ won, title, fighters, score, summary, rewa
     if (!isBanner) details.current?.focus({ preventScroll: true });
   }, [isBanner]);
 
-  const look = `${won ? styles.won : styles.lost} ${character ? '' : styles.plain}`;
-  const color = character && ({ '--color': character.color } as React.CSSProperties);
+  const look = won ? styles.won : styles.lost;
 
   if (isBanner)
     return (
-      <div className={`${styles.banner} ${look}`} style={color} role="status" onClick={() => setIsBanner(false)}>
+      <div
+        className={`${styles.banner} ${look}`}
+        style={character && ({ '--color': character.color } as React.CSSProperties)}
+        role="status"
+        onClick={() => setIsBanner(false)}
+      >
         <div className={styles.band}>
           <p className={title ? styles.long : undefined}>{word}</p>
         </div>
@@ -60,35 +91,33 @@ export default function MatchResult({ won, title, fighters, score, summary, rewa
     <section
       ref={details}
       tabIndex={-1}
-      className={`${styles.details} ${look}`}
-      style={color}
+      className={`${slab.screen} ${look}`}
       aria-label={`${word}, ${score[0]}–${score[1]}`}
     >
-      <div className={styles.stage}>
-        {character ? <img src={character.image} alt="" /> : <Avatar className="" src={me.imageUrl} />}
-      </div>
-      <div className={styles.panel}>
+      <Slab character={me.character} picture={me.imageUrl} isDrained={!won} />
+      <div className={slab.words}>
         <h2 className={`${styles.word} ${title ? styles.long : ''}`}>{word}</h2>
         <p className={styles.score}>
-          <span className="truncate">{me.name}</span>
           <b>
             {score[0]}–{score[1]}
           </b>
-          <span className="truncate">{rival.name}</span>
+          <span>
+            <Phrase text="match.result.against" values={{ name: <strong>{rival.name}</strong> }} />
+            <small>
+              {arena
+                ? t('match.result.where', { arena: arenaText(arena).name, time: formatDuration(summary.seconds) })
+                : formatDuration(summary.seconds)}
+            </small>
+          </span>
         </p>
-        <dl className={styles.figures}>
-          {[
-            [t('match.result.rally'), formatHits(summary.longest_rally)],
-            [t('match.result.speed'), formatSpeed(summary.top_ball_speed)],
-            [t('match.result.time'), formatDuration(summary.seconds)],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
         {reward !== undefined && <RewardPanel reward={reward} />}
+        <Figures
+          figures={[
+            { label: t('match.result.rally'), value: formatHits(summary.longest_rally) },
+            { label: t('match.result.speed'), value: formatSpeed(summary.top_ball_speed) },
+            { label: t('match.result.run'), value: longestRun(summary, seat) },
+          ]}
+        />
         {note && <p className={styles.note}>{note}</p>}
         <div className={styles.actions}>{children}</div>
       </div>

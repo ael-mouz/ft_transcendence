@@ -46,6 +46,19 @@
   );
 }
 
+[dir='rtl'] .panel.crowned::before {
+  clip-path: polygon(
+    0 var(--peak),
+    calc(50% - 26px) var(--peak),
+    50% 0,
+    calc(50% + 26px) var(--peak),
+    100% var(--peak),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+}
+
 .panel.gilded::after {
   outline: 1px solid rgb(201 168 106 / 0.35);
   outline-offset: -6px;

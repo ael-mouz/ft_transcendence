@@ -58,7 +58,7 @@ export default function SignUp() {
     }
   };
   return (
-    <AuthLayout title={t('auth.create')} subtitle={t('auth.createNote')}>
+    <AuthLayout title={t('auth.create')} titleEnd={t('auth.createEnd')} character="tamsin">
       <form className={styles.form} onSubmit={signUpPost}>
         <div className={styles.pair}>
           <label className="field">

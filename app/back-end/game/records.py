@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
 
+from career.ranks import get_crest
 from dashboards.utils import (
     get_lose_games,
     get_scores,
@@ -30,6 +31,7 @@ NO_STATS = {
     "total_minutes": 0,
     "level": None,
     "rank": None,
+    "crest": None,
 }
 
 BALL_SPEEDS = {0: 0.05, 1: 0.1, 2: 0.15}
@@ -48,6 +50,13 @@ def get_table(user):
     return table or GameTable.objects.create(user=user, game_difficulty=1, **DEFAULT_TABLE)
 
 
+def get_standing(user_id):
+    """The user of a live match was loaded before it, so this may have changed."""
+    standing = User.objects.values("level", "rank").get(id=user_id)
+    crest = get_crest("pong", standing["level"]) if standing["rank"] else None
+    return {**standing, "crest": crest}
+
+
 def get_stats(user):
     return {
         "win_games": get_win_games(user),
@@ -55,8 +64,7 @@ def get_stats(user):
         "total_games": get_total_games(user),
         "scores": get_scores(user),
         "total_minutes": get_total_minutes_played(user),
-        # The user of a live match was loaded before it, so these may have changed.
-        **User.objects.values("level", "rank").get(id=user.id),
+        **get_standing(user.id),
     }
 
 
@@ -163,7 +171,7 @@ def reward_players(live):
         if match is None:
             return rewards
         for seat in live.seats:
-            before = User.objects.values("level", "rank").get(id=seat.user_id)
+            before = get_standing(seat.user_id)
             gained, level = add_experience(
                 seat.user_id,
                 live.game.scores[seat.number],
@@ -178,10 +186,12 @@ def reward_players(live):
                 "level_before": before["level"],
                 "level_after": level,
                 "rank_before": before["rank"],
+                "crest_before": before["crest"],
             }
         update_ranks()
         for seat in live.seats:
-            rewards[seat.number]["rank_after"] = User.objects.get(id=seat.user_id).rank
+            after = get_standing(seat.user_id)
+            rewards[seat.number].update(rank_after=after["rank"], crest_after=after["crest"])
         cup = live.tournament or {}
         award_match(match, cup.get("round"), cup.get("difficulty"))
     except Exception:
@@ -204,7 +214,7 @@ def reward_four(live):
         return rewards
     try:
         for seat in live.people:
-            before = User.objects.values("level", "rank").get(id=seat.user_id)
+            before = get_standing(seat.user_id)
             place = live.game.placing.index(seat.number)
             gained, level = add_experience(
                 seat.user_id,
@@ -220,10 +230,12 @@ def reward_four(live):
                 "level_before": before["level"],
                 "level_after": level,
                 "rank_before": before["rank"],
+                "crest_before": before["crest"],
             }
         update_ranks()
         for seat in live.people:
-            rewards[seat.number]["rank_after"] = User.objects.get(id=seat.user_id).rank
+            after = get_standing(seat.user_id)
+            rewards[seat.number].update(rank_after=after["rank"], crest_after=after["crest"])
     except Exception:
         logger.exception("Could not reward the players of match %s", live.id)
     return {seat: reward for seat, reward in rewards.items() if "rank_after" in reward}

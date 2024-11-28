@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Avatar from '@/components/Avatar/Avatar';
+import Slab from '@/components/Slab/Slab';
+import slab from '@/components/Slab/Slab.module.css';
+import Figures from '@/components/stats/Figures';
 import RewardPanel from '@/components/MatchScreens/RewardPanel';
 import end from '@/components/MatchScreens/MatchResult.module.css';
 import { colorOf } from '@/lib/four/table';
@@ -35,7 +37,7 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
   if (!result) return null;
   const me = players.find((player) => player.seat === seat);
   const character = characterOf(me?.character);
-  const look = `${won ? end.won : end.lost} ${character ? '' : end.plain}`;
+  const look = won ? end.won : end.lost;
   const color = character && ({ '--color': character.color } as React.CSSProperties);
 
   if (isBanner)
@@ -57,11 +59,9 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
     summary.gave_up[other] ?? summary.goals.find((goal) => goal.seat === other && goal.lives === 0)?.seconds;
 
   return (
-    <section ref={details} tabIndex={-1} className={`${end.details} ${look}`} style={color} aria-label={word}>
-      <div className={end.stage}>
-        {character ? <img src={character.image} alt="" /> : <Avatar className="" src={me?.image_url} />}
-      </div>
-      <div className={end.panel}>
+    <section ref={details} tabIndex={-1} className={`${slab.screen} ${look}`} aria-label={word}>
+      <Slab character={me?.character} picture={me?.image_url} isDrained={!won} />
+      <div className={slab.words}>
         <h2 className={`${end.word} ${won ? '' : styles.word}`}>{word}</h2>
         <table className={styles.places}>
           <thead>
@@ -93,22 +93,18 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
             })}
           </tbody>
         </table>
-        <dl className={end.figures}>
-          {[
-            [t('match.result.rally'), formatHits(summary.longest_rally)],
-            [t('match.result.speed'), formatSpeed(summary.top_ball_speed)],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
         {isPractice || people.length < 2 ? (
           <p className={end.note}>{t('match.result.practice')}</p>
         ) : (
           <RewardPanel reward={reward} />
         )}
+        <Figures
+          figures={[
+            { label: t('match.result.rally'), value: formatHits(summary.longest_rally) },
+            { label: t('match.result.speed'), value: formatSpeed(summary.top_ball_speed) },
+            { label: t('match.result.time'), value: formatDuration(summary.seconds) },
+          ]}
+        />
         {!isPractice && rematch.isPossible && rematch.seats.length > 0 && (
           <p className={end.note} role="status">
             {t('four.end.rematchCount', { count: rematch.seats.length })}

@@ -7,7 +7,7 @@
   },
   "guest": {
     "play": "Play now",
-    "free": "No account needed.",
+    "free": "No account needed for a match against the computer.",
     "createAccount": "Create account",
     "home": "Home",
     "you": "Guest",
@@ -491,9 +491,8 @@
       "title": "Choose your character",
       "lock": "Lock in",
       "locked": "Locked in",
-      "rivalChoosing": "Your opponent is choosing",
+      "rivalChoosing": "Your opponent is choosing. You see the choice when the match starts.",
       "rivalLocked": "Your opponent is ready",
-      "secret": "Neither of you sees the other’s choice until the match starts.",
       "second": "Player 2, choose",
       "first": "Player 1, choose"
     },
@@ -508,10 +507,7 @@
       "victory": "Victory",
       "defeat": "Defeat",
       "won": "{name} wins",
-      "level": "Level {level}",
-      "levelUp": "Level up",
       "experience": "+{count} XP",
-      "rank": "Rank {rank}",
       "rankUp": "Up {count}",
       "rankDown": "Down {count}",
       "rankSame": "No change",
@@ -532,7 +528,12 @@
       "bracket": "Back to the bracket in a moment.",
       "changeLevel": "Change level",
       "changeCharacter": "Change character",
-      "otherGame": "Other matches"
+      "otherGame": "Other matches",
+      "against": "against {name}",
+      "where": "{arena}, {time}",
+      "run": "Points in a row",
+      "newRank": "New rank",
+      "place": "Number {place} on the leaderboard."
     },
     "energy": "Energy: {energy} of {full}",
     "attack": "Use {attack}",
@@ -1233,7 +1234,7 @@
     "headline": "First to",
     "seven": "seven",
     "headlineEnd": "wins",
-    "lead": "3D ping pong in your browser. Play a friend on one device, find an opponent online, or fight through an eight-player knockout.",
+    "lead": "Fast 3D ping pong against real players. Pick a character, charge your attack and take the table.",
     "createAccount": "Create account",
     "signIn": "Sign in",
     "madeBy": "Made by zmrabet, ael-mouz, mfouadi and onouakch"
@@ -1241,15 +1242,13 @@
   "auth": {
     "signIn": "Sign in",
     "signingIn": "Signing in…",
-    "welcome": "Welcome back",
+    "welcome": "Back to the",
     "welcomeDone": "Welcome back.",
-    "welcomeNote": "Sign in to get back to the table.",
     "orWith": "or continue with",
     "with": "Continue with {platform}",
     "newHere": "New here?",
     "createLink": "Create an account",
-    "create": "Create your account",
-    "createNote": "Pick a name and start playing.",
+    "create": "Create your",
     "createButton": "Create account",
     "creating": "Creating account…",
     "created": "Account created. Good luck out there.",
@@ -1261,7 +1260,9 @@
     "digit": "Digit {number}",
     "codeAccepted": "Code accepted. Save changes to turn on two-factor authentication.",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "welcomeEnd": "table",
+    "createEnd": "account"
   },
   "dashboard": {
     "greeting": "Your serve",

@@ -1,7 +1,7 @@
 /* Numbers with their names, each in a cell of one frame. The lines run in the gaps. */
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--cell, 148px), 100%), 1fr));
   gap: 1px;
   padding: 1px;
   margin: 0;
@@ -31,7 +31,7 @@
 
 .value {
   display: block;
-  font-size: 1.45rem;
+  font-size: var(--value, 1.45rem);
   font-weight: 750;
   line-height: calc(1.15 * var(--tall));
   overflow-wrap: anywhere;
