@@ -75,7 +75,8 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Twelve badges** with visible progress and how many players have them, such as winning 7–0 in under three minutes or ten matches in a row.
 - **XP, levels and a leaderboard**, updated after each online match.
 - **Statistics** with win rate, scores and a forecast of future scores built with [Prophet](https://facebook.github.io/prophet/).
-- **CSV export** of game history from the dashboard.
+- **Match reports** with the lead point by point, the key moments and both players side by side.
+- **CSV export** of game history from the career page.
 
 ### Accounts
 

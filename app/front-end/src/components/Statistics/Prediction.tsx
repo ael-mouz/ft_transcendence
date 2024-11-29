@@ -3,6 +3,7 @@ import Loader from '@/components/Loader/Loader';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import usePageData from '@/lib/pageData';
 import type { PredictionsData } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
+import { formatDay } from '@/lib/stats';
 import { t } from '@/lib/text';
 import styles from './styles.module.css';
 
@@ -21,9 +22,9 @@ export default function Prediction() {
       ) : scores.length > 0 ? (
         <div className={styles.chart}>
           <LineChart
-            options={lineOptions(false, { x: { ticks: { maxTicksLimit: 5, maxRotation: 0 } } })}
+            options={lineOptions(false, { x: { ticks: { maxTicksLimit: 4, maxRotation: 0 } } })}
             data={{
-              labels: scores.map(({ date }) => date),
+              labels: scores.map(({ date }) => formatDay(date, 'UTC', false)),
               datasets: [
                 {
                   label: t('prediction.title'),

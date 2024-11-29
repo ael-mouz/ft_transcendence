@@ -204,8 +204,8 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   );
 
   const name = nameOf(pathname);
-  const account = <AccountMenu name={userData.username} image={userData.image_url} />;
-  const bell = <NotificationMenu notifications={notificationFetch} />;
+  const account = (id: string) => <AccountMenu id={id} name={userData.username} image={userData.image_url} />;
+  const bell = (id: string) => <NotificationMenu id={id} notifications={notificationFetch} />;
 
   return (
     <div className={`${styles.shell} ${isMatch(pathname) ? styles.match : ''}`}>
@@ -225,8 +225,8 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           <img src="/assets/images/icons/LOGO.svg" width={34} height={34} alt="" />
         </Link>
         {name ? <span aria-hidden>{t(name)}</span> : <Wordmark />}
-        {bell}
-        {account}
+        {bell('bell-top')}
+        {account('account-top')}
       </header>
       <div className={styles.sidebar}>
         <Link href="/game" className={styles.brand} prefetch aria-label={t('nav.homeLink', { game: gameName })}>
@@ -235,8 +235,8 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         </Link>
         <Menu />
         <div className={styles.me}>
-          {account}
-          {bell}
+          {account('account-side')}
+          {bell('bell-side')}
         </div>
       </div>
       <main id="main" ref={main} tabIndex={-1} className={styles.main}>

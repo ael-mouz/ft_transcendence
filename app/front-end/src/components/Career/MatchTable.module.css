@@ -149,4 +149,14 @@ a.player:hover {
   .opponents {
     max-width: 120px;
   }
+
+  /* The name matters more than the picture when there's room for one */
+  [data-text='large'] .player img {
+    display: none;
+  }
+
+  [data-text='large'] .table :is(th, td) {
+    padding-inline: 3px;
+    font-stretch: 75%;
+  }
 }

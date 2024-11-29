@@ -133,7 +133,7 @@
 
 .totals {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
   gap: 12px 20px;
   margin: 18px 0 0;
 }
@@ -260,7 +260,8 @@
   height: 76px;
   padding-inline-end: 14px;
   overflow: hidden;
-  background: linear-gradient(var(--to-end), color-mix(in srgb, var(--tone) 66%, transparent), transparent 46%) var(--bg);
+  background: linear-gradient(var(--to-end), color-mix(in srgb, var(--tone) 66%, transparent), transparent 46%)
+    var(--bg);
 }
 
 .characters li > span:nth-child(2) {
@@ -539,10 +540,6 @@
 
   .rate p {
     font-size: 4rem;
-  }
-
-  .totals {
-    grid-template-columns: repeat(2, 1fr);
   }
 
   .filters {
