@@ -51,55 +51,6 @@
   color: var(--red);
 }
 
-.details {
-  display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-  overflow: hidden auto;
-}
-
-.stage {
-  --slant: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
-  grid-area: 1 / 2;
-  position: relative;
-  margin-inline-start: -9vw;
-  background: var(--color);
-  clip-path: var(--slant);
-  animation: slide 0.4s var(--ease-out);
-}
-
-:global([dir='rtl']) .stage {
-  --slant: polygon(0 0, calc(100% - 16vw) 0, 100% 100%, 0 100%);
-}
-
-.stage img {
-  position: absolute;
-  bottom: 0;
-  inset-inline-start: 54%;
-  height: min(100%, 60vw);
-  aspect-ratio: 1;
-  object-fit: cover;
-  mask-image: linear-gradient(to top, #000 88%, transparent),
-    linear-gradient(var(--to-end), transparent, #000 8% 92%, transparent);
-  mask-composite: intersect;
-  translate: calc(-50% * var(--flip)) 0;
-  scale: var(--flip) 1;
-}
-
-/* Losing drains the color */
-.lost .stage {
-  filter: grayscale(1) brightness(0.62);
-}
-
-.panel {
-  grid-area: 1 / 1;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(18px, 3vh, 30px);
-  padding: 32px clamp(20px, 5vw, 88px);
-}
-
 .word {
   margin: 0;
   color: var(--jade);
