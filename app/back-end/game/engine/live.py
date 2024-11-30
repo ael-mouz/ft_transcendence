@@ -127,6 +127,7 @@ async def deliver(connection, text):
 
 
 class LiveMatch:
+    computer_class = Computer  # Plays the seats of the computer.
     playing = 0  # Matches whose ball is moving, on the whole server.
 
     def __init__(self, game, mode, on_end=None, on_refusal=None):
@@ -176,7 +177,7 @@ class LiveMatch:
 
     def add_seat(self, name, image=None, user=None, computer=None, connection=None):
         number = len(self.seats) + 1
-        player = Computer(number, computer) if computer else None
+        player = self.computer_class(number, computer) if computer else None
         seat = Seat(number, name, image, user, player, connection=connection)
         self.seats.append(seat)
         return seat
@@ -259,6 +260,17 @@ class LiveMatch:
     async def send_to(self, seat, message):
         if seat.connection:
             await deliver(seat.connection, encode(message))
+
+    async def load_stats(self):
+        await records.load_stats(self.seats)
+
+    async def save(self):
+        """Keep the match. Returns what `reward` needs to know about it."""
+        self.record_id = await records.save_match(self)
+
+    async def reward(self, saved):
+        """Returns what a ranked match changed, by seat."""
+        return await records.reward_players(self)
 
     async def details_of(self, seat):
         """The table and the statistics of a player."""
@@ -452,7 +464,7 @@ class LiveMatch:
             self.on_end(self)
 
     async def _introduce(self):
-        await records.load_stats(self.seats)
+        await self.load_stats()
         if self.rules.select_seconds and self.style == "arcade":
             await self.lobby.select(self.rules.select_seconds)
         self.settle_characters()
@@ -544,7 +556,7 @@ class LiveMatch:
         await asyncio.sleep(self.rules.resume_seconds)
 
     async def _finish(self):
-        self.record_id = await records.save_match(self)
+        saved = await self.save()
         winner = self.seats[self.game.winner - 1]
         result = {
             "action": "end_game",
@@ -557,7 +569,7 @@ class LiveMatch:
             status = "winner" if winner.connection is connection else "loser"
             await deliver(connection, encode({**result, "status": status}))
         if self.rules.ranked:
-            rewards = await records.reward_players(self)
+            rewards = await self.reward(saved)
             for seat in self.seats:
                 if seat.number in rewards:
                     await self.send_to(seat, {"action": "reward", **rewards[seat.number]})

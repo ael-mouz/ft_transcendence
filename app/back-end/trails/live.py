@@ -12,11 +12,11 @@ from typing import Any
 from django.utils import timezone
 
 from game.engine.live import deliver, encode
+from game.rating import tier_of
 
 from . import records
 from .engine import Computer, Trails
 from .models import FIRST_RATING
-from .rating import tier_of
 
 logger = logging.getLogger(__name__)
 

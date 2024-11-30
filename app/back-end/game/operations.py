@@ -7,6 +7,7 @@ from authentication.models import User
 from blockchain.models import PlayerSecret
 from dashboards.utils import update_ranks
 from ft_transcendence.calls import operation
+from hockey.models import HockeyRating
 from party import lobby as party_lobby
 from trails import lobby as trails_lobby
 from trails.models import TrailsRating
@@ -83,6 +84,7 @@ def forget_player(user_id, name, is_leaving=False):
             for table in (
                 GameTable,
                 UserAchievements,
+                HockeyRating,
                 TrailsRating,
                 # Leaves hashes on the blockchain that lead to nobody.
                 PlayerSecret,

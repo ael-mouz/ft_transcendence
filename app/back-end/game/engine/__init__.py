@@ -6,5 +6,5 @@
 - `four` holds the rules of Pong for four, with `four_computer` and `four_live` for what differs there.
 - `registry` holds the live matches and brings players together.
 
-A second game is a class with the same members as `pong.Pong`, added to `registry.GAMES`.
+Air hockey, in the `hockey` app, plays through it too. Another game is a class with the same members as `pong.Pong`, added to `registry.GAMES`.
 """

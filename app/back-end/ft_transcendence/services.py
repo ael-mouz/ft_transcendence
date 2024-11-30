@@ -41,8 +41,8 @@ SERVICES = {
     ),
     # Everything that is played. Live matches are in the memory of this one process.
     "games": Service(
-        apps=("game", "trails", "party", "guests", "blockchain"),
-        urls=("game.urls", "trails.urls", "party.urls", "blockchain.urls"),
+        apps=("game", "hockey", "trails", "party", "guests", "blockchain"),
+        urls=("game.urls", "hockey.urls", "trails.urls", "party.urls", "blockchain.urls"),
         sockets=("game.routing", "trails.routing", "party.routing", "guests.routing"),
         operations="game.operations",
         changes={"authentication.User": ("score", "xp", "level", "rank")},

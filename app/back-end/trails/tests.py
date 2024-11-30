@@ -15,6 +15,7 @@ from dashboards.tests import CHANNEL_LAYERS
 from dashboards.utils import get_total_games
 from ft_transcendence.asgi import application
 from game.models import Match
+from game.rating import new_ratings, tier_of
 
 from . import lobby
 from .engine import LEVELS, Computer, Trails
@@ -22,7 +23,6 @@ from .engine.arenas import ARENAS, HEIGHT, WIDTH
 from .engine.rules import FULL_ENERGY, MAX_ROUNDS, MAX_STEPS
 from .matchmaking import SECONDS_FOR_MORE, Waiting, find_group
 from .models import TrailsRating
-from .rating import new_ratings, tier_of
 
 real_sleep = asyncio.sleep
 

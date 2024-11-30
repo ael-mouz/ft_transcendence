@@ -100,7 +100,7 @@ allowed("page change inside the app", send("GET", "/rankings?_rsc=1abcd", header
 }), 200)
 for path in ("dashboard", "profile", f"profile/{name}", "friends", "friends?scope=friends", "leaderboard", "messages",
              "notifications", "tournaments", "achievements", "game-settings", "statistics/me", "statistics/platform",
-             "matches", "blocked-friends", "account/privacy", "trails/me", "trails/leaderboard", "account/export"):
+             "matches", "blocked-friends", "account/privacy", "trails/me", "trails/leaderboard", "hockey/leaderboard", "account/export"):
     method = "POST" if path == "account/export" else "GET"
     body = {"current_password": password} if method == "POST" else None
     allowed(f"/api/{path}", send(method, f"/api/{path}", body, signed_in), 200)

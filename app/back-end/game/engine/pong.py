@@ -89,6 +89,8 @@ class Seat:
 class Pong:
     name = "pong"
     seats = 2
+    seat_class = Seat
+    goal_reach = TABLE_WIDTH / 2  # From the middle of what a player defends to its end.
     steps_per_second = STEPS_PER_SECOND
 
     def __init__(self, ball_speed=0.1, arena="court", style="classic"):
@@ -102,7 +104,7 @@ class Pong:
         self.wanted_speeds = {RIGHT: 0, LEFT: 0}
         self.paddle_speeds = {RIGHT: 0, LEFT: 0}
         self.scores = {1: 0, 2: 0}
-        self.players = {1: Seat(), 2: Seat()}
+        self.players = {1: self.seat_class(), 2: self.seat_class()}
         self.winner = None
         self.is_forfeit = False
         self.events = []
@@ -430,8 +432,7 @@ class Pong:
         orb["x"] += side * ORB_SPEED
         seat = SEATS[side]
         player = self.players[seat]
-        is_there = CONTACT_X <= orb["x"] * side <= PADDLE_X + PADDLE_WIDTH / 2
-        if is_there and abs(orb["z"] - self.paddles[side]) <= player.length / 2 + ORB_RADIUS:
+        if self._catches(orb, side, player):
             player.orbs += 1
             self._use(seat, ORBS[orb["kind"]])
             place = {"x": round(orb["x"], 3), "z": orb["z"]}
@@ -441,6 +442,12 @@ class Pong:
         self.orb = None
         self.orb_side = -side
         self.steps_to_orb = STEPS_BETWEEN_ORBS
+
+    def _catches(self, orb, side, player):
+        is_there = CONTACT_X <= orb["x"] * side <= PADDLE_X + PADDLE_WIDTH / 2
+        return is_there and (
+            abs(orb["z"] - self.paddles[side]) <= player.length / 2 + ORB_RADIUS
+        )
 
     def _block(self):
         """Whether a barrier or a shield behind the paddle sends the ball back."""
@@ -469,7 +476,7 @@ class Pong:
     def _score(self, side):
         seat = SEATS[side]
         self.scores[seat] += 1
-        self.players[3 - seat].conceded_zones[zone_of(self.z, -side, TABLE_WIDTH / 2)] += 1
+        self.players[3 - seat].conceded_zones[zone_of(self.z, -side, self.goal_reach)] += 1
         self.points.append(
             {
                 "seat": seat,

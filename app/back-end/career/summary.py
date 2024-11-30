@@ -6,8 +6,10 @@ from django.db.models import Count
 from authentication.models import User
 from game.achievements import list_achievements
 from game.models import UserAchievements
+from hockey.models import HockeyRating
+from hockey.records import get_position as get_hockey_position
 from trails.models import TrailsRating
-from trails.records import get_position
+from trails.records import get_position as get_trails_position
 
 from .history import filter_seats, get_totals
 from .ranks import get_crest
@@ -18,7 +20,6 @@ SHARES_KEY = "career:badge-shares"
 
 def get_ranks(user):
     """One entry for each game with a ranking. Its crest is None until the first ranked match."""
-    rating = TrailsRating.objects.filter(user=user).first()
     return [
         {
             "game": "pong",
@@ -26,14 +27,19 @@ def get_ranks(user):
             "position": user.rank or None,
             "level": int(user.level or 1),
         },
-        {
-            "game": "trails",
-            "crest": get_crest("trails", rating.rating) if rating else None,
-            "position": get_position(rating) if rating else None,
-            "rating": rating and rating.rating,
-            "best_rating": rating and rating.best,
-        },
+        _describe("hockey", HockeyRating.objects.filter(user=user).first(), get_hockey_position),
+        _describe("trails", TrailsRating.objects.filter(user=user).first(), get_trails_position),
     ]
+
+
+def _describe(game, rating, get_position):
+    return {
+        "game": game,
+        "crest": get_crest(game, rating.rating) if rating else None,
+        "position": get_position(rating) if rating else None,
+        "rating": rating and rating.rating,
+        "best_rating": rating and rating.best,
+    }
 
 
 def get_badge_shares():

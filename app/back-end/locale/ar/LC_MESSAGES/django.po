@@ -142,8 +142,11 @@ msgstr "اختر صديقًا لدعوته."
 msgid "Four players can only play online or against computers."
 msgstr "اللعب بأربعة لاعبين متاح عبر الإنترنت أو ضد الحاسوب فقط."
 
-msgid "Choose up or down."
-msgstr "اختر up أو down."
+msgid "Air hockey can't be played by two people on one device."
+msgstr "لا يمكن لشخصين لعب الهوكي الهوائي على جهاز واحد."
+
+msgid "Choose a direction."
+msgstr "اختر اتجاهًا."
 
 msgid "Match not found"
 msgstr "لم يُعثر على المباراة"

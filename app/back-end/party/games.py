@@ -9,7 +9,7 @@ from game.engine import registry
 from trails import lobby as trails
 
 # How many can start each mode together. Alone, a player goes to the page of any mode by themselves.
-MODES = {"duel": 2, "four": 4, "trails": 4, "computer": 1, "local": 1}
+MODES = {"duel": 2, "four": 4, "hockey": 2, "trails": 4, "computer": 1, "local": 1}
 
 
 def available():
@@ -25,6 +25,9 @@ async def open_match(users, mode, style, arena):
     if mode == "duel":
         match = registry.add_private(*users, ball_speed, arena=arena, style=style)
         return f"/game/RemoteMatchGame?room={match.id}"
+    if mode == "hockey":
+        match = registry.add_private(*users, ball_speed, "hockey", arena, style)
+        return f"/game/hockey?room={match.id}"
     if mode == "four" and mode in available():
         match = registry.add_party(users, ball_speed=ball_speed, arena=arena, style=style)
         return match and f"/game/four?room={match.id}"
