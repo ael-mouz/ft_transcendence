@@ -83,7 +83,9 @@ export default function PlayStyle({ data, mine }: { data: PlayerStatistics; mine
             <tbody>
               {measures.map(({ name, field, format }) => (
                 <tr key={name}>
-                  <th scope="row">{t(name === 'winners' && !mine ? 'stats.style.winnersOf' : `stats.style.${name}`)}</th>
+                  <th scope="row">
+                    {t(name === 'winners' && !mine ? 'stats.style.winnersOf' : `stats.style.${name}`)}
+                  </th>
                   <td className={styles.strong}>{format(play[field])}</td>
                   <td>{format(averages[field])}</td>
                 </tr>

@@ -75,7 +75,9 @@ function Row({ match }: { match: CareerMatch }) {
         <Opponents others={others} />
       </td>
       <td className={styles.score}>
-        {place ? t('trails.history.place', { place, count: others.length + 1 }) : `${match.score}–${others[0]?.score ?? 0}`}
+        {place
+          ? t('trails.history.place', { place, count: others.length + 1 })
+          : `${match.score}–${others[0]?.score ?? 0}`}
       </td>
       <td className={styles.wide}>
         {character ? (
