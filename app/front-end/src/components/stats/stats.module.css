@@ -291,7 +291,7 @@
 .bar b {
   flex: none;
   min-width: 2ch;
-  text-align: right;
+  text-align: end;
 }
 
 .wonBy {

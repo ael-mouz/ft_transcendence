@@ -1,28 +1,36 @@
 import '@/styles';
 import type { Metadata, Viewport } from 'next';
+import Announcer from '@/components/Announcer';
+import LanguageProvider from '@/components/LanguageProvider';
 import Hints from '@/components/Hints/Hints';
 import ToastProvider from '@/components/ToastProvider';
 import { gameName } from '@/lib/brand';
+import { languages } from '@/lib/languages';
 import { motionScript } from '@/lib/motionScript';
+import { getLanguage, getText } from '@/lib/serverText';
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: gameName,
-  description: '3D ping pong in your browser, against friends, strangers or the computer.',
-};
+  description: (await getText())('landing.description'),
+});
 
 /** Colors the browser's own bars on phones, like --bg. */
 export const viewport: Viewport = { themeColor: '#0d0d17' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { language, texts } = await getLanguage();
   return (
-    <html lang="en" data-bs-theme="dark" suppressHydrationWarning>
+    <html lang={language} dir={languages[language].direction} data-bs-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
         <link rel="icon" href="/assets/images/icons/LOGO.svg" sizes="any" />
       </head>
       <body>
-        <ToastProvider children={children} />
-        <Hints />
+        <LanguageProvider language={language} texts={texts}>
+          <ToastProvider children={children} />
+          <Hints />
+          <Announcer />
+        </LanguageProvider>
       </body>
     </html>
   );

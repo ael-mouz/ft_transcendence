@@ -1,10 +1,8 @@
 """Keeps the calculated tables up to date."""
 
-from django.utils import timezone
-
 from game.models import MatchPlayer
 
-from .models import PlayerMatchStats, RankHistory
+from .models import PlayerMatchStats
 from .points import summarize
 
 
@@ -29,16 +27,4 @@ def fill_match_stats(**players):
         # Two pages may ask for the same match at the same moment.
         ignore_conflicts=True,
         batch_size=200,
-    )
-
-
-def keep_ranks(players):
-    """Remember the new ranks of these players."""
-    today = timezone.localdate()
-    RankHistory.objects.bulk_create(
-        [RankHistory(user=player, day=today, rank=player.rank) for player in players],
-        update_conflicts=True,
-        unique_fields=("user", "day"),
-        update_fields=("rank",),
-        batch_size=500,
     )

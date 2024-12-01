@@ -48,7 +48,7 @@ jobs:
       - name: Start the site
         run: |
           make create-data-dir
-          docker compose up -d --build nginx front-end back-end data-base redis
+          docker compose up -d --build nginx front-end accounts social games statistics redis
           for _ in $(seq 60); do
             curl -fsk https://localhost:8443/api/health && curl -fsk -o /dev/null https://localhost:8443/ && exit 0
             sleep 3
@@ -60,6 +60,10 @@ jobs:
           grep -x 'GITHUB_CLIENT_SECRET=' .env
           [ "$(make -s secret-show name=GITHUB_CLIENT_SECRET | tail -n 1)" = moved-to-vault ]
 
+      - name: Use what takes several services of the back end
+        run: python3 services/nginx/tests/check_services.py https://localhost:8443
+
+      # Last, because it uses up the tries that sign-in allows in a minute
       - name: Send attacks and normal requests
         run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
 

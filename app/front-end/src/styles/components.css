@@ -51,6 +51,7 @@
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -61,7 +62,7 @@
   margin: 0;
   font-size: 1.2rem;
   font-weight: 750;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
   text-transform: uppercase;
 }
 
@@ -269,6 +270,11 @@
   border-color: var(--text);
 }
 
+.text-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
 textarea.text-input {
   height: auto;
   min-height: 46px;
@@ -283,10 +289,17 @@ textarea.text-input {
 }
 
 select.text-input {
-  padding-right: 38px;
+  overflow: hidden;
+  padding-inline-end: 38px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   appearance: none;
   background: url('/assets/images/icons/chevron.svg') right 13px center / 14px no-repeat var(--surface-2);
   cursor: pointer;
+}
+
+[dir='rtl'] select.text-input {
+  background-position: left 13px center;
 }
 
 select.text-input option {
@@ -332,7 +345,7 @@ select.text-input option {
   }
 
   select.text-input option:checked {
-    box-shadow: inset 3px 0 0 var(--red);
+    box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
   }
 
   select.text-input option::checkmark {

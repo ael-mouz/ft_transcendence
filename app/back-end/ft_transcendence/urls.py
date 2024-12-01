@@ -29,7 +29,8 @@ from django.http import JsonResponse
 from django.views import defaults
 from django_prometheus.exports import ExportToDjangoView
 
-from authentication.views import RefreshView
+from . import calls
+from .services import CURRENT, SERVICES, running
 
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
@@ -53,25 +54,23 @@ def health(request):
 
 handler500 = "ft_transcendence.urls.server_error"
 
+def get_api_urls(services):
+    return [path("api/", include(module)) for service in services for module in service.urls]
+
+# One reference for all services, whichever of them shows it.
+schema = SpectacularAPIView.as_view(urlconf=get_api_urls(SERVICES.values()))
+
 urlpatterns = [
     path("api/health", health, name="health"),
     path("admin/", admin.site.urls),
-    path("api/", include("authentication.urls")),
-    path("api/", include("dashboards.urls")),
-    path("api/", include("game.urls")),
-    path("api/", include("compu_ai.urls")),
-    path("api/", include("stats.urls")),
-    path("api/", include("trails.urls")),
-    path("api/", include("chat.urls")),
-    path("api/", include("privacy.urls")),
-    path("api/", include("party.urls")),
-    path("api/", include("career.urls")),
-    path("api/", include("blockchain.urls")),
-    path("api/refresh", RefreshView.as_view(), name="token_refresh"),
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    *get_api_urls(running()),
+    path("api/schema/", schema, name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),
     path( "api/schema/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
+
+if CURRENT:
+    urlpatterns.append(path("internal/<str:name>", calls.answer, name="internal"))
 
 if settings.METRICS_ENABLED:
     urlpatterns.append(path("metrics", metrics, name="prometheus-django-metrics"))

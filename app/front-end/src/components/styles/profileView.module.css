@@ -1,5 +1,5 @@
 .header {
-  --panel-fill: linear-gradient(90deg, var(--surface) 35%, rgb(22 22 37 / 0.78)),
+  --panel-fill: linear-gradient(var(--to-end), var(--surface) 35%, rgb(22 22 37 / 0.78)),
     url('/assets/images/art/arena.jpg') center / cover;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

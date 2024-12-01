@@ -3,6 +3,8 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { playSound } from '@/lib/sound';
 import type { MatchEnd, Queue, RoomState, RoundMessage, RoundResult, Setup, StepMessage } from './types';
+import { fromServer } from '@/lib/serverWords';
+import { t } from '@/lib/text';
 
 export type Phase = 'connecting' | 'queue' | 'room' | 'intro' | 'countdown' | 'riding' | 'roundOver' | 'over' | 'lost';
 
@@ -47,14 +49,14 @@ export default function useTrails(query: string) {
           setPhase('room');
           break;
         case 'invited':
-          toast.success(`${message.username} has been invited.`);
+          toast.success(t('friends.done.invited', { name: message.username }));
           break;
         case 'notice':
-          toast.error(`${message.text}.`);
+          toast.error(fromServer(message.text));
           break;
         case 'error':
           isOver = true;
-          setProblem(message.error);
+          setProblem(fromServer(message.error));
           setPhase('lost');
           break;
         case 'setup':

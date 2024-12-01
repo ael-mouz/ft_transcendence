@@ -1,11 +1,12 @@
 import sys
-from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 from authentication.confirmation import confirm_identity
 from authentication.models import User
 from dashboards.serializer import MatchSerializer
+from ft_transcendence.calls import call
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
 from .achievements import list_achievements
@@ -88,13 +89,13 @@ class TournamentCreationSerializer(serializers.Serializer):
 
     def validate_tournament_name(self, value):
         if Tournaments.objects.filter(tournament_name=value).exists():
-            error = "Tournament with this name already exists."
+            error = gettext("Tournament with this name already exists.")
             raise serializers.ValidationError(error)
         return value
 
     def validate_game_difficulty(self, value):
         if value not in [0, 1, 2]:
-            error = "Game difficulty accept only [0, 1, 2] values."
+            error = gettext("Game difficulty accept only [0, 1, 2] values.")
             raise serializers.ValidationError(error)
         return value
 
@@ -145,12 +146,6 @@ class UserAchievementsSerializer(serializers.ModelSerializer):
         return self.get_achievement(obj, "match", ["speedy", "win20", "king"])
 
 
-class GameTableSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = GameTable
-        fields = "__all__"
-
-
 class GameTableUpdateSerializer(serializers.ModelSerializer):
     """Validates the game part of the settings form."""
 
@@ -180,12 +175,14 @@ class GameTableUpdateSerializer(serializers.ModelSerializer):
 
 
 only_alphabet_validator = RegexValidator(
-    regex=r"^[a-zA-Z]*$", message="Only alphabetic characters are allowed."
+    regex=r"^[a-zA-Z]*$", message=gettext_lazy("Only alphabetic characters are allowed.")
 )
 
 reg_validator = RegexValidator(
     regex="^[a-zA-Z0-9_ ]*$",
-    message="Username or display name can only contain alphanumeric characters and underscores.",
+    message=gettext_lazy(
+        "Username or display name can only contain alphanumeric characters and underscores."
+    ),
     code="invalid_username",
 )
 
@@ -236,27 +233,27 @@ class GameSettingsSerializer(serializers.ModelSerializer):
     def validate_email(self, value):
         user = self.instance
         if User.objects.filter(email=value).exclude(id=user.id).exists():
-            raise serializers.ValidationError("User with this email already exists.")
+            raise serializers.ValidationError(gettext("User with this email already exists."))
         return value
     
     def validate_username(self, value):
         if User.objects.filter(username=value).exclude(id=self.instance.id).exists():
-            raise serializers.ValidationError("This username is already taken.")
+            raise serializers.ValidationError(gettext("This username is already taken."))
         return value
 
     def validate_display_name(self, value):
         if User.objects.filter(display_name=value).exclude(id=self.instance.id).exists():
-            raise serializers.ValidationError("This display name is already taken.")
+            raise serializers.ValidationError(gettext("This display name is already taken."))
         return value
 
     def validate_is_2fa_enabled(self, value):
         if value and not self.instance.two_fa_secret_key:
-            raise serializers.ValidationError("Scan the QR code before enabling 2FA.")
+            raise serializers.ValidationError(gettext("Scan the QR code before enabling 2FA."))
         return value
 
     def validate_new_password(self, value):
         if value == "":
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(gettext("This field may not be blank."))
         validate_password(value, self.instance)
         return value
 
@@ -293,18 +290,7 @@ class GameSettingsSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField())
     def get_game_table(self, obj) -> dict:
-        game_table = GameTable.objects.filter(user=obj).first()
-        if not game_table:
-            with transaction.atomic():
-                game_table = GameTable.objects.create(
-                    user=obj,
-                    table_color="#161625",
-                    ball_color="#ffffff",
-                    paddle_color="#ff4655",
-                    game_difficulty=1,
-                    table_position="6,8,0",
-                )
-        return GameTableSerializer(instance=game_table).data
+        return call("games.get_table", user_id=obj.id)
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)

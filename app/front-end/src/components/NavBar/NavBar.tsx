@@ -1,32 +1,33 @@
 'use client';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import styles from './NavBar.module.css';
 
-interface NavBarProps {
-  options: string[];
-  setChoosenTab?: React.Dispatch<React.SetStateAction<string>>;
+interface Props<Tab extends string> {
+  /** The first one is open at the start. */
+  tabs: readonly Tab[];
+  /** The words on a tab. */
+  label: (tab: Tab) => string;
+  onChange: (tab: Tab) => void;
 }
 
-const NavBar: React.FC<NavBarProps> = ({ options, setChoosenTab = (): void => {} }: NavBarProps) => {
-  const [currentOption, setCurrentOption] = useState<string>(options[0]);
+export default function NavBar<Tab extends string>({ tabs, label, onChange }: Props<Tab>) {
+  const [current, setCurrent] = useState<Tab>(tabs[0]);
 
   return (
     <nav className={styles.tabs}>
-      {options.map((option) => (
+      {tabs.map((tab) => (
         <button
-          key={option}
+          key={tab}
           type="button"
-          aria-pressed={option === currentOption}
+          aria-pressed={tab === current}
           onClick={() => {
-            setChoosenTab(option);
-            setCurrentOption(option);
+            onChange(tab);
+            setCurrent(tab);
           }}
         >
-          {option}
+          {label(tab)}
         </button>
       ))}
     </nav>
   );
-};
-
-export default NavBar;
+}

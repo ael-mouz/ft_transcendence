@@ -2,7 +2,8 @@ import json
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import WebsocketConsumer
 from authentication.models import User
-from dashboards.models import Friendship, Notification
+from dashboards.models import Friendship
+from dashboards.notify import notify
 from django.db.models import Q
 from .models import Messages
 from django.conf import settings
@@ -67,22 +68,16 @@ class ChatConsumer(WebsocketConsumer):
             message_date=timezone.now(),
         )
         preview = message[:20] + "..." if len(message) > 20 else message
-        notification = Notification.objects.create(
-            user=receiver,
+        notify(
+            receiver,
             title="New message",
             message=f"A new message from {sender.username}: {preview}",
             image_url=sender.image_url or User.dft_img,
             link=f"{settings.FRONTEND_HOST}/chat?username={sender.username}",
             is_chat_notif=True,
             action_by=sender.username,
-        )
-        async_to_sync(self.channel_layer.group_send)(
-            f"user_{receiver.id}",
-            {
-                "type": "send_notification",
-                "notification_id": notification.notification_id,
-                "count": Notification.objects.filter(user=receiver).count(),
-            },
+            # The message itself shows up on the chat page.
+            shown={},
         )
 
         event = {

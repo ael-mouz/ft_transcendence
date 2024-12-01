@@ -182,7 +182,8 @@ export default function useMatchMessages() {
         setGameState(message.action);
         break;
       case 'missed':
-        setGameState('missed');
+      case 'full':
+        setGameState(message.action);
         break;
       case 'reward':
         setReward(message);

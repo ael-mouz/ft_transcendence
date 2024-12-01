@@ -12,6 +12,8 @@ import { useRouter } from 'next/navigation';
 import { PiChatsFill } from 'react-icons/pi';
 import { toast } from 'react-toastify';
 import { sessionExpired } from '@/utils/notify';
+import { fromServer } from '@/lib/serverWords';
+import { t } from '@/lib/text';
 
 interface Users {
   id: number;
@@ -90,7 +92,7 @@ export default function () {
         newChatSocket.onmessage = (e: MessageEvent) => {
           const data = JSON.parse(e.data);
           if (data.error) {
-            toast.error(data.error);
+            toast.error(fromServer(data.error));
             return;
           }
           setMessages((prevMessages) =>
@@ -176,7 +178,7 @@ export default function () {
         {selectedChat === 'none' ? (
           <div className={styles.placeholder}>
             <PiChatsFill size="2.4em" color="var(--red)" aria-hidden />
-            <p>Pick a friend to start chatting.</p>
+            <p>{t('chat.pick')}</p>
           </div>
         ) : (
           conversation
@@ -186,13 +188,21 @@ export default function () {
         <ChatAbout quiet selectedChat={selectedChat} handleClose={handleClose} />
       </aside>
 
-      <Modal contentClassName={styles.modal} show={show} fullscreen="md-down" onHide={() => setShow(false)}>
+      <Modal
+        contentClassName={styles.modal}
+        show={show}
+        fullscreen="md-down"
+        onHide={() => setShow(false)}
+        aria-labelledby="chat-title"
+      >
         <Modal.Header closeButton closeVariant="white">
-          <span className="panel-title">Chat</span>
+          <span id="chat-title" className="panel-title">
+            {t('chat.title')}
+          </span>
         </Modal.Header>
         <Modal.Body className="p-0">{conversation}</Modal.Body>
       </Modal>
-      <Offcanvas show={showAbout} onHide={handleClose} placement="end" aria-label="About this player">
+      <Offcanvas show={showAbout} onHide={handleClose} placement="end" aria-label={t('chat.about')}>
         <ChatAbout selectedChat={selectedChat} handleClose={handleClose} />
       </Offcanvas>
     </div>

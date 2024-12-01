@@ -5,9 +5,11 @@ import Energy from '@/components/PongGame/Energy';
 import { EffectId, ICE_GRIP } from '@/lib/game/arsenal';
 import listenToKeys, { attackKeys } from '@/lib/game/controls';
 import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
+import createBallGuide from '@/lib/game/ballGuide';
+import { announce } from '@/lib/announce';
 import { motionIsReduced } from '@/lib/preferences';
 import { t, type TextKey } from '@/lib/text';
-import { GOAL_WIDTH, LIVES, PADDLE_LENGTH, SEATS, colorOf, spotOf } from '@/lib/four/table';
+import { GOAL_WIDTH, HALF, LIVES, PADDLE_LENGTH, PADDLE_OUT, SEATS, colorOf, seenBy, spotOf } from '@/lib/four/table';
 import type { Four } from '@/lib/four/useFour';
 import createFourScene, { FourScene } from './scene';
 import styles from './FourTable.module.css';
@@ -43,6 +45,7 @@ export default function FourTable({ match, onReplayed }: Props) {
     const motion = new Motion({ x: 4.1, z: 4.1 });
     const own = new OwnPaddle(style === 'arcade' && arena === 'frosthollow' ? ICE_GRIP : 0, GOAL_WIDTH);
     let shownPowers = '';
+    const guide = createBallGuide();
 
     const scene = createFourScene(container, {
       colors,
@@ -63,6 +66,24 @@ export default function FourTable({ match, onReplayed }: Props) {
           const isMine = seat === viewer && !motion.isReplaying && motion.isRunning(time);
           scene.movePaddle(seat, isMine ? own.update(seconds, time, latest.paddles[index]) : positions.paddles[index]);
         });
+        if (
+          !motion.isReplaying &&
+          motion.isRunning(time) &&
+          !positions.arcade?.is_hidden &&
+          now.current.lives[viewer]
+        ) {
+          const [x, z] = seenBy(viewer, positions.x, positions.z);
+          const [speedX, speedZ] = seenBy(viewer, latest.ball_velocity_x, latest.ball_velocity_z);
+          const length = latest.arcade?.lengths[mine] ?? PADDLE_LENGTH;
+          guide(time, {
+            ball: { x, z },
+            speed: { x: speedX, z: speedZ },
+            paddle: { z: own.z, length },
+            reach: PADDLE_OUT,
+            width: HALF,
+            hasWalls: false,
+          });
+        }
         if (!positions.arcade) return;
         scene.showArcade(positions.arcade, seconds);
         const { energy, effects, armed } = positions.arcade;
@@ -104,6 +125,17 @@ export default function FourTable({ match, onReplayed }: Props) {
 
   useEffect(() => sceneRef.current?.showLives(lives), [lives]);
 
+  const lastLives = useRef(lives);
+  useEffect(() => {
+    const before = lastLives.current;
+    lastLives.current = lives;
+    players.forEach(({ seat, name }) => {
+      if (lives[seat] >= before[seat]) return;
+      announce(t(lives[seat] ? 'access.match.life' : 'access.match.out', { name, count: lives[seat] }));
+    });
+  }, [lives]);
+  useEffect(() => announce(t(style === 'arcade' ? 'access.match.keysArcade' : 'access.match.keys')), []);
+
   const isOver = phase === 'over';
   useEffect(() => {
     if (!isOver) return;
@@ -114,7 +146,7 @@ export default function FourTable({ match, onReplayed }: Props) {
   }, [isOver]);
 
   return (
-    <div className={styles.table}>
+    <div className={styles.table} dir="ltr">
       <ol className={styles.players} aria-label={t('four.play.players')}>
         {players.map((player) => {
           const index = SEATS.indexOf(player.seat);
@@ -164,7 +196,7 @@ export default function FourTable({ match, onReplayed }: Props) {
           <ArenaRule arena={arena} rule={arena === 'tidegate' ? t('four.play.gate') : undefined} />
         </div>
       )}
-      <div className={styles.canvas} ref={containerRef} />
+      <div className={styles.canvas} ref={containerRef} role="img" aria-label={t('access.match.table')} />
     </div>
   );
 }

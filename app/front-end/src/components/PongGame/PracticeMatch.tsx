@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import Cookies from 'js-cookie';
 import { Rally } from '@/components/Loader/Loader';
 import TouchControls from '@/components/TouchControls/TouchControls';
@@ -8,7 +9,9 @@ import api from '@/lib/api';
 import type { Style } from '@/lib/game/arsenal';
 import { getMatchChoice } from '@/lib/game/matchChoice';
 import type { MatchResult, Scores } from '@/lib/game/messages';
+import { lastColors } from '@/lib/game/tableSettings';
 import { tableViews } from '@/lib/game/tableView';
+import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
 import PongGame from './PongGame';
 import pauseStyles from './PracticeMatch.module.css';
@@ -25,9 +28,14 @@ interface Props {
   players: [{ name: string; imageUrl: string }, { name: string; imageUrl: string }];
   /** The id of each seat's character. Without them the server picks two. */
   characters?: [string, string];
+  /** Visitors without an account play over a socket of their own, and nothing is saved. */
+  isGuest?: boolean;
   /** Called once the last point was shown again. */
   onEnd: (result: MatchResult, scores: Scores) => void;
 }
+
+/* After this long, a guest is told what they are waiting for. */
+const SLOW_MS = 5000;
 
 /* From the side, as the two players of a local match sit. A phone held upright is too narrow for that, so a player
    alone looks along the table there. */
@@ -37,7 +45,7 @@ const firstView = (mode: 'computer' | 'local') =>
     : tableViews.horizontal;
 
 /* A match against the computer, or between two people at this keyboard. The server runs it, like any other match. */
-export default function PracticeMatch({ match, players, characters, onEnd }: Props) {
+export default function PracticeMatch({ match, players, characters, isGuest = false, onEnd }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
@@ -49,14 +57,31 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     setUrl(null);
     setProblem(null);
     const { style, arena } = getMatchChoice();
+    const host = process.env.NEXT_PUBLIC_BACKEND_WS_HOST;
+    if (isGuest) {
+      const wishes = new URLSearchParams({
+        style,
+        ...(match.mode === 'computer' && { level: match.level }),
+        ...(arena && { arena }),
+        ...(characters && { characters: characters.join() }),
+      });
+      // A sleeping server wakes up for a request, but not always for a socket
+      api('health').then(({ ok }) => {
+        if (!isCurrent) return;
+        if (ok) setUrl(`${host}/ws/pingpong/guest/?${wishes}`);
+        else setProblem(t('guest.unreachable'));
+      });
+      return () => {
+        isCurrent = false;
+      };
+    }
     const choice = { style, ...(arena && { arena }), ...(characters && { characters }) };
     api<{ id: string; error?: string[] }>('matches', 'POST', { ...choice, ...match }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
-        setProblem(data?.error?.[0] ?? 'The server could not start the match.');
+        setProblem(data?.error?.[0] ?? t('practice.notStarted'));
         return;
       }
-      const host = process.env.NEXT_PUBLIC_BACKEND_WS_HOST;
       setUrl(`${host}/ws/pingpong/match/${data.id}/?token=${Cookies.get('access')}`);
     });
     return () => {
@@ -72,25 +97,42 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     onEnd(result, scores);
   }, [result, isReplayed]);
 
-  if (problem || (isLost && !result))
+  const isOnTable = ['start_game', 'pause', 'winner', 'loser'].includes(gameState);
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    if (!isGuest || isOnTable) return;
+    const timer = setTimeout(() => setIsSlow(true), SLOW_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsSlow(false);
+    };
+  }, [isOnTable, attempt]);
+
+  const reason = gameState === 'full' ? t('guest.full') : problem;
+  if (reason || (isLost && !result))
     return (
       <div className={styles.overlay} role="alert">
-        <p className={styles.overlayTitle}>{problem ? 'No match' : 'Connection lost'}</p>
-        <p className={styles.note}>{problem ?? 'The match stopped because the server was out of reach.'}</p>
+        <p className={styles.overlayTitle}>{reason ? t('practice.noMatch') : t('practice.lost')}</p>
+        <p className={styles.note}>{reason ?? t('practice.lostNote')}</p>
         <div className={styles.actions}>
           <button type="button" className="button" onClick={() => setAttempt((old) => old + 1)}>
-            Start again
+            {t('practice.again')}
           </button>
+          {isGuest && (
+            <Link href="/sign-in" className="button quiet">
+              {t('error.signIn')}
+            </Link>
+          )}
         </div>
       </div>
     );
 
-  const isOnTable = ['start_game', 'pause', 'winner', 'loser'].includes(gameState);
   if (!webSocket || !isOnTable)
     return (
       <div className={`${styles.fill} ${styles.searching}`} role="status">
         <Rally />
-        <p className={styles.overlayTitle}>Get ready</p>
+        <p className={styles.overlayTitle}>{t('practice.ready')}</p>
+        {isSlow && <p className={styles.note}>{t('guest.waking')}</p>}
       </div>
     );
 
@@ -98,7 +140,7 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     <>
       <PongGame
         webSocket={webSocket}
-        connectionInfo={connectionInfo}
+        connectionInfo={isGuest ? { ...connectionInfo, ...lastColors() } : connectionInfo}
         players={players}
         scores={scores}
         view={view}
@@ -111,9 +153,9 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
       />
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
-          <p className={styles.overlayTitle}>Paused</p>
-          <p className={`by-key ${styles.note}`}>Press Space to go on.</p>
-          <p className={`by-touch ${styles.note}`}>Press the pause button to go on.</p>
+          <p className={styles.overlayTitle}>{t('practice.paused')}</p>
+          <p className={`by-key ${styles.note}`}>{t('practice.pausedKey')}</p>
+          <p className={`by-touch ${styles.note}`}>{t('practice.pausedTouch')}</p>
         </div>
       )}
       {!result && (

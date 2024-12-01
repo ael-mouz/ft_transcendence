@@ -41,7 +41,7 @@
 
 .table .date,
 .table th:last-child {
-  text-align: right;
+  text-align: end;
 }
 
 .date {

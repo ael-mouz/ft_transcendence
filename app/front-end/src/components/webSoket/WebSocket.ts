@@ -1,4 +1,5 @@
 'use client';
+import { fromServer } from '@/lib/serverWords';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
@@ -12,6 +13,8 @@ const useWebSocket = (url: string | null) => {
   const { handleMessage, setGameState, ...match } = useMatchMessages();
 
   useEffect(() => {
+    setIsLost(false);
+    setGameState('lobby');
     if (!url) return;
     const ws = new WebSocket(url);
     let isOver = false;
@@ -24,7 +27,7 @@ const useWebSocket = (url: string | null) => {
       if (message.action === 'error') {
         isOver = true;
         router.push('/game');
-        toast.error(message.error);
+        toast.error(fromServer(message.error));
       }
       handleMessage(message);
     };
@@ -32,7 +35,6 @@ const useWebSocket = (url: string | null) => {
       if (!isOver) setIsLost(true);
     };
 
-    setIsLost(false);
     setWebSocket(ws);
 
     return () => {

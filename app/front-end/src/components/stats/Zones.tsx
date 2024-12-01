@@ -25,7 +25,8 @@ export default function Zones({ title, counts, conceded = false }: Props) {
   return (
     <figure className={`${styles.zones} ${conceded ? styles.conceded : ''}`}>
       <figcaption>{title}</figcaption>
-      <ol>
+      {/* The sides are those of the paddle, in every language */}
+      <ol dir="ltr">
         {counts.map((count, index) => {
           const share = formatShare(total ? Math.round((100 * count) / total) : 0);
           return (
@@ -34,12 +35,13 @@ export default function Zones({ title, counts, conceded = false }: Props) {
               style={{ '--part': `${(100 * count) / most}%` } as React.CSSProperties}
               title={t('stats.style.zone', { place: t(places[index]), count, share })}
             >
-              <span>{share}</span>
+              <b className="visually-hidden">{t('stats.style.zone', { place: t(places[index]), count, share })}</b>
+              <span aria-hidden>{share}</span>
             </li>
           );
         })}
       </ol>
-      <div className={styles.ends} aria-hidden>
+      <div className={styles.ends} dir="ltr" aria-hidden>
         <span>{t(places[0])}</span>
         <span>{t(places[2])}</span>
         <span>{t(places[4])}</span>

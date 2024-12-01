@@ -6,6 +6,7 @@ import { IoEye, IoEyeOff } from 'react-icons/io5';
 import TwoFa from '@/components/twoFa';
 import { serverUnreachable } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
+import { t, type TextKey } from '@/lib/text';
 
 interface Props {
   inputType?: string;
@@ -50,7 +51,7 @@ function GetListInput({ labelText = '', id = '', opt = [], choosenPosition = '' 
       >
         {opt.map((val) => (
           <option key={val} value={val}>
-            {val === 'horizantal' ? 'Horizontal' : val.charAt(0).toUpperCase() + val.slice(1)}
+            {t(`camera.${val}` as TextKey)}
           </option>
         ))}
       </select>
@@ -109,7 +110,7 @@ function GetCheckboxInput({ inputType = 'text', inputId = '', labelText = '' }: 
       {twoFaData && <TwoFa value={twoFaData.value} qr={true} setPassOTP={handleOTP} />}
       <div>
         <label htmlFor={inputId}>{labelText}</label>
-        <p>Ask for a code from your authenticator app each time you sign in.</p>
+        <p>{t('auth.twoFactorNote')}</p>
       </div>
       <input
         type={inputType}
@@ -141,7 +142,7 @@ function GetColorInput({ inputType = 'text', inputId = '', labelText = '', value
           onChange={(e: ChangeEvent<HTMLInputElement>) => updateField(inputId, e.target.value)}
         />
         <button type="button" className="button quiet" onClick={() => updateField(inputId, oldAccountValues[inputId])}>
-          Reset
+          {t('settings.reset')}
         </button>
       </div>
     </div>
@@ -153,7 +154,7 @@ function GetInputRange() {
 
   return (
     <div className="field">
-      <label htmlFor="myRange">Ball speed</label>
+      <label htmlFor="myRange">{t('ballSpeed.label')}</label>
       <input
         type="range"
         min="0"
@@ -167,9 +168,9 @@ function GetInputRange() {
         id="myRange"
       />
       <div className="range-labels">
-        <span>Slow</span>
-        <span>Medium</span>
-        <span>Fast</span>
+        <span>{t('ballSpeed.slow')}</span>
+        <span>{t('ballSpeed.medium')}</span>
+        <span>{t('ballSpeed.fast')}</span>
       </div>
     </div>
   );
@@ -226,7 +227,7 @@ function GetInput({ inputType = 'text', placeholder = '', inputId = '', labelTex
           <button
             type="button"
             className={`icon-button ${styles.reveal}`}
-            aria-label={isHidden ? 'Show password' : 'Hide password'}
+            aria-label={isHidden ? t('auth.showPassword') : t('auth.hidePassword')}
             onClick={() => showPassword(inputId)}
           >
             {isHidden ? <IoEyeOff /> : <IoEye />}

@@ -67,7 +67,7 @@
   font-size: clamp(2.2rem, 11vw, 3.2rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--tall));
   text-align: center;
   text-transform: uppercase;
 }
@@ -79,7 +79,7 @@
   font-stretch: 75%;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
 }
 
 .accepted .seconds {

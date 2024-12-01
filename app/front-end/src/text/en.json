@@ -5,6 +5,20 @@
     "on": "Sound on",
     "off": "Sound off"
   },
+  "guest": {
+    "play": "Play now",
+    "free": "No account needed.",
+    "createAccount": "Create account",
+    "home": "Home",
+    "you": "Guest",
+    "move": "move",
+    "attack": "attack",
+    "pause": "pause",
+    "waking": "The server was asleep and is starting up. This can take a minute.",
+    "full": "All the places for guests are taken. Try again in a minute, or sign in to play.",
+    "unreachable": "The server could not start the match.",
+    "practice": "This match isn’t saved. With an account you play other people, climb the ranks and keep your results."
+  },
   "error": {
     "retry": "Try again",
     "home": "Back to home",
@@ -169,8 +183,10 @@
       "most_hits": "Most hits in a match",
       "most_distance": "Most ground covered"
     },
-    "hit": "1 hit",
-    "hits": "{count} hits",
+    "hits": {
+      "one": "{count} hit",
+      "other": "{count} hits"
+    },
     "pointsBehind": "{count} down",
     "streak": {
       "title": "Streak",
@@ -1005,5 +1021,587 @@
       "out": "Out",
       "time": "Time"
     }
+  },
+  "nav": {
+    "home": "Home",
+    "play": "Play",
+    "chat": "Chat",
+    "leaderboard": "Leaderboard",
+    "statistics": "Statistics",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "signedOut": "Signed out.",
+    "main": "Main",
+    "homeLink": "{game} home",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "openFriends": "Open friends",
+    "profile": "Your profile"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "common": {
+    "or": "or",
+    "loading": "Loading",
+    "waking": "Waking the server up. The first visit can take a minute.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "search": "Search",
+    "online": "Online",
+    "offline": "Offline",
+    "player": "Player",
+    "playerNumber": "Player {number}",
+    "computer": "Computer",
+    "you": "You",
+    "isYou": "{name} (you)",
+    "space": "Space",
+    "enter": "Enter",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "yesterdayAt": "Yesterday, {time}",
+    "versus": "VS",
+    "deleted": "Deleted player"
+  },
+  "unit": {
+    "speed": "{value} km/h",
+    "kilometres": "{value} km",
+    "metres": "{value} m",
+    "seconds": "{value} s",
+    "hours": "{hours} h {minutes} min",
+    "hour": "{hour}h",
+    "percent": "{value}%"
+  },
+  "ballSpeed": {
+    "label": "Ball speed",
+    "slow": "Slow",
+    "medium": "Medium",
+    "fast": "Fast"
+  },
+  "field": {
+    "missing": "Fill in this field.",
+    "email": "Enter a valid email address.",
+    "empty": "{field}: this can’t be empty.",
+    "problem": "{field}: {message}",
+    "image": "Choose an image file: JPG, PNG, GIF or WebP.",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "username": "Username",
+    "user_name": "Username",
+    "display_name": "Display name",
+    "email_name": "Email",
+    "password": "Password",
+    "new_password": "New password",
+    "repeat_password": "Repeat password",
+    "country": "Country",
+    "city": "City",
+    "tournament_name": "Tournament name",
+    "quote": "Quote",
+    "intro": "About you",
+    "otp": "Code"
+  },
+  "problem": {
+    "session": "Your session has expired. Sign in again.",
+    "server": "We can’t reach the server. Try again in a moment.",
+    "notAllowed": "That action isn’t allowed.",
+    "failed": "That did not work. Reload the page and try again."
+  },
+  "serverMessage": {
+    "notFriends": "You are not friends with this user.",
+    "blocked": "This conversation is blocked.",
+    "tooLong": "Message is too long.",
+    "invalid": "Invalid message.",
+    "matchOver": "This match has ended or isn’t yours.",
+    "inviteKnown": "You can only invite friends and people you played today.",
+    "inviteFriends": "You can only invite friends.",
+    "notAgain": "This player can’t be invited again.",
+    "roomClosed": "This room is closed or you aren’t invited.",
+    "roomFull": "This room is full."
+  },
+  "landing": {
+    "description": "3D ping pong in your browser, against friends, strangers or the computer.",
+    "headline": "First to",
+    "seven": "seven",
+    "headlineEnd": "wins",
+    "lead": "3D ping pong in your browser. Play a friend on one device, find an opponent online, or fight through an eight-player knockout.",
+    "createAccount": "Create account",
+    "signIn": "Sign in",
+    "madeBy": "Made by zmrabet, ael-mouz, mfouadi and onouakch"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "welcome": "Welcome back",
+    "welcomeDone": "Welcome back.",
+    "welcomeNote": "Sign in to get back to the table.",
+    "orWith": "or continue with",
+    "with": "Continue with {platform}",
+    "newHere": "New here?",
+    "createLink": "Create an account",
+    "create": "Create your account",
+    "createNote": "Pick a name and start playing.",
+    "createButton": "Create account",
+    "creating": "Creating account…",
+    "created": "Account created. Good luck out there.",
+    "haveAccount": "Already have an account?",
+    "twoFactor": "Two-factor authentication",
+    "twoFactorNote": "Ask for a code from your authenticator app each time you sign in.",
+    "scan": "Scan this QR code with an authenticator app such as Google Authenticator, Duo Mobile or Authy.",
+    "enterCode": "Enter the 6-digit code shown in the app.",
+    "digit": "Digit {number}",
+    "codeAccepted": "Code accepted. Save changes to turn on two-factor authentication.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "dashboard": {
+    "greeting": "Your serve",
+    "record": "{wins} won, {losses} lost so far. First to seven takes the next one.",
+    "firstTo": "First to seven takes it.",
+    "first": "Your first match is waiting. First to seven takes it.",
+    "play": "Play",
+    "loading": "Loading your matches and play time",
+    "minutes": "Minutes played",
+    "minutesPerMonth": "Minutes played per month",
+    "export": "Export CSV",
+    "today": "Today",
+    "thisMonth": "This month",
+    "thisYear": "This year",
+    "last3Months": "Last 3 months",
+    "lastYear": "Last year",
+    "noMatches": "No matches in that period to export.",
+    "noMinutes": "No play time in that period to export."
+  },
+  "history": {
+    "title": "Match history",
+    "empty": "No matches yet. Play one and it shows up here.",
+    "result": "Result",
+    "opponent": "Opponent",
+    "score": "Score",
+    "date": "Date"
+  },
+  "prediction": {
+    "title": "Predicted score, next matches",
+    "loading": "Working out your prediction",
+    "empty": "Play a few more matches to get a prediction."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "everyone": "Everyone",
+    "friends": "Friends",
+    "loading": "Loading the leaderboard",
+    "rank": "Rank",
+    "player": "Player",
+    "level": "Level",
+    "wins": "Wins",
+    "losses": "Losses",
+    "rate": "Win rate",
+    "summary": {
+      "one": "Level {level}, {count} win",
+      "other": "Level {level}, {count} wins"
+    },
+    "empty": "Nobody has played an online match yet.",
+    "unranked": "You get a rank after your first online match.",
+    "playNow": "Play one now"
+  },
+  "chat": {
+    "title": "Chat",
+    "pick": "Pick a friend to start chatting.",
+    "about": "About this player",
+    "aboutName": "About {name}",
+    "loadingPlayer": "Loading this player",
+    "rank": "Rank",
+    "score": "Score",
+    "wins": "Wins",
+    "losses": "Losses",
+    "matches": "Matches",
+    "minutes": "Minutes played",
+    "viewProfile": "View profile",
+    "search": "Search friends",
+    "noMessages": "No messages yet",
+    "loadingFriends": "Loading your friends",
+    "noMatch": "No friend matches that name.",
+    "noFriends": "Add a friend to start chatting.",
+    "disconnected": "Chat is disconnected. Reload the page to reconnect.",
+    "opening": "Opening the chat",
+    "unavailable": "This chat isn’t available.",
+    "challenge": "Challenge",
+    "hello": "No messages yet. Say hello.",
+    "writeTo": "Message {name}",
+    "message": "Message",
+    "send": "Send",
+    "new": "New"
+  },
+  "friends": {
+    "title": "Friends",
+    "find": "Find",
+    "requests": "Requests",
+    "blocked": "Blocked",
+    "findOne": "Find a friend",
+    "noMatch": "No friend matches that name.",
+    "none": "No friends yet. Add one to play.",
+    "addFriend": "Add friend",
+    "close": "Close friends",
+    "searchPlayers": "Search players by username",
+    "searchHint": "Search for a username to add someone.",
+    "searchRequests": "Search requests",
+    "noRequests": "No pending requests.",
+    "searchBlocked": "Search blocked players",
+    "noneBlocked": "Nobody is blocked.",
+    "add": "Add",
+    "remove": "Remove",
+    "removeFriend": "Remove friend",
+    "block": "Block",
+    "unblock": "Unblock",
+    "accept": "Accept",
+    "acceptRequest": "Accept request",
+    "decline": "Decline",
+    "cancel": "Cancel",
+    "cancelRequest": "Cancel request",
+    "requestSent": "Request sent",
+    "message": "Message",
+    "challenge": "Challenge",
+    "challengeOffline": "Challenge (offline)",
+    "viewProfile": "View profile",
+    "options": "Options for {name}",
+    "moreOptions": "More options for {name}",
+    "unavailable": "This player can’t be contacted.",
+    "challengeFailed": "The challenge could not be sent. Try again.",
+    "done": {
+      "added": "Friend added.",
+      "removed": "Friend removed.",
+      "blocked": "Player blocked.",
+      "unblocked": "Player unblocked.",
+      "sent": "Friend request sent.",
+      "declined": "Friend request declined.",
+      "cancelled": "Friend request cancelled.",
+      "nowFriend": "{name} is now your friend.",
+      "noFriend": "{name} is no longer your friend.",
+      "isBlocked": "{name} is blocked.",
+      "isBlockedNote": "{name} is blocked. You can undo this on their profile.",
+      "blockFailed": "{name} could not be blocked. Try again.",
+      "isUnblocked": "{name} is unblocked.",
+      "invited": "{name} has been invited."
+    }
+  },
+  "notification": {
+    "title": "Notifications",
+    "count": "Notifications, {count} new",
+    "clear": "Clear all",
+    "clearFailed": "Your notifications could not be cleared. Try again.",
+    "empty": "You’re all caught up.",
+    "dismiss": "Dismiss notification",
+    "openChat": "Open chat",
+    "openTournament": "Open tournament",
+    "accept": "Accept",
+    "decline": "Decline",
+    "toast": "{title}: {message}",
+    "party": {
+      "title": "Party invite",
+      "message": "{name} invited you to their party."
+    },
+    "trails": {
+      "title": "Light trails invite",
+      "message": "{name} wants to ride against you in light trails."
+    },
+    "game": {
+      "title": "Match invite",
+      "message": "{name} challenged you to a match."
+    },
+    "tournament": {
+      "title": "Your match is next",
+      "message": "Your tournament match starts soon."
+    },
+    "achievement": {
+      "title": "Achievement unlocked"
+    },
+    "chat": {
+      "title": "New message",
+      "message": "{name}: {text}"
+    },
+    "friendAccepted": {
+      "title": "Friend request accepted",
+      "message": "{name} is now your friend."
+    },
+    "friendRequest": {
+      "title": "Friend request",
+      "message": "{name} sent you a friend request."
+    }
+  },
+  "profile": {
+    "loading": "Loading your profile",
+    "loadingOther": "Loading this profile",
+    "play": "Play",
+    "editBio": "Edit bio",
+    "settings": "Settings",
+    "bioSaved": "Bio saved.",
+    "quote": "Quote",
+    "quoteMissing": "Add a quote.",
+    "intro": "About you",
+    "introMissing": "Write a few words about yourself.",
+    "own": "Your profile",
+    "about": "About",
+    "noBio": "No bio yet.",
+    "level": "Level {level}",
+    "toNext": "{progress}% to next",
+    "progress": "Progress to next level",
+    "matches": "Matches",
+    "played": "Played",
+    "score": "Score",
+    "won": "Won",
+    "lost": "Lost",
+    "duels": "You against them",
+    "noBadges": "None unlocked yet.",
+    "latest": "Latest matches",
+    "noMatches": "No matches yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "security": "Security",
+    "game": "Game",
+    "loading": "Loading your settings",
+    "saveChanges": "Save changes",
+    "saved": "Settings saved.",
+    "saveFailed": "Your changes couldn’t be saved. Try again.",
+    "pictureFailed": "The picture couldn’t be uploaded, so nothing was saved.",
+    "pictureUnreadable": "That image can’t be read. Try another one.",
+    "passwords": "The two passwords don’t match.",
+    "picture": "Your profile picture",
+    "changePicture": "Change picture",
+    "chooseCountry": "Choose a country",
+    "reset": "Reset",
+    "tableColor": "Table color",
+    "ballColor": "Ball color",
+    "paddleColor": "Paddle color",
+    "camera": "Camera",
+    "defaultColors": "Default colors",
+    "savedColors": "Saved colors"
+  },
+  "upload": {
+    "unreachable": "The server can’t be reached.",
+    "signIn": "Sign in to upload a picture.",
+    "tooLarge": "The picture is too large.",
+    "format": "Choose a JPG, PNG, GIF or WebP picture.",
+    "failed": "The picture couldn’t be uploaded."
+  },
+  "camera": {
+    "default": "Default",
+    "horizontal": "Horizontal",
+    "horizantal": "Horizontal",
+    "vertical": "Vertical"
+  },
+  "table": {
+    "adjust": "Adjust table",
+    "table": "Table",
+    "ball": "Ball",
+    "paddles": "Paddles",
+    "hint": "Drag the table to turn it. Scroll or pinch to zoom.",
+    "saveFailed": "Your table couldn’t be saved."
+  },
+  "practice": {
+    "notStarted": "The server could not start the match.",
+    "noMatch": "No match",
+    "lost": "Connection lost",
+    "lostNote": "The match stopped because the server was out of reach.",
+    "again": "Start again",
+    "ready": "Get ready",
+    "paused": "Paused",
+    "pausedKey": "Press Space to go on.",
+    "pausedTouch": "Press the pause button to go on.",
+    "title": "Play the computer",
+    "back": "Back",
+    "keys": "Move with {arrows} or {letters}, and pause with {space}. These matches are practice, so they don’t change your level or rank.",
+    "easy": "A slow ball and an opponent who often misses. Good for learning the table.",
+    "medium": "A regular match. It reads the ball, but it can be caught out.",
+    "hard": "A fast ball and an opponent who rarely gives a point away."
+  },
+  "tournaments": {
+    "title": "Tournaments",
+    "one": "Tournament",
+    "local": "Local tournament",
+    "search": "Search tournaments",
+    "loading": "Loading tournaments",
+    "opening": "Opening the tournament",
+    "tab": {
+      "all": "All",
+      "ongoing": "Ongoing",
+      "completed": "Completed",
+      "mine": "My tournaments",
+      "local": "Local"
+    },
+    "none": {
+      "all": "No tournaments here yet.",
+      "mine": "You haven’t created a tournament yet.",
+      "local": "No local tournaments on this device yet.",
+      "ongoing": "No tournament is being played right now.",
+      "search": "No tournament matches that name."
+    },
+    "watch": "Watch",
+    "open": "Open bracket",
+    "join": "Join",
+    "players": "{count} of 8 players",
+    "delete": "Delete tournament",
+    "deleteName": "Delete {name}",
+    "newLocal": "New local tournament",
+    "newOnline": "New online tournament",
+    "create": "Create tournament",
+    "creating": "Creating…",
+    "created": "Tournament created.",
+    "createFailed": "The tournament couldn’t be created. Try again.",
+    "ready": "{name} is ready to play.",
+    "cover": "Cover image",
+    "chooseCover": "Choose an image",
+    "coverFailed": "The cover couldn’t be uploaded, so the default one is used.",
+    "tooMany": "You can keep 5 local tournaments. Delete one to make room.",
+    "nameTaken": "You already have a tournament with that name.",
+    "sameName": "Players {one} and {two} have the same name.",
+    "shortName": "Player {number} needs a name of at least 3 characters.",
+    "cleared": "Your saved tournaments couldn’t be read, so they were cleared.",
+    "unreadable": "Your saved tournaments couldn’t be read.",
+    "openFailed": "This tournament couldn’t be opened.",
+    "reset": "The tournament was reset because more than one player left.",
+    "champion": "Champion",
+    "back": "Back to tournaments",
+    "finding": "Finding opponent",
+    "findingNote": "You play when your bracket match is ready.",
+    "undecided": "To be decided",
+    "quarterFinals": "Quarterfinals",
+    "semiFinal": "Semifinal",
+    "final": "Final",
+    "versus": "vs",
+    "pick": "Pick a tournament and press Watch to follow it live."
+  },
+  "card": {
+    "wins": "Wins",
+    "losses": "Losses",
+    "matches": "Matches",
+    "points": "Points",
+    "minutes": "Minutes"
+  },
+  "rulesPage": {
+    "title": "Rules and controls",
+    "scoring": "Scoring",
+    "scoringText": "The ball starts in the center and moves on its own. You score when it gets past your opponent’s paddle. The first player to reach 7 points wins.",
+    "controls": "Controls",
+    "player1": "Player 1, local",
+    "player2": "Player 2, local",
+    "computer": "Versus computer",
+    "online": "Online",
+    "pause": "Pause or resume",
+    "pauses": "Pauses",
+    "pausesText": "Pause a local match whenever you like. Online, each player has two pauses per match, and either player can resume.",
+    "tournaments": "Tournaments",
+    "tournamentsText": "In a local tournament, eight players take turns on the same device. An online tournament starts once eight players have joined. Both are knockouts: lose a match and you’re out."
+  },
+  "achievement": {
+    "first_win": {
+      "title": "First blood",
+      "text": "Win your first online match"
+    },
+    "speedy": {
+      "title": "Speedy victory",
+      "text": "Win a match 7–0 within three minutes"
+    },
+    "win20": {
+      "title": "Twenty wins",
+      "text": "Win 20 matches"
+    },
+    "king": {
+      "title": "Table king / queen",
+      "text": "Win ten matches in a row"
+    },
+    "early": {
+      "title": "Early bird",
+      "text": "Win a quarter-final within three minutes"
+    },
+    "front": {
+      "title": "Frontrunner",
+      "text": "Win a tournament final within five minutes"
+    },
+    "champion": {
+      "title": "Champion",
+      "text": "Win a tournament"
+    },
+    "unstoppable": {
+      "title": "Unstoppable force",
+      "text": "Win a tournament at the highest ball speed"
+    },
+    "veteran": {
+      "title": "Veteran",
+      "text": "Play 50 online matches"
+    },
+    "rally": {
+      "title": "Rally master",
+      "text": "Hit the ball 500 times"
+    },
+    "squad": {
+      "title": "Squad up",
+      "text": "Make five friends"
+    },
+    "level5": {
+      "title": "Rising star",
+      "text": "Reach level 5"
+    }
+  },
+  "access": {
+    "skip": "Skip to the page",
+    "title": {
+      "home": "Home",
+      "play": "Play",
+      "chat": "Chat",
+      "leaderboard": "Leaderboard",
+      "statistics": "Statistics",
+      "settings": "Settings",
+      "tournaments": "Tournaments",
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "settings": {
+      "title": "Accessibility",
+      "contrast": "Contrast",
+      "contrastNote": "High contrast shows light text and clear edges on black. The table, ball and paddles get strong colors too, in place of your own.",
+      "contrastHigh": "High",
+      "contrastStandard": "Standard",
+      "textSize": "Text size",
+      "textSizeNote": "Makes the words of every page larger.",
+      "size": {
+        "100": "Standard",
+        "115": "Large",
+        "130": "Larger",
+        "150": "Largest"
+      },
+      "guide": "Ball guide",
+      "guideNote": "Short tones tell you where the ball will arrive while it comes to you. A tone in one ear means press that arrow key, and a lower tone means you are further away. A high tone in both ears means your paddle is in line. Wear headphones.",
+      "guideMuted": "Turn sounds on to use the ball guide.",
+      "reader": "Screen readers",
+      "readerNote": "Matches read out the score, who is out and when your attack is ready. There is nothing to turn on."
+    },
+    "match": {
+      "table": "The table. Points are read out as they are won.",
+      "start": "{one} against {two}.",
+      "keys": "Move with the left and right arrow keys. Pause with Space.",
+      "keysArcade": "Move with the left and right arrow keys. Attack with Enter. Pause with Space.",
+      "point": "Point for {name}. {one} {first}, {two} {second}.",
+      "life": "{name} lost a life. Lives left: {count}.",
+      "out": "{name} is out.",
+      "attackReady": "{attack} is ready."
+    },
+    "chart": {
+      "when": "Date",
+      "calendar": "Matches played: {count}. Days with a match: {days}."
+    },
+    "chat": {
+      "log": "Messages with {name}",
+      "you": "You"
+    },
+    "friend": {
+      "online": "online",
+      "offline": "offline"
+    },
+    "bracket": {
+      "out": "out"
+    },
+    "contrast": "High contrast"
   }
 }

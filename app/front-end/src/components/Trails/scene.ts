@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import createRenderer from '@/lib/game/renderer';
 import createScenery from '@/components/PongGame/scenery';
-import { arenas, orbs as orbLooks } from '@/lib/game/arsenal';
+import { lookOf, orbs as orbLooks } from '@/lib/game/arsenal';
 import { motionIsReduced } from '@/lib/preferences';
 import Field, { Run, toRuns } from '@/lib/trails/field';
 import type { Cell, Orb, RoundMessage, Setup, StepMessage } from '@/lib/trails/types';
@@ -54,7 +54,7 @@ interface RiderPicture {
 /* Draws a match. The server's steps move the riders, and this fills in the movement between them. */
 export default function createScene(container: HTMLElement, { setup, colors }: Options): TrailsScene {
   const { width, height } = setup;
-  const look = arenas[setup.arena];
+  const look = lookOf(setup.arena);
   const reduced = motionIsReduced();
   const field = new Field(setup);
   const scene = new THREE.Scene();

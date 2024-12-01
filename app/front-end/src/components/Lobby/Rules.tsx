@@ -8,41 +8,38 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
     <Modal show={show} onHide={onClose} centered scrollable size="lg" aria-labelledby="rules-title">
       <Modal.Header closeButton closeVariant="white">
         <Modal.Title id="rules-title" as="h2" className="panel-title">
-          Rules and controls
+          {t('rulesPage.title')}
         </Modal.Title>
       </Modal.Header>
       <Modal.Body className={styles.rules}>
         <section>
-          <h3>Scoring</h3>
-          <p>
-            The ball starts in the center and moves on its own. You score when it gets past your opponent’s paddle. The
-            first player to reach 7 points wins.
-          </p>
+          <h3>{t('rulesPage.scoring')}</h3>
+          <p>{t('rulesPage.scoringText')}</p>
         </section>
         <section>
-          <h3>Controls</h3>
+          <h3>{t('rulesPage.controls')}</h3>
           <p className="by-touch">{t('rules.touch')}</p>
           <dl className={`by-key ${styles.keys}`}>
             <div>
-              <dt>Player 1, local</dt>
+              <dt>{t('rulesPage.player1')}</dt>
               <dd>
                 <kbd>↑</kbd> <kbd>↓</kbd>
               </dd>
             </div>
             <div>
-              <dt>Player 2, local</dt>
+              <dt>{t('rulesPage.player2')}</dt>
               <dd>
                 <kbd>W</kbd> <kbd>S</kbd>
               </dd>
             </div>
             <div>
-              <dt>Versus computer</dt>
+              <dt>{t('rulesPage.computer')}</dt>
               <dd>
-                <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd>
+                <kbd>↑</kbd> <kbd>↓</kbd> {t('common.or')} <kbd>W</kbd> <kbd>S</kbd>
               </dd>
             </div>
             <div>
-              <dt>Online</dt>
+              <dt>{t('rulesPage.online')}</dt>
               <dd>
                 <kbd>←</kbd> <kbd>→</kbd>
               </dd>
@@ -50,13 +47,13 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
             <div>
               <dt>{t('rules.attackKeys')}</dt>
               <dd>
-                <kbd>Enter</kbd> or <kbd>E</kbd>
+                <kbd>{t('common.enter')}</kbd> {t('common.or')} <kbd>E</kbd>
               </dd>
             </div>
             <div>
-              <dt>Pause or resume</dt>
+              <dt>{t('rulesPage.pause')}</dt>
               <dd>
-                <kbd>Space</kbd>
+                <kbd>{t('common.space')}</kbd>
               </dd>
             </div>
           </dl>
@@ -74,18 +71,12 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
           </ul>
         </section>
         <section>
-          <h3>Pauses</h3>
-          <p>
-            Pause a local match whenever you like. Online, each player has two pauses per match, and either player can
-            resume.
-          </p>
+          <h3>{t('rulesPage.pauses')}</h3>
+          <p>{t('rulesPage.pausesText')}</p>
         </section>
         <section>
-          <h3>Tournaments</h3>
-          <p>
-            In a local tournament, eight players take turns on the same device. An online tournament starts once eight
-            players have joined. Both are knockouts: lose a match and you’re out.
-          </p>
+          <h3>{t('rulesPage.tournaments')}</h3>
+          <p>{t('rulesPage.tournamentsText')}</p>
         </section>
       </Modal.Body>
     </Modal>

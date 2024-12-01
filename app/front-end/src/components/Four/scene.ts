@@ -5,9 +5,9 @@ import { iconTexture, see, windTexture } from '@/components/PongGame/arcade';
 import createEffects from '@/components/PongGame/effects';
 import Paddle from '@/components/PongGame/Paddle';
 import createScenery from '@/components/PongGame/scenery';
-import { ArenaId, OrbId, arenas, effectColors, orbs } from '@/lib/game/arsenal';
+import { ArenaId, OrbId, effectColors, lookOf, orbs } from '@/lib/game/arsenal';
 import type { Arcade, ServerEvent } from '@/lib/game/motion';
-import { TableColors, createTableCamera } from '@/lib/game/tableView';
+import { TableColors, createTableCamera, seenColors } from '@/lib/game/tableView';
 import { motionIsReduced } from '@/lib/preferences';
 import { playSound } from '@/lib/sound';
 import {
@@ -87,7 +87,7 @@ function createSide(seat: number, viewer: number) {
 export default function createFourScene(container: HTMLElement, { colors, arena, viewer, onFrame }: Options) {
   const scene = new THREE.Scene();
   const scenery = createScenery(scene, arena, { x: HALF + 2.4, z: HALF + 2.4 });
-  const look = arenas[arena];
+  const look = lookOf(arena);
   const tableColor = look.table ?? colors.table_color;
   const size = () => [container.clientWidth, container.clientHeight] as const;
 
@@ -131,7 +131,7 @@ export default function createFourScene(container: HTMLElement, { colors, arena,
 
   const sides = Object.fromEntries(SEATS.map((seat) => [seat, createSide(seat, viewer)]));
   Object.values(sides).forEach(({ group }) => scene.add(group));
-  const ball = new Ball(0.1, colors.ball_color);
+  const ball = new Ball(0.1, seenColors(colors).ball_color);
   scene.add(ball.mesh);
   const sun = new THREE.DirectionalLight(look.light, 2);
   sun.position.set(0, 10, 0);

@@ -20,7 +20,7 @@
   font-size: clamp(7rem, 24vw, 15rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.8;
+  line-height: calc(0.8 * var(--tall));
 }
 
 .message {
