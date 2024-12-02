@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Meter from '@/components/Meter/Meter';
+import Change from '@/components/Trails/Change';
 import RankEmblem from '@/components/RankEmblem/RankEmblem';
 import type { Reward } from '@/lib/game/messages';
 import { rankName } from '@/lib/ranks';
@@ -66,7 +67,7 @@ export default function RewardPanel({ reward }: { reward: Reward | null }) {
         <p className={styles.line}>
           <strong className="honor">{rankName(crest)}</strong>
           {isNew && <span className={styles.up}>{t('match.result.newRank')}</span>}
-          <b>{t('match.result.experience', { count: reward.experience })}</b>
+          {reward.experience !== undefined && <b>{t('match.result.experience', { count: reward.experience })}</b>}
         </p>
         <Meter key={rankName(crest)} value={filled} max={100} label={rankName(crest)} />
         <p className={styles.note}>
@@ -74,6 +75,11 @@ export default function RewardPanel({ reward }: { reward: Reward | null }) {
             ? t('rank.next', { progress: crest.progress ?? 0, rank: rankName(crest.next) })
             : t(crest ? 'rank.top' : 'rank.none')}
         </p>
+        {reward.rating_before !== undefined && reward.rating_after !== undefined && (
+          <p className={styles.note}>
+            {t('trails.board.rating')}: <Change before={reward.rating_before} after={reward.rating_after} />
+          </p>
+        )}
         {reward.rank_after > 0 && (
           <p className={styles.note}>
             {t('match.result.place', { place: reward.rank_after })}{' '}

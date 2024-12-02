@@ -8,6 +8,7 @@ import { saveTable } from '@/lib/game/tableSettings';
 import styles from './TableControls.module.css';
 
 interface Props {
+  game?: keyof typeof words;
   colors: TableColors;
   onColors: (colors: TableColors) => void;
   onView: (view: string) => void;
@@ -17,15 +18,21 @@ interface Props {
   hasTableColor?: boolean;
 }
 
-const colorFields = [
-  { key: 'table_color', label: 'table.table' },
-  { key: 'ball_color', label: 'table.ball' },
-  { key: 'paddle_color', label: 'table.paddles' },
-] as const;
+const colorKeys = ['table_color', 'ball_color', 'paddle_color'] as const;
+const words = {
+  pong: { adjust: 'table.adjust', table_color: 'table.table', ball_color: 'table.ball', paddle_color: 'table.paddles' },
+  hockey: {
+    adjust: 'hockey.adjust',
+    table_color: 'hockey.ice',
+    ball_color: 'hockey.puck',
+    paddle_color: 'hockey.mallet',
+  },
+} as const;
 
 const viewNames = Object.keys(tableViews) as (keyof typeof tableViews)[];
 
 const TableControls: React.FC<Props> = ({
+  game = 'pong',
   colors,
   onColors,
   onView,
@@ -104,16 +111,16 @@ const TableControls: React.FC<Props> = ({
           {hasOwnColors && (
             <>
               <div className={styles.colors}>
-                {colorFields
-                  .filter(({ key }) => hasTableColor || key !== 'table_color')
-                  .map(({ key, label }) => (
+                {colorKeys
+                  .filter((key) => hasTableColor || key !== 'table_color')
+                  .map((key) => (
                     <label key={key}>
                       <input
                         type="color"
                         value={colors[key]}
                         onChange={(event) => changeColors({ [key]: event.target.value })}
                       />
-                      {t(label)}
+                      {t(words[game][key])}
                     </label>
                   ))}
               </div>
@@ -129,7 +136,7 @@ const TableControls: React.FC<Props> = ({
               </button>
             </>
           )}
-          <p className={styles.hint}>{t('table.hint')}</p>
+          {game === 'pong' && <p className={styles.hint}>{t('table.hint')}</p>}
         </div>
       )}
       <button
@@ -143,7 +150,7 @@ const TableControls: React.FC<Props> = ({
         }}
       >
         <IoColorPalette aria-hidden="true" />
-        <span className={styles.label}>{t('table.adjust')}</span>
+        <span className={styles.label}>{t(words[game].adjust)}</span>
       </button>
     </div>
   );

@@ -9,7 +9,7 @@
 
 .side:nth-child(2) {
   flex-direction: row-reverse;
-  border-color: var(--jade);
+  border-color: var(--rival, var(--jade));
   text-align: end;
 }
 

@@ -25,7 +25,9 @@
 
 @media (pointer: coarse) {
   .rule {
-    bottom: 206px;
+    /* Over the buttons, unless the game has room elsewhere */
+    top: var(--rule-top, auto);
+    bottom: var(--rule-bottom, 206px);
     padding: 8px 14px;
     font-size: 0.9rem;
   }
@@ -38,6 +40,7 @@
 /* One strip along the bottom of the table, clear of the paddles at its ends */
 @media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .rule {
+    top: auto;
     right: 0;
     bottom: 8px;
     left: 0;

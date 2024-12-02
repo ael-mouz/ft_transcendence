@@ -143,7 +143,7 @@ msgid "Four players can only play online or against computers."
 msgstr "À quatre, on ne peut jouer qu’en ligne ou contre des ordinateurs."
 
 msgid "Air hockey can't be played by two people on one device."
-msgstr "Au hockey sur air, on ne peut pas jouer à deux sur un seul appareil."
+msgstr "L’air hockey ne se joue pas à deux sur un seul appareil."
 
 msgid "Choose a direction."
 msgstr "Choisissez une direction."

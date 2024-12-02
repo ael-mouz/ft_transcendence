@@ -5,8 +5,8 @@ import styles from './TouchControls.module.css';
 type Way = 'up' | 'down' | 'left' | 'right';
 
 interface Props {
-  /** Which way the player's paddle moves on the screen. */
-  keys: 'ArrowUp ArrowDown' | 'ArrowLeft ArrowRight';
+  /** Which way the player's paddle moves on the screen. Without it, there is only the button to pause. */
+  keys?: 'ArrowUp ArrowDown' | 'ArrowLeft ArrowRight';
   /** Two people share the screen. The one on the left then gets buttons for W and S. */
   shared?: boolean;
 }
@@ -39,18 +39,16 @@ function Move({ way, code }: { way: Way; code: string }) {
 
 /** On-screen buttons for touch screens. They press the same keys as a keyboard. */
 export default function TouchControls({ keys, shared = false }: Props) {
-  const ways: [Way, Way] = keys === 'ArrowUp ArrowDown' ? ['up', 'down'] : ['left', 'right'];
+  const ways: [Way, Way] | null = !keys ? null : keys === 'ArrowUp ArrowDown' ? ['up', 'down'] : ['left', 'right'];
   const pair = (codes: Record<Way, string>, player: number) => (
     <div className={styles.pair} role="group" aria-label={t('touch.player', { player })}>
-      {ways.map((way) => (
-        <Move key={way} way={way} code={codes[way]} />
-      ))}
+      {ways?.map((way) => <Move key={way} way={way} code={codes[way]} />)}
     </div>
   );
 
   return (
     <div className={styles.controls} dir="ltr" data-sound="none">
-      {shared ? pair(letters, 2) : <Move way={ways[0]} code={arrows[ways[0]]} />}
+      {shared ? pair(letters, 2) : ways && <Move way={ways[0]} code={arrows[ways[0]]} />}
       <button
         type="button"
         className={styles.pause}
@@ -62,7 +60,7 @@ export default function TouchControls({ keys, shared = false }: Props) {
       >
         <IoPause aria-hidden />
       </button>
-      {shared ? pair(arrows, 1) : <Move way={ways[1]} code={arrows[ways[1]]} />}
+      {shared ? pair(arrows, 1) : ways && <Move way={ways[1]} code={arrows[ways[1]]} />}
     </div>
   );
 }

@@ -13,18 +13,25 @@ import { formatDuration } from '@/lib/stats';
 import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
 
+type Game = 'pong' | 'hockey';
+
+const pages: Record<Game, { online: string; practice: string }> = {
+  pong: { online: '/game/RemoteMatchGame/', practice: '/game/Computer' },
+  hockey: { online: '/game/hockey', practice: '/game/hockey?with=computer' },
+};
+
 /** An online match, or a private one when the address has a room. */
-export default function RemoteMatchGame() {
+export default function RemoteMatchGame({ game = 'pong' }: { game?: Game }) {
   const room = useSearchParams().get('room');
   // Looking for another opponent starts everything over
   const [search, setSearch] = useState(0);
-  return <Match key={`${room} ${search}`} room={room} onSearch={() => setSearch((old) => old + 1)} />;
+  return <Match key={`${room} ${search}`} game={game} room={room} onSearch={() => setSearch((old) => old + 1)} />;
 }
 
-function Match({ room, onSearch }: { room: string | null; onSearch: () => void }) {
+function Match({ game, room, onSearch }: { game: Game; room: string | null; onSearch: () => void }) {
   const [url] = useState(
     () =>
-      `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${Cookies.get('access')}&private=${room !== null}&room=${room}&${matchChoiceQuery()}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${Cookies.get('access')}&private=${room !== null}&room=${room}&game=${game}&${matchChoiceQuery()}`,
   );
   const { webSocket, isLost, ...match } = useWebSocket(url);
   const { gameState, connectionInfo, result, rematch } = match;
@@ -32,12 +39,12 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
   // A rematch has a room of its own, and a reload has to find it
   useEffect(() => {
     if (connectionInfo.mode === 'private' && connectionInfo.roomName)
-      window.history.replaceState(null, '', `/game/RemoteMatchGame/?room=${connectionInfo.roomName}`);
+      window.history.replaceState(null, '', `${pages[game].online}?room=${connectionInfo.roomName}`);
   }, [connectionInfo.roomName]);
 
   if (gameState === 'lobby')
     return (
-      <Queue isPrivate={room !== null} wasRequeued={match.wasRequeued}>
+      <Queue game={game} isPrivate={room !== null} wasRequeued={match.wasRequeued}>
         <Crest className={styles.waiting} src={connectionInfo.user_image} level={connectionInfo.level ?? undefined} />
       </Queue>
     );
@@ -61,6 +68,7 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
   return (
     <div className={styles.arena}>
       <MatchStage
+        game={game}
         match={match}
         webSocket={webSocket}
         actions={
@@ -95,10 +103,12 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
 const LONG_WAIT = 10;
 
 function Queue({
+  game,
   isPrivate,
   wasRequeued,
   children,
 }: {
+  game: Game;
   isPrivate: boolean;
   wasRequeued: boolean;
   children: React.ReactNode;
@@ -128,7 +138,7 @@ function Queue({
         {note && <p className={styles.note}>{note}</p>}
         <div className={styles.actions}>
           {isLong && !isPrivate && (
-            <Link href="/game/Computer" className="button">
+            <Link href={pages[game].practice} className="button">
               {t('match.playComputer')}
             </Link>
           )}

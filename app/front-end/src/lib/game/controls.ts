@@ -18,7 +18,7 @@ interface Controls {
 }
 
 /* Something that has a use of its own for the keys that act in a match. */
-const isControl = ({ target }: Event) =>
+export const isControl = ({ target }: Event) =>
   target instanceof Element && target.closest('button, input, select, textarea, summary') !== null;
 
 /* Listens to the keyboard. The touch buttons press the same keys. Returns a function that stops listening. */

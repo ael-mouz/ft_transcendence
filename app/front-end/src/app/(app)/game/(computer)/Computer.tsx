@@ -21,11 +21,12 @@ const levels: ComputerLevel[] = ['easy', 'medium', 'hard'];
 const computer = { image: '/assets/images/players/player-4.jpg', character: 'nulla' };
 
 interface Props {
+  game?: 'pong' | 'hockey';
   /** A visitor without an account. They start right away against the easiest computer. */
   isGuest?: boolean;
 }
 
-export default function Computer({ isGuest = false }: Props) {
+export default function Computer({ game = 'pong', isGuest = false }: Props) {
   const router = useRouter();
   const [me, setMe] = useState({
     name: isGuest ? t('guest.you') : t('common.you'),
@@ -84,16 +85,16 @@ export default function Computer({ isGuest = false }: Props) {
                 }}
               >
                 <strong>{t(`stats.level.${value}`)}</strong>
-                <span>{t(`practice.${value}`)}</span>
+                <span>{t(game === 'hockey' ? `hockey.level.${value}` : `practice.${value}`)}</span>
               </button>
             ))}
-            <p className={`by-touch ${styles.note}`}>{t('touch.practice')}</p>
+            <p className={`by-touch ${styles.note}`}>{t(game === 'hockey' ? 'hockey.practiceTouch' : 'touch.practice')}</p>
             <p className={`by-key ${styles.note}`}>
               <Phrase
-                text="practice.keys"
+                text={game === 'hockey' ? 'hockey.practice' : 'practice.keys'}
                 values={{
-                  arrows: <Keys names={['↑', '↓']} />,
-                  letters: <Keys names={['W', 'S']} />,
+                  arrows: <Keys names={game === 'hockey' ? ['↑', '←', '↓', '→'] : ['↑', '↓']} />,
+                  letters: <Keys names={game === 'hockey' ? ['W', 'A', 'S', 'D'] : ['W', 'S']} />,
                   space: <Keys names={[t('common.space')]} />,
                 }}
               />
@@ -112,13 +113,14 @@ export default function Computer({ isGuest = false }: Props) {
       </CharacterSelect>
     );
 
-  if (step === 'versus') return <VersusIntro fighters={fighters} arena={arena} style={style} />;
+  if (step === 'versus') return <VersusIntro fighters={fighters} arena={arena} style={style} game={game} />;
 
   return (
     <div className={gameStyles.arena}>
       <div className={gameStyles.fill}>
         <PracticeMatch
           key={round}
+          game={game}
           isGuest={isGuest}
           match={{ mode: 'computer', level }}
           characters={isArcade ? [character!, computer.character] : undefined}
@@ -131,6 +133,7 @@ export default function Computer({ isGuest = false }: Props) {
       </div>
       {end && (
         <MatchResult
+          game={game}
           won={end.result.winnerSeat === 1}
           fighters={fighters}
           score={[end.scores.user1, end.scores.user2]}
