@@ -55,14 +55,26 @@ const rows: [TextKey, (player: MatchSeat) => number | null | undefined, ((value:
 const write = (value: number | null | undefined, format: (value: number) => string = String) =>
   value == null ? none : format(value);
 
+/* Air hockey has other words for the same facts. */
+const hockeyWords: Partial<Record<TextKey, TextKey>> = {
+  'stats.match.speed': 'hockey.report.speed',
+  'stats.moment.speed': 'hockey.report.fastest',
+  'stats.match.topSpeed': 'hockey.report.topSpeed',
+  'stats.match.openings': 'hockey.report.openings',
+  'stats.match.saved': 'hockey.report.saved',
+  'stats.match.conceded': 'hockey.report.conceded',
+  'stats.match.hitZones': 'hockey.report.hitZones',
+};
+const wordFor = (label: TextKey, game: string) => (game === 'hockey' && hockeyWords[label]) || label;
+
 /** Lines on which neither has anything say nothing about a match between two. */
-const sides = (players: [MatchSeat, MatchSeat]): Row[] =>
+const sides = (players: [MatchSeat, MatchSeat], game: string): Row[] =>
   rows
     .filter(([, read]) => players.some((player) => read(player)))
     .map(([label, read, format]) => {
       const [one, other] = players.map(read);
       return {
-        label: t(label),
+        label: t(wordFor(label, game)),
         values: [one ?? 0, other ?? 0],
         texts: [write(one, format), write(other, format)],
       };
@@ -83,6 +95,7 @@ export default function Match({ id }: { id: string }) {
   const players = isFour ? named.sort((one, other) => placeOf(one) - placeOf(other)) : named;
   const kind = [
     isFour && t('four.record.kind'),
+    match.game === 'hockey' && t('career.game.hockey'),
     match.tournament
       ? `${match.tournament.name}, ${t(`stats.round.${match.tournament.round}` as TextKey)}`
       : t(`stats.mode.${match.mode}` as TextKey),
@@ -130,7 +143,7 @@ export default function Match({ id }: { id: string }) {
                 value: formatHits(match.longest_rally),
               },
               match.top_ball_speed !== null && {
-                label: t('stats.match.speed'),
+                label: t(wordFor('stats.match.speed', match.game)),
                 value: formatSpeed(match.top_ball_speed),
               },
               match.lead_changes !== null && { label: t('stats.match.leads'), value: match.lead_changes },
@@ -165,11 +178,11 @@ export default function Match({ id }: { id: string }) {
                 <Lead players={duel} points={points} />
               </Section>
               <Section title={t('stats.match.moments')}>
-                <Moments players={duel} points={points} />
+                <Moments players={duel} points={points} fastestText={wordFor('stats.moment.speed', match.game)} />
               </Section>
             </div>
             <Section title={t('stats.match.compare')}>
-              <SideBySide players={duel} rows={sides(duel)} />
+              <SideBySide players={duel} rows={sides(duel, match.game)} />
             </Section>
             <div className={styles.column}>
               <Section title={t('stats.match.rallies')}>
@@ -182,8 +195,12 @@ export default function Match({ id }: { id: string }) {
                       hit_zones &&
                       conceded_zones && (
                         <div key={seat}>
-                          <Zones title={t('stats.match.hitZones', { name })} counts={hit_zones} />
-                          <Zones title={t('stats.match.conceded', { name })} counts={conceded_zones} conceded />
+                          <Zones title={t(wordFor('stats.match.hitZones', match.game), { name })} counts={hit_zones} />
+                          <Zones
+                            title={t(wordFor('stats.match.conceded', match.game), { name })}
+                            counts={conceded_zones}
+                            conceded
+                          />
                         </div>
                       ),
                   )}
@@ -200,7 +217,7 @@ export default function Match({ id }: { id: string }) {
             {t('match.result.newMatch')}
           </Link>
         ) : (
-          <Rematch players={players} />
+          <Rematch players={players} game={match.game === 'hockey' ? 'hockey' : 'pong'} />
         )}
         <Link href="/game" className="button quiet">
           {t('stats.match.playAgain')}
@@ -230,7 +247,7 @@ function Section({
 }
 
 /** For the two people who played. Both of them are asked again, so it also works long after the match. */
-function Rematch({ players }: { players: MatchSeat[] }) {
+function Rematch({ players, game }: { players: MatchSeat[]; game: 'pong' | 'hockey' }) {
   const router = useRouter();
   // The server doesn't write this button, because only the browser can press it
   const access = useSignedIn() ? readAccess() : null;
@@ -239,14 +256,14 @@ function Rematch({ players }: { players: MatchSeat[] }) {
   if (!me || !rival) return null;
   if (rival.is_computer)
     return (
-      <Link href="/game/Computer" className="button">
+      <Link href={game === 'hockey' ? '/game/hockey?with=computer' : '/game/Computer'} className="button">
         {t('match.result.rematch')}
       </Link>
     );
   if (!rival.user_id) return null;
   return (
     <>
-      <button type="button" className="button" onClick={() => challenge(rival.user_id!, router.push)}>
+      <button type="button" className="button" onClick={() => challenge(rival.user_id!, router.push, game)}>
         {t('match.result.rematch')}
       </button>
       {rival.username && (

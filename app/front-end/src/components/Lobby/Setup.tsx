@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArenaId, arenaIds, arenas, arenaText, Style, styles as matchStyles, styleText } from '@/lib/game/arsenal';
+import {
+  ArenaId,
+  arenaIds,
+  arenaRule,
+  arenas,
+  arenaText,
+  Style,
+  styles as matchStyles,
+  styleText,
+} from '@/lib/game/arsenal';
 import type { Mode } from '@/lib/party';
 import { modes } from '@/lib/party';
 import { t } from '@/lib/text';
@@ -9,16 +18,20 @@ import styles from './Setup.module.css';
 const levels: Level[] = ['easy', 'medium', 'hard'];
 const rivalCounts = [1, 2, 3];
 
-/** Who to ride against, for a player without a party. */
-export interface TrailsAgainst {
+/** Who to play against in air hockey or light trails, for a player without a party. */
+export interface Against {
   mode: 'online' | 'computer' | 'local';
   level?: Level;
   rivals?: number;
   guest?: string;
 }
 
+/** Where a match of air hockey starts. */
+export const hockeyAddress = ({ mode }: Against) =>
+  `${modes.hockey.href}${mode === 'computer' ? '?with=computer' : ''}`;
+
 /** Where a match of light trails starts. Strangers ride with the style and the arena that the server chooses. */
-export function trailsAddress(against: TrailsAgainst, { style, arena }: { style: Style; arena: ArenaId | null }) {
+export function trailsAddress(against: Against, { style, arena }: { style: Style; arena: ArenaId | null }) {
   if (against.mode === 'online') return modes.trails.href;
   const query = new URLSearchParams({ mode: against.mode, style, ...(arena && { arena }) });
   if (against.mode === 'local') query.set('guest', against.guest?.trim() || t('trails.setup.guestDefault'));
@@ -35,8 +48,8 @@ interface Props {
   arena: ArenaId | null;
   onChoose: (change: { style?: Style; arena?: ArenaId | null }) => void;
   /** Null when there is nothing to choose: the party is who you play against. */
-  against: TrailsAgainst | null;
-  onChooseAgainst: (against: TrailsAgainst) => void;
+  against: Against | null;
+  onChooseAgainst: (against: Against) => void;
   /** Only the host of a party can change it. */
   isLocked: boolean;
   /** Who the match is with. */
@@ -49,12 +62,12 @@ interface Props {
 export default function Setup(props: Props) {
   const { mode, style, arena, onChoose, against, onChooseAgainst, isLocked, text, children } = props;
   const isTrails = mode === 'trails';
-  const hasOptions = !against || against.mode !== 'online';
+  const hasOptions = !isTrails || !against || against.mode !== 'online';
 
   const rule = () => {
     if (style === 'classic') return t(isTrails ? 'trails.style.classic' : 'matchChoice.lookOnly');
     if (!arena) return t('matchChoice.anyText');
-    return isTrails ? t(`trails.arena.${arena}`) : arenaText(arena).rule;
+    return isTrails ? t(`trails.arena.${arena}`) : arenaRule(arena, mode === 'hockey' ? 'hockey' : 'pong');
   };
 
   return (
@@ -62,7 +75,7 @@ export default function Setup(props: Props) {
       <h2 className={styles.name}>{t(`lobby.mode.${mode}.name`)}</h2>
       <p className={styles.text}>{text}</p>
 
-      {against && <Against against={against} onChoose={onChooseAgainst} />}
+      {against && <AgainstChoice mode={mode} against={against} onChoose={onChooseAgainst} />}
 
       {hasOptions && (
         <>
@@ -107,19 +120,28 @@ export default function Setup(props: Props) {
   );
 }
 
-function Against({ against, onChoose }: { against: TrailsAgainst; onChoose: (against: TrailsAgainst) => void }) {
+interface AgainstProps {
+  mode: Mode;
+  against: Against;
+  onChoose: (against: Against) => void;
+}
+
+/* The level of a match of air hockey is chosen on its own page, as in Pong. */
+function AgainstChoice({ mode: game, against, onChoose }: AgainstProps) {
   const [guest, setGuest] = useState(against.guest ?? '');
   const { mode, level = 'medium', rivals = 1 } = against;
+  const isTrails = game === 'trails';
+  const choices = isTrails ? (['online', 'computer', 'local'] as const) : (['online', 'computer'] as const);
 
   return (
     <>
       <fieldset className="segments">
         <legend className="visually-hidden">{t('lobby.trails.against')}</legend>
-        {(['online', 'computer', 'local'] as const).map((id) => (
+        {choices.map((id) => (
           <label key={id}>
             <input
               type="radio"
-              name="trails-against"
+              name="against"
               checked={mode === id}
               onChange={() => onChoose({ mode: id, level, rivals, guest })}
             />
@@ -127,7 +149,7 @@ function Against({ against, onChoose }: { against: TrailsAgainst; onChoose: (aga
           </label>
         ))}
       </fieldset>
-      {mode === 'computer' && (
+      {isTrails && mode === 'computer' && (
         <div className={styles.fields}>
           <label className="field">
             <span>{t('trails.setup.level')}</span>
@@ -157,7 +179,7 @@ function Against({ against, onChoose }: { against: TrailsAgainst; onChoose: (aga
           </label>
         </div>
       )}
-      {mode === 'local' && (
+      {isTrails && mode === 'local' && (
         <label className="field">
           <span>{t('trails.setup.guest')}</span>
           <input

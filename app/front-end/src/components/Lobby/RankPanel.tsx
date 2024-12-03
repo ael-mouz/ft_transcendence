@@ -20,7 +20,7 @@ export default function RankPanel({ game }: { game: Ladder['game'] }) {
         <h2 id="your-rank" className="panel-title">
           {t('lobby.rank.title')}
         </h2>
-        <Link href={game === 'trails' ? '/rankings?board=trails' : '/rankings'} className="panel-link">
+        <Link href={game === 'pong' ? '/rankings' : `/rankings?board=${game}`} className="panel-link">
           {t('nav.rankings')}
         </Link>
       </div>

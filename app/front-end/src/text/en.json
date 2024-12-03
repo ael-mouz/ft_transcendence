@@ -1659,7 +1659,8 @@
       "openings": "First pucks missed",
       "saved": "Match goals saved",
       "conceded": "Where goals went past {name}",
-      "hitZones": "Where {name} hit the puck"
+      "hitZones": "Where {name} hit the puck",
+      "fastest": "Fastest puck of the match, {speed}"
     },
     "arena": {
       "court": "A plain rink in your own colors.",
