@@ -9,8 +9,6 @@ from dashboards.utils import update_ranks
 from ft_transcendence.calls import operation
 from hockey.models import HockeyRating
 from party import lobby as party_lobby
-from trails import lobby as trails_lobby
-from trails.models import TrailsRating
 
 from . import achievements
 from .engine import registry
@@ -49,15 +47,12 @@ def leave_games(user_id):
 
     Returns False when they are in a match or tournament that counts for other people too.
     """
-    user = User(pk=user_id)
 
     def leave():
         mine = [match for match in registry.matches.values() if match.seats_of(user_id)]
         if any(user_id in cup.players for cup in tournaments.values()):
             return False
         if any(not match.is_practice and match.status != "waiting" for match in mine):
-            return False
-        if not trails_lobby.withdraw(user):
             return False
         for match in mine:
             match.leave(user_id)
@@ -85,7 +80,6 @@ def forget_player(user_id, name, is_leaving=False):
                 GameTable,
                 UserAchievements,
                 HockeyRating,
-                TrailsRating,
                 # Leaves hashes on the blockchain that lead to nobody.
                 PlayerSecret,
             ):

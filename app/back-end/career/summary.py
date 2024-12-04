@@ -8,8 +8,6 @@ from game.achievements import list_achievements
 from game.models import UserAchievements
 from hockey.models import HockeyRating
 from hockey.records import get_position as get_hockey_position
-from trails.models import TrailsRating
-from trails.records import get_position as get_trails_position
 
 from .history import filter_seats, get_totals
 from .ranks import get_crest
@@ -28,7 +26,6 @@ def get_ranks(user):
             "level": int(user.level or 1),
         },
         _describe("hockey", HockeyRating.objects.filter(user=user).first(), get_hockey_position),
-        _describe("trails", TrailsRating.objects.filter(user=user).first(), get_trails_position),
     ]
 
 
