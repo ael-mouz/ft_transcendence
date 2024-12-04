@@ -31,16 +31,19 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
     <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="An arcade match on the ice arena" width="100%"><br><sub>Arcade match</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/assets/screenshots/hockey.webp" alt="An air hockey match above a neon city" width="100%"><br><sub>Air hockey</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/tournaments.webp" alt="Two open tournaments with their seats" width="100%"><br><sub>Tournaments</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/career.webp" alt="A career page with ranks, form, badges and matches" width="100%"><br><sub>Career</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/assets/screenshots/career.webp" alt="A career page with ranks, form, badges and matches" width="100%"><br><sub>Career</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/statistics.webp" alt="Win rate over time, rallies and score margins" width="100%"><br><sub>Statistics</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/assets/screenshots/match.webp" alt="A match report with the lead point by point and key moments" width="100%"><br><sub>Match report</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/friends.webp" alt="The friends page with a chat" width="100%"><br><sub>Friends and chat</sub></td>
   </tr>
 </table>
 
-<img src="docs/assets/screenshots/friends.webp" alt="The friends page with a chat" width="100%">
 <img src="docs/assets/screenshots/terminal.webp" alt="The same match in a terminal and in the opponent's browser" width="100%">
 
 <sub>Screenshots show sample data.</sub>
