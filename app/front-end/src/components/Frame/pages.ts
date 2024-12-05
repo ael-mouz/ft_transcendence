@@ -34,8 +34,7 @@ export const pages: Page[] = [
 ];
 
 /** Matches need the whole of a small screen. */
-export const isMatch = (pathname: string) =>
-  /^\/game\/(?!Tournament\/[^/]+\/results|trails\/match)[^/]+/.test(pathname);
+export const isMatch = (pathname: string) => /^\/game\/(?!Tournament\/[^/]+\/results)[^/]+/.test(pathname);
 
 /** The name over a page on phones, where the page itself doesn't write it. */
 export const nameOf = (pathname: string): TextKey | undefined =>

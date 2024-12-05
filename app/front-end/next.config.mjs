@@ -8,7 +8,7 @@ const backendOrigin = process.env.BACKEND_ORIGIN?.replace(/\/$/, '');
 // Addresses from before the five pages. Notifications and bookmarks still hold them.
 const movedPages = [
   { source: '/dashboard', destination: '/game' },
-  { source: '/game/trails', destination: '/game?mode=trails' },
+  { source: '/game/trails/:path*', destination: '/game' },
   { source: '/game/Tournament', destination: '/tournaments' },
   { source: '/leaderboard', destination: '/rankings' },
   {

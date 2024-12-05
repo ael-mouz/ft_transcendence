@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Meter from '@/components/Meter/Meter';
-import Change from '@/components/Trails/Change';
+import Change from '@/components/Career/Change';
 import RankEmblem from '@/components/RankEmblem/RankEmblem';
 import type { Reward } from '@/lib/game/messages';
 import { rankName } from '@/lib/ranks';
@@ -77,7 +77,7 @@ export default function RewardPanel({ reward }: { reward: Reward | null }) {
         </p>
         {reward.rating_before !== undefined && reward.rating_after !== undefined && (
           <p className={styles.note}>
-            {t('trails.board.rating')}: <Change before={reward.rating_before} after={reward.rating_after} />
+            {t('leaderboard.rating')}: <Change before={reward.rating_before} after={reward.rating_after} />
           </p>
         )}
         {reward.rank_after > 0 && (
