@@ -829,7 +829,7 @@
       "badges": "الأوسمة",
       "statistics": "الإحصائيات"
     },
-    "place": "{place} من {count}",
+    "place": "{game}، المركز {place}",
     "unplaced": "{game}",
     "rating": "التقييم {rating}، والأفضل {best}",
     "unranked": {
@@ -910,7 +910,8 @@
       "year": "هذه السنة",
       "noMatches": "لا توجد مباريات لتصديرها في هذه الفترة.",
       "noMinutes": "لا يوجد وقت لعب لتصديره في هذه الفترة."
-    }
+    },
+    "placeOf": "{place} من {count}"
   },
   "four": {
     "connecting": "جارٍ الاتصال",
