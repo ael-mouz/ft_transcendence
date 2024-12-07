@@ -673,152 +673,6 @@
       }
     }
   },
-  "trails": {
-    "name": "Traînées de lumière",
-    "back": "Retour aux traînées de lumière",
-    "you": "vous",
-    "tier": {
-      "bronze": "Bronze",
-      "silver": "Argent",
-      "gold": "Or",
-      "platinum": "Platine",
-      "diamond": "Diamant",
-      "master": "Maître"
-    },
-    "mode": {
-      "online": "En ligne",
-      "private": "Entre amis",
-      "computer": "Contre l’ordinateur",
-      "local": "Sur un seul appareil"
-    },
-    "level": {
-      "easy": "Débutant",
-      "medium": "Challenger",
-      "hard": "Surrégime"
-    },
-    "setup": {
-      "level": "Niveau de l’ordinateur",
-      "rivals": "Pilotes de l’ordinateur",
-      "guest": "Nom du deuxième pilote",
-      "guestDefault": "Invité"
-    },
-    "style": {
-      "classic": "Un terrain vide. Pas d’orbes, pas de règles d’arène."
-    },
-    "arena": {
-      "court": "Un terrain vide entouré d’un mur.",
-      "skyline": "Des tours barrent la route.",
-      "emberforge": "Le bord brûle vers l’intérieur au fil de la manche.",
-      "frosthollow": "Les traînées fondent par leur extrémité.",
-      "tidegate": "Sortez à gauche et vous revenez par la droite."
-    },
-    "orb": {
-      "shield": "Traverse une traînée.",
-      "rush": "Un turbo gratuit et l’énergie au maximum.",
-      "slow": "Tous les rivaux roulent à mi-vitesse.",
-      "shrink": "Les rivaux perdent la moitié de leur traînée."
-    },
-    "guide": {
-      "turn": "Tourner",
-      "boost": "Turbo",
-      "turnTouch": "Balayez l’arène",
-      "boostTouch": "Maintenez le bouton turbo",
-      "rules": "Chaque pilote laisse un mur de lumière. Touchez un mur ou une traînée, même la vôtre, et vous êtes éliminé de la manche.",
-      "energy": "Le turbo consomme de l’énergie. Roulez tout près de la traînée d’un rival pour la recharger trois fois plus vite.",
-      "second": "Sur un seul clavier, le premier pilote a les flèches et Entrée, le second W A S D et Espace.",
-      "secondTouch": "Sur un seul écran, le premier pilote balaie la moitié droite et le second la gauche."
-    },
-    "queue": {
-      "title": "Recherche de pilotes",
-      "alone": "Personne d’autre ne cherche pour l’instant. Vous pouvez continuer d’attendre ou rouler contre l’ordinateur.",
-      "found": {
-        "one": "{count} pilote trouvé",
-        "other": "{count} pilotes trouvés"
-      },
-      "starts": "Début dans {seconds}. Jusqu’à quatre peuvent rejoindre.",
-      "practice": "Rouler contre l’ordinateur",
-      "cancel": "Arrêter la recherche"
-    },
-    "room": {
-      "title": "Votre salon",
-      "guest": "En attente du lancement par l’hôte",
-      "invite": "Inviter des amis",
-      "noFriends": "Ajoutez des amis depuis le panneau latéral pour les inviter.",
-      "noFriendsLink": "Voir tous les joueurs",
-      "inviteOne": "Inviter",
-      "invited": "Invité",
-      "free": "Place libre",
-      "host": "Hôte",
-      "start": "Lancer le match",
-      "needs": "Il manque encore un pilote.",
-      "leave": "Quitter le salon",
-      "online": "En ligne"
-    },
-    "play": {
-      "connecting": "Préparez-vous",
-      "round": "Manche {number}",
-      "go": "Premier à {target} manches",
-      "out": "Éliminé",
-      "energy": "Énergie du turbo",
-      "boost": "Turbo",
-      "pauseButton": "Mettre en pause ou reprendre",
-      "paused": "Pause",
-      "pausedNote": "Appuyez sur P ou sur le bouton pause pour reprendre.",
-      "resume": "Reprendre",
-      "draw": "Personne ne gagne cette manche",
-      "roundTo": "{name} gagne la manche",
-      "leave": "Quitter",
-      "giveUp": "Abandonner",
-      "giveUpSure": "Abandonner ce match ?",
-      "giveUpYes": "Oui, abandonner",
-      "giveUpNo": "Continuer",
-      "slowed": "{name} vous a ralenti",
-      "shrunk": "{name} a réduit votre traînée de moitié",
-      "arena": "L’arène. Balayez pour tourner."
-    },
-    "end": {
-      "victory": "Victoire",
-      "defeat": "Défaite",
-      "forfeit": "Tous les autres sont partis.",
-      "place": "Place",
-      "rider": "Pilote",
-      "rounds": "Manches",
-      "takedowns": "Éliminations",
-      "rating": "Cote",
-      "again": "Rejouer",
-      "details": "Voir le match",
-      "lostTitle": "Pas de match",
-      "lost": "La connexion au match a été perdue.",
-      "retry": "Réessayer"
-    },
-    "history": {
-      "empty": "Vos matchs apparaîtront ici.",
-      "place": "{place} sur {count}"
-    },
-    "board": {
-      "empty": "Personne n’a encore de rang. Le premier match en ligne décidera du leader.",
-      "rating": "Cote"
-    },
-    "match": {
-      "title": "Match",
-      "loading": "Chargement du match",
-      "notFound": "Ce match n’existe pas, ou ses joueurs l’ont supprimé.",
-      "rounds": "Manche par manche",
-      "round": "Manche",
-      "winner": "Vainqueur",
-      "length": "Durée",
-      "crashes": "Ce qui s’est passé",
-      "noWinner": "Personne",
-      "distance": "Cases parcourues",
-      "orbs": "Orbes attrapés",
-      "forfeit": "Terminé plus tôt car les autres sont partis",
-      "wall": "{name} a percuté le mur",
-      "fire": "{name} a été rattrapé par le feu",
-      "left": "{name} est parti",
-      "own": "{name} a percuté sa propre traînée",
-      "light": "{name} a percuté la traînée de {by}"
-    }
-  },
   "matchChoice": {
     "style": "Style",
     "arena": "Arène",
@@ -828,7 +682,7 @@
   },
   "rules": {
     "arcade": "Matchs arcade",
-    "touch": "Les boutons sur les bords déplacent votre raquette, et celui du milieu met en pause. Votre attaque s’allume quand elle est prête. Dans les traînées de lumière, balayez pour tourner et maintenez Turbo.",
+    "touch": "Les boutons sur les bords déplacent votre raquette, et celui du milieu met en pause. Votre attaque s’allume quand elle est prête.",
     "attackKeys": "Attaque (joueur 2, en local : E)",
     "attacks": "Chaque personnage a une attaque. Quatre renvois la chargent, tout comme chaque but encaissé. Les matchs classiques n’ont ni attaques, ni orbes, ni règles d’arène.",
     "orbs": "Les orbes dérivent du milieu vers un côté, puis vers l’autre. Attrapez-en un avec votre raquette pour l’utiliser :"
@@ -839,7 +693,15 @@
     "next": "{progress} % du chemin vers {rank}",
     "top": "Le rang le plus élevé",
     "pong": "Pong",
-    "trails": "Traînées de lumière"
+    "hockey": "Air hockey",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "platinum": "Platine",
+      "diamond": "Diamant",
+      "master": "Maître"
+    }
   },
   "lobby": {
     "title": "Jouer",
@@ -855,10 +717,6 @@
         "name": "Quatre joueurs",
         "text": "Une table, quatre côtés"
       },
-      "trails": {
-        "name": "Traînées de lumière",
-        "text": "Le dernier en piste gagne"
-      },
       "computer": {
         "name": "Ordinateur",
         "text": "Entraînement à trois niveaux"
@@ -866,19 +724,24 @@
       "local": {
         "name": "Local",
         "text": "Deux joueurs, un appareil"
+      },
+      "hockey": {
+        "name": "Air hockey",
+        "text": "Des poussoirs, un palet et des buts"
       }
     },
     "solo": {
       "duel": "Un contre un, le premier à sept points. Vous affronterez un joueur connecté en ce moment.",
       "four": "Vous jouerez avec d’autres joueurs connectés en ce moment.",
-      "trails": "Vous roulerez avec d’autres pilotes connectés en ce moment.",
       "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
-      "local": "Jouez contre un ami à côté de vous."
+      "local": "Jouez contre un ami à côté de vous.",
+      "hockey": "Le premier à sept buts gagne. Vous affronterez un joueur connecté en ce moment.",
+      "hockeyComputer": "Le premier à sept buts gagne. Vous choisissez ensuite le niveau, et cela ne compte pas pour votre rang."
     },
     "together": {
       "duel": "Vous jouez l’un contre l’autre.",
       "four": "Vous jouez les uns contre les autres. L’ordinateur prend les places vides.",
-      "trails": "Vous roulez les uns contre les autres."
+      "hockey": "Vous jouez l’un contre l’autre. Le premier à sept buts gagne."
     },
     "play": "Jouer",
     "start": "Lancer le match",
@@ -929,12 +792,6 @@
       "busy": "Toutes les tables sont prises. Réessayez dans une minute."
     },
     "back": "Retour à Jouer",
-    "trails": {
-      "against": "Contre",
-      "online": "En ligne",
-      "computer": "Ordinateur",
-      "local": "Même appareil"
-    },
     "rank": {
       "title": "Votre rang",
       "failed": "Votre rang ne peut pas être chargé pour l’instant.",
@@ -943,6 +800,11 @@
       "run": "Meilleure série",
       "rating": "Numéro {place}, cote {rating}",
       "level": "Numéro {place}, niveau {level}"
+    },
+    "against": {
+      "label": "Contre",
+      "online": "En ligne",
+      "computer": "Ordinateur"
     }
   },
   "career": {
@@ -959,14 +821,14 @@
     "rating": "Cote de {rating}, record {best}",
     "unranked": {
       "pong": "Gagnez ou perdez un match en ligne pour obtenir un rang.",
-      "trails": "Disputez un match en ligne pour obtenir un rang."
+      "hockey": "Gagnez ou perdez un match d’air hockey en ligne pour obtenir un rang."
     },
     "game": {
       "label": "Jeu",
       "all": "Tous les jeux",
       "pong": "Pong",
       "four": "Quatre joueurs",
-      "trails": "Traînées de lumière"
+      "hockey": "Air hockey"
     },
     "mode": {
       "label": "Mode",
@@ -1035,7 +897,8 @@
       "year": "Cette année",
       "noMatches": "Aucun match à exporter sur cette période.",
       "noMinutes": "Aucun temps de jeu à exporter sur cette période."
-    }
+    },
+    "placeOf": "{place} sur {count}"
   },
   "four": {
     "connecting": "Connexion",
@@ -1246,7 +1109,9 @@
     "tier": "Rang",
     "standing": "{rank}, niveau {value}",
     "standingRating": "{rank}, cote {value}",
-    "record": "{wins} gagnés, {losses} perdus"
+    "record": "{wins} gagnés, {losses} perdus",
+    "rating": "Cote",
+    "unrated": "Personne n’a encore de rang. Le premier match en ligne décidera du leader."
   },
   "chat": {
     "pick": "Choisissez un ami pour commencer à discuter.",
@@ -1294,8 +1159,7 @@
       "nowFriend": "{name} fait maintenant partie de vos amis.",
       "noFriend": "{name} ne fait plus partie de vos amis.",
       "isBlocked": "Vous avez bloqué {name}.",
-      "isUnblocked": "Vous avez débloqué {name}.",
-      "invited": "Invitation envoyée à {name}."
+      "isUnblocked": "Vous avez débloqué {name}."
     },
     "tab": {
       "chats": "Discussions",
@@ -1641,5 +1505,53 @@
       "out": "éliminé"
     },
     "contrast": "Contraste élevé"
+  },
+  "hockey": {
+    "rink": "La patinoire. Les buts sont annoncés dès qu’ils sont marqués.",
+    "hint": "Déplacez le poussoir avec la souris ou les flèches",
+    "hintArcade": "Déplacez le poussoir avec la souris ou les flèches. Cliquez pour attaquer",
+    "hintTouch": "Glissez n’importe où pour déplacer le poussoir",
+    "keys": "Votre but est en bas. Déplacez-vous avec les quatre flèches. Pause avec Espace.",
+    "keysArcade": "Votre but est en bas. Déplacez-vous avec les quatre flèches. Attaquez avec Entrée. Pause avec Espace.",
+    "shoot": "Tirez avant {count}",
+    "heldByYou": "Vous avez gardé le palet trop longtemps.",
+    "heldByRival": "Votre adversaire a gardé le palet trop longtemps.",
+    "adjust": "Régler la patinoire",
+    "ice": "Glace",
+    "puck": "Palet",
+    "mallet": "Votre poussoir",
+    "speed": "Tir le plus rapide",
+    "run": "Buts d’affilée",
+    "practice": "Déplacez-vous avec la souris, {arrows} ou {letters}, attaquez d’un clic et mettez en pause avec {space}. Ces matchs sont un entraînement : ils ne changent pas votre rang.",
+    "practiceTouch": "Glissez n’importe où pour déplacer votre poussoir. Ces matchs sont un entraînement : ils ne changent pas votre rang.",
+    "level": {
+      "easy": "Un palet lent et un adversaire qui le laisse souvent passer. Idéal pour découvrir la patinoire.",
+      "medium": "Un match normal. Il garde bien son but, mais on peut le surprendre.",
+      "hard": "Un palet rapide et un adversaire qui tire fort et encaisse rarement."
+    },
+    "rules": "Poussez le palet dans le but de votre adversaire. Votre poussoir reste dans votre moitié. Après un but, le palet va à celui qui l’a encaissé, et le premier à sept buts gagne.",
+    "hold": "Tirez dans les sept secondes. Qui garde le palet plus longtemps le perd, et qui n’y touche pas perd aussi le point.",
+    "move": "Déplacer le poussoir",
+    "moveMouse": "Souris,",
+    "moveTouch": "Glissez n’importe où",
+    "attack": "Attaquer",
+    "attackClick": "Clic,",
+    "attackTouch": "Le bouton dans le coin",
+    "report": {
+      "speed": "Tir le plus rapide",
+      "topSpeed": "Son tir le plus rapide",
+      "openings": "Premiers palets manqués",
+      "saved": "Buts décisifs évités",
+      "conceded": "Où les buts ont dépassé {name}",
+      "hitZones": "Où {name} a frappé le palet",
+      "fastest": "Palet le plus rapide du match, {speed}"
+    },
+    "arena": {
+      "court": "Une patinoire simple, à vos couleurs.",
+      "skyline": "Le vent pousse le palet d’un côté et peut tourner à chaque nouveau palet.",
+      "emberforge": "Les murs sont brûlants. Chaque rebond accélère le palet.",
+      "frosthollow": "Les poussoirs glissent sur la glace. Tournez tôt pour arriver à temps.",
+      "tidegate": "Une porte glisse au milieu et renvoie le palet."
+    }
   }
 }

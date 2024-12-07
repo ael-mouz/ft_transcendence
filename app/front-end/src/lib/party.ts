@@ -3,7 +3,7 @@ import type { Ranks } from '@/lib/ranks';
 
 /* What the lobby and its server agree on. See the back end's "party" app. */
 
-export type Mode = 'duel' | 'four' | 'trails' | 'computer' | 'local';
+export type Mode = 'duel' | 'four' | 'hockey' | 'computer' | 'local';
 
 export interface Choice {
   mode: Mode;
@@ -56,10 +56,13 @@ export type PartyMessage =
 export const modes: Record<Mode, { size: number; image: string; focus: string; href: string }> = {
   duel: { size: 2, image: '/assets/images/art/table.jpg', focus: '50% 40%', href: '/game/RemoteMatchGame' },
   four: { size: 4, image: '/assets/images/art/table-four.jpg', focus: '50% 45%', href: '/game/four' },
-  trails: { size: 4, image: '/assets/images/art/trails.jpg', focus: '50% 40%', href: '/game/trails/play?mode=online' },
+  hockey: { size: 2, image: '/assets/images/art/hockey.jpg', focus: '50% 60%', href: '/game/hockey' },
   computer: { size: 1, image: '/assets/images/players/player-4.jpg', focus: '50% 14%', href: '/game/Computer' },
   local: { size: 1, image: '/assets/images/art/local.jpg', focus: '50% 26%', href: '/game/Local' },
 };
+
+/** Whose ranks a mode shows. */
+export const ladderOf = (mode: Mode) => (mode === 'hockey' ? 'hockey' : 'pong');
 
 export const isMode = (value: unknown): value is Mode => typeof value === 'string' && value in modes;
 

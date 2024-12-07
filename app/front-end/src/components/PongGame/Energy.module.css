@@ -125,7 +125,7 @@
 
   .left,
   .right {
-    bottom: calc(100px + env(safe-area-inset-bottom));
+    bottom: calc(var(--attack-bottom, 100px) + env(safe-area-inset-bottom));
     flex-direction: row;
     gap: 8px;
     width: 148px;

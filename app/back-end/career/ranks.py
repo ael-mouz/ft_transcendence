@@ -1,12 +1,12 @@
 """The crest of a player in each game: a tier, with three divisions in all but the highest.
 
-Pong goes by the level, which only rises. Light trails goes by the rating, which also falls.
+Pong goes by the level, which only rises. Air hockey goes by a rating, which also falls.
 """
 
 from bisect import bisect_right
 
-from trails.models import TrailsRating
-from trails.rating import TIERS as TRAILS_TIERS
+from game.rating import TIERS
+from hockey.models import HockeyRating
 
 DIVISIONS = 3
 
@@ -24,12 +24,12 @@ PONG_LADDER = (
 BRONZE_WIDTH = 150
 
 
-def _trails_ladder():
-    ladder = sorted(TRAILS_TIERS)
+def _rating_ladder():
+    ladder = sorted(TIERS)
     return ((ladder[1][0] - BRONZE_WIDTH, ladder[0][1]), *ladder[1:])
 
 
-TRAILS_LADDER = _trails_ladder()
+RATING_LADDER = _rating_ladder()
 
 
 def _steps(ladder):
@@ -42,7 +42,10 @@ def _steps(ladder):
     return [*steps, (start, tier, None)]
 
 
-STEPS = {"pong": _steps(PONG_LADDER), "trails": _steps(TRAILS_LADDER)}
+STEPS = {
+    "pong": _steps(PONG_LADDER),
+    "hockey": _steps(RATING_LADDER),
+}
 
 
 def get_crest(game, value):
@@ -62,8 +65,7 @@ def get_crest(game, value):
 
 def get_crests(user):
     """In each game, or None where the player has no rank yet. A first match gives them one."""
-    rating = TrailsRating.objects.filter(user=user).first()
-    return {
-        "pong": get_crest("pong", user.level) if user.rank else None,
-        "trails": get_crest("trails", rating.rating) if rating else None,
-    }
+    crests = {"pong": get_crest("pong", user.level) if user.rank else None}
+    rating = HockeyRating.objects.filter(user=user).first()
+    crests["hockey"] = get_crest("hockey", rating.rating) if rating else None
+    return crests

@@ -6,10 +6,9 @@ page. The page of each player then connects to the match by itself.
 
 from game import records
 from game.engine import registry
-from trails import lobby as trails
 
 # How many can start each mode together. Alone, a player goes to the page of any mode by themselves.
-MODES = {"duel": 2, "four": 4, "trails": 4, "computer": 1, "local": 1}
+MODES = {"duel": 2, "four": 4, "hockey": 2, "computer": 1, "local": 1}
 
 
 def available():
@@ -19,12 +18,13 @@ def available():
 
 async def open_match(users, mode, style, arena):
     """Returns None when the server is full."""
-    if mode == "trails":
-        return f"/game/trails/play?room={trails.open_party_room(users, arena, style).id}"
     ball_speed = await records.get_ball_speed(users[0])
     if mode == "duel":
         match = registry.add_private(*users, ball_speed, arena=arena, style=style)
         return f"/game/RemoteMatchGame?room={match.id}"
+    if mode == "hockey":
+        match = registry.add_private(*users, ball_speed, "hockey", arena, style)
+        return f"/game/hockey?room={match.id}"
     if mode == "four" and mode in available():
         match = registry.add_party(users, ball_speed=ball_speed, arena=arena, style=style)
         return match and f"/game/four?room={match.id}"

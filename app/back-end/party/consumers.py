@@ -5,7 +5,7 @@ from channels.db import database_sync_to_async
 from career.ranks import get_crests
 from dashboards.notify import push
 from game.consumers import PlayerConsumer
-from trails.invitations import find_friend
+from game.invitations import find_friend
 
 from . import lobby
 from .invitations import forget_invitation, invite

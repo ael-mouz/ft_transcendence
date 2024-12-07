@@ -14,6 +14,7 @@ import RewardPanel from './RewardPanel';
 import styles from './MatchResult.module.css';
 
 interface Props {
+  game?: 'pong' | 'hockey';
   won: boolean;
   /** Instead of "Victory" or "Defeat", when two people played at one keyboard. */
   title?: string;
@@ -44,6 +45,7 @@ function longestRun({ points }: Result['summary'], seat: number) {
 
 /** The end of a match: one word across the screen, then what the match was worth and where to go next. */
 export default function MatchResult({
+  game = 'pong',
   won,
   title,
   fighters,
@@ -114,8 +116,11 @@ export default function MatchResult({
         <Figures
           figures={[
             { label: t('match.result.rally'), value: formatHits(summary.longest_rally) },
-            { label: t('match.result.speed'), value: formatSpeed(summary.top_ball_speed) },
-            { label: t('match.result.run'), value: longestRun(summary, seat) },
+            {
+              label: t(game === 'hockey' ? 'hockey.speed' : 'match.result.speed'),
+              value: formatSpeed(summary.top_ball_speed),
+            },
+            { label: t(game === 'hockey' ? 'hockey.run' : 'match.result.run'), value: longestRun(summary, seat) },
           ]}
         />
         {note && <p className={styles.note}>{note}</p>}

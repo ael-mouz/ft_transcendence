@@ -100,7 +100,7 @@ allowed("page change inside the app", send("GET", "/rankings?_rsc=1abcd", header
 }), 200)
 for path in ("dashboard", "profile", f"profile/{name}", "friends", "friends?scope=friends", "leaderboard", "messages",
              "notifications", "tournaments", "achievements", "game-settings", "statistics/me", "statistics/platform",
-             "matches", "blocked-friends", "account/privacy", "trails/me", "trails/leaderboard", "account/export"):
+             "matches", "blocked-friends", "account/privacy", "hockey/leaderboard", "account/export"):
     method = "POST" if path == "account/export" else "GET"
     body = {"current_password": password} if method == "POST" else None
     allowed(f"/api/{path}", send(method, f"/api/{path}", body, signed_in), 200)
@@ -126,7 +126,7 @@ for platform, query in (("google", "code=4%2F0AVG7fiQx-abc&scope=email+https%3A%
     allowed(f"return from {platform}", send("GET", f"/api/social/{platform}/callback?{query}"))
 upgrade = {"Connection": "Upgrade", "Upgrade": "websocket", "Sec-WebSocket-Version": "13",
            "Sec-WebSocket-Key": base64.b64encode(os.urandom(16)).decode(), "Origin": f"https://{SITE.netloc}"}
-for path in ("user_data?", "chat/lobby?", "pingpong/?private=false&room=&", "trails/?"):
+for path in ("user_data?", "chat/lobby?", "pingpong/?private=false&room=&"):
     allowed(f"WebSocket {path}", send("GET", f"/ws/{path}token={access}", headers=upgrade), 101)
 
 # The game for the terminal isn't a browser, and doesn't say where it comes from

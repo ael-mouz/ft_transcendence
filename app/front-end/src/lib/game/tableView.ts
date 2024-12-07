@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { contrastIsHigh } from '@/lib/preferences';
-import fitTable, { Reach } from './fitTable';
+import fitTable, { Margin, Reach } from './fitTable';
 
 export interface TableColors {
   table_color: string;
@@ -26,18 +26,19 @@ const parseView = (view: string): THREE.Vector3 => {
   return isValid ? new THREE.Vector3(...position) : parseView(tableViews.default);
 };
 
-/* Lets the player turn, move and zoom the table, and fly the camera to one of the views. */
+/* Lets the player turn, move and zoom the table, and flies the camera to one of the views. */
 export function createTableCamera(
   camera: THREE.PerspectiveCamera,
   canvas: HTMLElement,
   startView: string,
-  reach?: Reach,
+  { reach, margin, canTurn = true }: { reach?: Reach; margin?: Margin; canTurn?: boolean } = {},
 ) {
   let view = parseView(startView);
-  camera.fov = fitTable(view, camera.aspect, reach);
+  camera.fov = fitTable(view, camera.aspect, reach, margin);
   camera.updateProjectionMatrix();
 
   const controls = new OrbitControls(camera, canvas);
+  controls.enabled = canTurn;
   controls.minDistance = 5;
   controls.maxDistance = 20;
   // Never look at the table from below
@@ -67,7 +68,7 @@ export function createTableCamera(
       onUpdate: () => {
         camera.position.setFromSphericalCoords(step.radius, step.phi, step.theta);
         camera.lookAt(controls.target);
-        camera.fov = THREE.MathUtils.lerp(startFov, fitTable(view, camera.aspect, reach), step.progress);
+        camera.fov = THREE.MathUtils.lerp(startFov, fitTable(view, camera.aspect, reach, margin), step.progress);
         camera.updateProjectionMatrix();
       },
     });
@@ -75,7 +76,7 @@ export function createTableCamera(
 
   const resize = (aspect: number) => {
     camera.aspect = aspect;
-    camera.fov = fitTable(view, aspect, reach);
+    camera.fov = fitTable(view, aspect, reach, margin);
     camera.updateProjectionMatrix();
   };
 

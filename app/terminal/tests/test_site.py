@@ -144,7 +144,6 @@ class InvitationTests(unittest.TestCase):
         links = (
             f"https://localhost/game/RemoteMatchGame/?room={room}",
             f"https://localhost/game?party={room}",
-            f"https://localhost/game/trails/play?room={room}",
             "https://localhost/profile/amal",
             None,
         )

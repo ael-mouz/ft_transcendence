@@ -46,6 +46,10 @@ class PlayerConsumer(AsyncWebsocketConsumer):
             "style": style if style in STYLES else "arcade",
         }
 
+    def wanted_game(self):
+        game = self.params.get("game")
+        return game if game in registry.GAMES else "pong"
+
     async def deliver(self, text):
         await self.send(text_data=text)
 
@@ -120,12 +124,11 @@ class GameConsumer(MatchConsumer):
             return registry.join_private(self.params.get("room"), self.user, self, character)
         # Load this first, so that nothing is awaited while looking for a match.
         ball_speed = await records.get_ball_speed(self.user)
-        game = self.params.get("game")
         return registry.find_online(
             self.user,
             ball_speed,
             self,
-            game=game if game in registry.GAMES else "pong",
+            game=self.wanted_game(),
             character=character,
             **self.wishes(),
         )
@@ -144,7 +147,8 @@ class PrivateGameConsumer(PlayerConsumer):
             await self.refuse("You can only invite friends and people you played today")
             return
         ball_speed = await records.get_ball_speed(self.user)
-        match = registry.add_private(self.user, friend, ball_speed, **self.wishes())
-        await database_sync_to_async(invite)(self.user, friend, match.id)
+        game = self.wanted_game()
+        match = registry.add_private(self.user, friend, ball_speed, game, **self.wishes())
+        await database_sync_to_async(invite)(self.user, friend, match.id, game)
         # The match exists by now, so the player can join it.
         await self.tell(action="generated", room_name=match.id)

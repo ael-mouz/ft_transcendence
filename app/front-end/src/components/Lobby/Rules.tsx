@@ -71,28 +71,26 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
           </ul>
         </section>
         <section>
-          <h3>{t('lobby.mode.trails.name')}</h3>
-          <p>{t('trails.guide.rules')}</p>
-          <p>{t('trails.guide.energy')}</p>
+          <h3>{t('lobby.mode.hockey.name')}</h3>
+          <p>{t('hockey.rules')}</p>
+          <p>{t('hockey.hold')}</p>
           <dl className={styles.keys}>
             <div>
-              <dt>{t('trails.guide.turn')}</dt>
+              <dt>{t('hockey.move')}</dt>
               <dd className="by-key">
-                <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> {t('common.or')} <kbd>W</kbd> <kbd>A</kbd>{' '}
-                <kbd>S</kbd> <kbd>D</kbd>
+                {t('hockey.moveMouse')} <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> {t('common.or')}{' '}
+                <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
               </dd>
-              <dd className="by-touch">{t('trails.guide.turnTouch')}</dd>
+              <dd className="by-touch">{t('hockey.moveTouch')}</dd>
             </div>
             <div>
-              <dt>{t('trails.guide.boost')}</dt>
+              <dt>{t('hockey.attack')}</dt>
               <dd className="by-key">
-                <kbd>{t('common.space')}</kbd> {t('common.or')} <kbd>{t('common.enter')}</kbd>
+                {t('hockey.attackClick')} <kbd>{t('common.enter')}</kbd> {t('common.or')} <kbd>E</kbd>
               </dd>
-              <dd className="by-touch">{t('trails.guide.boostTouch')}</dd>
+              <dd className="by-touch">{t('hockey.attackTouch')}</dd>
             </div>
           </dl>
-          <p className="by-key">{t('trails.guide.second')}</p>
-          <p className="by-touch">{t('trails.guide.secondTouch')}</p>
         </section>
         <section>
           <h3>{t('rulesPage.pauses')}</h3>

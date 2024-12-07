@@ -181,12 +181,9 @@ export default function Conversation({ friend, me, messages, send, act }: Props)
 
 function Result({ match: { match_id, game, won, score, others, arena } }: { match: CareerMatch }) {
   return (
-    <Link
-      href={game === 'trails' ? `/game/trails/match/${match_id}` : `/match/${match_id}`}
-      className={`${styles.match} ${won ? '' : styles.lost}`}
-    >
+    <Link href={`/match/${match_id}`} className={`${styles.match} ${won ? '' : styles.lost}`}>
       <span className={`result ${won ? 'win' : 'loss'}`}>{t(won ? 'stats.result.win' : 'stats.result.loss')}</span>
-      {game !== 'trails' && <strong>{`${score}–${others[0].score}`}</strong>}
+      <strong>{`${score}–${others[0].score}`}</strong>
       <span>
         {arena
           ? t('chat.matchIn', { game: t(`career.game.${game}`), arena: arenaText(arena).name })

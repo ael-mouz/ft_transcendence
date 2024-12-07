@@ -13,12 +13,14 @@ import { lastColors } from '@/lib/game/tableSettings';
 import { tableViews } from '@/lib/game/tableView';
 import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
+import HockeyGame from '@/components/Hockey/HockeyGame';
 import PongGame from './PongGame';
 import pauseStyles from './PracticeMatch.module.css';
 
 export type ComputerLevel = 'easy' | 'medium' | 'hard';
 
 interface Props {
+  game?: 'pong' | 'hockey';
   /** What to ask the server for. The player's own choice decides the style when it is left out, and the arena. */
   match: { style?: Style } & (
     | { mode: 'computer'; level: ComputerLevel }
@@ -45,7 +47,7 @@ const firstView = (mode: 'computer' | 'local') =>
     : tableViews.horizontal;
 
 /* A match against the computer, or between two people at this keyboard. The server runs it, like any other match. */
-export default function PracticeMatch({ match, players, characters, isGuest = false, onEnd }: Props) {
+export default function PracticeMatch({ game = 'pong', match, players, characters, isGuest = false, onEnd }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
@@ -76,7 +78,7 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
       };
     }
     const choice = { style, ...(arena && { arena }), ...(characters && { characters }) };
-    api<{ id: string; error?: string[] }>('matches', 'POST', { ...choice, ...match }).then(({ ok, data }) => {
+    api<{ id: string; error?: string[] }>('matches', 'POST', { game, ...choice, ...match }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
         setProblem(data?.error?.[0] ?? t('practice.notStarted'));
@@ -136,21 +138,29 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
       </div>
     );
 
+  const table = {
+    webSocket,
+    connectionInfo: isGuest ? { ...connectionInfo, ...lastColors() } : connectionInfo,
+    players,
+    scores,
+    isOver: result !== null,
+    onReplayed: () => setIsReplayed(true),
+  };
+
   return (
     <>
-      <PongGame
-        webSocket={webSocket}
-        connectionInfo={isGuest ? { ...connectionInfo, ...lastColors() } : connectionInfo}
-        players={players}
-        scores={scores}
-        view={view}
-        onView={(newView) => {
-          Cookies.set('local_table_view', newView);
-          setView(newView);
-        }}
-        isOver={result !== null}
-        onReplayed={() => setIsReplayed(true)}
-      />
+      {game === 'hockey' ? (
+        <HockeyGame {...table} />
+      ) : (
+        <PongGame
+          {...table}
+          view={view}
+          onView={(newView) => {
+            Cookies.set('local_table_view', newView);
+            setView(newView);
+          }}
+        />
+      )}
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
           <p className={styles.overlayTitle}>{t('practice.paused')}</p>
@@ -160,7 +170,13 @@ export default function PracticeMatch({ match, players, characters, isGuest = fa
       )}
       {!result && (
         <TouchControls
-          keys={view === tableViews.horizontal ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'}
+          keys={
+            game === 'hockey'
+              ? undefined
+              : view === tableViews.horizontal
+                ? 'ArrowUp ArrowDown'
+                : 'ArrowLeft ArrowRight'
+          }
           shared={match.mode === 'local'}
         />
       )}
