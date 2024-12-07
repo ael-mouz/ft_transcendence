@@ -9,6 +9,21 @@ export interface MatchLine {
   score: number;
   opponent_score: number;
   opponent: string | null;
+  opponent_image: string | null;
+}
+
+/** One match, told from the side of the player whose history it is. */
+export interface MatchRow {
+  match_id: number;
+  /** Null when the account is gone. */
+  opponent: string | null;
+  opponent_image: string | null;
+  /** The computer has no profile. */
+  is_computer?: boolean;
+  score: number;
+  opponent_score: number;
+  result: 'WIN' | 'LOSS';
+  date: string;
 }
 
 export interface Streak {
@@ -22,6 +37,7 @@ export interface Best {
   value: number;
   match_id: number;
   opponent: string | null;
+  opponent_image: string | null;
   date: string;
 }
 
@@ -64,6 +80,7 @@ export interface Rivals {
 
 export interface Highlights {
   form: MatchLine[];
+  results: { played: number; wins: number };
   streak: Streak;
   this_week: { played: number; wins: number };
   play: Play | null;
@@ -82,6 +99,8 @@ export interface Opponent {
   points_for: number;
   points_against: number;
   last_played: string;
+  /** Whom they play as most often. */
+  character: CharacterId | null;
 }
 
 export interface Split<T> {
@@ -151,15 +170,39 @@ export interface PlayerStatistics {
   records: Record<RecordName, Best | null>;
   form: MatchLine[];
   progress: {
+    /** The win rate is that of the last ten matches at the time. */
     matches: { match_id: number; date: string; level: number | null; win_rate: number }[];
     ranks: { day: string; rank: number }[];
   };
-  splits: { modes: Split<string>[]; ball_speeds: Split<number>[]; levels: Split<string>[] };
-  activity: { from: string; to: string; days: Record<string, number>; week: number[][] };
+  splits: {
+    modes: Split<string>[];
+    ball_speeds: Split<number>[];
+    levels: Split<string>[];
+    /** With the attacks used and the orbs caught in a match, on average. */
+    characters: (Split<CharacterId> & { attacks: number | null; orbs: number | null })[];
+    arenas: Split<ArenaId>[];
+  };
+  /** From the points of the last matches. */
+  points: {
+    matches: number;
+    /** Each group starts at a number of hits and ends before the next one. */
+    rallies: { from: number; played: number; won: number }[];
+    /** The fastest ball of each point, in whole kilometres an hour. */
+    speeds: { kmh: number; points: number }[];
+  };
+  activity: {
+    from: string;
+    to: string;
+    days: Record<string, number>;
+    /** Matches from Monday to Sunday, in blocks of three hours. */
+    week: number[][];
+    /** Seconds in each of the last weeks, by the day they start on. */
+    time: { from: string; seconds: number }[];
+  };
   opponents: Opponent[];
   rivals: Rivals;
   tournaments: Tournaments;
-  matches: import('@/components/table').MatchRow[];
+  matches: MatchRow[];
 }
 
 export interface Point {

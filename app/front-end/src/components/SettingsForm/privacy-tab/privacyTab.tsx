@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import styles from '@/app/(app)/settings/styles.module.css';
+import styles from '@/components/SettingsForm/Settings.module.css';
 import Loader from '@/components/Loader/Loader';
 import api from '@/lib/api';
 import { clearDeviceData } from '@/lib/deviceData';
@@ -87,7 +87,7 @@ export default function PrivacyTab({ onAnonymized }: Props) {
   const rows: Action[] = ['export', 'anonymize', 'delete'];
 
   return (
-    <div className={`${styles.fields} ${styles.wide} ${styles.device}`}>
+    <div className={`${styles.fields} ${styles.device}`}>
       <p className={styles.note}>{t('privacy.note')}</p>
       {rows.map((action) => (
         <div key={action} className={styles.toggleRow}>

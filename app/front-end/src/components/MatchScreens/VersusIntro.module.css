@@ -43,12 +43,9 @@
 .portrait {
   position: absolute;
   bottom: 0;
-  width: min(54vw, 92vh);
+  width: min(58vw, 97vh);
   aspect-ratio: 1;
   object-fit: cover;
-  mask-image: linear-gradient(to top, #000 86%, transparent),
-    linear-gradient(90deg, transparent, #000 10% 90%, transparent);
-  mask-composite: intersect;
   /* A slow push in, for as long as the screen is there */
   transform-origin: 50% 40%;
   animation: push-in 6s var(--ease-out) both;
@@ -75,7 +72,7 @@
   bottom: 0;
   left: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 18px;
   padding: 120px clamp(20px, 3.5vw, 64px) clamp(24px, 5vh, 56px);
   background: linear-gradient(transparent, rgb(13 13 23 / 0.86) 62%);
@@ -86,12 +83,8 @@
   text-align: right;
 }
 
-.avatar {
-  flex: none;
-  width: 72px;
-  height: 80px;
-  object-fit: cover;
-  clip-path: var(--hexagon);
+.emblem {
+  --size: clamp(64px, 7vw, 104px);
 }
 
 .text {
@@ -232,9 +225,8 @@
     padding-bottom: calc(2 * var(--lean) + 4px);
   }
 
-  .avatar {
-    width: 54px;
-    height: 60px;
+  .emblem {
+    --size: 56px;
   }
 
   .text {

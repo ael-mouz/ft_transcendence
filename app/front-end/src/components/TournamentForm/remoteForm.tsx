@@ -217,8 +217,7 @@ function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
   };
 
   return (
-    <form className={`panel ${styles.form}`} onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}>
-      <h2 className="panel-title">{t('tournaments.newOnline')}</h2>
+    <form className={styles.form} onSubmit={(e: React.FormEvent<HTMLFormElement>) => handleSubmit(e)}>
       <RenderInputFields handleChange={handleChange} />
       <button type="submit" className="button" disabled={isBusy}>
         {isBusy ? t('tournaments.creating') : t('tournaments.create')}

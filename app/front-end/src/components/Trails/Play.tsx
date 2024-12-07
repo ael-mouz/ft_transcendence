@@ -16,7 +16,7 @@ import Change from './Change';
 import Room from './Room';
 import styles from './Play.module.css';
 
-const HOME = '/game/trails';
+const HOME = '/game?mode=trails';
 /* Alone for this long, the player hears about the computer. */
 const LONG_WAIT = 10;
 

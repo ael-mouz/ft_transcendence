@@ -35,11 +35,14 @@ const tooltip = {
   boxPadding: 4,
   titleFont: chartFont,
   bodyFont: chartFont,
+  // A line without a name is a mark to compare with, not a value
+  filter: ({ dataset }: { dataset: { label?: string } }) => dataset.label !== undefined,
 };
 
 interface Axis {
   type?: 'linear' | 'category';
   min?: number;
+  max?: number;
   suggestedMax?: number;
   reverse?: boolean;
   ticks?: {
@@ -85,7 +88,8 @@ export function lineOptions(legend = false, axes: { x?: Axis; y?: Axis } = {}): 
   };
 }
 
-export function lineStyle(color: string) {
+/** The look of a line. When it is filled, the surface under it is tinted. */
+export function lineStyle(color: string, filled = false) {
   return {
     borderColor: color,
     backgroundColor: color,
@@ -95,5 +99,16 @@ export function lineStyle(color: string) {
     pointBorderColor: chartColors.surface,
     pointBorderWidth: 2,
     tension: 0.25,
+    ...(filled && { fill: { target: 'start', above: `${color}22`, below: `${color}22` } }),
   };
 }
+
+/** A dashed line at one height, to compare with. */
+export const averageLine = (value: number, length: number) => ({
+  data: Array<number>(length).fill(value),
+  borderColor: chartColors.text,
+  borderWidth: 1.5,
+  borderDash: [6, 4],
+  pointRadius: 0,
+  pointHoverRadius: 0,
+});

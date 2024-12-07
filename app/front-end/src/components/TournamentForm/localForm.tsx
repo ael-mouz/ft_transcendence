@@ -57,7 +57,7 @@ function GetInput({ type, id, label, updatePlayersList, inputLength = 20 }: getI
   );
 }
 
-function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<React.SetStateAction<number>> }) {
+function LocalTournamentForm({ onCreated }: { onCreated: () => void }) {
   const [players, setPlayers] = useState<LocalTournamentProps>({
     tournament_name: '',
     tournamentImage: '/assets/images/art/local.jpg',
@@ -166,7 +166,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
     tournaments.push(players);
     localStorage.setItem('tournaments', JSON.stringify(tournaments));
     toast.success(t('tournaments.ready', { name: players['tournament_name'] }));
-    setRerender((prev: number) => (prev += 1));
+    onCreated();
   };
 
   const updatePlayersList: (key: string, val: string) => void = (key: string, val: string) => {
@@ -191,8 +191,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
   ];
 
   return (
-    <form className={`panel ${styles.form}`} onSubmit={handleSubmit}>
-      <h2 className="panel-title">{t('tournaments.newLocal')}</h2>
+    <form className={styles.form} onSubmit={handleSubmit}>
       <GetInput {...inputData[0]} inputLength={30} updatePlayersList={updatePlayersList} />
       <InputRange id="difficulty" updatePlayersList={updatePlayersList} />
       <StyleField onChange={(style) => updatePlayersList('style', style)} />

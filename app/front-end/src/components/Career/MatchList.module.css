@@ -1,245 +1,47 @@
 .head {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: end;
-  gap: 20px 40px;
-  margin: 20px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: var(--gap) 0;
 }
 
 .filters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filters select {
+  width: auto;
+  min-width: 140px;
+  height: 40px;
+}
+
+.totals {
+  margin-bottom: var(--gap);
 }
 
 .totals dl {
-  grid-template-columns: repeat(4, auto);
-}
-
-.list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The color of the result runs in from the left, beside the word that says it */
-.row {
-  --cut: 14px;
-  --tone: var(--jade);
-  position: relative;
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1.3fr) 104px minmax(0, 1.5fr) 100px 172px;
-  align-items: center;
-  gap: 18px;
-  min-height: 76px;
-  padding-inline-end: 20px;
-  background: linear-gradient(var(--to-end), color-mix(in srgb, var(--tone) 20%, var(--surface)), var(--surface) 45%);
-  clip-path: var(--cut-corner);
-}
-
-.lost {
-  --tone: var(--red);
-}
-
-.row:hover {
-  background: linear-gradient(
-    var(--to-end),
-    color-mix(in srgb, var(--tone) 26%, var(--surface-2)),
-    var(--surface-2) 45%
-  );
-}
-
-.portrait {
-  width: 76px;
-  height: 100%;
-  max-height: 96px;
-  border-inline-start: 4px solid var(--tone);
-  object-fit: cover;
-  object-position: 50% 20%;
-}
-
-.result,
-.when {
-  display: grid;
-  gap: 2px;
-}
-
-.result span,
-.when {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.open {
-  color: var(--jade-text);
-  font-size: 1.35rem;
-  font-stretch: 75%;
-  font-weight: 850;
-  line-height: calc(1.1 * var(--tall));
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.lost .open {
-  color: var(--red-text);
-}
-
-/* The whole row opens the match */
-.open::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.open:focus-visible {
-  outline: none;
-}
-
-.open:focus-visible::after {
-  outline: 2px solid var(--text);
-  outline-offset: -3px;
-}
-
-.score {
-  font-size: 1.3rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.others {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 2px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.others a,
-.others li > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  min-height: 28px;
-  color: var(--text);
-  font-size: 0.95rem;
-  text-decoration: none;
-}
-
-.others a {
-  position: relative;
-  z-index: 1;
-}
-
-.others a:hover {
-  color: var(--red-text);
-}
-
-.others img {
-  width: 24px;
-  height: 24px;
-}
-
-.gain {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.when {
-  text-align: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .older {
   display: flex;
-  margin: 20px auto 0;
-}
-
-@media (max-width: 1279px) {
-  .head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .row {
-    grid-template-columns: 76px minmax(0, 1.4fr) auto minmax(0, 1fr) auto;
-  }
-
-  .when {
-    grid-row: 2;
-    grid-column: 2 / -1;
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 10px;
-    text-align: start;
-  }
-
-  .portrait {
-    grid-row: 1 / 3;
-    max-height: none;
-  }
-
-  .row {
-    row-gap: 0;
-  }
-
-  .row > :not(.portrait, .when) {
-    padding-top: 10px;
-  }
+  margin: 18px auto 0;
 }
 
 @media (max-width: 767px) {
-  .filters,
-  .totals dl {
-    gap: 8px;
-  }
-
-  .row {
-    grid-template-columns: 60px minmax(0, 1fr) auto;
-    column-gap: 12px;
-    padding-inline-end: 14px;
-  }
-
-  .portrait {
-    grid-row: 1 / 4;
-    width: 60px;
-  }
-
-  .others {
-    grid-row: 2;
-    grid-column: 2;
-  }
-
-  .gain {
-    grid-row: 2;
-    grid-column: 3;
-    text-align: end;
-  }
-
-  .when {
-    grid-row: 3;
-    flex-wrap: wrap;
-    gap: 0 12px;
-    font-size: 0.82rem;
-  }
-
-  .score {
-    font-size: 1.15rem;
-  }
-}
-
-@media (max-width: 575px) {
-  .totals dl {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
-  .filters label:first-child {
-    grid-column: 1 / -1;
+  .filters select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .totals dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

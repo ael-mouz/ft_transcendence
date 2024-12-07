@@ -1,6 +1,6 @@
 'use client';
 
-import styles from '@/app/(app)/settings/styles.module.css';
+import styles from '@/components/SettingsForm/Settings.module.css';
 import { changeLanguage, languageIds, languages } from '@/lib/languages';
 import { Preferences, setPreferences, usePreferences } from '@/lib/preferences';
 import { playSound } from '@/lib/sound';
@@ -12,7 +12,7 @@ export default function DeviceTab() {
   const preview = () => playSound('select');
 
   return (
-    <div className={`${styles.fields} ${styles.wide} ${styles.device}`}>
+    <div className={`${styles.fields} ${styles.device}`}>
       <p className={styles.note}>{t('deviceSettings.note')}</p>
       <div className={styles.toggleRow}>
         <label htmlFor="language">{t('language.label')}</label>

@@ -9,7 +9,7 @@ from game.engine import registry
 from trails import lobby as trails
 
 # How many can start each mode together. Alone, a player goes to the page of any mode by themselves.
-MODES = {"duel": 2, "four": 4, "trails": 4, "tournament": 1, "computer": 1, "local": 1}
+MODES = {"duel": 2, "four": 4, "trails": 4, "computer": 1, "local": 1}
 
 
 def available():

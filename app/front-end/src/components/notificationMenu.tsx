@@ -7,10 +7,12 @@ import styles from './styles/notification.module.css';
 import { t } from '@/lib/text';
 
 interface Props {
+  /** The same on the server and in the browser. The frame shows this menu twice, each with its own. */
+  id: string;
   notifications: any[];
 }
 
-export default function NotificationMenu({ notifications }: Props) {
+export default function NotificationMenu({ id, notifications }: Props) {
   const count = notifications.length > 0 ? notifications[notifications.length - 1].count : 0;
 
   // The server then tells this page that the list has changed
@@ -22,6 +24,7 @@ export default function NotificationMenu({ notifications }: Props) {
   return (
     <Dropdown align="end" autoClose="outside">
       <Dropdown.Toggle
+        id={id}
         as="button"
         type="button"
         bsPrefix={`icon-button ${styles.toggle}`}

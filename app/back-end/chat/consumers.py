@@ -73,7 +73,7 @@ class ChatConsumer(WebsocketConsumer):
             title="New message",
             message=f"A new message from {sender.username}: {preview}",
             image_url=sender.image_url or User.dft_img,
-            link=f"{settings.FRONTEND_HOST}/chat?username={sender.username}",
+            link=f"{settings.FRONTEND_HOST}/friends?username={sender.username}",
             is_chat_notif=True,
             action_by=sender.username,
             # The message itself shows up on the chat page.

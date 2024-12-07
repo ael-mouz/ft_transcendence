@@ -1,109 +1,58 @@
-import React from 'react';
 import SafeImage from '../SafeImage/SafeImage';
-import { IoTrashOutline } from 'react-icons/io5';
 import styles from './TournamentCard.module.css';
-import Link from 'next/link';
-import { toast } from 'react-toastify';
-import { LocalTournamentProps } from '@/lib/game/Tournament';
 import { t } from '@/lib/text';
 
-const defaultCover = '/assets/images/art/tournament.jpg';
+const SEATS = 8;
 
-interface TournamentCardProps {
+/** Tournaments without a cover of their own share these, so that a page of them doesn't look like one tournament. */
+const covers = [
+  '/assets/images/art/tournament.jpg',
+  '/assets/images/art/online.jpg',
+  '/assets/images/art/table-four.jpg',
+  '/assets/images/art/local.jpg',
+];
+
+interface Props {
+  id: number;
   name: string;
-  date: string;
-  participantsJoined: number;
-  imageUrl: string;
-  pageUrl?: string;
-  isFinished?: boolean;
-  buttonText: string;
-  id: string;
-  setTournamentID?: React.Dispatch<React.SetStateAction<string>>;
-  setRerenderLocalTourn?: React.Dispatch<React.SetStateAction<number>>;
+  /** Who made it, and when. */
+  about: string;
+  joined: number;
+  image: string;
+  state: 'open' | 'ongoing' | 'finished' | 'local';
+  /** The buttons. */
+  children: React.ReactNode;
 }
 
-const TournamentCard: React.FC<TournamentCardProps> = ({
-  name,
-  date,
-  participantsJoined,
-  imageUrl,
-  pageUrl = '',
-  buttonText = 'JOIN',
-  id = '',
-  setTournamentID = () => {},
-  isFinished = false,
-  setRerenderLocalTourn = () => {},
-}: TournamentCardProps) => {
-  function deleteLocalTournament() {
-    const item: string | null = localStorage.getItem('tournaments');
-    if (!item) return;
-    try {
-      const tournaments: Array<LocalTournamentProps> = JSON.parse(item);
-      const newTournaments = tournaments.filter((elem) => {
-        if (elem.tournament_name !== name) return elem;
-      });
-      if (newTournaments.length === 0) {
-        localStorage.removeItem('tournaments');
-      } else {
-        localStorage.setItem('tournaments', JSON.stringify(newTournaments));
-      }
-      setRerenderLocalTourn((prev: number) => (prev += 1));
-    } catch (error) {
-      toast.error(t('tournaments.cleared'));
-      localStorage.removeItem('tournaments');
-    }
-  }
+const labelOf = (state: Props['state'], free: number) => {
+  if (state !== 'open') return t(`tournaments.state.${state}`);
+  return free <= 2 ? t('tournaments.seatsLeft', { count: free }) : t('tournaments.state.open');
+};
 
+export default function TournamentCard({ id, name, about, joined, image, state, children }: Props) {
   // Tournaments created without a cover used to get a banner from Steam
-  const cover = imageUrl?.includes('steamstatic.com') ? defaultCover : imageUrl;
-  const label = { WATCH: t('tournaments.watch'), GO: t('tournaments.open') }[buttonText] ?? t('tournaments.join');
-  const mainButton = (
-    <button type="button" className="button small" onClick={() => setTournamentID(id)}>
-      {label}
-    </button>
-  );
+  const cover = image === covers[0] || image?.includes('steamstatic.com') ? '' : image;
+  const free = SEATS - joined;
 
   return (
     <article className={`panel ${styles.card}`}>
       <div className={styles.image}>
-        <SafeImage src={cover} fallback={defaultCover} />
+        <SafeImage src={cover} fallback={covers[(id - 1 + covers.length) % covers.length]} />
       </div>
+      <span className={`${styles.state} ${state === 'open' && free <= 2 ? styles.last : ''}`}>
+        {labelOf(state, free)}
+      </span>
       <h2 className={`truncate ${styles.name}`} title={name}>
         {name}
       </h2>
-      <p className={styles.meta}>
-        <span>{date}</span>
-        <span>{t('tournaments.players', { count: participantsJoined })}</span>
-      </p>
-      <div className={styles.seats} aria-hidden>
-        {Array.from({ length: 8 }, (_, i) => (
-          <span key={i} className={i < participantsJoined ? styles.taken : ''} />
+      <p className={styles.about}>{about}</p>
+      <p className={styles.seats} aria-label={t('tournaments.players', { count: joined })}>
+        {Array.from({ length: SEATS }, (_, index) => (
+          <i key={index} className={index < joined ? styles.taken : ''} />
         ))}
-      </div>
-      <div className={styles.actions}>
-        {isFinished ? (
-          <Link href={`${pageUrl}/results`} className="button quiet small">
-            {t('tournament.results')}
-          </Link>
-        ) : buttonText === 'WATCH' ? (
-          mainButton
-        ) : (
-          <Link href={pageUrl}>{mainButton}</Link>
-        )}
-        {buttonText === 'GO' && (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={t('tournaments.deleteName', { name })}
-            title={t('tournaments.delete')}
-            onClick={() => deleteLocalTournament()}
-          >
-            <IoTrashOutline />
-          </button>
-        )}
-      </div>
+        <span>{t('tournaments.seats', { count: joined })}</span>
+      </p>
+      <div className={styles.actions}>{children}</div>
     </article>
   );
-};
-
-export default TournamentCard;
+}

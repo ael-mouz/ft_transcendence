@@ -9,7 +9,7 @@ interface Props {
   conceded?: boolean;
 }
 
-const places = [
+export const places = [
   'stats.style.left',
   'stats.style.leftOfMiddle',
   'stats.style.middle',

@@ -24,7 +24,7 @@ export default function ErrorScreen({ code = '500', message, link, fullscreen = 
   const canRetry = retry && !final.includes(code);
   const way =
     link ??
-    (code === '401' ? { href: '/sign-in', label: t('error.signIn') } : { href: '/dashboard', label: t('error.home') });
+    (code === '401' ? { href: '/sign-in', label: t('error.signIn') } : { href: '/game', label: t('error.home') });
 
   const screen = (
     <div className={`${styles.screen} ${fullscreen ? styles.fullscreen : ''}`} role="alert">

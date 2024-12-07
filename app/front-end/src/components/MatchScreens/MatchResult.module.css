@@ -1,17 +1,8 @@
-.banner,
-.details {
+/* The word, on a slanted band in the color of the character */
+.banner {
   position: fixed;
   inset: 0;
   z-index: 1050;
-  background: var(--bg);
-}
-
-.plain {
-  --color: var(--surface-3);
-}
-
-/* The word, on a slanted band in the color of the character */
-.banner {
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -23,7 +14,7 @@
   place-items: center;
   width: 100%;
   height: 54vh;
-  background: var(--color);
+  background: var(--color, var(--surface-3));
   clip-path: polygon(0 16%, 100% 0, 100% 84%, 0 100%);
   animation: sweep 0.35s var(--ease-out);
 }
@@ -56,59 +47,14 @@
   color: var(--red);
 }
 
-.details {
-  display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-  overflow: hidden auto;
-}
-
-.stage {
-  --slant: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
-  grid-area: 1 / 2;
-  position: relative;
-  margin-inline-start: -9vw;
-  background: var(--color);
-  clip-path: var(--slant);
-  animation: slide 0.4s var(--ease-out);
-}
-
-:global([dir='rtl']) .stage {
-  --slant: polygon(0 0, calc(100% - 16vw) 0, 100% 100%, 0 100%);
-}
-
-.stage img {
-  position: absolute;
-  bottom: 0;
-  inset-inline-start: 54%;
-  height: min(100%, 60vw);
-  aspect-ratio: 1;
-  object-fit: cover;
-  mask-image: linear-gradient(to top, #000 88%, transparent),
-    linear-gradient(var(--to-end), transparent, #000 8% 92%, transparent);
-  mask-composite: intersect;
-  translate: calc(-50% * var(--flip)) 0;
-  scale: var(--flip) 1;
-}
-
-/* Losing drains the color */
-.lost .stage {
-  filter: grayscale(1) brightness(0.62);
-}
-
-.panel {
-  grid-area: 1 / 1;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(18px, 3vh, 30px);
-  padding: 32px clamp(20px, 5vw, 88px);
+.word {
+  color: var(--red);
 }
 
 .word {
   margin: 0;
-  color: var(--honor);
-  font-size: clamp(4.4rem, 12vw, 12rem);
+  color: var(--jade);
+  font-size: clamp(4.4rem, min(11vw, 22vh), 12rem);
   font-stretch: 75%;
   font-weight: 900;
   line-height: calc(0.8 * var(--tall));
@@ -123,17 +69,14 @@
 
 .score {
   display: flex;
-  align-items: baseline;
-  gap: 18px;
-  max-width: 560px;
+  align-items: center;
+  gap: 16px;
   margin: 0;
-  color: var(--soft);
-  font-size: 1.2rem;
+  line-height: calc(1.35 * var(--tall));
 }
 
 .score b {
-  color: var(--text);
-  font-size: 3.2rem;
+  font-size: 4rem;
   font-stretch: 75%;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
@@ -141,23 +84,10 @@
   white-space: nowrap;
 }
 
-.figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 36px;
-  margin: 0;
-}
-
-.figures dt {
+.score small {
+  display: block;
   color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 400;
-}
-
-.figures dd {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1rem;
 }
 
 .note {
@@ -185,51 +115,39 @@
   }
 }
 
-@keyframes slide {
-  from {
-    transform: translateX(calc(40% * var(--flip)));
-  }
-}
-
-@media (max-width: 860px) {
-  .details {
-    grid-template-rows: minmax(150px, 30vh) auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stage {
-    grid-area: 1 / 1;
-    margin: 0;
-    --slant: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
-  }
-
-  :global([dir='rtl']) .stage {
-    --slant: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 56px));
-  }
-
-  .stage img {
-    inset-inline-start: 66%;
-    height: 100%;
-  }
-
-  .panel {
-    grid-area: 2 / 1;
-    justify-content: start;
-    gap: 18px;
-    padding: 0 20px 24px;
-  }
-
+@media (max-aspect-ratio: 1/1) {
   .word {
-    margin-top: -0.35em;
-    font-size: 5.4rem;
+    font-size: clamp(3.8rem, 20vw, 9rem);
   }
 
   .word.long {
-    margin-top: 0;
-    font-size: 3rem;
+    font-size: clamp(2.6rem, 12vw, 6rem);
   }
 
-  .figures {
-    gap: 10px 24px;
+  .score b {
+    font-size: 2.9rem;
+  }
+
+  .actions > :global(.hero) {
+    width: 100%;
+  }
+
+  .actions > :global(.quiet) {
+    flex: 1 1 40%;
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .word {
+    font-size: 3.4rem;
+  }
+
+  .word.long {
+    font-size: 2.2rem;
+  }
+
+  .score b {
+    font-size: 2.4rem;
   }
 }

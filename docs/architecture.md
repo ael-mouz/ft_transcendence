@@ -261,8 +261,8 @@ After a change to the contract, compile it with `npm ci && npm run build` in [`b
 | Pages | Rendering |
 | --- | --- |
 | Landing, sign-in, sign-up, the match for guests | Static files made at build time. The 3D scene loads after the text. |
-| Home, leaderboard, career and profiles, statistics, match pages, tournament results | Rendered by the Next.js server for each visit, with the player's data in the page. |
-| Play, chat, settings and the games | A static frame (menus and friends) made at build time. The browser then loads the data. |
+| Rankings, career and profiles, match pages, tournament results | Rendered by the Next.js server for each visit, with the player's data in the page. |
+| Play, tournaments, friends, settings and the games | A static frame (menus and friends) made at build time. The browser then loads the data. |
 
 - [`(app)/layout.tsx`](<../app/front-end/src/app/(app)/layout.tsx>) holds the frame, the session and the WebSocket for all the signed-in pages, so they stay in place when the page changes.
 - [`ServerData.tsx`](../app/front-end/src/components/ServerData/ServerData.tsx) asks Django for a page's data on the server, with the player's own access token. The frame and a loading screen are sent at once, and the finished page follows in the same answer. When the token has ended or Django needs more than four seconds, the browser asks instead.
@@ -294,7 +294,7 @@ erDiagram
 
 `Matches` holds one row for each finished match of any game and mode, and `MatchPlayers` one for each of its players, however many there are. The two users and scores in `Matches` itself are only filled for ranked Pong matches between two people. Ranks, achievements and statistics read those, so practice can't change them. Local matches are not saved, because they hold the names of guests.
 
-The [`stats`](../app/back-end/stats) app calculates everything on the statistics, profile and match pages from these rows:
+The [`stats`](../app/back-end/stats) app calculates everything on the career, profile and match pages from these rows:
 
 - `PlayerMatchStats` holds what one player did in one match, such as comebacks, long rallies and match points saved. It is worked out from the points in `Matches.summary` the first time somebody looks, so saving a match never waits for it. The rows can be deleted at any time and come back.
 - `RankHistory` keeps the rank a player ended a day with, only for days on which it changed.

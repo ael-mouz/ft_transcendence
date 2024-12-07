@@ -15,7 +15,7 @@ const useTabLink = () => {
 
 export function TabLink({ tab, children }: { tab: CareerTab; children: React.ReactNode }) {
   return (
-    <Link href={useTabLink()(tab)} className="button quiet small" prefetch>
+    <Link href={useTabLink()(tab)} className="panel-link" prefetch>
       {children}
     </Link>
   );

@@ -1,6 +1,8 @@
 import Avatar from '@/components/Avatar/Avatar';
+import RankEmblem from '@/components/RankEmblem/RankEmblem';
 import { ArenaId, arenaText, Style } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
+import type { Rank } from '@/lib/ranks';
 import { t } from '@/lib/text';
 import styles from './VersusIntro.module.css';
 
@@ -11,6 +13,7 @@ export interface Fighter {
   level?: number | null;
   /** 0 for a player without a ranked match. */
   rank?: number | null;
+  crest?: Rank | null;
   /** Instead of a level and a rank. */
   note?: string;
 }
@@ -47,7 +50,7 @@ export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props
 }
 
 function Side({ fighter, side }: { fighter: Fighter; side: string }) {
-  const { name, imageUrl, level, rank, note } = fighter;
+  const { name, imageUrl, level, rank, crest, note } = fighter;
   const character = characterOf(fighter.character);
   const standing = note ? [note] : [];
   if (level != null) standing.push(t('match.versus.level', { level: Math.floor(level) }));
@@ -59,12 +62,12 @@ function Side({ fighter, side }: { fighter: Fighter; side: string }) {
       style={character && ({ '--color': character.color } as React.CSSProperties)}
     >
       {character ? (
-        <img className={styles.portrait} src={character.image} alt="" />
+        <img className={styles.portrait} src={character.cutout} alt="" />
       ) : (
         <Avatar className={styles.portrait} src={imageUrl} />
       )}
       <div className={styles.who}>
-        {character && <Avatar className={styles.avatar} src={imageUrl} />}
+        {crest !== undefined && <RankEmblem rank={crest} className={styles.emblem} />}
         <div className={styles.text}>
           <strong className={styles.name}>{name}</strong>
           <span className={styles.standing}>
