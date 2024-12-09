@@ -225,6 +225,8 @@ class FourTest(SimpleTestCase):
     def test_the_computer_looks_once_a_second_and_uses_the_keys(self):
         for level in LEVELS:
             self.start(style="arcade")
+            # By chance, the ball might otherwise not come to this side at all.
+            self.throw(3, along=2.5)
             computer = FourComputer(3, level)
             looks, sent = [], []
             control = self.game.control

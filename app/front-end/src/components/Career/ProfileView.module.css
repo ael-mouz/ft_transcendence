@@ -75,6 +75,12 @@
   --size: 72px;
 }
 
+@media (max-width: 1439px) {
+  .name {
+    font-size: clamp(2.8rem, 3.6vw, 4.8rem);
+  }
+}
+
 @media (max-width: 1279px) {
   .header {
     gap: 26px;
