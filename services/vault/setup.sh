@@ -56,9 +56,9 @@ create() {
 unseal() {
     [ -s "$keys/unseal-key" ] || fail "Vault is sealed. Unseal it with: docker exec -it vault vault operator unseal"
     vault write sys/unseal key=@"$keys/unseal-key" >/dev/null
-    # The only server of a cluster still elects itself
+    # The only server of a cluster still elects itself. Until it is active, it refuses every request.
     for _ in $(seq 60); do
-        vault read sys/health >/dev/null 2>&1 && return 0
+        vault status >"$work/status" 2>/dev/null && grep -Eq '^HA Mode +active' "$work/status" && return 0
         sleep 1
     done
     fail "Vault did not become ready"
