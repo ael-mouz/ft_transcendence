@@ -1,3 +1,4 @@
+import { createNoise, getAudio } from './audio';
 import { getPreferences } from './preferences';
 
 interface Note {
@@ -41,7 +42,8 @@ const tone = (from: number, at: number, length: number, gain: number, wave: Osci
 });
 
 const sounds = {
-  /** Pointing at something large. */
+  /** Pointing at a control, and at something large. */
+  point: [tick(6400, 0.035)],
   hover: [tick(5200, 0.06)],
   select: [wood(760, 0.22), tick(3800, 0.12)],
   /** The main action of a screen. */
@@ -95,26 +97,22 @@ export type SoundName = keyof typeof sounds;
 
 export const soundNames = Object.keys(sounds) as SoundName[];
 
-let context: AudioContext | undefined;
-let output: GainNode;
+let output: GainNode | undefined;
 let noise: AudioBuffer;
 
-function open() {
-  context = new AudioContext();
-  output = context.createGain();
+function open(audio: AudioContext) {
+  output = audio.createGain();
   // Takes the edge off the square and saw waves, and keeps sounds that overlap from clipping
-  const soften = context.createBiquadFilter();
+  const soften = audio.createBiquadFilter();
   soften.frequency.value = 7500;
-  output.connect(soften).connect(context.createDynamicsCompressor()).connect(context.destination);
-
-  noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
-  const samples = noise.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  return context;
+  output.connect(soften).connect(audio.createDynamicsCompressor()).connect(audio.destination);
+  noise = createNoise(audio, 1);
+  return output;
 }
 
 function playNote(
   audio: AudioContext,
+  output: AudioNode,
   start: number,
   { at = 0, length, gain, from, to = from, wave }: Note,
   pitchFactor: number,
@@ -167,9 +165,9 @@ function playNote(
 export async function playSound(name: SoundName, pitch = 1, side = 0) {
   const { sound, volume } = getPreferences();
   if (!sound || volume === 0 || document.hidden) return;
-  if (!context && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
-    const audio = context ?? open();
+    const audio = getAudio();
+    if (!audio) return;
     if (audio.state !== 'running') {
       const asked = performance.now();
       await audio.resume();
@@ -177,8 +175,9 @@ export async function playSound(name: SoundName, pitch = 1, side = 0) {
       if (performance.now() - asked > 300) return;
     }
     // Loudness is heard on a curve, so half way on the slider sounds like half
-    output.gain.value = (volume / 100) ** 2;
-    sounds[name].forEach((note) => playNote(audio, audio.currentTime, note, pitch, side));
+    const out = output ?? open(audio);
+    out.gain.value = (volume / 100) ** 2;
+    sounds[name].forEach((note) => playNote(audio, out, audio.currentTime, note, pitch, side));
   } catch {
     // No sound output on this device
   }
