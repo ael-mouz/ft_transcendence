@@ -717,26 +717,24 @@
         "name": "Quatre joueurs",
         "text": "Une table, quatre côtés"
       },
-      "computer": {
-        "name": "Ordinateur",
-        "text": "Entraînement à trois niveaux"
-      },
-      "local": {
-        "name": "Local",
-        "text": "Deux joueurs, un appareil"
-      },
       "hockey": {
         "name": "Air hockey",
         "text": "Des poussoirs, un palet et des buts"
       }
     },
     "solo": {
-      "duel": "Un contre un, le premier à sept points. Vous affronterez un joueur connecté en ce moment.",
-      "four": "Vous jouerez avec d’autres joueurs connectés en ce moment.",
-      "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
-      "local": "Jouez contre un ami à côté de vous.",
-      "hockey": "Le premier à sept buts gagne. Vous affronterez un joueur connecté en ce moment.",
-      "hockeyComputer": "Le premier à sept buts gagne. Vous choisissez ensuite le niveau, et cela ne compte pas pour votre rang."
+      "duel": {
+        "online": "Un contre un, le premier à sept points. Vous affronterez un joueur connecté en ce moment.",
+        "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
+        "local": "Jouez contre un ami à côté de vous."
+      },
+      "four": {
+        "online": "Vous jouerez avec d’autres joueurs connectés en ce moment."
+      },
+      "hockey": {
+        "online": "Le premier à sept buts gagne. Vous affronterez un joueur connecté en ce moment.",
+        "computer": "Le premier à sept buts gagne. Vous choisissez ensuite le niveau, et cela ne compte pas pour votre rang."
+      }
     },
     "together": {
       "duel": "Vous jouez l’un contre l’autre.",
@@ -749,9 +747,7 @@
     "waitHost": "En attente du lancement par {name}",
     "waitAway": "{name} doit d’abord revenir",
     "tooMany": "{mode} : {count} joueurs au maximum. Choisissez un autre mode.",
-    "tooManyOne": "{mode} : un seul joueur. Choisissez un autre mode.",
     "fits": "Jusqu’à {count} joueurs",
-    "fitsOne": "Un joueur",
     "host": "Hôte",
     "away": "Absent",
     "playing": "En match",
@@ -804,7 +800,12 @@
     "against": {
       "label": "Contre",
       "online": "En ligne",
-      "computer": "Ordinateur"
+      "computer": "Ordinateur",
+      "local": "Local"
+    },
+    "rival": {
+      "computer": "Entraînement à trois niveaux",
+      "local": "Deux joueurs, un appareil"
     }
   },
   "career": {

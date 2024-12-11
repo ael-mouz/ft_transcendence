@@ -7,9 +7,9 @@ import { useFriends } from '@/components/mainContainer';
 import type { CharacterId } from '@/lib/game/arsenal';
 import { characters } from '@/lib/game/characters';
 import { getMatchChoice, setMatchChoice, useMatchChoice } from '@/lib/game/matchChoice';
-import { Choice, isMode, ladderOf, Member, Mode, modes } from '@/lib/party';
+import { Against, Choice, isMode, ladderOf, Member, Mode, modeIds, modes } from '@/lib/party';
 import { playSound } from '@/lib/sound';
-import { t } from '@/lib/text';
+import { t, type TextKey } from '@/lib/text';
 import LastMatches from '@/components/stats/LastMatches';
 import CharacterPicker from './CharacterPicker';
 import FriendList from './FriendList';
@@ -17,26 +17,30 @@ import ModePicker from './ModePicker';
 import PartyStage from './PartyStage';
 import RankPanel from './RankPanel';
 import Rules from './Rules';
-import Setup, { hockeyAddress, type Against } from './Setup';
+import Setup from './Setup';
 import useParty from './useParty';
 import styles from './Lobby.module.css';
 
 const MODE_KEY = 'lobby-mode';
+const AGAINST_KEY = 'lobby-against';
 
-const keptMode = (): Mode => {
+// Private windows can refuse to store. The lobby then opens on an online duel.
+const kept = (key: string) => {
   try {
-    const kept = localStorage.getItem(MODE_KEY);
-    return isMode(kept) ? kept : 'duel';
+    return localStorage.getItem(key);
   } catch {
-    return 'duel';
+    return null;
   }
+};
+const keep = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
 };
 
 const problemOf = (mode: Mode, players: number) => {
   const { size } = modes[mode];
-  if (players <= size) return null;
-  const name = t(`lobby.mode.${mode}.name`);
-  return size === 1 ? t('lobby.tooManyOne', { mode: name }) : t('lobby.tooMany', { mode: name, count: size });
+  return players > size ? t('lobby.tooMany', { mode: t(`lobby.mode.${mode}.name`), count: size }) : null;
 };
 
 /** Where every match starts: who plays, and what. Alone, or with a party of up to four friends. */
@@ -54,7 +58,7 @@ export default function Lobby() {
   const [isPicking, setIsPicking] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
-  const [against, setAgainst] = useState<Against>('online');
+  const [wantedAgainst, setAgainst] = useState<Against>('online');
   const friendList = useRef<HTMLElement>(null);
 
   const { party, status, send, retry } = useParty(invitation, {
@@ -70,11 +74,11 @@ export default function Lobby() {
 
   const keepMode = (next: Mode) => {
     setMode(next);
-    try {
-      localStorage.setItem(MODE_KEY, next);
-    } catch {
-      // Private windows can refuse to store. The lobby then opens on a duel.
-    }
+    keep(MODE_KEY, next);
+  };
+  const keepAgainst = (next: Against) => {
+    setAgainst(next);
+    keep(AGAINST_KEY, next);
   };
 
   // The address says what to do once. A reload then finds the player's own party.
@@ -86,7 +90,9 @@ export default function Lobby() {
   }, [address]);
 
   useEffect(() => {
-    if (!isMode(address.get('mode'))) setMode(keptMode());
+    const [lastMode, lastAgainst] = [kept(MODE_KEY), kept(AGAINST_KEY)];
+    if (!isMode(address.get('mode')) && isMode(lastMode)) setMode(lastMode);
+    if (lastAgainst === 'computer' || lastAgainst === 'local') setAgainst(lastAgainst);
     setCharacter(getMatchChoice().character);
   }, []);
 
@@ -126,9 +132,9 @@ export default function Lobby() {
   const isAlone = members.length < 2;
   const host = members.find(({ id }) => id === party?.host);
   const absent = members.find(({ state }) => state !== 'here');
-  const available = party?.modes.filter(isMode) ?? (Object.keys(modes) as Mode[]).filter((id) => id !== 'four');
-  // The mode kept from last time may not be there any more
-  const shown = available.includes(choice.mode) ? choice.mode : 'duel';
+  const shown = choice.mode;
+  // Not every game can be played against everybody
+  const against = modes[shown].alone[wantedAgainst] ? wantedAgainst : 'online';
 
   const problem = problemOf(shown, members.length);
   const wait =
@@ -137,7 +143,7 @@ export default function Lobby() {
       : problem ?? (!isAlone && absent ? t('lobby.waitAway', { name: absent.name }) : null);
 
   const play = () => {
-    if (isAlone) return router.push(shown === 'hockey' ? hockeyAddress(against) : modes[shown].href);
+    if (isAlone) return router.push(modes[shown].alone[against]!);
     setIsStarting(true);
     // The answer takes everybody to the match. Without one, the button works again.
     setTimeout(() => setIsStarting(false), 5000);
@@ -146,9 +152,10 @@ export default function Lobby() {
 
   const invite = (username: string) => {
     send({ action: 'invite', username });
+    keepAgainst('online');
     // Choose a mode that has a place for them
     if (!isGuest && modes[shown].size <= members.length) {
-      const bigger = available.find((id) => modes[id].size > members.length);
+      const bigger = modeIds.find((id) => modes[id].size > members.length);
       if (bigger) keepMode(bigger);
     }
   };
@@ -179,13 +186,7 @@ export default function Lobby() {
         </button>
       </div>
 
-      <ModePicker
-        available={available}
-        chosen={shown}
-        players={members.length}
-        isLocked={isGuest}
-        onChoose={keepMode}
-      />
+      <ModePicker chosen={shown} players={members.length} isLocked={isGuest} onChoose={keepMode} />
 
       <div className={styles.columns}>
         <PartyStage
@@ -194,6 +195,7 @@ export default function Lobby() {
           you={party?.you ?? account?.id ?? 0}
           host={isAlone ? null : party?.host ?? null}
           invited={party?.invited ?? []}
+          rival={isAlone && against !== 'online' ? against : null}
           canInvite={!!party}
           isHost={!!party && !isGuest}
           onRemove={(id) => send({ action: 'remove', id })}
@@ -208,19 +210,15 @@ export default function Lobby() {
             style={choice.style}
             arena={choice.arena}
             onChoose={setSetup}
-            against={isAlone && shown === 'hockey' ? against : null}
-            onChooseAgainst={setAgainst}
+            against={isAlone ? against : null}
+            onChooseAgainst={keepAgainst}
             isLocked={isGuest}
             text={
               isGuest && host
                 ? t('lobby.setupHost', { name: host.name })
                 : isAlone
-                  ? t(
-                      shown === 'hockey' && against === 'computer'
-                        ? 'lobby.solo.hockeyComputer'
-                        : `lobby.solo.${shown}`,
-                    )
-                  : togetherText(shown)
+                  ? t(`lobby.solo.${shown}.${against}` as TextKey)
+                  : t(`lobby.together.${shown}`)
             }
           >
             <div className={styles.actions}>
@@ -276,6 +274,3 @@ export default function Lobby() {
     </div>
   );
 }
-
-const togetherText = (mode: Mode) =>
-  mode === 'duel' || mode === 'four' || mode === 'hockey' ? t(`lobby.together.${mode}`) : null;
