@@ -1,25 +1,19 @@
-.switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
+.arrow {
+  width: 14px;
+  height: 14px;
 }
 
-/* The list lies unseen over the whole switch, so a click anywhere opens it */
-.switch select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
+.item[aria-current] {
+  box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
 }
 
-.switch select option {
-  background: var(--surface-2);
-  color: var(--text);
+.row {
+  flex-wrap: nowrap;
+  padding: 8px 12px;
 }
 
-.switch:focus-within {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+.row > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding-inline: 11px;
 }

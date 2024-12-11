@@ -22,8 +22,9 @@ export default function SoundToggle({ className = 'icon-button', iconClassName, 
     <button
       type="button"
       className={className}
+      // Words beside the icon already say it
       aria-label={labelClassName ? undefined : action}
-      title={action}
+      title={labelClassName ? undefined : action}
       data-sound="none"
       onClick={() => {
         setPreferences({ sound: !sound });
