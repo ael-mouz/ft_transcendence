@@ -7,6 +7,7 @@ import listenToKeys, { attackKeys } from '@/lib/game/controls';
 import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
 import createBallGuide from '@/lib/game/ballGuide';
 import { announce } from '@/lib/announce';
+import { useMatchMusic } from '@/lib/music';
 import { motionIsReduced } from '@/lib/preferences';
 import { t, type TextKey } from '@/lib/text';
 import { GOAL_WIDTH, HALF, LIVES, PADDLE_LENGTH, PADDLE_OUT, SEATS, colorOf, seenBy, spotOf } from '@/lib/four/table';
@@ -30,6 +31,7 @@ const paceOf = (effects: EffectId[]) => effects.reduce((pace, effect) => pace * 
 /** The table for four and what is known about its players. */
 export default function FourTable({ match, onReplayed }: Props) {
   const { socket, seat: viewer, arena, style, players, lives, placing, colors, mode, phase, send } = match;
+  useMatchMusic();
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<FourScene | null>(null);
   const replayRef = useRef<() => number>(() => 0);
