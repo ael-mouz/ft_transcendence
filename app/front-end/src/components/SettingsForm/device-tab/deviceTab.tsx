@@ -8,7 +8,7 @@ import { currentLanguage, t } from '@/lib/text';
 
 /** Kept on this device and applied at once, so this tab has nothing to save. */
 export default function DeviceTab() {
-  const { sound, volume, motion } = usePreferences();
+  const { sound, volume, music, musicVolume, motion } = usePreferences();
   const preview = () => playSound('select');
 
   return (
@@ -61,6 +61,35 @@ export default function DeviceTab() {
           onChange={(event) => setPreferences({ volume: Number(event.target.value) })}
           onPointerUp={preview}
           onKeyUp={preview}
+        />
+      </div>
+      <div className={styles.toggleRow}>
+        <div>
+          <label htmlFor="music">{t('deviceSettings.music')}</label>
+          <p>{t('deviceSettings.musicNote')}</p>
+        </div>
+        <input
+          id="music"
+          type="checkbox"
+          role="switch"
+          className={styles.toggle}
+          checked={music}
+          disabled={!sound}
+          onChange={() => setPreferences({ music: !music })}
+        />
+      </div>
+      <div className={styles.toggleRow}>
+        <label htmlFor="music-volume">{t('deviceSettings.musicVolume')}</label>
+        <input
+          id="music-volume"
+          type="range"
+          className={`range ${styles.control}`}
+          min={0}
+          max={100}
+          step={5}
+          value={musicVolume}
+          disabled={!sound || !music}
+          onChange={(event) => setPreferences({ musicVolume: Number(event.target.value) })}
         />
       </div>
       <div className={styles.toggleRow}>
