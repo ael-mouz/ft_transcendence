@@ -88,7 +88,9 @@ export default function Computer({ game = 'pong', isGuest = false }: Props) {
                 <span>{t(game === 'hockey' ? `hockey.level.${value}` : `practice.${value}`)}</span>
               </button>
             ))}
-            <p className={`by-touch ${styles.note}`}>{t(game === 'hockey' ? 'hockey.practiceTouch' : 'touch.practice')}</p>
+            <p className={`by-touch ${styles.note}`}>
+              {t(game === 'hockey' ? 'hockey.practiceTouch' : 'touch.practice')}
+            </p>
             <p className={`by-key ${styles.note}`}>
               <Phrase
                 text={game === 'hockey' ? 'hockey.practice' : 'practice.keys'}

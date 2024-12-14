@@ -3,7 +3,10 @@ import type { Ranks } from '@/lib/ranks';
 
 /* What the lobby and its server agree on. See the back end's "party" app. */
 
-export type Mode = 'duel' | 'four' | 'hockey' | 'computer' | 'local';
+export type Mode = 'duel' | 'four' | 'hockey';
+
+/** Who a player without a party plays against. */
+export type Against = 'online' | 'computer' | 'local';
 
 export interface Choice {
   mode: Mode;
@@ -28,8 +31,6 @@ export interface Party {
   you: number;
   size: number;
   choice: Choice;
-  /** Those the server can start. */
-  modes: Mode[];
   members: Member[];
   invited: { id: number; name: string }[];
 }
@@ -52,17 +53,41 @@ export type PartyMessage =
   | { action: 'launch'; link: string }
   | { action: 'moved' };
 
-/** "focus" is the part of the picture that a card, which is wider than most pictures, keeps in view. */
-export const modes: Record<Mode, { size: number; image: string; focus: string; href: string }> = {
-  duel: { size: 2, image: '/assets/images/art/table.jpg', focus: '50% 40%', href: '/game/RemoteMatchGame' },
-  four: { size: 4, image: '/assets/images/art/table-four.jpg', focus: '50% 45%', href: '/game/four' },
-  hockey: { size: 2, image: '/assets/images/art/hockey.jpg', focus: '50% 60%', href: '/game/hockey' },
-  computer: { size: 1, image: '/assets/images/players/player-4.jpg', focus: '50% 14%', href: '/game/Computer' },
-  local: { size: 1, image: '/assets/images/art/local.jpg', focus: '50% 26%', href: '/game/Local' },
+interface ModeFacts {
+  /** How many can play it together. */
+  size: number;
+  image: string;
+  /** The part of the picture that a card, which is wider than the picture, keeps in view. */
+  focus: string;
+  /** Where a match starts for a player without a party, for everybody there is to play against. */
+  alone: Partial<Record<Against, string>>;
+}
+
+export const modes: Record<Mode, ModeFacts> = {
+  duel: {
+    size: 2,
+    image: '/assets/images/art/table.jpg',
+    focus: '50% 40%',
+    alone: { online: '/game/RemoteMatchGame', computer: '/game/Computer', local: '/game/Local' },
+  },
+  four: {
+    size: 4,
+    image: '/assets/images/art/table-four.jpg',
+    focus: '50% 45%',
+    alone: { online: '/game/four' },
+  },
+  hockey: {
+    size: 2,
+    image: '/assets/images/art/hockey.jpg',
+    focus: '50% 60%',
+    alone: { online: '/game/hockey', computer: '/game/hockey?with=computer' },
+  },
 };
 
 /** Whose ranks a mode shows. */
 export const ladderOf = (mode: Mode) => (mode === 'hockey' ? 'hockey' : 'pong');
+
+export const modeIds = Object.keys(modes) as Mode[];
 
 export const isMode = (value: unknown): value is Mode => typeof value === 'string' && value in modes;
 

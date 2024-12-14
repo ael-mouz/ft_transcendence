@@ -187,6 +187,22 @@
   color: var(--text);
 }
 
+.rival .portrait {
+  object-position: 100% 20%;
+}
+
+.rival .plate {
+  color: var(--soft);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.rival strong {
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
 .free,
 .pending {
   --edge: var(--line);
@@ -309,10 +325,6 @@ button.empty:enabled:hover {
     justify-content: center;
     gap: 10px;
     width: 100%;
-  }
-
-  .banners[data-places='1'] {
-    grid-template-columns: minmax(0, 180px);
   }
 
   .banner {

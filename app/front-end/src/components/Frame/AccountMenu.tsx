@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Dropdown from 'react-bootstrap/Dropdown';
 import { IoLogOut, IoPerson, IoSettingsSharp } from 'react-icons/io5';
 import Avatar from '@/components/Avatar/Avatar';
-import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
+import { LanguageRow } from '@/components/LanguageSwitch/LanguageSwitch';
 import { signOut } from '@/components/sign-out/signOut';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import { t } from '@/lib/text';
@@ -40,7 +40,7 @@ export default function AccountMenu({ id, name, image }: Props) {
           <IoSettingsSharp aria-hidden /> {t('nav.settings')}
         </Dropdown.Item>
         <SoundToggle className={item} labelClassName={styles.label} />
-        <LanguageSwitch className={item} labelClassName={styles.label} />
+        <LanguageRow />
         <Dropdown.Item as="button" type="button" className={styles.item} onClick={() => signOut(router)}>
           <IoLogOut aria-hidden /> {t('nav.signOut')}
         </Dropdown.Item>

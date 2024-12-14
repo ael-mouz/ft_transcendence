@@ -111,19 +111,7 @@
 
 @media (max-width: 575px) {
   .modes {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-flow: row;
     gap: 8px;
-  }
-
-  /* Three in a row, and two in the last row when that is what is left */
-  .mode {
-    grid-column: span 2;
-  }
-
-  .mode:nth-of-type(n + 4):last-of-type:nth-of-type(3n + 2),
-  .mode:nth-of-type(3n + 1):nth-last-of-type(2) {
-    grid-column: span 3;
   }
 
   .mode {
