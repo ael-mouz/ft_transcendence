@@ -59,6 +59,10 @@
   .banners[data-places='2'] {
     grid-auto-columns: minmax(0, 150px);
   }
+
+  .banners[data-places='2'] .player img {
+    display: none;
+  }
 }
 
 /* A pennant that hangs from the top edge of the stage */
@@ -112,6 +116,8 @@
   position: absolute;
   inset: auto 2px 2px;
   display: grid;
+  /* Long names are cut short here, and not by the edge of the banner */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 3px;
   padding: 76px 12px 44px;
