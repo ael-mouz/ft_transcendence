@@ -1,60 +1,23 @@
-import styles from '@/components/SettingsForm/Settings.module.css';
 import { useContext } from 'react';
-import { FormContext, SettingsProps } from '../form-components/formContext';
-import { GetInput, GetCheckboxInput, Props } from '../form-components/input';
+import styles from '@/components/SettingsForm/Settings.module.css';
 import { t } from '@/lib/text';
+import { FormContext, SettingsProps } from '../form-components/formContext';
+import { GetCheckboxInput, GetInput } from '../form-components/input';
 
-function GenerateInputFields() {
+/** The password, for accounts that have one, and two-factor sign-in for everybody. */
+export default function SecurityTab() {
   const { oldAccountValues } = useContext<SettingsProps>(FormContext);
 
-  const inputProps = [
-    {
-      inputId: 'new_password',
-      labelText: t('field.new_password'),
-      inputType: 'password',
-      inputLength: 100,
-    },
-    {
-      inputId: 'repeat_password',
-      labelText: t('field.repeat_password'),
-      inputType: 'password',
-      inputLength: 100,
-    },
-    {
-      inputType: 'checkbox',
-      inputId: 'is_2fa_enabled',
-      labelText: t('auth.twoFactor'),
-      placeholder: oldAccountValues['is_2fa_enabled'],
-    },
-  ];
-
   return (
-    <>
-      {inputProps.slice(0, 2).map(({ inputId, labelText, placeholder, inputLength, inputType }: Props) => (
-        <GetInput
-          key={inputId}
-          inputType={inputType}
-          inputId={inputId}
-          labelText={labelText}
-          placeholder={placeholder}
-          inputLength={inputLength}
-        />
-      ))}
-      <GetCheckboxInput
-        inputType={inputProps[2].inputType}
-        inputId={inputProps[2].inputId}
-        labelText={inputProps[2].labelText}
-      />
-    </>
-  );
-}
-
-function SecurityTab() {
-  return (
-    <div className={`${styles.fields}`}>
-      <GenerateInputFields />
+    <div className={styles.fields}>
+      {oldAccountValues.is_local ? (
+        (['new_password', 'repeat_password'] as const).map((id) => (
+          <GetInput key={id} inputType="password" inputId={id} labelText={t(`field.${id}`)} inputLength={100} />
+        ))
+      ) : (
+        <p className={styles.note}>{t('settings.noPassword')}</p>
+      )}
+      <GetCheckboxInput inputType="checkbox" inputId="is_2fa_enabled" labelText={t('auth.twoFactor')} />
     </div>
   );
 }
-
-export default SecurityTab;

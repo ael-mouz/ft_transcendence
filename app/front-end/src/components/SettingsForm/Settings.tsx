@@ -74,8 +74,7 @@ export default function Settings() {
   // The fields start again from their old values after an undo
   const [round, setRound] = useState(0);
 
-  const shown = tabs.filter(({ id }) => id !== 'security' || now.is_local);
-  const tab = shown.find(({ id }) => id === address.get('tab')) ?? shown[0];
+  const tab = tabs.find(({ id }) => id === address.get('tab')) ?? tabs[0];
   const changes = changed(before, now);
   const isChanged = Object.keys(changes).length > 0;
 
@@ -88,7 +87,7 @@ export default function Settings() {
   useEffect(() => {
     const open = menu.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (menu.current && open) menu.current.scrollLeft += middle(open) - middle(menu.current);
-  }, [tab.id, shown.length]);
+  }, [tab.id]);
 
   /* The new name and picture show in many places */
   const showEverywhere = () => {
@@ -148,7 +147,7 @@ export default function Settings() {
       <h1 className="page-title in-bar">{t('settings.title')}</h1>
       <div className={styles.layout}>
         <nav ref={menu} className={styles.menu} aria-label={t('settings.title')}>
-          {shown.map(({ id, name, icon: Icon }) => (
+          {tabs.map(({ id, name, icon: Icon }) => (
             <button
               key={id}
               type="button"
