@@ -1259,7 +1259,8 @@
     "undo": "Annuler les changements",
     "pictureNote": "JPG, PNG, GIF ou WebP, 10 Mo au maximum",
     "quote": "Citation, 25 caractères au maximum",
-    "intro": "Présentation, 45 caractères au maximum"
+    "intro": "Présentation, 45 caractères au maximum",
+    "noPassword": "Vous vous connectez avec GitHub, Google ou 42 : il n’y a donc pas de mot de passe à changer ici."
   },
   "upload": {
     "unreachable": "Impossible de joindre le serveur.",
