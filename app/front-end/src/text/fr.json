@@ -1074,6 +1074,8 @@
     "welcomeDone": "Bon retour.",
     "orWith": "ou continuer avec",
     "with": "Continuer avec {platform}",
+    "notSetUp": "Pas encore configuré : {platforms}",
+    "separator": ", ",
     "newHere": "Première visite ?",
     "createLink": "Créer un compte",
     "create": "Créez votre",

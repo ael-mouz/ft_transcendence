@@ -1,38 +1,51 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { FaGoogle, FaGithub } from 'react-icons/fa';
 import { Si42 } from 'react-icons/si';
+import api from '@/lib/api';
 import { t } from '@/lib/text';
+import styles from './styles/authLayout.module.css';
 
-/** Hidden until their keys are set on the server. To bring one back, take it out of this list. */
-const turnedOff = ['google'];
+const platforms = [
+  { id: 'google', name: 'Google', Icon: FaGoogle },
+  { id: 'github', name: 'GitHub', Icon: FaGithub },
+  { id: '42', name: '42', Icon: Si42 },
+];
 
-interface Props {
-  className?: string;
-  platform?: string;
-}
+/** The buttons of the other services. One stays disabled until its keys are set on the server. */
+export default function SocialAuth() {
+  const [ready, setReady] = useState<Record<string, boolean> | null>(null);
 
-export default function SocialAuth({ className, platform }: Props) {
-  const handleAuthRedirect = async () => {
-    try {
-      window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/social/${platform}/redirect`;
-    } catch (error) {
-      // console.error(`Error: ${error}`);
-    }
-  };
+  useEffect(() => {
+    api<Record<string, boolean>>('social').then(({ ok, data }) => ok && setReady(data));
+  }, []);
 
-  if (platform && turnedOff.includes(platform)) return null;
+  const missing = ready ? platforms.filter(({ id }) => !ready[id]) : [];
 
   return (
-    <button
-      className={className}
-      onClick={handleAuthRedirect}
-      type="button"
-      aria-label={t('auth.with', { platform: platform ?? '' })}
-    >
-      {platform === 'google' && <FaGoogle aria-hidden />}
-      {platform === 'github' && <FaGithub aria-hidden />}
-      {platform === '42' && <Si42 aria-hidden />}
-    </button>
+    <div>
+      <div className={styles.social}>
+        {platforms.map(({ id, name, Icon }) => (
+          <button
+            key={id}
+            className="button quiet"
+            type="button"
+            disabled={!ready?.[id]}
+            aria-label={t('auth.with', { platform: name })}
+            onClick={() => {
+              window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/social/${id}/redirect`;
+            }}
+          >
+            <Icon aria-hidden />
+          </button>
+        ))}
+      </div>
+      {missing.length > 0 && (
+        <p className={styles.missing}>
+          {t('auth.notSetUp', { platforms: missing.map(({ name }) => name).join(t('auth.separator')) })}
+        </p>
+      )}
+    </div>
   );
 }

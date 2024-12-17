@@ -246,9 +246,26 @@ class SocialSignInTest(APITestCase):
         with override_settings(GITHUB_CLIENT_ID="id", GITHUB_CLIENT_SECRET=None):
             response = self.client.get("/api/social/github/redirect")
         self.assertTrue(response.url.endswith("/error/503"))
-        with override_settings(GITHUB_CLIENT_ID="id", GITHUB_CLIENT_SECRET="secret"):
+        with override_settings(
+            GITHUB_CLIENT_ID="id", GITHUB_CLIENT_SECRET="secret", GITHUB_REDIRECT_URI="https://localhost"
+        ):
             response = self.client.get("/api/social/github/redirect")
         self.assertTrue(response.url.startswith("https://github.com/login/oauth/"))
+
+    @override_settings(
+        GITHUB_CLIENT_ID="id",
+        GITHUB_CLIENT_SECRET="secret",
+        GITHUB_REDIRECT_URI="https://localhost",
+        GOOGLE_CLIENT_ID="id",
+        GOOGLE_CLIENT_SECRET="",
+        GOOGLE_REDIRECT_URI="https://localhost",
+        FORTYTWO_CLIENT_ID=None,
+        FORTYTWO_CLIENT_SECRET=None,
+        FORTYTWO_REDIRECT_URI=None,
+    )
+    def test_only_providers_with_all_their_keys_can_be_used(self):
+        response = self.client.get("/api/social", HTTP_AUTHORIZATION="Bearer old")
+        self.assertEqual(response.data, {"google": False, "github": True, "42": False})
 
     def test_second_factor_is_still_required(self):
         create_user(
