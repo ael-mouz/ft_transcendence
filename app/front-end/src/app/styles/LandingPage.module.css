@@ -37,6 +37,23 @@
 .slab {
   --from: 62%;
   --to: 46%;
+  --scenery: linear-gradient(250deg, rgb(255 70 85 / 0.5), transparent 55%),
+    linear-gradient(0deg, rgb(13 13 23 / 0.55), transparent 45%),
+    url('/assets/images/art/arena.jpg') 88% top / auto 130% no-repeat var(--bg);
+}
+
+/* The table floats in front of the slab. Behind the words, so that they stay in reach. */
+.scene {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto 0;
+  z-index: -1;
+  width: 50%;
+  cursor: grab;
+}
+
+.scene:active {
+  cursor: grabbing;
 }
 
 .hero {
@@ -44,9 +61,12 @@
   flex: 1;
   align-items: flex-end;
   padding: 24px clamp(16px, 3.4vw, 64px) clamp(16px, 4vh, 48px);
+  /* The table can be dragged beside the words */
+  pointer-events: none;
 }
 
 .copy {
+  pointer-events: auto;
   max-width: 47vw;
 }
 
@@ -117,6 +137,12 @@
     height: 56vh;
   }
 
+  .scene {
+    inset-block: 56px auto;
+    width: 88%;
+    height: 36vh;
+  }
+
   .page {
     background: var(--bg);
   }
@@ -154,7 +180,9 @@
     gap: 2px;
   }
 
-  .language {
+  /* The icon says enough here */
+  .language,
+  .language + svg {
     display: none;
   }
 
