@@ -50,7 +50,7 @@ The `_CLIENT_SECRET` values are secrets 🔒. Email sign-in works without these.
 | [Google](https://console.cloud.google.com/apis/credentials) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | `https://localhost/api/social/google/callback` |
 | [GitHub](https://github.com/settings/developers) | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI` | `https://localhost/api/social/github/callback` |
 
-The Google button is hidden for now. To show it, take `google` out of `turnedOff` in `app/front-end/src/components/socialAuth.tsx`.
+The sign-in page shows the three buttons. The button of a provider is disabled until its three variables are set and the back end has restarted.
 
 The first OAuth sign-in creates an account for that email address. If one already exists, it signs in to it.
 

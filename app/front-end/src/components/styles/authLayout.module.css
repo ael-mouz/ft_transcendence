@@ -92,6 +92,16 @@
   height: 20px;
 }
 
+.social > :disabled {
+  opacity: 0.5;
+}
+
+.missing {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .switch {
   margin: 28px 0 0;
   color: var(--muted);

@@ -202,6 +202,25 @@ class SignOutView(APIView):
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
 
 
+def has_keys(platform):
+    """Whether the server has what it takes to sign players in through this provider."""
+    name = {"42": "FORTYTWO"}.get(platform, platform.upper())
+    return all(getattr(settings, f"{name}_{key}") for key in ("CLIENT_ID", "CLIENT_SECRET", "REDIRECT_URI"))
+
+
+@extend_schema_view(
+    get=extend_schema(summary="Social Auth Providers", tags=["Authentication"])
+)
+class SocialAuthProvidersView(APIView):
+    serializer_class = None
+    # Whoever is signing in may still have an old token, which is no reason to refuse
+    authentication_classes = []
+
+    def get(self, request):
+        """Which providers can be used. The buttons of the others are disabled."""
+        return Response({platform: has_keys(platform) for platform in ("google", "github", "42")})
+
+
 class SocialAuthView(APIView):
     """The browser opens these addresses itself, so an error leads to a page instead of JSON."""
 
@@ -295,8 +314,7 @@ class SocialAuthRedirectView(SocialAuthView):
 
     def get(self, request, platform):
         platform = platform.lower()
-        name = {"42": "FORTYTWO"}.get(platform, platform.upper())
-        if not (getattr(settings, f"{name}_CLIENT_ID") and getattr(settings, f"{name}_CLIENT_SECRET")):
+        if not has_keys(platform):
             return self.error_page(503)
         if platform == "github":
             CLIENT_ID = settings.GITHUB_CLIENT_ID

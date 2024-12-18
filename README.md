@@ -23,7 +23,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 ## Screenshots
 
-<img src="docs/assets/screenshots/landing.webp" alt="Landing page with a character and the headline First to seven wins" width="100%">
+<img src="docs/assets/screenshots/landing.webp" alt="Landing page with a turning 3D arcade table and the headline First to seven wins" width="100%">
 
 <table>
   <tr>

@@ -418,6 +418,10 @@
   transition: border-color var(--fast) ease;
 }
 
+.text-input:disabled {
+  opacity: 0.5;
+}
+
 .text-input::placeholder {
   color: var(--muted);
   opacity: 1;

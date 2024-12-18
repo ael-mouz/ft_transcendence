@@ -1088,6 +1088,8 @@
     "welcomeDone": "أهلًا بعودتك.",
     "orWith": "أو المتابعة عبر",
     "with": "المتابعة عبر {platform}",
+    "notSetUp": "لم يتم إعداده بعد: {platforms}",
+    "separator": "، ",
     "newHere": "جديد هنا؟",
     "createLink": "أنشئ حسابًا",
     "create": "أنشئ",
