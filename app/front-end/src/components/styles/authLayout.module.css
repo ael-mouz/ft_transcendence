@@ -13,8 +13,16 @@
   --to: 42%;
 }
 
+/* As high as the screen, so that it is in sight beside a long form */
+.table {
+  top: 0;
+  width: 54%;
+  height: 100vh;
+  height: 100dvh;
+}
+
 .content {
-  width: min(100%, 556px);
+  width: min(46vw, 556px);
   padding: 40px clamp(16px, 4vw, 56px);
 }
 
@@ -107,7 +115,7 @@
   color: var(--muted);
 }
 
-/* Taller than wide, a tablet has the character above the form and a phone only the form */
+/* Taller than wide, the table is above the form */
 @media (max-aspect-ratio: 1/1) {
   .layout {
     align-items: flex-end;
@@ -116,6 +124,11 @@
   .slab {
     --from: 52%;
     --to: 30%;
+    height: 44vh;
+  }
+
+  .table {
+    width: 80%;
     height: 44vh;
   }
 
@@ -130,18 +143,34 @@
 
 @media (max-width: 767px) {
   .layout {
-    align-items: center;
+    align-items: flex-start;
   }
 
+  /* The table is between the logo and the title, and can be dragged there */
   .slab {
-    display: none;
+    height: 40vh;
+  }
+
+  .table {
+    top: 60px;
+    width: 88%;
+    height: 26vh;
   }
 
   .content {
-    padding: 24px 16px;
-    margin: 0 auto;
+    padding: 14px 16px 24px;
+    margin: 0;
     border: 0;
     background: none;
+    pointer-events: none;
+  }
+
+  .content > * {
+    pointer-events: auto;
+  }
+
+  .head {
+    margin-bottom: 23vh;
   }
 
   .pair {
