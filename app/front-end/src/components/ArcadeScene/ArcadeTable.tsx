@@ -4,7 +4,6 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import createRenderer from '@/lib/game/renderer';
 import { motionIsReduced } from '@/lib/preferences';
-import styles from '@/app/styles/LandingPage.module.css';
 
 const far = 30;
 const near = 8.5;
@@ -12,12 +11,13 @@ const near = 8.5;
 const arrival = 2;
 
 interface Props {
+  className: string;
   /** The table can't be drawn here. */
   onError: () => void;
 }
 
 /** The arcade table. It turns by itself, and by dragging it. */
-export default function ArcadeTable({ onError }: Props) {
+export default function ArcadeTable({ className, onError }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -111,5 +111,5 @@ export default function ArcadeTable({ onError }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={mountRef} className={styles.scene} aria-hidden />;
+  return <div ref={mountRef} className={className} aria-hidden />;
 }
