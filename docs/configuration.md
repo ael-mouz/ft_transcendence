@@ -36,6 +36,7 @@ Variables marked with 🔒 are secrets. Write them in `.env` like the others: th
 | `DJANGO_SUPERUSER_EMAIL` | `<admin email>` |
 | 🔒 `DJANGO_SUPERUSER_PASSWORD` | `<admin password>` |
 | `HOST_IP` | `localhost` |
+| `SITE_DOMAIN` | Empty. On a [public server](hosting.md), its address without `https://`. |
 | `FRONTEND_HOST` | `https://localhost` |
 | `MATCH_LIMIT` | Optional. New practice matches are refused while this many matches run. Default `10`, which suits a tenth of a processor. |
 | `GUEST_LIMIT` | Optional. How many visitors without an account can play at once. They also wait while half of `MATCH_LIMIT` is running. Default `3`, and `0` turns guest matches off. |
