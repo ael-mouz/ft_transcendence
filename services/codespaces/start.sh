@@ -8,10 +8,13 @@ until docker info >/dev/null 2>&1; do
     sleep 2
 done
 
-make up || true # Tried again below
-for _ in $(seq 120); do
+make up
+# With "always", Docker itself starts every container at once when the codespace starts again. That is too
+# much for its disk, and some don't come back. This way, the line above starts them in their order.
+docker ps -q | xargs docker update --restart on-failure >/dev/null
+
+for _ in $(seq 60); do
     if curl -fsS -m 5 -o /dev/null http://localhost:8000/api/health 2>/dev/null; then
-        make up # After a restart, everything starts at once, and Docker can give up on a container
         echo "The site is ready: https://$CODESPACE_NAME-8000.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
         exit 0
     fi
