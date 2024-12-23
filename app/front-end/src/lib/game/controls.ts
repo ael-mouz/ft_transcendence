@@ -1,7 +1,7 @@
 /* Seen from the side of the table, the paddle on the right moves with the arrows up and down. Seen from its end, the same
-   moves go right and left. */
+   moves go right and left. The letters follow the arrows: W and D like up and right, S and A like down and left. */
 const ARROWS: Record<string, number> = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 };
-const LETTERS: Record<string, number> = { KeyS: 1, KeyW: -1 };
+const LETTERS: Record<string, number> = { KeyS: 1, KeyA: 1, KeyW: -1, KeyD: -1 };
 
 /** The key that uses the attack, next to the ones that move the paddle. One player alone can use both. */
 export const attackKeys = { left: 'KeyE', right: 'Enter' } as const;
@@ -9,7 +9,7 @@ export const attackKeys = { left: 'KeyE', right: 'Enter' } as const;
 export type Side = 'left' | 'right';
 
 interface Controls {
-  /** Two people share the keyboard: W and S move the left paddle. Otherwise all keys move the right one. */
+  /** Two people share the keyboard: W and S, or A and D, move the left paddle. Otherwise all keys move the right one. */
   shared: boolean;
   /** Called when a paddle starts, turns or stops: 1, -1 or 0. */
   onMove: (side: Side, direction: number) => void;

@@ -29,13 +29,14 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
             <div>
               <dt>{t('rulesPage.player2')}</dt>
               <dd>
-                <kbd>W</kbd> <kbd>S</kbd>
+                <kbd>W</kbd> <kbd>S</kbd> {t('common.or')} <kbd>A</kbd> <kbd>D</kbd>
               </dd>
             </div>
             <div>
               <dt>{t('rulesPage.computer')}</dt>
               <dd>
-                <kbd>↑</kbd> <kbd>↓</kbd> {t('common.or')} <kbd>W</kbd> <kbd>S</kbd>
+                <kbd>↑</kbd> <kbd>↓</kbd> {t('common.or')} <kbd>W</kbd> <kbd>S</kbd> {t('common.or')} <kbd>A</kbd>{' '}
+                <kbd>D</kbd>
               </dd>
             </div>
             <div>
