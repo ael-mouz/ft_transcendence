@@ -9,8 +9,9 @@ services:
             GAME_DOMAIN: ${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
             GRAFANA_DOMAIN: ${CODESPACE_NAME}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
             KIBANA_DOMAIN: ${CODESPACE_NAME}-8002.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
+            PROMETHEUS_DOMAIN: ${CODESPACE_NAME}-8003.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}
         ports:
-            - '127.0.0.1:8000-8002:8000-8002'
+            - '127.0.0.1:8000-8005:8000-8005'
         volumes:
             - ./services/caddy/codespaces.Caddyfile:/etc/caddy/Caddyfile:ro
         networks:

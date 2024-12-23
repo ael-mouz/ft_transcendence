@@ -69,13 +69,27 @@ A codespace is a computer at GitHub that runs only while you use it. It fits a d
 2. The first start builds every image, which takes a while. Later starts don't.
 3. Open the **Ports** tab, and the address next to the service:
 
-| Port | Service |
-| --- | --- |
-| 8000 | Game |
-| 8001 | Grafana |
-| 8002 | Kibana |
+| Port | Service | Sign in |
+| --- | --- | --- |
+| 8000 | Game | |
+| 8001 | Grafana | `admin`, `GF_SECURITY_ADMIN_PASSWORD` |
+| 8002 | Kibana | `elastic`, `ELASTIC_PASSWORD` |
+| 8003 | Prometheus | `prometheus`, `PROMETHEUS_PASSWORD` |
+| 8004 | Alertmanager | |
+| 8005 | cAdvisor | |
 
-Only you can open these addresses. To play with somebody else, right-click port 8000 and set **Port Visibility** to **Public**. Read passwords with `make secret-show`, as on a server.
+Only you can open these addresses. To play with somebody else, right-click port 8000 and set **Port Visibility** to **Public**. Keep the other ports private: Alertmanager and cAdvisor have no password. Read a password with `make secret-show name=ELASTIC_PASSWORD`.
+
+The other services have no page of their own. To see them work:
+
+| Service | Look at |
+| --- | --- |
+| The four back-end services | **Status**, **Target health** in Prometheus. Their API is at `/api/schema/swagger/` in the game, and Django's admin at `/admin/`. |
+| Firewall | Open the game with `/?q=<script>alert(1)</script>` at the end of the address. The dashboard in Kibana lists what was blocked. |
+| Vault | `make secrets` |
+| Blockchain | `docker exec games python manage.py tournament_scores`, after a tournament |
+| PostgreSQL, Redis | Their dashboards in Grafana |
+| Elasticsearch, Logstash, Filebeat | The logs in Kibana |
 
 It stops by itself after 30 minutes without use. Stop it earlier on [github.com/codespaces](https://github.com/codespaces) to save free hours. Players and scores stay until you delete the codespace.
 
