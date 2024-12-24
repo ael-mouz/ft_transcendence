@@ -2,6 +2,8 @@
 
 [← Back to the README](../README.md)
 
+[![Every service of the full stack and how they connect](diagrams/architecture.svg)](diagrams/architecture.svg)
+
 ## Request flow
 
 Nginx is the entry point for the application. It terminates TLS, checks every request with ModSecurity (see the [security guide](security.md)) and routes by path:
@@ -300,8 +302,8 @@ The [`stats`](../app/back-end/stats) app calculates everything on the career, pr
 - `RankHistory` keeps the rank a player ended a day with, only for days on which it changed.
 - Matches from before points were recorded count in results, and are left out of play style.
 
-- [Full database diagram](ft_transcendence.pgerd.png), including the tables Django creates
-- [Use case diagram](use_case.drawio.png)
+- [Full database diagram](diagrams/database.svg), with every column
+- [Use case diagram](diagrams/use-cases.svg)
 
 ## Observability
 
