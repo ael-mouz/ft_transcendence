@@ -7,13 +7,13 @@ type Way = 'up' | 'down' | 'left' | 'right';
 interface Props {
   /** Which way the player's paddle moves on the screen. Without it, there is only the button to pause. */
   keys?: 'ArrowUp ArrowDown' | 'ArrowLeft ArrowRight';
-  /** Two people share the screen. The one on the left then gets buttons for W and S. */
+  /** Two people share the screen. The one on the left then gets buttons for the letter keys. */
   shared?: boolean;
 }
 
 const icons = { up: IoCaretUp, down: IoCaretDown, left: IoCaretBack, right: IoCaretForward };
 const arrows: Record<Way, string> = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
-const letters: Record<Way, string> = { up: 'KeyW', down: 'KeyS', left: 'KeyS', right: 'KeyW' };
+const letters: Record<Way, string> = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' };
 
 const press = (type: 'keydown' | 'keyup', code: string) =>
   document.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));

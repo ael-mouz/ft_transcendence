@@ -96,7 +96,7 @@ export default function Computer({ game = 'pong', isGuest = false }: Props) {
                 text={game === 'hockey' ? 'hockey.practice' : 'practice.keys'}
                 values={{
                   arrows: <Keys names={game === 'hockey' ? ['↑', '←', '↓', '→'] : ['↑', '↓']} />,
-                  letters: <Keys names={game === 'hockey' ? ['W', 'A', 'S', 'D'] : ['W', 'S']} />,
+                  letters: <Keys names={['W', 'A', 'S', 'D']} />,
                   space: <Keys names={[t('common.space')]} />,
                 }}
               />
