@@ -2,7 +2,10 @@
 
 [← Back to the README](../README.md)
 
-[![Every service of the full stack and how they connect](diagrams/architecture.svg)](diagrams/architecture.svg)
+[![Every service of the full stack and how they connect](diagrams/architecture.drawio.svg)](diagrams/architecture.drawio.svg)
+
+The diagrams are draw.io files. To change one, open its `.drawio.svg` file at
+[app.diagrams.net](https://app.diagrams.net) and save it: the picture and the source are the same file.
 
 ## Request flow
 
@@ -302,8 +305,9 @@ The [`stats`](../app/back-end/stats) app calculates everything on the career, pr
 - `RankHistory` keeps the rank a player ended a day with, only for days on which it changed.
 - Matches from before points were recorded count in results, and are left out of play style.
 
-- [Full database diagram](diagrams/database.svg), with every column
-- [Use case diagram](diagrams/use-cases.svg)
+- [Full database diagram](diagrams/database.drawio.svg), with every column
+- [The same tables as DBML](diagrams/database.dbml), to open in [dbdiagram.io](https://dbdiagram.io)
+- [Use case diagram](diagrams/use-cases.drawio.svg)
 
 ## Observability
 

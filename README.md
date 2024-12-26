@@ -141,9 +141,9 @@ It is our **ft_transcendence**, the final project of the [42](https://42.fr) com
 
 The full stack is 21 containers, started by one command. Visitors only reach the edge, where a firewall checks each request before the game sees it.
 
-<a href="docs/diagrams/architecture.svg"><img src="docs/diagrams/architecture.svg" alt="Architecture diagram: clients, the edge with Caddy and Nginx, the Next.js front end, four Django services, PostgreSQL, Redis and a test blockchain, secrets in Vault, metrics, logs, and delivery with GitHub Actions" width="100%"></a>
+<a href="docs/diagrams/architecture.drawio.svg"><img src="docs/diagrams/architecture.drawio.svg" alt="Architecture diagram: clients, the edge with Caddy and Nginx, the Next.js front end, four Django services, PostgreSQL, Redis and a test blockchain, secrets in Vault, metrics, logs, and delivery with GitHub Actions" width="100%"></a>
 
-<sub>Select the diagram to open it in full size. See also the <a href="docs/diagrams/database.svg">database</a> and the <a href="docs/diagrams/use-cases.svg">use cases</a>.</sub>
+<sub>Select the diagram to open it in full size. <a href="docs/architecture.md">More about the architecture</a></sub>
 
 | Layer | Technology | What it does |
 | --- | --- | --- |
