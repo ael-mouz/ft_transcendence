@@ -39,48 +39,14 @@ else
 fi
 cd "$folder"
 
-setting() { # name, value, file
-    sed -i "s|^$1=.*|$1=$2|" "$3"
-}
-
-if [ ! -f .env ]; then
-    if [ -z "${SITE_DOMAIN:-}" ]; then
-        address=$(curl -4fsS https://checkip.amazonaws.com)
-        SITE_DOMAIN=${address//./-}.sslip.io
-    fi
-    cp .env.example .env.new
-    chmod 600 .env.new
-    while read -r name value; do
-        setting "$name" "$value" .env.new
-    done <<END
-SITE_DOMAIN $SITE_DOMAIN
-HOST_IP $SITE_DOMAIN
-FRONTEND_HOST https://$SITE_DOMAIN
-POSTGRES_HOST data-base
-POSTGRES_PORT 5432
-POSTGRES_DB transcendence
-POSTGRES_USER transcendence
-DJANGO_SETTINGS_MODULE ft_transcendence.settings
-DJANGO_SUPERUSER_USERNAME admin
-DJANGO_SUPERUSER_EMAIL admin@$SITE_DOMAIN
-FORTYTWO_REDIRECT_URI https://$SITE_DOMAIN/api/social/42/callback
-GOOGLE_REDIRECT_URI https://$SITE_DOMAIN/api/social/google/callback
-GITHUB_REDIRECT_URI https://$SITE_DOMAIN/api/social/github/callback
-GF_SECURITY_ADMIN_USER admin
-GF_SERVER_HTTP_PORT 3002
-GF_SERVER_PROTOCOL https
-GF_SERVER_CERT_FILE /etc/grafana/certs/server.crt
-GF_SERVER_CERT_KEY /etc/grafana/certs/server.key
-MEM_LIMIT 2g
-REDIS_ADDR redis://redis:6379
-END
-    mv .env.new .env
+if [ -f .env ]; then
+    SITE_DOMAIN=$(sed -n 's/^SITE_DOMAIN=//p' .env)
+elif [ -z "${SITE_DOMAIN:-}" ]; then
+    address=$(curl -4fsS https://checkip.amazonaws.com)
+    SITE_DOMAIN=${address//./-}.sslip.io
 fi
-SITE_DOMAIN=$(sed -n 's/^SITE_DOMAIN=//p' .env)
-
-[ -f app/front-end/.env ] || cp app/front-end/.env.example app/front-end/.env
-setting NEXT_PUBLIC_BACKEND_HOST "https://$SITE_DOMAIN" app/front-end/.env
-setting NEXT_PUBLIC_BACKEND_WS_HOST "wss://$SITE_DOMAIN" app/front-end/.env
+export SITE_DOMAIN
+services/server/settings.sh "$SITE_DOMAIN"
 
 echo "== Images, then containers"
 make build
