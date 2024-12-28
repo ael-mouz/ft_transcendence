@@ -7,19 +7,6 @@
   <a href="https://github.com/ael-mouz/ft_transcendence/actions/workflows/back-end-tests.yml"><img alt="Back-end tests" src="https://github.com/ael-mouz/ft_transcendence/actions/workflows/back-end-tests.yml/badge.svg?branch=master"></a>
   <a href="https://github.com/ael-mouz/ft_transcendence/actions/workflows/firewall.yml"><img alt="Firewall and Vault" src="https://github.com/ael-mouz/ft_transcendence/actions/workflows/firewall.yml/badge.svg?branch=master"></a>
   <a href="https://github.com/ael-mouz/ft_transcendence/actions/workflows/terminal.yml"><img alt="Terminal game" src="https://github.com/ael-mouz/ft_transcendence/actions/workflows/terminal.yml/badge.svg?branch=master"></a>
-</p>
-
-<p align="center">
-  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-161625?logo=nextdotjs&logoColor=white&style=flat-square">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-161625?logo=react&logoColor=61DAFB&style=flat-square">
-  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-161625?logo=threedotjs&logoColor=white&style=flat-square">
-  <img alt="TypeScript 5" src="https://img.shields.io/badge/TypeScript-5-161625?logo=typescript&logoColor=3178C6&style=flat-square">
-  <img alt="Django 5" src="https://img.shields.io/badge/Django-5-161625?logo=django&logoColor=44B78B&style=flat-square">
-  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-161625?logo=postgresql&logoColor=699ECA&style=flat-square">
-  <img alt="Redis" src="https://img.shields.io/badge/Redis-161625?logo=redis&logoColor=FF4438&style=flat-square">
-  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-161625?logo=docker&logoColor=2496ED&style=flat-square">
-  <img alt="Vault" src="https://img.shields.io/badge/HashiCorp-Vault-161625?logo=vault&logoColor=FFEC6E&style=flat-square">
-  <img alt="Grafana" src="https://img.shields.io/badge/Grafana-161625?logo=grafana&logoColor=F46800&style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-ff4755?style=flat-square"></a>
 </p>
 
@@ -147,15 +134,15 @@ The full stack is 21 containers, started by one command. Visitors only reach the
 
 | Layer | Technology | What it does |
 | --- | --- | --- |
-| Front end | Next.js 15, React 19, TypeScript, Three.js | Renders pages on the server and draws the 3D tables |
-| Back end | Django, REST Framework, Channels, Daphne | Four services: accounts, social, games and statistics |
-| Data | PostgreSQL, Redis | One database user for each service, and live messages between them |
-| Blockchain | Solidity, web3.py, Anvil | Keeps tournament scores where nobody can change them |
-| Edge and security | Nginx, ModSecurity, OWASP Core Rule Set, Caddy | TLS, routing, sign-in limits and the firewall |
-| Secrets | HashiCorp Vault | Gives each container only the passwords it needs |
-| Metrics | Prometheus, Alertmanager, Grafana, cAdvisor | Dashboards, and email when something is wrong |
-| Logs | Filebeat, Logstash, Elasticsearch, Kibana | Collects, searches and archives the logs of every container |
-| Delivery | GitHub Actions, Docker Compose, Render | Checks each pull request and deploys each merge |
+| Front end | ![Next.js 15](https://img.shields.io/badge/Next.js%2015-000000?style=for-the-badge&logo=nextdotjs&logoColor=white) ![React 19](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![TypeScript 5](https://img.shields.io/badge/TypeScript%205-007ACC?style=for-the-badge&logo=typescript&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white) | Renders pages on the server and draws the 3D tables |
+| Back end | ![Django 5](https://img.shields.io/badge/Django%205-092E20?style=for-the-badge&logo=django&logoColor=white) ![Django REST Framework](https://img.shields.io/badge/Django%20REST%20Framework-FF1709?style=for-the-badge&logo=django&logoColor=white) ![Channels](https://img.shields.io/badge/Channels-43618C?style=for-the-badge) ![Daphne](https://img.shields.io/badge/Daphne-504586?style=for-the-badge) | Four services: accounts, social, games and statistics |
+| Data | ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL%2017-316192?style=for-the-badge&logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-B42318?style=for-the-badge&logo=redis&logoColor=white) | One database user for each service, and live messages between them |
+| Blockchain | ![Solidity](https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white) ![web3.py](https://img.shields.io/badge/web3.py-306998?style=for-the-badge&logo=python&logoColor=white) ![Anvil](https://img.shields.io/badge/Anvil-9A4514?style=for-the-badge) | Keeps tournament scores where nobody can change them |
+| Edge and security | ![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white) ![ModSecurity](https://img.shields.io/badge/ModSecurity-354967?style=for-the-badge) ![OWASP Core Rule Set](https://img.shields.io/badge/OWASP%20Core%20Rule%20Set-202938?style=for-the-badge&logo=owasp&logoColor=white) ![Caddy](https://img.shields.io/badge/Caddy-146F96?style=for-the-badge&logo=caddy&logoColor=white) | TLS, routing, sign-in limits and the firewall |
+| Secrets | ![HashiCorp Vault](https://img.shields.io/badge/HashiCorp%20Vault-FFEC6E?style=for-the-badge&logo=vault&logoColor=000000) | Gives each container only the passwords it needs |
+| Metrics | ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white) ![Alertmanager](https://img.shields.io/badge/Alertmanager-A33D24?style=for-the-badge) ![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white) ![cAdvisor](https://img.shields.io/badge/cAdvisor-316192?style=for-the-badge) | Dashboards, and email when something is wrong |
+| Logs | ![Filebeat](https://img.shields.io/badge/Filebeat-006A80?style=for-the-badge&logo=elastic&logoColor=white) ![Logstash](https://img.shields.io/badge/Logstash-006A80?style=for-the-badge&logo=logstash&logoColor=white) ![Elasticsearch](https://img.shields.io/badge/Elasticsearch-005571?style=for-the-badge&logo=elasticsearch&logoColor=white) ![Kibana](https://img.shields.io/badge/Kibana-005571?style=for-the-badge&logo=kibana&logoColor=white) | Collects, searches and archives the logs of every container |
+| Delivery | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-1687C9?style=for-the-badge&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white) | Checks each pull request and deploys each merge |
 
 **Where it runs.** The live demo is a smaller copy: the front end, the four back-end services in one process, PostgreSQL, Redis and Grafana. The firewall, Vault, the test chain and the logs only run with Docker Compose, on your computer or on [your own server](docs/hosting.md).
 
