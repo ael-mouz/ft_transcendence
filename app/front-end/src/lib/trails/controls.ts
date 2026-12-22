@@ -43,7 +43,8 @@ export default function listen({ seats, field, isTurned, onTurn, onBoost, onPaus
   const boostSeat = (code: string) =>
     RIGHT_BOOST.includes(code) ? first : LEFT_BOOST.includes(code) ? second : undefined;
   // Buttons and links in front of the arena keep their keys
-  const isElsewhere = ({ target }: Event) => target instanceof HTMLElement && !!target.closest('a, button, input, select');
+  const isElsewhere = ({ target }: Event) =>
+    target instanceof HTMLElement && !!target.closest('a, button, input, select');
 
   const press = (event: KeyboardEvent) => {
     const { code, repeat } = event;

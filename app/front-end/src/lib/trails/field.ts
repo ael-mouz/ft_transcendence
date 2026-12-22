@@ -65,7 +65,8 @@ export function toRuns(cells: Cell[]): Run[] {
       runs.push({ from: cell, to: cell });
       return;
     }
-    const isStraight = (run.from[0] === cell[0] && run.to[0] === cell[0]) || (run.from[1] === cell[1] && run.to[1] === cell[1]);
+    const isStraight =
+      (run.from[0] === cell[0] && run.to[0] === cell[0]) || (run.from[1] === cell[1] && run.to[1] === cell[1]);
     if (isStraight) run.to = cell;
     else runs.push({ from: run.to, to: cell });
   });

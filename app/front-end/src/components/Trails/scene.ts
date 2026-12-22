@@ -199,7 +199,10 @@ export default function createScene(container: HTMLElement, { setup, colors }: O
     );
     halo.position.y = 0.05;
     head.add(halo);
-    const shield = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 6, 28).rotateX(Math.PI / 2), basic(orbLooks.shield.color));
+    const shield = new THREE.Mesh(
+      new THREE.TorusGeometry(1.5, 0.12, 6, 28).rotateX(Math.PI / 2),
+      basic(orbLooks.shield.color),
+    );
     shield.position.y = 0.6;
     shield.visible = false;
     head.add(shield);
@@ -282,7 +285,10 @@ export default function createScene(container: HTMLElement, { setup, colors }: O
       const [px, pz] = place([x, y]);
       const sprite = createOrbPicture(kind);
       sprite.position.set(px, 1.6, pz);
-      const base = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.55, 24).rotateX(-Math.PI / 2), basic(orbLooks[kind].color));
+      const base = new THREE.Mesh(
+        new THREE.RingGeometry(1.3, 1.55, 24).rotateX(-Math.PI / 2),
+        basic(orbLooks[kind].color),
+      );
       base.position.set(px, 0.05, pz);
       world.add(sprite, base);
       orbs.push({ key: keys[index], sprite, base });
@@ -301,7 +307,12 @@ export default function createScene(container: HTMLElement, { setup, colors }: O
       speeds.set([Math.cos(angle) * speed, 2 + Math.random() * 9, Math.sin(angle) * speed], i * 3);
     }
     const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const material = new THREE.PointsMaterial({ color: color.clone().lerp(white, 0.3), size: 0.55 * SCALE, transparent: true, fog: false });
+    const material = new THREE.PointsMaterial({
+      color: color.clone().lerp(white, 0.3),
+      size: 0.55 * SCALE,
+      transparent: true,
+      fog: false,
+    });
     const points = new THREE.Points(geometry, material);
     points.frustumCulled = false;
     world.add(points);
