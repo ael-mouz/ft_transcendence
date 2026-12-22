@@ -22,6 +22,7 @@ from ft_transcendence.asgi import application
 from . import Tournament
 from .achievements import award_match, get_win_streak
 from .engine import registry
+from .engine.live import MODES
 from .invitations import announce_tournament_match, invite
 from .models import (
     Achievements,
@@ -229,6 +230,8 @@ class GameTestCase(TransactionTestCase):
             mock.patch("asyncio.sleep", fast_sleep),
             # The game itself runs as fast as the computer can.
             mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0)),
+            # Most tests start at the match. LobbyTest is about the steps before it.
+            mock.patch.object(MODES["online"], "accept_seconds", 0),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)

@@ -1,15 +1,6 @@
 """The eight characters. Portraits and descriptions are in the front end, under the same ids."""
 
-CHARACTERS = {
-    "lumen": "Lumen",
-    "halvard": "Halvard",
-    "zola": "Zola",
-    "vanta": "Vanta",
-    "garrick": "Garrick",
-    "ohm": "Ohm",
-    "renard": "Renard",
-    "safiya": "Safiya",
-}
+CHARACTERS = ("lumen", "brakk", "tamsin", "nulla", "aldric", "vireo", "rusk", "oriel")
 
 # The computer always plays the machine.
-COMPUTER = "vanta"
+COMPUTER = "nulla"

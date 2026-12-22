@@ -31,6 +31,7 @@ class LivePlayerSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(allow_null=True)
     name = serializers.CharField()
     image_url = serializers.CharField(allow_null=True)
+    character = serializers.CharField(allow_null=True)
     is_computer = serializers.BooleanField()
     is_connected = serializers.BooleanField()
     score = serializers.IntegerField()
