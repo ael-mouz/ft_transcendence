@@ -17,6 +17,9 @@ from datetime import timedelta
 from corsheaders.defaults import default_headers
 from django.core.management.utils import get_random_secret_key
 
+from .vault import load_secrets
+
+load_secrets()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
