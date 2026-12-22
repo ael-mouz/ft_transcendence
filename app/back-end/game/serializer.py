@@ -1,10 +1,11 @@
 import sys
-from datetime import datetime
 from django.db import transaction
+from django.utils import timezone
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 from authentication.models import User
 from dashboards.serializer import MatchSerializer
+from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
 from .models import (
     Tournaments,
@@ -69,10 +70,8 @@ class UserTournamentsSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_my_tournaments(self, obj) -> list:
-        tournaments = Tournaments.objects.filter(crated_by_me=True)
-        tournaments_user = Tournaments.objects.filter(crated_by_me=True)
-        all_tournaments = tournaments.union(tournaments_user)
-        serializer = TournamentsSerializer(all_tournaments, many=True)
+        tournaments = Tournaments.objects.filter(created_by=obj)
+        serializer = TournamentsSerializer(tournaments, many=True)
         return serializer.data
 
 
@@ -99,10 +98,11 @@ class TournamentCreationSerializer(serializers.Serializer):
         default_image = "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg?t=1639029468"
         tour_data = Tournaments.objects.create(
             tournament_name=validated_data["tournament_name"],
-            image_url=validated_data.get("tournament_image", default_image),
+            image_url=validated_data.get("tournament_image") or default_image,
             game_difficulty=validated_data["game_difficulty"],
-            tournament_start=datetime.now(),
+            tournament_start=timezone.now(),
             crated_by_me=True,
+            created_by=self.context["request"].user,
             participantsJoined=0,
         )
         return tour_data
@@ -141,6 +141,34 @@ class GameTableSerializer(serializers.ModelSerializer):
     class Meta:
         model = GameTable
         fields = "__all__"
+
+
+class GameTableUpdateSerializer(serializers.ModelSerializer):
+    """Validates the game part of the settings form."""
+
+    color = {"regex": r"^#[0-9a-fA-F]{6}$", "required": False}
+    table_color = serializers.RegexField(**color)
+    ball_color = serializers.RegexField(**color)
+    paddle_color = serializers.RegexField(**color)
+    game_difficulty = serializers.IntegerField(
+        min_value=0, max_value=2, required=False
+    )
+    # The form sends the camera position as "current_table_view".
+    current_table_view = serializers.RegexField(
+        regex=r"^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){2}$",
+        source="table_position",
+        required=False,
+    )
+
+    class Meta:
+        model = GameTable
+        fields = (
+            "table_color",
+            "ball_color",
+            "paddle_color",
+            "game_difficulty",
+            "current_table_view",
+        )
 
 
 only_alphabet_validator = RegexValidator(
@@ -198,22 +226,32 @@ class GameSettingsSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("User with this email already exists.")
         return value
     
+    def validate_username(self, value):
+        if User.objects.filter(username=value).exclude(id=self.instance.id).exists():
+            raise serializers.ValidationError("This username is already taken.")
+        return value
+
+    def validate_display_name(self, value):
+        if User.objects.filter(display_name=value).exclude(id=self.instance.id).exists():
+            raise serializers.ValidationError("This display name is already taken.")
+        return value
+
     def validate_is_2fa_enabled(self, value):
-        if value not in [True, False]:
-            raise serializers.ValidationError("This field accepts only this values [True, False].")
+        if value and not self.instance.two_fa_secret_key:
+            raise serializers.ValidationError("Scan the QR code before enabling 2FA.")
         return value
 
     def validate_new_password(self, value):
-        user = self.instance
-        if User.objects.filter(id=user.id).first().password is not None and value == "":
+        if value == "":
             raise serializers.ValidationError("This field may not be blank.")
+        validate_password(value, self.instance)
         return value
     
     @extend_schema_field(serializers.CharField())
     def get_city(self, obj) -> str:
         if obj.location:
             if "/" in obj.location:
-                return obj.location.split("/")[1]
+                return obj.location.split("/", 1)[1]
             else:
                 return ""
         return ""
