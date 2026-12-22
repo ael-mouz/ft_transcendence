@@ -62,6 +62,7 @@ class Tournament:
         self.id = details.tournament_id
         self.name = details.tournament_name
         self.difficulty = details.game_difficulty
+        self.style = details.style
         self.players = {}
         self.spectators = set()
         self.has_started = False
@@ -170,7 +171,7 @@ class Tournament:
         for place, player in zip(places.values(), players):
             place.update(name=player.user.display_name, photoUrl=player.user.image_url)
 
-        match = registry.add("tournament", BALL_SPEEDS[self.difficulty])
+        match = registry.add("tournament", BALL_SPEEDS[self.difficulty], style=self.style)
         match.tournament = {
             "id": self.id,
             "round": round_name,

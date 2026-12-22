@@ -9,6 +9,7 @@ from dashboards.serializer import MatchSerializer
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
 from .achievements import list_achievements
+from .engine.arsenal import STYLES
 from .models import (
     Tournaments,
     Tournamentsmatches,
@@ -83,6 +84,7 @@ class TournamentCreationSerializer(serializers.Serializer):
     tournament_image = serializers.URLField(
         required=False, allow_blank=True, max_length=350
     )
+    style = serializers.ChoiceField(list(STYLES), default="arcade")
 
     def validate_tournament_name(self, value):
         if Tournaments.objects.filter(tournament_name=value).exists():
@@ -102,6 +104,7 @@ class TournamentCreationSerializer(serializers.Serializer):
             # The front end shows its own cover when there is none
             image_url=validated_data.get("tournament_image", ""),
             game_difficulty=validated_data["game_difficulty"],
+            style=validated_data["style"],
             tournament_start=timezone.now(),
             crated_by_me=True,
             created_by=self.context["request"].user,

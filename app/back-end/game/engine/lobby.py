@@ -1,9 +1,8 @@
 """What happens between finding an opponent and the match: both accept, then choose a character."""
 
 import asyncio
-import random
 
-from .characters import CHARACTERS
+from .arsenal import CHARACTERS
 
 CHECKS_PER_SECOND = 5
 # A moment to see that both have chosen.
@@ -47,11 +46,7 @@ class Lobby:
         ]
 
     async def select(self, seconds):
-        """Afterwards, every seat has a character."""
         await self._wait("select", seconds, self.locked)
-        for seat in self.match.seats:
-            seat.character = seat.character or random.choice(CHARACTERS)
-            self.locked.add(seat.number)
         await asyncio.sleep(SECONDS_AFTER_CHOICE)
 
     async def show(self, seat):
@@ -85,7 +80,6 @@ class Lobby:
             for seat in self.match.seats:
                 # A program that plays through the API has no screen to answer on.
                 if not seat.connection and not seat.is_away(self.match.now()):
-                    seat.character = seat.character or random.choice(CHARACTERS)
                     ready.add(seat.number)
             if shown != (now_ready := set(ready)):
                 shown = now_ready
