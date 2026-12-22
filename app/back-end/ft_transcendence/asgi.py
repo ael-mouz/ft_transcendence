@@ -8,18 +8,21 @@ https://docs.djangoproject.com/en/4.2/howto/deployment/asgi/
 """
 
 import os
-import django
-from channels.routing import ProtocolTypeRouter, URLRouter
+
 from django.core.asgi import get_asgi_application
-from dashboards import routing as dashboard_routing
-from chat import routing as chat_routing
-from game import routing as game_routing
-from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
-from django.urls import re_path
-from channels.generic.websocket import AsyncWebsocketConsumer
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "ft_transcendence.settings")
-django.setup()
+# Loads the apps, so it has to run before the imports below, which use models.
+django_application = get_asgi_application()
+
+from channels.generic.websocket import AsyncWebsocketConsumer
+from channels.routing import ProtocolTypeRouter, URLRouter
+from django.urls import re_path
+from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
+
+from chat import routing as chat_routing
+from dashboards import routing as dashboard_routing
+from game import routing as game_routing
 
 
 class DefaultConsumer(AsyncWebsocketConsumer):
@@ -29,7 +32,7 @@ class DefaultConsumer(AsyncWebsocketConsumer):
 
 application = ProtocolTypeRouter(
     {
-        "http": get_asgi_application(),
+        "http": django_application,
         "websocket": JWTAuthMiddlewareStack(
             URLRouter(
                 dashboard_routing.websocket_urlpatterns

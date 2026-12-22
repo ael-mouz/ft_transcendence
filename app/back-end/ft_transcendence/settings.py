@@ -14,6 +14,9 @@ from pathlib import Path
 import os
 from datetime import timedelta
 
+from corsheaders.defaults import default_headers
+from django.core.management.utils import get_random_secret_key
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,7 +26,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-kj%z$u^$&m@k7^21u$5=89d)p97szonm!ming@k!spzixi*2zb'
+# Without DJANGO_SECRET_KEY a random key is used, so sessions end when the server restarts.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -57,6 +61,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -100,6 +105,7 @@ DATABASES = {
         'HOST': os.environ.get('POSTGRES_HOST'),
         'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
         'PORT': os.environ.get('POSTGRES_PORT'),
+        'OPTIONS': {'sslmode': os.environ.get('POSTGRES_SSLMODE', 'prefer')},
     }
 }
 
@@ -114,8 +120,8 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(days=30),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
     "ROTATE_REFRESH_TOKENS": False,
     "BLACKLIST_AFTER_ROTATION": False,
     "UPDATE_LAST_LOGIN": False,
@@ -194,25 +200,38 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-ALLOWED_HOSTS = [os.environ.get("HOST_IP"), "back-end"]
+HOST_IP = os.environ.get('HOST_IP')
+FRONTEND_HOST = os.environ.get('FRONTEND_HOST')
+# Set by Render on every web service.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
-CSRF_TRUSTED_ORIGINS = [f"https://{os.environ.get("HOST_IP")}", f"http://localhost:9090", f"http://{os.environ.get('HOST_IP')}:9090"]
+ALLOWED_HOSTS = [host for host in (HOST_IP, RENDER_EXTERNAL_HOSTNAME, "back-end") if host]
+
+# The platform's proxy terminates TLS and sets this header.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+TRUSTED_ORIGINS = ["http://localhost:9090"]
+if HOST_IP:
+    TRUSTED_ORIGINS += [f"https://{HOST_IP}", f"http://{HOST_IP}:9090"]
+if RENDER_EXTERNAL_HOSTNAME:
+    TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+if FRONTEND_HOST:
+    TRUSTED_ORIGINS.append(FRONTEND_HOST.rstrip('/'))
+
+CSRF_TRUSTED_ORIGINS = TRUSTED_ORIGINS
 
 CORS_ALLOW_ALL_ORIGINS = False
 
-CORS_ALLOWED_ORIGINS = [
-    f"https://{os.environ.get('HOST_IP')}",
-    f"http://localhost:9090",
-    f"http://{os.environ.get('HOST_IP')}:9090",
-]
+CORS_ALLOWED_ORIGINS = TRUSTED_ORIGINS
 
-CORS_ALLOW_HEADERS = ["*"]
+CORS_ALLOW_HEADERS = default_headers
 
 CORS_ALLOW_METHODS = [
     'DELETE',
@@ -227,17 +246,21 @@ CORS_ALLOW_CREDENTIALS = True
 
 ASGI_APPLICATION = 'ft_transcendence.asgi.application'
 
-CHANNEL_LAYERS = {
-    # "default": {
-    #     "BACKEND": "channels.layers.InMemoryChannelLayer",
-    # },
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [("redis", 6379)],
+# Live matches are kept in the memory of the server process, so the app always runs as a
+# single process. That makes the in-memory layer enough when no Redis is available.
+if os.environ.get('CHANNEL_LAYER') == 'memory':
+    CHANNEL_LAYERS = {
+        "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+    }
+else:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [os.environ.get('REDIS_URL', 'redis://redis:6379')],
+            },
         },
-    },
-}
+    }
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'ft_transcendence',
@@ -245,8 +268,6 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     # Add more settings as needed
 }
-
-FRONTEND_HOST = os.environ.get('FRONTEND_HOST')
 
 GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI')
 GOOGLE_CLIENT_ID=os.environ.get('GOOGLE_CLIENT_ID')
@@ -261,3 +282,6 @@ FORTYTWO_CLIENT_SECRET = os.environ.get('FORTYTWO_CLIENT_SECRET')
 FORTYTWO_REDIRECT_URI = os.environ.get('FORTYTWO_REDIRECT_URI')
 
 PROMETHEUS_EXPORT_MIGRATIONS = os.environ.get("PROMETHEUS_EXPORT_MIGRATIONS", False)
+
+# The metrics page has no login, so public deployments turn it off.
+METRICS_ENABLED = os.environ.get('METRICS_ENABLED', 'true').lower() == 'true'
