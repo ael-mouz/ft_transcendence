@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { characterOf, characters, favourite, keepFavourite } from '@/lib/game/characters';
+import { characterOf, characters, favourite } from '@/lib/game/characters';
+import { setMatchChoice } from '@/lib/game/matchChoice';
 import { t } from '@/lib/text';
 import styles from './CharacterSelect.module.css';
 import Timer from './Timer';
@@ -15,6 +16,8 @@ interface Props {
   endsAt?: number;
   /** Whether the opponent has chosen. Left out when there is nobody to wait for. */
   rivalLocked?: boolean;
+  /** Somebody else at the same keyboard, whose choice is not kept for the next match. */
+  isGuest?: boolean;
   /** Shown beside the button, such as a way back. */
   children?: React.ReactNode;
 }
@@ -28,6 +31,7 @@ export default function CharacterSelect({
   onLock,
   endsAt,
   rivalLocked,
+  isGuest = false,
   children,
 }: Props) {
   useEffect(() => {
@@ -42,7 +46,7 @@ export default function CharacterSelect({
       style={{ '--color': character.color } as React.CSSProperties}
       onSubmit={(event) => {
         event.preventDefault();
-        keepFavourite(character.id);
+        if (!isGuest) setMatchChoice({ character: character.id });
         onLock();
       }}
     >

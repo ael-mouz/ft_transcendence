@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { ArenaId, Style } from '@/lib/game/arsenal';
 import { playSound } from '@/lib/sound';
+import type { ArenaId, CharacterId, Style } from './arsenal';
 
 /* What the server says about a match, online or not, as state for the pages. */
 
@@ -11,6 +11,10 @@ export interface ConnectionInfo {
   index: number;
   mode: MatchMode;
   roomName: string;
+  arena: ArenaId;
+  style: Style;
+  /** Of seat 1, then seat 2. Nobody has one in the classic style. */
+  characters: [CharacterId | null, CharacterId | null];
   user: number;
   user_image: string;
   username: string;
@@ -38,10 +42,6 @@ export interface ConnectionInfo {
   rank: number | null;
   level2: number | null;
   rank2: number | null;
-  /** Of seat 1, then seat 2. Empty in a classic match. */
-  characters: (string | null)[];
-  arena: ArenaId | null;
-  style: Style;
 }
 
 /** What players do between finding each other and the match. */
@@ -101,6 +101,9 @@ const unknown: ConnectionInfo = {
   index: 0,
   mode: 'online',
   roomName: '',
+  arena: 'court',
+  style: 'classic',
+  characters: [null, null],
   user: 0,
   user_image: '',
   username: '',
@@ -128,9 +131,6 @@ const unknown: ConnectionInfo = {
   rank: null,
   level2: null,
   rank2: null,
-  characters: [],
-  arena: null,
-  style: 'arcade',
 };
 
 const noLobby: LobbyState = { endsAt: 0, accepted: [], picks: {} };
@@ -218,6 +218,9 @@ export default function useMatchMessages() {
         startOver();
         setConnectionInfo((prev) => ({
           ...prev,
+          arena: message.arena,
+          style: message.style,
+          characters: message.characters,
           user1: message.user1,
           user1_image: message.user1_image_url,
           username1: message.user1_username,
@@ -238,9 +241,6 @@ export default function useMatchMessages() {
           rank: message.rank,
           level2: message.level2,
           rank2: message.rank2,
-          characters: message.characters,
-          arena: message.arena,
-          style: message.style,
         }));
         break;
       case 'load_game':
