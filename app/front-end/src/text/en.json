@@ -532,8 +532,187 @@
       }
     }
   },
+  "trails": {
+    "name": "Light trails",
+    "pitch": "The second game. Two to four riders, and the last one riding wins.",
+    "intro": "Steer your light, cut the others off and be the last one riding. Two to four riders, three rounds to win.",
+    "back": "Back to light trails",
+    "find": "Find a match",
+    "loading": "Loading light trails",
+    "you": "you",
+    "rank": {
+      "title": "Your rank",
+      "none": "Play an online match to get a rank.",
+      "rating": "{rating} rating",
+      "place": "{place} on the leaderboard",
+      "best": "Best rating",
+      "played": "Ranked matches",
+      "wins": "Wins",
+      "takedowns": "Rivals taken down",
+      "rounds": "Rounds won",
+      "time": "Time ridden"
+    },
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond",
+      "master": "Master"
+    },
+    "mode": {
+      "online": "Online",
+      "private": "With friends",
+      "computer": "Against the computer",
+      "local": "One keyboard"
+    },
+    "level": {
+      "easy": "Rookie",
+      "medium": "Contender",
+      "hard": "Overdrive"
+    },
+    "setup": {
+      "title": "Set up your own match",
+      "note": "Only online matches change your rank.",
+      "arena": "Arena",
+      "any": "Surprise me",
+      "anyRule": "A different arena every time.",
+      "style": "Style",
+      "level": "Computer level",
+      "rivals": "Computer riders",
+      "guest": "Second rider’s name",
+      "guestDefault": "Guest",
+      "computer": "Ride against the computer",
+      "private": "Open a room for friends",
+      "local": "Two on one keyboard"
+    },
+    "style": {
+      "arcade": "Orbs to catch, and a rule for each arena.",
+      "classic": "An empty field. No orbs, no arena rules."
+    },
+    "arena": {
+      "court": "An empty field with a wall around it.",
+      "skyline": "Towers stand in the way.",
+      "emberforge": "The border burns inward as the round goes on.",
+      "frosthollow": "Trails melt from their far end.",
+      "tidegate": "Leave on the left and you come back on the right."
+    },
+    "orb": {
+      "shield": "Breaks through one trail.",
+      "rush": "A free boost and full energy.",
+      "slow": "Every rival rides at half speed.",
+      "shrink": "Rivals lose half of their trail."
+    },
+    "guide": {
+      "title": "How to ride",
+      "turn": "Turn",
+      "boost": "Boost",
+      "pause": "Pause, in practice",
+      "turnTouch": "Swipe on the arena",
+      "boostTouch": "Hold the boost button",
+      "or": "or",
+      "hold": "Hold",
+      "rules": "Every rider leaves a wall of light. Touch a wall or any trail, your own included, and you’re out of the round.",
+      "energy": "Boosting uses energy. Ride close beside a rival’s trail to fill it three times as fast.",
+      "second": "On one keyboard, the first rider has the arrows and Enter, the second W A S D and Space.",
+      "orbs": "Orbs"
+    },
+    "queue": {
+      "title": "Finding riders",
+      "alone": "Nobody else is looking yet. You can keep waiting or ride against the computer.",
+      "found": "{count} riders found",
+      "starts": "Starts in {seconds}. Up to four can join.",
+      "practice": "Ride against the computer",
+      "cancel": "Stop looking"
+    },
+    "room": {
+      "title": "Your room",
+      "guest": "Waiting for the host to start",
+      "invite": "Invite friends",
+      "noFriends": "Add friends from the panel on the right to invite them.",
+      "noFriendsLink": "See all players",
+      "inviteOne": "Invite",
+      "invited": "Invited",
+      "free": "Free place",
+      "host": "Host",
+      "start": "Start the match",
+      "needs": "One more rider is needed.",
+      "leave": "Leave the room",
+      "online": "Online"
+    },
+    "play": {
+      "connecting": "Get ready",
+      "round": "Round {number}",
+      "go": "First to {target} rounds",
+      "out": "Out",
+      "energy": "Boost energy",
+      "boost": "Boost",
+      "pauseButton": "Pause or go on",
+      "paused": "Paused",
+      "pausedNote": "Press P or the pause button to go on.",
+      "resume": "Go on",
+      "draw": "Nobody wins this round",
+      "roundTo": "{name} wins the round",
+      "leave": "Leave",
+      "giveUp": "Give up",
+      "giveUpSure": "Give up this match?",
+      "giveUpYes": "Yes, give up",
+      "giveUpNo": "Keep riding",
+      "slowed": "{name} slowed you down",
+      "shrunk": "{name} halved your trail",
+      "arena": "The arena. Swipe to turn."
+    },
+    "end": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "forfeit": "Everyone else left.",
+      "place": "Place",
+      "rider": "Rider",
+      "rounds": "Rounds",
+      "takedowns": "Takedowns",
+      "rating": "Rating",
+      "again": "Play again",
+      "details": "See the match",
+      "lostTitle": "No match",
+      "lost": "The connection to the match was lost.",
+      "retry": "Try again"
+    },
+    "history": {
+      "title": "Latest matches",
+      "empty": "Your matches will show up here.",
+      "place": "{place} of {count}",
+      "more": "Show older matches"
+    },
+    "board": {
+      "title": "Best riders",
+      "empty": "Nobody has a rank yet. The first online match decides who leads.",
+      "position": "Rank",
+      "player": "Rider",
+      "rating": "Rating",
+      "wins": "Wins"
+    },
+    "match": {
+      "title": "Match",
+      "loading": "Loading the match",
+      "notFound": "This match doesn’t exist, or its players deleted it.",
+      "rounds": "Round by round",
+      "round": "Round",
+      "winner": "Winner",
+      "length": "Length",
+      "crashes": "What happened",
+      "noWinner": "Nobody",
+      "distance": "Cells ridden",
+      "orbs": "Orbs caught",
+      "forfeit": "Ended early because the others left",
+      "wall": "{name} hit the wall",
+      "fire": "{name} was caught by the fire",
+      "left": "{name} left",
+      "own": "{name} hit their own trail",
+      "light": "{name} hit {by}’s trail"
+    }
+  },
   "matchChoice": {
-    "title": "Match setup",
+    "title": "Pong match setup",
     "style": "Style",
     "arena": "Arena",
     "any": "Surprise me",
