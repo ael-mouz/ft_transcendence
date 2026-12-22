@@ -1,5 +1,4 @@
-import 'chart.js/auto';
-import { Line } from 'react-chartjs-2';
+import LineChart from '@/components/LineChart/LineChart';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import MatchHistory, { MatchRow } from './table';
 import { achievementDetails } from '@/lib/achievements';
@@ -118,7 +117,7 @@ export default function ProfileView({ profile, actions }: Props) {
             )}
           </dl>
           <div className={styles.chart}>
-            <Line
+            <LineChart
               options={lineOptions(true)}
               data={{
                 labels: profile.monthly_stats?.months ?? [],

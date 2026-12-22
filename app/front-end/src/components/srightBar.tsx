@@ -6,6 +6,7 @@ import NotificationMenu from './notificationMenu';
 import React from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
+import { preload } from '@/lib/pageData';
 
 interface Friend {
   id: number;
@@ -54,7 +55,7 @@ export default function SrightBar({
 
   return (
     <div className={styles.rail}>
-      <Link href="/profile" className={styles.me} title="Your profile">
+      <Link href="/profile" className={styles.me} title="Your profile" onPointerEnter={() => preload('profile')}>
         <Avatar width={48} height={48} src={userdata.image_url} alt="Your profile" />
       </Link>
       <NotificationMenu notifications={notifications_data} />

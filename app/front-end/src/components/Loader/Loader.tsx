@@ -5,14 +5,16 @@ import styles from './Loader.module.css';
 
 interface Props {
   label?: string;
-  /** Replaces the label when the wait is long. */
+  /** Replaces the label when the wait is long, which is nearly always a server that was asleep. */
   slowLabel?: string;
   /** How much room it takes: a panel, a page inside the menus, or the whole window. */
   size?: 'panel' | 'page' | 'fullscreen';
 }
 
+const wakingUp = 'Waking the server up. The first visit can take a minute.';
+
 /** A short rally between two paddles. */
-export default function Loader({ label = 'Loading', slowLabel, size = 'panel' }: Props) {
+export default function Loader({ label = 'Loading', slowLabel = wakingUp, size = 'panel' }: Props) {
   const [isSlow, setIsSlow] = useState(false);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function Loader({ label = 'Loading', slowLabel, size = 'panel' }:
   return (
     <div className={`${styles.loader} ${styles[size] ?? ''}`} role="status">
       <Rally />
-      <p>{isSlow && slowLabel ? slowLabel : label}</p>
+      <p>{isSlow ? slowLabel : label}</p>
     </div>
   );
 }

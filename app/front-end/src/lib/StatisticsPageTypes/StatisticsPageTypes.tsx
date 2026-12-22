@@ -25,7 +25,6 @@ interface StatisticsDataTypes {
   top_player: string;
   avg_score: number | null;
   last_achiev: AchivementTypes | null;
-  future_predictions: string[] | FuturePredictionsTypes[];
   loses: number;
   wins: number;
   scores: number;
@@ -34,7 +33,13 @@ interface StatisticsDataTypes {
   player_matches: MatchRow[];
 }
 
+/** The back end sends an error in place of the list when there are too few matches. */
+interface PredictionsData {
+  future_predictions: FuturePredictionsTypes[] | { error: string } | null;
+}
+
 export type {
+  PredictionsData,
   StatisticsDataTypes as StatisticsDataTypes,
   FuturePredictionsTypes as FuturePredictionsTypes,
   AchivementTypes as AchivementTypes,

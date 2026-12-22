@@ -2,13 +2,15 @@
 import { FaUserFriends } from 'react-icons/fa';
 import { IoMenu } from 'react-icons/io5';
 import Offcanvas from 'react-bootstrap/Offcanvas';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
 import SideBar from './sideBar';
 import RightBar from './rightBar';
 import SrightBar from './srightBar';
 import styles from './styles/mainContainer.module.css';
 import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
+import { useSignedIn } from './authChecker';
+import Loader from '@/components/Loader/Loader';
 import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import { useRouter } from 'next/navigation';
@@ -58,6 +60,11 @@ interface ApiData {
   friends: Friend[];
 }
 
+const RefreshFrameContext = createContext(() => {});
+
+/** Loads the player's picture, friends and notifications again, after a change made on a page. */
+export const useRefreshFrame = () => useContext(RefreshFrameContext);
+
 export default function MainContainer({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [show, setShow] = useState<boolean>(false);
@@ -69,7 +76,10 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   const showToggle = () => setShowSide(true);
   const [webSocketNotifications, setWebSocketNotifications] = useState<Notification[]>([]);
   const [userStatus, setUserStatus] = useState<User[]>([]);
-  const { socket } = useGlobalContext();
+  const { socket, reconnections } = useGlobalContext();
+  const signedIn = useSignedIn();
+  const [refreshes, setRefreshes] = useState(0);
+  const refresh = useCallback(() => setRefreshes((count) => count + 1), []);
   const [friendsfetched, setFriendsFetched] = useState<FriendSocket[]>([]);
   const [notificationFetch, setNotificationFetch] = useState<Notification[]>([]);
   const [userData, setuserData] = useState<User>({
@@ -100,7 +110,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     };
   }, [socket]);
   useEffect(() => {
-    if (friendModal) return;
+    if (friendModal || !signedIn) return;
     const fetchRightBarData = async () => {
       const access = Cookies.get('access');
       if (access) {
@@ -167,7 +177,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
       }
     };
     fetchNotifications();
-  }, [webSocketNotifications, userStatus, friendModal]);
+  }, [webSocketNotifications, userStatus, friendModal, signedIn, reconnections, refreshes]);
 
   const memoizedSideBar = useMemo(() => <SideBar />, []);
 
@@ -214,7 +224,11 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         </button>
       </header>
       <div className={styles.sidebar}>{memoizedSideBar}</div>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        <RefreshFrameContext.Provider value={refresh}>
+          {signedIn ? children : <Loader size="page" />}
+        </RefreshFrameContext.Provider>
+      </main>
       <aside className={styles.rail} aria-label="Friends">
         {memorizedSrightBar}
       </aside>
