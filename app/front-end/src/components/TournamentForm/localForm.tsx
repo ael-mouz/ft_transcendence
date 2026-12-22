@@ -4,6 +4,7 @@ import React, { useState, ChangeEvent, FormEvent } from 'react';
 import styles from './form.module.css';
 import { toast } from 'react-toastify';
 import getFormattedDateTime from '@/utils/getFormattedDateTime';
+import StyleField from './StyleField';
 import { LocalTournamentProps } from '@/lib/game/Tournament';
 
 interface getInputProps {
@@ -68,6 +69,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
     player_7: '',
     player_8: '',
     difficulty: '1',
+    style: 'arcade',
     date: '',
     Participants: 8,
     data: {
@@ -169,7 +171,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
   };
 
   const updatePlayersList: (key: string, val: string) => void = (key: string, val: string) => {
-    if ((key.match(/player_\d+/) || key.match(/tournament_name|difficulty/)) && typeof val === 'string') {
+    if ((key.match(/player_\d+/) || key.match(/tournament_name|difficulty|style/)) && typeof val === 'string') {
       setPlayers((prevPlayers) => ({
         ...prevPlayers,
         [key]: val,
@@ -194,6 +196,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
       <h2 className="panel-title">New local tournament</h2>
       <GetInput {...inputData[0]} inputLength={30} updatePlayersList={updatePlayersList} />
       <InputRange id="difficulty" updatePlayersList={updatePlayersList} />
+      <StyleField onChange={(style) => updatePlayersList('style', style)} />
       <div className={styles.players}>
         {inputData.slice(1).map((elem) => (
           <GetInput key={elem.id} {...elem} inputLength={20} updatePlayersList={updatePlayersList} />

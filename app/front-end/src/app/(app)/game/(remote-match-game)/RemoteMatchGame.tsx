@@ -7,6 +7,7 @@ import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
+import { matchChoiceQuery } from '@/lib/game/matchChoice';
 import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
 import { useSearchParams } from 'next/navigation';
@@ -30,8 +31,9 @@ const RemoteMatchGame: React.FC = () => {
   const room = searchParams.get('room');
   const status = room ? true : false;
   const access = Cookies.get('access');
+  const [choice] = useState(() => (typeof window === 'undefined' ? '' : matchChoiceQuery()));
   const { webSocket, gameState, connectionInfo, countDown, scores, result } = Web_Socket(
-    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${access}&private=${status}&room=${room}`,
+    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${access}&private=${status}&room=${room}&${choice}`,
   );
 
   const defaultPlayer: Player = {

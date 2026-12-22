@@ -1,7 +1,10 @@
-/* A player's portrait in a hexagon. "--size" is its width. */
-.crest {
+/* A player's portrait in a hexagon. "--size" is its width. ":where" lets any page set its own. */
+:where(.crest) {
   --size: 168px;
   --edge: linear-gradient(160deg, var(--line-strong), var(--line));
+}
+
+.crest {
   position: relative;
   display: block;
   flex: none;

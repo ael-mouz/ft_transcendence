@@ -405,7 +405,9 @@ class LiveTest(TransactionTestCase):
         setup = await self.wait_for(socket, "setup")
         self.assertEqual(setup["you"], [1, 2])
         self.assertEqual(setup["players"][1]["name"], "Zoe")
-        await self.wait_for(socket, "round")
+        # One keyboard, one page: a second setup would take the guest's keys away.
+        following = (await socket.receive_json_from(timeout=20))["message"]
+        self.assertEqual(following["action"], "round")
         await socket.send_json_to({"action": "turn", "direction": "down", "seat": 2})
         end = await self.wait_for(socket, "end")
         self.assertIsNone(end["record_id"])

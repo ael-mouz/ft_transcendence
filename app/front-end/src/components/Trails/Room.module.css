@@ -14,7 +14,7 @@
 
 .places li {
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: center;
   gap: 8px;
   min-height: 230px;
@@ -30,6 +30,7 @@
 }
 
 .places .free {
+  align-content: center;
   border-style: dashed;
   border-color: var(--line-strong);
   background: none;
