@@ -1,10 +1,10 @@
+import logging
+
 from game.models import Match, UserAchievements, Achievements
 from drf_spectacular.utils import extend_schema_field, OpenApiTypes
-from django.db.models import Count, F, Q, Avg
+from django.db.models import Count, F, Q
 from authentication.models import User
 from rest_framework import serializers
-from prophet import Prophet
-import pandas as pd
 from dashboards.utils import (
     get_lose_games,
     get_win_games,
@@ -12,6 +12,8 @@ from dashboards.utils import (
     get_scores,
     get_win_rate
 )
+
+logger = logging.getLogger(__name__)
 
 class AchievementSerializer(serializers.ModelSerializer):
     class Meta:
@@ -47,6 +49,7 @@ class StatisticsSerializer(serializers.ModelSerializer):
                             "match_user_one_set__score_user_two"
                         )
                     ),
+                    distinct=True,
                 ),
                 wins_as_user_two=Count(
                     "match_user_two_set",
@@ -55,26 +58,22 @@ class StatisticsSerializer(serializers.ModelSerializer):
                             "match_user_two_set__score_user_one"
                         )
                     ),
+                    distinct=True,
                 ),
             )
             .annotate(total_wins=F("wins_as_user_one") + F("wins_as_user_two"))
         )
 
-        most_wins_user = users_with_wins.order_by('-total_wins').first().username
-        return most_wins_user
+        most_wins_user = users_with_wins.order_by('-total_wins').first()
+        return most_wins_user.username if most_wins_user else None
 
     @extend_schema_field(OpenApiTypes.FLOAT)
     def get_avg_score(self, obj) -> float:
-        user = User.objects.annotate(
-                avg_score_as_user_one=Avg('match_user_one_set__score_user_one'),
-                avg_score_as_user_two=Avg('match_user_two_set__score_user_two')
-            ).filter(id=obj.id).first()
-        if user.avg_score_as_user_one is not None and user.avg_score_as_user_two is not None:
-            return (user.avg_score_as_user_one + user.avg_score_as_user_two ) / 2
-        elif user.avg_score_as_user_one is None:
-            return user.avg_score_as_user_two
-        elif user.avg_score_as_user_two is None:
-            return user.avg_score_as_user_one
+        scores = [
+            *Match.objects.filter(user_one=obj).values_list('score_user_one', flat=True),
+            *Match.objects.filter(user_two=obj).values_list('score_user_two', flat=True),
+        ]
+        return sum(scores) / len(scores) if scores else None
 
     @extend_schema_field(AchievementSerializer)
     def get_last_achiev(self, obj) -> AchievementSerializer:
@@ -117,14 +116,20 @@ class StatisticsSerializer(serializers.ModelSerializer):
                 else:
                     data.append({'ds': match.match_start, 'y': match.score_user_two})
 
+            # Imported here because they add a lot of memory and start-up time.
+            import pandas as pd
+            from prophet import Prophet
+
             df = pd.DataFrame(data)
             df['ds'] = pd.to_datetime(df['ds']).dt.tz_localize(None)
 
-            model = Prophet()
-            model.fit(df)
-
-            future = model.make_future_dataframe(30)
-            forecast = model.predict(future)
+            try:
+                model = Prophet()
+                model.fit(df)
+                forecast = model.predict(model.make_future_dataframe(30))
+            except Exception:
+                logger.exception('Could not predict future scores for user %s', obj.id)
+                return {'error': 'Not enough match data to generate future predictions'}
             forecast['yhat'] = forecast['yhat'].clip(lower=0, upper=7)
             future_predictions_with_dates = [
                 {
