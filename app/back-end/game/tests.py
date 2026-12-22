@@ -209,6 +209,13 @@ class AchievementsTest(APITestCase):
         self.assertEqual((items["rally"]["value"], items["rally"]["target"]), (3, 500))
         self.assertIsNone(items["speedy"]["target"])
 
+    def test_older_players_get_what_they_already_reached(self):
+        for _ in range(20):
+            add_match(self.alice, self.bob, 7, 1)
+        self.client.force_authenticate(self.alice)
+        self.client.get("/api/achievements")
+        self.assertEqual(self.names(self.alice), {"first_win", "win20", "king"})
+
 
 @override_settings(CHANNEL_LAYERS=CHANNEL_LAYERS)
 class GameTestCase(TransactionTestCase):

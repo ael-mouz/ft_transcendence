@@ -9,6 +9,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 
+from .achievements import award_past_matches
 from .models import GameTable
 from .serializer import (
     GameSettingsSerializer,
@@ -52,6 +53,7 @@ class AchievementsDataViews(APIView):
     )
     def get(self, request):
         user = request.user
+        award_past_matches(user)
         serializer = UserAchievementsSerializer(instance=user)
         return Response(serializer.data)
 

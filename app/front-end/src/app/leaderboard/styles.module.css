@@ -161,7 +161,8 @@
     font-size: 0.8rem;
   }
 
-  .wide {
+  .wide,
+  .online {
     display: none;
   }
 
