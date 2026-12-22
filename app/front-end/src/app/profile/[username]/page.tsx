@@ -1,216 +1,154 @@
 'use client';
 
-import ProfileView from '@/components/profileView';
-import { useEffect, useState } from 'react';
-import Cookies from 'js-cookie';
+import { ComponentProps, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Dropdown from 'react-bootstrap/Dropdown';
+import { RxDotsVertical } from 'react-icons/rx';
 import { toast } from 'react-toastify';
-import { sessionExpired } from '@/utils/notify';
 import Loader from '@/components/Loader/Loader';
+import ProfileView from '@/components/profileView';
+import { useGlobalContext } from '@/components/webSocket';
+import api from '@/lib/api';
+import challenge from '@/lib/game/challenge';
 
-interface MonthlyStats {
-  months: string[];
-  win: number[];
-  lose: number[];
-}
+/** What the player is to you. "unavailable" means that they blocked you. */
+type Relation = 'self' | 'none' | 'sent' | 'received' | 'friend' | 'blocked' | 'unavailable';
 
-interface ProfileData {
-  id: number;
-  username: string;
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  intro: string | null;
-  quote: string | null;
-  rank: string | null;
-  level: number | null;
-  score: number | null;
-  cover_url: string | null;
-  location: string | null;
-  total_games: number;
-  win_games: number;
-  lose_games: number;
-  image_url: string | null;
-  monthly_stats: MonthlyStats;
-}
+type PlayerProfile = ComponentProps<typeof ProfileView>['profile'] & { relation: Relation; is_online: number };
 
-interface User {
-  id: number;
-  username: string;
-  image_url: string;
-}
-
-interface Friend_ {
-  user: User;
-  is_accepted: boolean;
-  is_user_from: boolean;
-  blocked: boolean;
-}
-
-export default function ({ params }: { params: { username: string } }) {
-  const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [isMissing, setIsMissing] = useState<boolean>(false);
-  const [user, setUser] = useState<Friend_ | undefined>(undefined);
+export default function PlayerPage({ params }: { params: { username: string } }) {
+  const username = decodeURIComponent(params.username);
   const router = useRouter();
+  const { socket } = useGlobalContext();
+  const [profile, setProfile] = useState<PlayerProfile | null>(null);
+  const [missing, setMissing] = useState(false);
 
-  const fetchProfileData = async () => {
-    const access = Cookies.get('access');
-    if (access) {
-      try {
-        const csrftoken = Cookies.get('csrftoken') || '';
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/profile${params ? '/' + params.username : ''}`,
-          {
-            headers: { Authorization: `Bearer ${access}`, 'X-CSRFToken': csrftoken },
-          },
-        );
-
-        if (!res.ok) throw new Error('Failed to fetch data');
-
-        const data = await res.json();
-        setProfile(data);
-      } catch (error) {
-        setIsMissing(true);
-      }
-    } else sessionExpired();
-  };
-
-  const fetchUser = async () => {
-    const access = Cookies.get('access');
-    if (access) {
-      try {
-        const csrftoken = Cookies.get('csrftoken') || '';
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/friends`, {
-          headers: { Authorization: `Bearer ${access}`, 'X-CSRFToken': csrftoken },
-        });
-
-        if (!res.ok) throw new Error('Failed to fetch data');
-
-        const data = await res.json();
-        if (!profile) return;
-        const transData = data.friends
-          .filter((user: Friend_) => user.user.username === profile.username)
-          .map((friend: Friend_) => ({
-            user: {
-              id: friend.user.id,
-              username: friend.user.username,
-              image_url: friend.user.image_url,
-            },
-            is_accepted: friend.is_accepted,
-            is_user_from: friend.is_user_from,
-            blocked: friend.blocked,
-          }));
-        if (transData) setUser(transData[0]);
-      } catch (error) {
-        // console.error(`Error : ${error}`);
-      }
-    } else sessionExpired();
-  };
-
-  const fetchUserState = async (api: string, message: string, username: string) => {
-    const access = Cookies.get('access');
-
-    if (access) {
-      try {
-        const csrftoken = Cookies.get('csrftoken') || '';
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/${api}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${access}`,
-            'X-CSRFToken': csrftoken,
-          },
-          body: JSON.stringify({ username: username }),
-        });
-
-        if (!res.ok) {
-          if (res.status === 400) return toast.error('That action isn’t allowed.');
-          else throw new Error('Failed to fetch data');
-        }
-
-        const data = await res.json();
-        if (data) {
-          if (api === 'friends-remove' || api === 'friends-add') {
-            if (api === 'friends-remove' && user) setUser(undefined);
-            else {
-              setUser({
-                user: {
-                  id: 0,
-                  username: '',
-                  image_url: '',
-                },
-                is_user_from: true,
-                is_accepted: false,
-                blocked: false,
-              });
-            }
-          } else if (api === 'friends-accept' && user) {
-            setUser({
-              user: {
-                id: user.user.id,
-                username: user.user.username,
-                image_url: user.user.image_url,
-              },
-              is_user_from: false,
-              is_accepted: true,
-              blocked: false,
-            });
-          }
-          toast.success(message);
-        }
-      } catch (error) {
-        // console.error(`Error : ${error}`);
-      }
-    } else sessionExpired();
-  };
+  const load = useCallback(async () => {
+    const { ok, status, data } = await api<PlayerProfile>(`profile/${encodeURIComponent(username)}`);
+    if (ok) setProfile(data);
+    else if (status === 400) setMissing(true);
+    else toast.error('This profile could not be loaded. Reload the page to try again.');
+  }, [username]);
 
   useEffect(() => {
-    fetchProfileData();
-  }, []);
+    load();
+  }, [load]);
 
+  // The player may answer a request or come online while you are looking
   useEffect(() => {
-    fetchUser();
-  }, [profile]);
+    socket?.addEventListener('message', load);
+    return () => socket?.removeEventListener('message', load);
+  }, [socket, load]);
 
-  const button = (label: string, onClick?: () => void, quiet = false) => (
-    <button type="button" className={`button ${quiet ? 'quiet' : ''}`} disabled={!onClick} onClick={onClick}>
-      {label}
-    </button>
-  );
+  const act = async (path: string, done: string) => {
+    const { ok } = await api(path, 'POST', { username });
+    if (ok) toast.success(done);
+    else toast.error('That did not work. Reload the page and try again.');
+    load();
+  };
+
+  if (missing)
+    return (
+      <div className="page">
+        <p className="empty">
+          No player is called {username}. <Link href="/leaderboard">See all players</Link>
+        </p>
+      </div>
+    );
+  if (!profile) return <Loader size="page" label="Loading this profile" />;
+
+  const { relation } = profile;
+  const online = profile.is_online > 0;
+  const block = () => act('friends-block', `${username} is blocked.`);
+  const decline = (message: string) => () => act('friends-remove', message);
 
   return (
-    <>
-      {!profile &&
-        (isMissing ? (
-          <p className="empty">We couldn’t find {params.username}.</p>
-        ) : (
-          <Loader size="page" label="Loading this profile" />
-        ))}
-      {profile && (
-        <ProfileView
-          profile={profile}
-          actions={
-            user ? (
-              user.is_accepted ? (
-                <>
-                  {button('Message', () => router.push(`/chat?username=${profile.username}`))}
-                  {button(
-                    'Remove friend',
-                    () => fetchUserState('friends-remove', 'Friend removed.', params.username),
-                    true,
-                  )}
-                </>
-              ) : user.is_user_from ? (
-                button('Request sent')
-              ) : (
-                button('Accept request', () => fetchUserState('friends-accept', 'Friend added.', params.username))
-              )
-            ) : (
-              button('Add friend', () => fetchUserState('friends-add', 'Friend request sent.', params.username))
-            )
-          }
-        />
-      )}
-    </>
+    <ProfileView
+      profile={profile}
+      actions={
+        <>
+          {relation === 'self' && (
+            <Link href="/profile" className="button">
+              Your profile
+            </Link>
+          )}
+          {relation === 'none' && (
+            <button type="button" className="button" onClick={() => act('friends-add', 'Friend request sent.')}>
+              Add friend
+            </button>
+          )}
+          {relation === 'sent' && (
+            <>
+              <button type="button" className="button" disabled>
+                Request sent
+              </button>
+              <button type="button" className="button quiet" onClick={decline('Friend request cancelled.')}>
+                Cancel request
+              </button>
+            </>
+          )}
+          {relation === 'received' && (
+            <>
+              <button
+                type="button"
+                className="button"
+                onClick={() => act('friends-accept', `${username} is now your friend.`)}
+              >
+                Accept request
+              </button>
+              <button type="button" className="button quiet" onClick={decline('Friend request declined.')}>
+                Decline
+              </button>
+            </>
+          )}
+          {relation === 'friend' && (
+            <>
+              <button
+                type="button"
+                className="button"
+                disabled={!online}
+                onClick={() => challenge(profile.id, router.push)}
+              >
+                {online ? 'Challenge' : 'Offline'}
+              </button>
+              <button
+                type="button"
+                className="button quiet"
+                onClick={() => router.push(`/chat?username=${encodeURIComponent(username)}`)}
+              >
+                Message
+              </button>
+              <Dropdown>
+                <Dropdown.Toggle
+                  as="button"
+                  type="button"
+                  bsPrefix="icon-button"
+                  aria-label={`More options for ${username}`}
+                >
+                  <RxDotsVertical />
+                </Dropdown.Toggle>
+                <Dropdown.Menu popperConfig={{ strategy: 'fixed' }}>
+                  <Dropdown.Item onClick={decline(`${username} is no longer your friend.`)}>
+                    Remove friend
+                  </Dropdown.Item>
+                  <Dropdown.Item onClick={block}>Block</Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            </>
+          )}
+          {relation === 'blocked' && (
+            <button
+              type="button"
+              className="button quiet"
+              onClick={() => act('friends-unblock', `${username} is unblocked.`)}
+            >
+              Unblock
+            </button>
+          )}
+          {relation === 'unavailable' && <span>This player can’t be contacted.</span>}
+        </>
+      }
+    />
   );
 }

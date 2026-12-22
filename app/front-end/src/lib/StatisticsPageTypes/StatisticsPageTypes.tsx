@@ -1,18 +1,10 @@
+import { MatchRow } from '@/components/table';
 interface PlayerStatsTypes {
   scores: number;
   tackles: number;
   win_rate: number;
   wins: number;
   loses: number;
-}
-
-interface PlayerMatchesTypes {
-  date: string;
-  player_name: string;
-  opponent_name: string;
-  player_score: number;
-  opponent_score: number;
-  result: 'WIN' | 'LOSS';
 }
 
 interface FuturePredictionsTypes {
@@ -39,13 +31,12 @@ interface StatisticsDataTypes {
   scores: number;
   tackles: number;
   win_rate: number;
-  player_matches: PlayerMatchesTypes[];
+  player_matches: MatchRow[];
 }
 
 export type {
   StatisticsDataTypes as StatisticsDataTypes,
   FuturePredictionsTypes as FuturePredictionsTypes,
   AchivementTypes as AchivementTypes,
-  PlayerMatchesTypes as PlayerMatchesTypes,
   PlayerStatsTypes as PlayerStatsTypes,
 };

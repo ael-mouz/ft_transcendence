@@ -47,6 +47,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Local play.** Two players on one keyboard, as a single match or a full local tournament.
+- **Versus computer.** Practice alone at three levels. Online matches and these also have touch controls for phones.
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
 
@@ -54,11 +55,11 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - **Live chat** between friends, with blocking and invitations to a private match.
 - **Friends and presence**, with real-time online status and notifications.
-- **Profiles** with avatar, level, rank and match history.
+- **Profiles** with avatar, level, rank, achievements, latest matches and your record against that player.
 
 ### Progress
 
-- **Six achievements**, such as winning 7–0 in under three minutes or ten games in a row.
+- **Twelve achievements** with visible progress, such as winning 7–0 in under three minutes or ten matches in a row.
 - **XP, levels and a leaderboard**, updated after each online match.
 - **Statistics** with win rate, scores and a forecast of future scores built with [Prophet](https://facebook.github.io/prophet/).
 - **CSV export** of game history from the dashboard.

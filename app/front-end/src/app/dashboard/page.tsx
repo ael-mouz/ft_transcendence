@@ -1,7 +1,7 @@
 'use client';
 
 import styles from './style.module.css';
-import GameHistoryCard from '../../components/table';
+import MatchHistory, { MatchRow } from '../../components/table';
 import { Line } from 'react-chartjs-2';
 import { Chart } from 'chart.js/auto';
 import Cookies from 'js-cookie';
@@ -22,45 +22,18 @@ interface TotalMinutes {
   minutes_months: number[];
 }
 
-interface Matches {
-  match_id: number;
-  score_user_one: number;
-  score_user_two: number;
-  match_start: string;
-  match_end: string;
-  tackle_user_one: number;
-  tackle_user_two: number;
-  user_one: number;
-  user_two: number;
-}
-
 interface UserData {
   username: string;
-  email: string;
-  image_url: string;
-  first_name: string | null;
-  last_name: string | null;
-  matches_as_user_one: Matches[];
-  matches_as_user_two: Matches[];
+  recent_matches: MatchRow[];
+  win_games: number;
+  lose_games: number;
   total_minutes: TotalMinutes;
 }
 
 interface GameReport {
   username: string;
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  matches_as_user_one: Matches[];
-  matches_as_user_two: Matches[];
+  matches: MatchRow[];
   minutes_per_day: [number, number, number][];
-}
-
-interface GameData {
-  image: string;
-  player: string;
-  score: number;
-  date: string;
-  result: 'WIN' | 'LOSS';
 }
 
 interface minutes_months {
@@ -69,23 +42,10 @@ interface minutes_months {
   minutes: number;
 }
 
-function formatDate(str: string): string {
-  const date = new Date(str);
-  const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-  const timeOptions: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: 'numeric', hour12: true };
-  const newTime: string = Intl.DateTimeFormat('en-US', timeOptions).format(date);
-  const newDate: string = Intl.DateTimeFormat('en-US', dateOptions).format(date);
-  return `${newDate}, ${newTime}`;
-}
-
 export default function Dashboard() {
   const [dashboardData, setDashboardData] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [csvData, setCsvData] = useState<UserData | null>(null);
-
   const router = useRouter();
-  const gameData: GameData[] = [];
-  const gameCsv: GameData[] = [];
   let mappedData: minutes_months[] = [];
   useEffect(() => {
     const fetchData = async () => {
@@ -114,28 +74,6 @@ export default function Dashboard() {
     };
     fetchData();
   }, []);
-
-  if (dashboardData) {
-    dashboardData.matches_as_user_one.forEach((match) => {
-      gameData.push({
-        image: dashboardData.image_url,
-        player: dashboardData.username,
-        score: match.score_user_one,
-        date: formatDate(match.match_start),
-        result: match.score_user_one > match.score_user_two ? 'WIN' : 'LOSS',
-      });
-    });
-
-    dashboardData.matches_as_user_two.forEach((match) => {
-      gameData.push({
-        image: dashboardData.image_url,
-        player: dashboardData.username,
-        score: match.score_user_two,
-        date: formatDate(match.match_start),
-        result: match.score_user_two > match.score_user_one ? 'WIN' : 'LOSS',
-      });
-    });
-  }
 
   const fetchDataForCsv = async (period: string) => {
     const access = Cookies.get('access');
@@ -166,28 +104,8 @@ export default function Dashboard() {
   };
 
   const handleDropdownSelect = async (value: string) => {
-    const data: UserData = await fetchDataForCsv(value);
-    if (data) {
-      data.matches_as_user_one.forEach((match) => {
-        gameCsv.push({
-          image: data.image_url,
-          player: data.username,
-          score: match.score_user_one,
-          date: match.match_start,
-          result: match.score_user_one > match.score_user_two ? 'WIN' : 'LOSS',
-        });
-      });
-      data.matches_as_user_two.forEach((match) => {
-        gameCsv.push({
-          image: data.image_url,
-          player: data.username,
-          score: match.score_user_two,
-          date: match.match_start,
-          result: match.score_user_two > match.score_user_one ? 'WIN' : 'LOSS',
-        });
-      });
-    }
-    ExportCSV(gameCsv, 'game_history_' + value + '.csv');
+    const data: GameReport | null = await fetchDataForCsv(value);
+    if (data) ExportCSV(data.username, data.matches, 'game_history_' + value + '.csv');
   };
 
   const handleDropdownSelect2 = async (value: string) => {
@@ -222,7 +140,6 @@ export default function Dashboard() {
       },
     ],
   };
-  const wins = gameData.filter((game) => game.result === 'WIN').length;
 
   return (
     <div className="page">
@@ -231,9 +148,9 @@ export default function Dashboard() {
           Your serve
           {dashboardData && <span className="truncate">{dashboardData.username}</span>}
         </h1>
-        {gameData.length > 0 ? (
+        {dashboardData && dashboardData.recent_matches.length > 0 ? (
           <p className={styles.record}>
-            {wins} won, {gameData.length - wins} lost so far. First to seven takes the next one.
+            {dashboardData.win_games} won, {dashboardData.lose_games} lost so far. First to seven takes the next one.
           </p>
         ) : isLoading ? (
           <p className={styles.record}>First to seven takes it.</p>
@@ -260,7 +177,11 @@ export default function Dashboard() {
               </Dropdown.Menu>
             </Dropdown>
           </div>
-          {isLoading ? <Loader label="Loading your matches" /> : <GameHistoryCard data={gameData} />}
+          {isLoading ? (
+            <Loader label="Loading your matches" />
+          ) : (
+            <MatchHistory matches={dashboardData?.recent_matches ?? []} />
+          )}
         </section>
 
         <section className="panel">
