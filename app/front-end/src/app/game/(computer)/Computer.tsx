@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
 import PongGameLocal from '@/components/PongGame/PongGameLocal';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import gameStyles from '@/app/game/game.module.css';
 import api from '@/lib/api';
 import { ComputerLevel } from '@/lib/game/computer';
+import { tableViews } from '@/lib/game/tableView';
 import styles from './Computer.module.css';
 
 const levels: { level: ComputerLevel; title: string; text: string }[] = [
@@ -25,6 +27,7 @@ export default function Computer() {
   const [me, setMe] = useState({ name: 'You', image: '/assets/images/gameProfiles/default_profile.png' });
   const [level, setLevel] = useState<ComputerLevel | null>(null);
   const [won, setWon] = useState<boolean | null>(null);
+  const [view, setView] = useState<string>(() => Cookies.get('local_table_view') ?? tableViews.horizontal);
   // A new number starts the match over
   const [round, setRound] = useState(0);
 
@@ -78,6 +81,7 @@ export default function Computer() {
             user2name: computer.name,
             user2image: computer.image,
             computer: level,
+            onView: setView,
             side: 'side1',
             round: 'quarterfinals',
             matchIndex: 0,
@@ -90,7 +94,9 @@ export default function Computer() {
             usesetter: 0,
           }}
         />
-        {won === null && <TouchControls keys="ArrowUp ArrowDown" />}
+        {won === null && (
+          <TouchControls keys={view === tableViews.horizontal ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'} />
+        )}
       </div>
       {won !== null && (
         <div className={gameStyles.overlay} role="status">
