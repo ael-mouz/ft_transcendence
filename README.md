@@ -45,9 +45,11 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 ### Play
 
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
+- **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
+- **Light trails, a second game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Local play.** Two players on one keyboard, as a single match or a full local tournament.
-- **Versus computer.** Practice alone at three levels. Online matches and these also have touch controls for phones.
+- **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you. Online matches and these also have touch controls for phones.
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
 
@@ -68,6 +70,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - Email and password, or OAuth with **42**, **Google** and **GitHub**.
 - JWT-authenticated API and WebSockets, with optional two-factor authentication through an authenticator app.
+- **Privacy controls** to download your data, anonymize your profile or delete your account.
 
 ## Architecture
 
@@ -148,9 +151,11 @@ To try the app with sample users and matches, run `make data-generator`.
 │   ├── back-end/          Django project
 │   │   ├── authentication/   accounts, OAuth, 2FA
 │   │   ├── game/             matches, tournaments, achievements
+│   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
-│   │   └── compu_ai/         statistics and score forecast
+│   │   ├── compu_ai/         statistics and score forecast
+│   │   └── privacy/          data export, anonymization, account deletion
 │   ├── front-end/         Next.js application
 │   └── data-base/         PostgreSQL image
 ├── services/

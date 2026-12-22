@@ -1,3 +1,4 @@
+import type { ArenaId, CharacterId, Style } from '@/lib/game/arsenal';
 import { t } from '@/lib/text';
 
 /* The answers of the back end's "stats" app, and how to write their numbers. */
@@ -174,7 +175,8 @@ export interface Point {
 export interface MatchSeat {
   seat: 1 | 2;
   name: string;
-  /** Null for the computer and for deleted accounts. */
+  /** Null for the computer and for deleted accounts, like the name below. */
+  user_id: number | null;
   username: string | null;
   image_url: string | null;
   is_computer: boolean;
@@ -189,6 +191,10 @@ export interface MatchSeat {
   level_after: number | null;
   hit_zones: number[] | null;
   conceded_zones: number[] | null;
+  /** These three only in the arcade style. */
+  character: CharacterId | null;
+  attacks: number | null;
+  orbs: number | null;
   stats: {
     winners: number;
     longest_rally_won: number;
@@ -207,6 +213,8 @@ export interface MatchSeat {
 export interface MatchStatistics {
   match_id: number;
   mode: string;
+  arena: ArenaId | null;
+  style: Style | null;
   level: string | null;
   ball_speed: number | null;
   ended_by: 'score' | 'forfeit' | null;

@@ -40,7 +40,9 @@ class StatsView(APIView):
 
     def get_player(self, username):
         """Without a name, the player who asks."""
-        return get_object_or_404(User, username=username) if username else self.request.user
+        if not username:
+            return self.request.user
+        return get_object_or_404(User, username=username, is_active=True)
 
 
 class PlayerStatisticsView(StatsView):

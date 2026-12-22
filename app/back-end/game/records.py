@@ -28,6 +28,8 @@ NO_STATS = {
     "total_games": 0,
     "scores": 0,
     "total_minutes": 0,
+    "level": None,
+    "rank": None,
 }
 
 BALL_SPEEDS = {0: 0.05, 1: 0.1, 2: 0.15}
@@ -52,6 +54,8 @@ def get_stats(user):
         "total_games": get_total_games(user),
         "scores": get_scores(user),
         "total_minutes": get_total_minutes_played(user),
+        # The user of a live match was loaded before it, so these may have changed.
+        **User.objects.values("level", "rank").get(id=user.id),
     }
 
 
@@ -102,6 +106,8 @@ def create_record(live):
             match_end=timezone.now(),
             summary=game.summary(),
             ended_by="forfeit" if game.is_forfeit else "score",
+            arena=live.arena,
+            style=live.style,
             level=next((seat.computer.name for seat in live.seats if seat.computer), None),
             ball_speed=game.serve_speed(),
             seconds_played=game.summary()["seconds"],
@@ -142,7 +148,11 @@ def create_record(live):
 
 @database_sync_to_async
 def reward_players(live):
-    """Give the players what a finished ranked match is worth."""
+    """Give the players what a finished ranked match is worth.
+
+    Returns the experience, level and rank of each seat, to show how they moved.
+    """
+    rewards = {}
     try:
         match = (
             Match.objects.select_related("user_one", "user_two")
@@ -150,8 +160,9 @@ def reward_players(live):
             .first()
         )
         if match is None:
-            return
+            return rewards
         for seat in live.seats:
+            before = User.objects.values("level", "rank").get(id=seat.user_id)
             gained, level = add_experience(
                 seat.user_id,
                 live.game.scores[seat.number],
@@ -160,11 +171,20 @@ def reward_players(live):
             match.players.filter(seat=seat.number).update(
                 experience_gained=gained, level_after=level
             )
+            rewards[seat.number] = {
+                "experience": gained,
+                "level_before": before["level"],
+                "level_after": level,
+                "rank_before": before["rank"],
+            }
         update_ranks()
+        for seat in live.seats:
+            rewards[seat.number]["rank_after"] = User.objects.get(id=seat.user_id).rank
         cup = live.tournament or {}
         award_match(match, cup.get("round"), cup.get("difficulty"))
     except Exception:
         logger.exception("Could not reward the players of match %s", live.id)
+    return {seat: reward for seat, reward in rewards.items() if "rank_after" in reward}
 
 
 def add_experience(user_id, points, hits):
