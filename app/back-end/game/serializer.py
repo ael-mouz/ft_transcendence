@@ -264,7 +264,8 @@ class GameSettingsSerializer(serializers.ModelSerializer):
         if (
             "new_password" in data
             or data.get("email", user.email) != user.email
-            or (user.is_2fa_enabled and data.get("is_2fa_enabled") is False)
+            # Turning 2FA on counts too: with a code of their own, a thief would not need the password.
+            or data.get("is_2fa_enabled", user.is_2fa_enabled) != user.is_2fa_enabled
         ):
             confirm_identity(user, password, code)
         return data

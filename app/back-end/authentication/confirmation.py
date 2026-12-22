@@ -57,7 +57,8 @@ def confirm_identity(user, password=None, code=None):
             raise serializers.ValidationError({"otp": "Enter your 2FA code to confirm."})
         if not check_two_fa_code(user, code):
             raise serializers.ValidationError({"error": "Invalid 2FA code."})
-    elif user.has_usable_password():
+    # Older accounts made through a provider have an empty password, which Django calls usable.
+    elif user.password and user.has_usable_password():
         if not password:
             raise serializers.ValidationError(
                 {"current_password": "Enter your current password to confirm."}
