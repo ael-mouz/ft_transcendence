@@ -85,7 +85,7 @@ const PongGame: React.FC<Props> = ({ webSocket, connectionInfo, players, scores,
         effects.update(seconds);
       },
     });
-    const effects = createEffects(table);
+    const effects = createEffects(table, shared);
     tableRef.current = table;
 
     const send = (message: Record<string, string | number>) => {
