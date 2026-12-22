@@ -228,8 +228,8 @@
   }
 
   .first .who {
-    bottom: 50%;
-    padding-bottom: calc(var(--lean) + 4px);
+    bottom: calc(50% - var(--lean));
+    padding-bottom: calc(2 * var(--lean) + 4px);
   }
 
   .avatar {
