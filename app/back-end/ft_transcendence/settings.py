@@ -246,28 +246,29 @@ CORS_ALLOW_CREDENTIALS = True
 
 ASGI_APPLICATION = 'ft_transcendence.asgi.application'
 
-# Live matches are kept in the memory of the server process, so the app always runs as a
-# single process. That makes the in-memory layer enough when no Redis is available.
+# Live matches are kept in the memory of the server process, so the app always runs as a single
+# process. Game updates therefore stay in memory too: about 60 a second would only slow down on a
+# trip through Redis. Everything else, such as chat and notifications, uses the default layer.
+IN_MEMORY_LAYER = {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+
 if os.environ.get('CHANNEL_LAYER') == 'memory':
-    CHANNEL_LAYERS = {
-        "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
-    }
+    DEFAULT_LAYER = IN_MEMORY_LAYER
 else:
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {
-                # Recent redis clients give up on a read after 5 seconds, which is exactly
-                # how long channels_redis waits for a message, so idle sockets were dropped.
-                "hosts": [
-                    {
-                        "address": os.environ.get('REDIS_URL', 'redis://redis:6379'),
-                        "socket_timeout": 30,
-                    }
-                ],
-            },
+    DEFAULT_LAYER = {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            # Recent redis clients give up on a read after 5 seconds, which is exactly
+            # how long channels_redis waits for a message, so idle sockets were dropped.
+            "hosts": [
+                {
+                    "address": os.environ.get('REDIS_URL', 'redis://redis:6379'),
+                    "socket_timeout": 30,
+                }
+            ],
         },
     }
+
+CHANNEL_LAYERS = {"default": DEFAULT_LAYER, "game": IN_MEMORY_LAYER}
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'ft_transcendence',
@@ -290,5 +291,7 @@ FORTYTWO_REDIRECT_URI = os.environ.get('FORTYTWO_REDIRECT_URI')
 
 PROMETHEUS_EXPORT_MIGRATIONS = os.environ.get("PROMETHEUS_EXPORT_MIGRATIONS", False)
 
-# The metrics page has no login, so public deployments turn it off.
 METRICS_ENABLED = os.environ.get('METRICS_ENABLED', 'true').lower() == 'true'
+# When it is set, /metrics only answers requests that send it as a bearer token. Public deployments
+# need it, because the page has no login.
+METRICS_TOKEN = os.environ.get('METRICS_TOKEN')
