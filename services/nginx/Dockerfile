@@ -3,6 +3,7 @@ FROM nginx:latest
 RUN apt-get update && apt-get install -y openssl
 
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY unavailable.html /usr/share/nginx/html/unavailable.html
 
 RUN mkdir -p /etc/nginx/certs && \
     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \

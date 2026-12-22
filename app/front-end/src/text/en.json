@@ -6,10 +6,50 @@
     "off": "Sound off"
   },
   "error": {
-    "title": "This page stopped working",
-    "message": "Something went wrong while showing it. Try again, or go back to the home page.",
     "retry": "Try again",
-    "home": "Back to home"
+    "home": "Back to home",
+    "signIn": "Sign in",
+    "players": "See all players",
+    "400": {
+      "title": "Fault",
+      "message": "The server didn’t understand that request. Go back and try again."
+    },
+    "401": {
+      "title": "Sign in to play",
+      "message": "You aren’t signed in, or signing in didn’t work. Sign in to get back to the table."
+    },
+    "403": {
+      "title": "Not your table",
+      "message": "Your account isn’t allowed to open this page."
+    },
+    "404": {
+      "title": "Out of bounds",
+      "message": "That page doesn’t exist, or it has moved."
+    },
+    "429": {
+      "title": "Too fast",
+      "message": "You sent too many requests in a short time. Wait a moment, then try again."
+    },
+    "500": {
+      "title": "This page stopped working",
+      "message": "Something went wrong on our side. Try again, or go back to the home page."
+    },
+    "502": {
+      "title": "Missed return",
+      "message": "Another service we need didn’t answer properly. Try again in a moment."
+    },
+    "503": {
+      "title": "Time-out",
+      "message": "This isn’t available right now. Try again in a minute."
+    },
+    "504": {
+      "title": "Too slow",
+      "message": "The server took too long to answer. It may be waking up, so try again in a minute."
+    },
+    "offline": {
+      "title": "No connection",
+      "message": "We can’t reach the server. Check your internet connection, then try again."
+    }
   },
   "deviceSettings": {
     "title": "Sound and motion",

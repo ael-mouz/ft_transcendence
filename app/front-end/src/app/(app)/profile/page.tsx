@@ -8,8 +8,10 @@ import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import showErrors from '@/utils/showErrors';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 
 interface MonthlyStats {
@@ -41,7 +43,7 @@ interface ProfileData {
 }
 
 export default function () {
-  const { data: profile, failed, reload } = usePageData<ProfileData>('profile');
+  const { data: profile, status, failed, reload } = usePageData<ProfileData>('profile');
 
   const [modalShow, setModalShow] = useState<boolean>(false);
 
@@ -99,11 +101,7 @@ export default function () {
 
   return (
     <>
-      {failed && (
-        <div className="page">
-          <p className="empty">Your profile could not be loaded. Reload the page to try again.</p>
-        </div>
-      )}
+      {failed && <ErrorScreen code={errorFor(status)} />}
       {!failed && !profile && <Loader size="page" label="Loading your profile" />}
       {profile && (
         <ProfileView

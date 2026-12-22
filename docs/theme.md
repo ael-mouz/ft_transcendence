@@ -45,7 +45,10 @@ Latin letters only.
 - Lists (`select` with `text-input`), sliders (`range`) and color fields are styled. Browsers that don't let a page
   draw an open list show their own, in dark. The color chooser always belongs to the browser.
 - `empty` is for a list with nothing in it, or that could not be loaded. It draws the small table by itself.
-- A page that crashes shows `<ErrorScreen>` and keeps the menus around it.
+- A page that crashes shows `<ErrorScreen>` and keeps the menus around it. A page whose data can't be loaded shows
+  `<ErrorScreen code={errorFor(status)} />`, with the `status` of `usePageData`.
+- Every error in `src/lib/errors.ts` also has its own address, such as `/error/503`, for redirects from the back end.
+  Its words are under `error` in `src/text/en.json`.
 
 ## Sounds
 
