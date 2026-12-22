@@ -101,7 +101,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
                 <h2 className="panel-title">{t(isFour ? 'four.record.lives' : 'stats.match.timeline')}</h2>
               </div>
               {isFour ? (
-                <Lives players={players} goals={goals} seconds={match.seconds} />
+                <Lives players={players} goals={goals} gaveUp={match.gave_up ?? {}} seconds={match.seconds} />
               ) : (
                 <Timeline players={players} points={points} />
               )}

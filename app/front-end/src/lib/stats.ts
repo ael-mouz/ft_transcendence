@@ -238,6 +238,8 @@ export interface MatchStatistics {
   /** Only for more than two players: seats from first to last, and every lost life. */
   placing: number[] | null;
   goals: Goal[] | null;
+  /** The second in which players gave up, by seat. */
+  gave_up: Record<number, number> | null;
   longest_rally: number | null;
   top_ball_speed: number | null;
   lead_changes: number | null;

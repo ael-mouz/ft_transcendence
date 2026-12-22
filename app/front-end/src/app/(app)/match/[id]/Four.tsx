@@ -17,7 +17,12 @@ interface Props {
 }
 
 /** The lives of all four, from the first serve to the last goal. */
-export function Lives({ players, goals, seconds }: Props & { seconds: number }) {
+export function Lives({
+  players,
+  goals,
+  gaveUp,
+  seconds,
+}: Props & { gaveUp: Record<number, number>; seconds: number }) {
   const options = lineOptions(true, {
     x: { type: 'linear', min: 0, ticks: { maxTicksLimit: 7, callback: (value) => formatDuration(Number(value)) } },
     y: { min: 0, suggestedMax: LIVES, ticks: { stepSize: 1, maxTicksLimit: LIVES + 1 } },
@@ -46,6 +51,7 @@ export function Lives({ players, goals, seconds }: Props & { seconds: number }) 
             data: [
               { x: 0, y: LIVES },
               ...goals.filter(({ seat }) => seat === player.seat).map((goal) => ({ x: goal.seconds, y: goal.lives })),
+              ...(player.seat in gaveUp ? [{ x: gaveUp[player.seat], y: 0 }] : []),
               ...(player.is_winner ? [{ x: seconds, y: player.score }] : []),
             ],
           })),

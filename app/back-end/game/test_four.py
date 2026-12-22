@@ -128,6 +128,7 @@ class FourTest(SimpleTestCase):
         self.assertEqual(self.game.winner, 4)
         self.assertTrue(self.game.is_forfeit)
         self.assertEqual(self.game.placing, [4, 3, 2, 1])
+        self.assertEqual(set(self.game.summary()["gave_up"]), {1, 2, 3})
 
     def test_a_match_among_computers_is_decided_at_once(self):
         for seat in (2, 3, 4):
