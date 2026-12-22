@@ -1,0 +1,11 @@
+.timer {
+  font-size: 3.2rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hurry {
+  color: var(--red-text);
+}
