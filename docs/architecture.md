@@ -10,6 +10,7 @@ Nginx is the entry point for the application. It terminates TLS and routes by pa
 | --- | --- |
 | `/ws/*` | Django Channels (WebSockets) |
 | `/api/upload` | Next.js route that uploads pictures of signed-in users to Cloudinary |
+| `/api/player-data` | Next.js route that anonymizes or deletes an account, with its pictures in Cloudinary |
 | `/api/*`, `/admin/*`, `/static/*`, `/media/*` | Django |
 | everything else | Next.js |
 
@@ -21,6 +22,19 @@ A password, or an OAuth provider, gives an access and a refresh token (JWT). Whe
 
 A new password, a new email address and turning 2FA on or off need a confirmation: a 2FA code when 2FA is on, otherwise the current password. Five wrong codes or passwords in a row block these checks for 15 minutes. The rules are in [`confirmation.py`](../app/back-end/authentication/confirmation.py).
 
+## Personal data
+
+Players find these in the Privacy tab of their settings. Each one needs the confirmation above, and deleting also asks for the username.
+
+| Action | What happens |
+| --- | --- |
+| Download | One JSON file with the profile, matches, friends, messages, notifications and the rest. Passwords and 2FA secrets are left out. |
+| Anonymize | The names, picture, location and bio are replaced everywhere, also in old matches. The account, email address, friends, messages and results stay. |
+| Delete | Everything goes, except matches against other people. Those keep pointing at an empty account named "Deleted player" and a number, so the history and statistics of the opponents don't change. When there are no such matches, the account's row is deleted too. |
+| Clear this device | The settings saved in the browser are removed. |
+
+A player in a running match or tournament has to finish it first. A new table that points at players must be added to [`erase.py`](../app/back-end/privacy/erase.py) and [`export.py`](../app/back-end/privacy/export.py), and a test fails until it is.
+
 ## Back-end applications
 
 | Application | Responsibility |
@@ -30,6 +44,7 @@ A new password, a new email address and turning 2FA on or off need a confirmatio
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
 | `compu_ai` | Player statistics and the Prophet score forecast |
+| `privacy` | Download of a player's data, anonymization and account deletion |
 
 The full REST reference is generated from the code and served at `/api/schema/swagger/`.
 
