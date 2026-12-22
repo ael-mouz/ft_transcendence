@@ -1,13 +1,19 @@
 /** @type {import('next').NextConfig} */
 
-// Where the Django server runs, for example https://my-api.onrender.com. When it is set, API calls go
-// through this app's own domain, so the login cookies set by the back end reach the browser.
+// Where the Django server runs, for example https://my-api.onrender.com. This is the only setting a
+// hosted front end needs. API calls then go through /backend on this app's own domain, so the login
+// cookies set by the back end reach the browser. WebSockets connect to the back end directly.
 const backendOrigin = process.env.BACKEND_ORIGIN?.replace(/\/$/, '');
 
 const nextConfig = {
+  ...(backendOrigin && {
+    env: {
+      NEXT_PUBLIC_BACKEND_HOST: '/backend',
+      NEXT_PUBLIC_BACKEND_WS_HOST: backendOrigin.replace(/^http/, 'ws'),
+    },
+  }),
   async rewrites() {
-    // Files in this app, such as /api/upload, are matched before these rewrites.
-    return backendOrigin ? [{ source: '/api/:path*', destination: `${backendOrigin}/api/:path*` }] : [];
+    return backendOrigin ? [{ source: '/backend/:path*', destination: `${backendOrigin}/:path*` }] : [];
   },
   compress: true,
   images: {
