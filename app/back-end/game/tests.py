@@ -290,6 +290,12 @@ class MatchTest(GameTestCase):
         self.assertEqual(end["status"], "winner")
         await bob.disconnect()
 
+    async def test_players_who_arrive_together_meet(self):
+        sockets = await asyncio.gather(self.open(self.alice, ""), self.open(self.bob, ""))
+        await asyncio.gather(*(self.wait_for(socket, "start_game") for socket in sockets))
+        for socket in sockets:
+            await socket.disconnect()
+
     async def test_leaving_the_queue_frees_the_room(self):
         alice = await self.open(self.alice, "")
         await self.wait_for(alice, "connection_ack")
