@@ -239,7 +239,7 @@ class ArcadeTest(SimpleTestCase):
         self.steps(12)
         self.assertGreater(game.velocity_x, 0)
 
-        game = Pong(0.1, arena="skyline", style="arcade")
+        game = self.game = Pong(0.1, arena="skyline", style="arcade")
         game.start()
         self.put_ball(0, 0, 0.1, 0)
         self.steps(30)
