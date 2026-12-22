@@ -19,10 +19,15 @@ export default function ModePicker({ available, chosen, players, isLocked, onCho
     <fieldset className={`${styles.modes} ${isLocked ? styles.locked : ''}`} disabled={isLocked}>
       <legend className="visually-hidden">{t('lobby.modes')}</legend>
       {available.map((mode) => {
-        const { size, image } = modes[mode];
+        const { size, image, focus } = modes[mode];
         const isFull = players > size;
         return (
-          <label key={mode} className={styles.mode} data-hover-sound={isLocked || isFull ? undefined : true}>
+          <label
+            key={mode}
+            className={styles.mode}
+            title={isFull ? sizeText(size) : undefined}
+            data-hover-sound={isLocked || isFull ? undefined : true}
+          >
             <input
               type="radio"
               name="lobby-mode"
@@ -32,7 +37,7 @@ export default function ModePicker({ available, chosen, players, isLocked, onCho
               onChange={() => onChoose(mode)}
               data-sound="select"
             />
-            <img src={image} alt="" />
+            <img src={image} alt="" style={{ objectPosition: focus }} />
             <span className={styles.label}>
               <strong>{t(`lobby.mode.${mode}.name`)}</strong>
               <span>{isFull ? sizeText(size) : t(`lobby.mode.${mode}.text`)}</span>
