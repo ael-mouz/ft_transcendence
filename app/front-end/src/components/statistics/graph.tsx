@@ -1,27 +1,30 @@
-import 'chart.js/auto';
-import { Line } from 'react-chartjs-2';
+import LineChart from '@/components/LineChart/LineChart';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 
-import { FuturePredictionsTypes } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
-import styles from '@/app/statistics/styles.module.css';
+import { PredictionsData } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
+import Loader from '@/components/Loader/Loader';
+import styles from '@/app/(app)/statistics/styles.module.css';
 
-function rearrangeValues({ futurePredictions }: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
+interface Props {
+  futurePredictions: NonNullable<PredictionsData['future_predictions']>;
+  isLoading: boolean;
+}
+
+function rearrangeValues(futurePredictions: Props['futurePredictions']) {
   const dataArray: number[] = [];
   const labelArray: string[] = [];
 
   if (Array.isArray(futurePredictions)) {
     futurePredictions.map((value) => {
-      if (typeof value !== 'string') {
-        dataArray.push(value.predicted_score);
-        labelArray.push(value.date);
-      }
+      dataArray.push(value.predicted_score);
+      labelArray.push(value.date);
     });
   }
 
   return { dataArray, labelArray };
 }
 
-function FuturePredictionGraph(futurePredictions: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
+function FuturePredictionGraph({ futurePredictions, isLoading }: Props) {
   const { dataArray, labelArray } = rearrangeValues(futurePredictions);
 
   return (
@@ -29,9 +32,11 @@ function FuturePredictionGraph(futurePredictions: { futurePredictions: FuturePre
       <div className="panel-head">
         <h2 className="panel-title">Predicted score, next matches</h2>
       </div>
-      {dataArray.length > 0 ? (
+      {isLoading ? (
+        <Loader label="Working out your prediction" />
+      ) : dataArray.length > 0 ? (
         <div className={styles.chart}>
-          <Line
+          <LineChart
             options={lineOptions()}
             data={{
               labels: labelArray,

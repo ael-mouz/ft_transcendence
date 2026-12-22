@@ -84,6 +84,18 @@ A tournament starts when eight players have joined. The four quarter-finals run 
 | Twenty Wins | Win 20 games |
 | Table King/Queen | Win ten games in a row |
 
+## How pages are rendered
+
+| Pages | Rendering |
+| --- | --- |
+| Landing, sign-in, sign-up | Static files made at build time. The 3D scene loads after the text. |
+| Signed-in pages | A static frame (menus and friends) made at build time. The browser then loads the player's data and changes pages inside the frame. |
+| `/profile/[username]`, tournament pages | Rendered by the Next.js server on request, because the address holds a name or an id. |
+
+- [`(app)/layout.tsx`](<../app/front-end/src/app/(app)/layout.tsx>) holds the frame, the session and the WebSocket for all the signed-in pages, so they stay in place when the page changes.
+- [`pageData.ts`](../app/front-end/src/lib/pageData.ts) remembers what each page loaded. A page that is opened again shows it at once, then updates.
+- [`middleware.ts`](../app/front-end/src/middleware.ts) sends visitors without a session to the sign-in page.
+
 ## Data model
 
 ```mermaid

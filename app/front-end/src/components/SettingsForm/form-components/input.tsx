@@ -1,6 +1,6 @@
 import { FormContext, SettingsProps } from './formContext';
 import React, { ChangeEvent, useContext, useState, useEffect } from 'react';
-import styles from '@/app/settings/styles.module.css';
+import styles from '@/app/(app)/settings/styles.module.css';
 import Cookies from 'js-cookie';
 import { IoEye, IoEyeOff } from 'react-icons/io5';
 import TwoFa from '@/components/twoFa';
