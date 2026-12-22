@@ -1,3 +1,4 @@
+import type { ArenaId, CharacterId, Style } from '@/lib/game/arsenal';
 import { t } from '@/lib/text';
 
 /* The answers of the back end's "stats" app, and how to write their numbers. */

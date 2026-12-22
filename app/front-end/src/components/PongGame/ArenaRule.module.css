@@ -1,16 +1,15 @@
 .rule {
   position: absolute;
-  bottom: 24px;
-  left: 50%;
+  bottom: 72px;
+  left: 16px;
   z-index: 1;
   width: max-content;
-  max-width: min(420px, calc(100% - 32px));
+  max-width: min(300px, calc(100% - 32px));
   margin: 0;
   padding: 12px 20px;
   border-left: 4px solid var(--glow);
   background: rgb(13 13 23 / 0.88);
   color: var(--soft);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -26,6 +25,6 @@
 
 @media (hover: none) and (pointer: coarse) {
   .rule {
-    bottom: 160px;
+    bottom: 212px;
   }
 }

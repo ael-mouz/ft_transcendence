@@ -103,7 +103,7 @@
     display: none;
   }
 
-  .mine {
+  .floats {
     position: fixed;
     bottom: calc(84px + env(safe-area-inset-bottom));
     left: 50%;

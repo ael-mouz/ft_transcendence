@@ -73,7 +73,7 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
   const icons = Object.fromEntries(
     Object.entries(orbs).map(([id, { icon, color }]) => [id, iconTexture(icon, color)]),
   ) as unknown as Record<OrbId, THREE.Texture>;
-  const orb = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false }));
+  const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: icons.grow, depthTest: false }));
   orb.scale.setScalar(0.62);
   const orbGlow = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32).rotateX(-Math.PI / 2), see('#ffffff', 0.35));
   orbGlow.position.y = 0.02;
@@ -171,7 +171,7 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
 
       rings.forEach((ring) => {
         if (!ring.visible) return;
-        ring.scale.addScalar(seconds * 4);
+        ring.scale.addScalar(seconds * 2.5);
         ring.material.opacity -= seconds * 2;
         ring.visible = ring.material.opacity > 0;
       });

@@ -310,7 +310,8 @@
       "hitZones": "Where {name} hit the ball",
       "playAgain": "Play a match",
       "orbs": "Orbs caught",
-      "attacks": "Attacks used"
+      "attacks": "Attacks used",
+      "character": "Character"
     },
     "platform": {
       "tab": "Records",

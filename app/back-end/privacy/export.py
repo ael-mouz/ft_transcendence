@@ -17,6 +17,7 @@ TABLE = ("table_color", "ball_color", "paddle_color", "table_position", "game_di
 SEAT = (
     "name", "score", "hits", "is_winner", "top_ball_speed", "paddle_distance", "pauses",
     "disconnects", "experience_gained", "level_after", "hit_zones", "conceded_zones",
+    "character", "attacks", "orbs",
 )
 
 
@@ -84,6 +85,8 @@ def get_matches(user):
                 "end": match.match_end,
                 "ended_by": match.ended_by,
                 "computer_level": match.level,
+                "arena": match.arena,
+                "style": match.style,
                 "you": pick(seat, SEAT),
                 "your_statistics": stats and model_to_dict(stats, exclude=["player"]),
                 "opponents": [
