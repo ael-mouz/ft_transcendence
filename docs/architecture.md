@@ -45,6 +45,7 @@ A player in a running match or tournament has to finish it first. A new table th
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
 | `compu_ai` | Player statistics and the Prophet score forecast |
 | `privacy` | Download of a player's data, anonymization and account deletion |
+| `blockchain` | Smart contract for tournament scores, and the results page that checks them |
 
 The full REST reference is generated from the code and served at `/api/schema/swagger/`.
 
@@ -128,6 +129,41 @@ Active rooms are held in the memory of the back-end process, so matches do not s
 
 A tournament starts when eight players have joined. The four quarter-finals run in parallel, each semi-final starts as soon as both of its players are known, and the final follows.
 
+## Tournament scores on the blockchain
+
+When a tournament ends, its scores are also written to a smart contract on an Ethereum test network. They can be read there by anybody and changed by nobody. The results page of a tournament reads them back and compares every score with the database.
+
+```mermaid
+flowchart LR
+    Final["Final ends"] --> Database[("PostgreSQL")]
+    Database --> Publisher["publisher.py"]
+    Publisher -->|"record()"| Contract["TournamentScores contract"]
+    Contract -->|"getTournament()"| Results["Results page"]
+    Database --> Results
+```
+
+| File in [`blockchain`](../app/back-end/blockchain) | Role |
+| --- | --- |
+| `contracts/TournamentScores.sol` | The contract, in Solidity. Only the server's wallet can add a tournament, once. |
+| `contracts/TournamentScores.json` | The compiled contract, which the back end reads |
+| `publisher.py` | Records finished tournaments in the background |
+| `results.py` | Compares the database with the chain for the results page |
+| `chain.py` | All calls to the Ethereum node, with web3.py |
+
+- **Nothing gets lost.** What is left to record follows from the database. When the chain can't be reached, the server tries again after 15 seconds, then less and less often, and after every start. A tournament never waits for the chain.
+- **The contract creates itself.** The server puts it on the chain before the first tournament. A new wallet or a new chain gets a new contract, and all finished tournaments are recorded there again.
+- **No names on the chain.** It is public and permanent, so a player is stored as `keccak256(secret, player id)`. The secret stays in the `PlayerSecrets` table, is part of the player's data download, and is deleted with the account. After that, nobody can tell who the hash belonged to.
+- **Test networks only.** The server refuses to use the real Ethereum network, where every tournament would cost money.
+
+To read the chain without the website, for example in an evaluation:
+
+```bash
+docker exec back-end python manage.py tournament_scores      # all tournaments
+docker exec back-end python manage.py tournament_scores 3    # one of them
+```
+
+After a change to the contract, compile it with `npm ci && npm run build` in [`blockchain/compiler`](../app/back-end/blockchain/compiler). The tests run the compiled contract on a chain in memory, and need `tools/configs/requirements-tests.txt`.
+
 ## Achievements
 
 | Achievement | How to earn it |
@@ -167,6 +203,8 @@ erDiagram
     USER ||--o{ RANK_HISTORY : "climbs through"
     TOURNAMENT ||--o{ TOURNAMENT_MATCH : contains
     MATCH ||--o{ TOURNAMENT_MATCH : "is part of"
+    TOURNAMENT ||--o{ SCORE_RECORD : "is proven by"
+    SCORE_CONTRACT ||--o{ SCORE_RECORD : holds
 ```
 
 `Matches` holds one row for each finished match of any game and mode, and `MatchPlayers` one for each of its players, however many there are. The two users and scores in `Matches` itself are only filled for ranked Pong matches between two people. Ranks, achievements and statistics read those, so practice can't change them. Local matches are not saved, because they hold the names of guests.

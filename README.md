@@ -46,6 +46,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
+- **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard, as a single match or a full local tournament.
 - **Versus computer.** Practice alone at three levels. Online matches and these also have touch controls for phones.
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
@@ -79,6 +80,7 @@ flowchart LR
     Nginx -->|"/api, /ws"| Django["Django REST + Channels"]
     Django --> Postgres[("PostgreSQL")]
     Django <--> Redis[("Redis")]
+    Django -->|tournament scores| Chain["Ethereum test chain"]
     Django -.->|metrics| Monitoring["Prometheus + Grafana"]
     Django -.->|container logs| Logging["Filebeat + ELK"]
 ```
@@ -88,6 +90,7 @@ flowchart LR
 | Front end | Next.js 14, React 18, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
 | Back end | Django, Django REST Framework, Channels, Simple JWT, drf-spectacular |
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
+| Blockchain | Solidity, web3.py, Anvil (local test chain) |
 | Infrastructure | Docker Compose, Nginx with TLS |
 | Observability | Prometheus, Alertmanager, Grafana, Elasticsearch, Logstash, Kibana, Filebeat |
 
@@ -152,12 +155,14 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
 │   │   ├── compu_ai/         statistics and score forecast
+│   │   ├── blockchain/       smart contract for tournament scores
 │   │   └── privacy/          data export, anonymization, account deletion
 │   ├── front-end/         Next.js application
 │   └── data-base/         PostgreSQL image
 ├── services/
 │   ├── nginx/             reverse proxy and TLS
 │   ├── redis/             Channels layer
+│   ├── blockchain/        local Ethereum test chain
 │   ├── prometheus-grafana/   metrics, alerts, dashboards
 │   └── elk/               log pipeline
 ├── docs/                  guides and diagrams

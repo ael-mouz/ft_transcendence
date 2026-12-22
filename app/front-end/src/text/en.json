@@ -325,5 +325,38 @@
       "hits": "Balls hit",
       "view": "See the match"
     }
+  },
+  "tournament": {
+    "loading": "Opening the results",
+    "notFound": "This tournament doesn’t exist or hasn’t ended yet.",
+    "back": "Back to tournaments",
+    "results": "Results",
+    "incomplete": "The matches of this tournament were not saved, so its bracket can’t be shown.",
+    "proof": {
+      "title": "Proof on the blockchain",
+      "status": {
+        "verified": "Verified",
+        "different": "Different",
+        "waiting": "On its way",
+        "unreachable": "Not checked"
+      },
+      "note": {
+        "verified": "These scores were compared with a copy on an Ethereum test network just now, and they are the same. Nobody can change that copy, not even us.",
+        "different": "These scores are not the same as the copy that was saved when the tournament ended. The copy can’t be changed, so something here was.",
+        "waiting": "The scores are being written to the blockchain. This usually takes less than a minute.",
+        "unreachable": "The scores are on the blockchain, but it can’t be reached right now. Try again later."
+      },
+      "network": "Network",
+      "block": "Block",
+      "recorded": "Recorded",
+      "contract": "Contract",
+      "transaction": "Transaction",
+      "changed": "Changed scores",
+      "match": "{round}: {one} against {two}",
+      "players": "How players are stored",
+      "playersNote": "The blockchain is public and keeps everything forever, so it holds no names. Each player is a code that only this game can link to them. When a player deletes their account, that link is gone.",
+      "forgotten": "Link deleted",
+      "changedPlayer": "Different player"
+    }
   }
 }
