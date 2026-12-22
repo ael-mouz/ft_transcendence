@@ -1,20 +1,17 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import type { Metadata } from 'next';
-import 'react-toastify/dist/ReactToastify.css';
-import '@/styles/tokens.css';
-import '@/styles/base.css';
-import '@/styles/components.css';
-import '@/styles/bootstrap.css';
-import '@/styles/toasts.css';
-import '@/styles/motion.css';
+import '@/styles';
+import type { Metadata, Viewport } from 'next';
+import Hints from '@/components/Hints/Hints';
 import ToastProvider from '@/components/ToastProvider';
 import { gameName } from '@/lib/brand';
 import { motionScript } from '@/lib/motionScript';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: gameName,
   description: '3D ping pong in your browser, against friends, strangers or the computer.',
 };
+
+/** Colors the browser's own bars on phones, like --bg. */
+export const viewport: Viewport = { themeColor: '#0d0d17' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ToastProvider children={children} />
+        <Hints />
       </body>
     </html>
   );
