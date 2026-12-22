@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.forms.models import model_to_dict
 from django.utils import timezone
 
+from blockchain.models import PlayerSecret
 from chat.models import Messages
 from dashboards.models import Friendship, Notification
 from game.models import GameTable, MatchPlayer, Tournaments, UserAchievements
@@ -49,6 +50,11 @@ def export_data(user):
                 "tournament_name", "tournament_start", "tournament_end", "image_url"
             )
         ),
+        # keccak256(secret, player_id) is the player's hash in the smart contract.
+        "blockchain": [
+            {"tournament_id": row.tournament_id, "player_id": user.pk, "secret": f"0x{row.secret}"}
+            for row in PlayerSecret.objects.filter(user=user)
+        ],
         "friends": get_friends(user),
         "messages": [
             {
