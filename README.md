@@ -117,8 +117,6 @@ make start
 
 Open **https://localhost** and accept the self-signed certificate.
 
-> [!TIP]
-
 To try the app with sample users and matches, run `make data-generator`.
 
 ### Everyday commands

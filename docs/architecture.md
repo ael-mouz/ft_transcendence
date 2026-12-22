@@ -9,11 +9,17 @@ Nginx is the entry point for the application. It terminates TLS and routes by pa
 | Path | Destination |
 | --- | --- |
 | `/ws/*` | Django Channels (WebSockets) |
-| `/api/upload` | Next.js route that uploads avatars to Cloudinary |
+| `/api/upload` | Next.js route that uploads pictures of signed-in users to Cloudinary |
 | `/api/*`, `/admin/*`, `/static/*`, `/media/*` | Django |
 | everything else | Next.js |
 
 The back end is one ASGI application. HTTP requests go to Django REST Framework views, and WebSocket connections go through a JWT middleware that reads the access token from the `token` query parameter.
+
+## Sign-in
+
+A password, or an OAuth provider, gives an access and a refresh token (JWT). When two-factor authentication is on, this first step only gives a proof that is valid for 5 minutes, and `/api/two-fa` exchanges it and a code for the tokens. The admin site asks for the code too.
+
+A new password, a new email address and turning 2FA off need a confirmation: a 2FA code when 2FA is on, otherwise the current password. Five wrong codes or passwords in a row block these checks for 15 minutes. The rules are in [`confirmation.py`](../app/back-end/authentication/confirmation.py).
 
 ## Back-end applications
 
@@ -118,4 +124,4 @@ erDiagram
 
 **Metrics.** Prometheus scrapes Django, PostgreSQL, Redis and the containers (through cAdvisor). Grafana starts with a dashboard for each. Alertmanager sends email when a service is down, or when CPU, memory, latency or error rates cross the limits in [`alert_rules.yml`](../services/prometheus-grafana/prometheus/alert_rules.yml).
 
-**Logs.** Filebeat collects container logs and sends them through Logstash to Elasticsearch, with one index per container per day. Kibana is used to search them. Traffic between these services uses TLS certificates generated at first start.
+**Logs.** Filebeat collects container logs and sends them through Logstash to Elasticsearch, with one index per container per day. Logstash reads the level of each line and the parts of each Nginx request, and hides sign-in tokens. Logs are archived, then deleted after 7 days. Kibana starts with a dashboard of traffic and errors. The limits are in the [configuration guide](configuration.md#logging). Traffic between these services uses TLS certificates generated at first start.
