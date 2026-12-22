@@ -35,7 +35,7 @@
 }
 
 .online {
-  color: var(--cyan-text);
+  color: var(--jade-text);
 }
 
 .log {
@@ -65,7 +65,7 @@
 
 .mine {
   align-self: flex-end;
-  background: #5a1c2b;
+  background: #571f31;
   clip-path: var(--cut-corner);
 }
 

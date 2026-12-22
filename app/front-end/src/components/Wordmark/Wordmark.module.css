@@ -1,0 +1,7 @@
+.wordmark {
+  color: var(--text);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

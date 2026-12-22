@@ -31,40 +31,33 @@
   text-decoration: none;
 }
 
-.podium img {
-  width: 116px;
-  height: 130px;
-  object-fit: cover;
-  clip-path: var(--hexagon);
+.crest {
+  --size: 116px;
 }
 
-.podium .place1 img {
-  width: 156px;
-  height: 174px;
+.place1 .crest {
+  --size: 156px;
 }
 
 .podium strong {
   max-width: 100%;
   margin-top: 14px;
   font-size: 1.9rem;
-  font-stretch: 62%;
+  font-stretch: 75%;
   font-weight: 800;
   line-height: 1.05;
   text-transform: uppercase;
 }
 
 .podium a:hover strong {
-  color: var(--yellow);
+  color: var(--red-text);
 }
 
 .place {
   position: absolute;
   top: -4px;
   left: 0;
-  color: #f0dba6;
-  font-size: 3rem;
-  font-stretch: 62%;
-  font-weight: 850;
+  font-size: 2.8rem;
   line-height: 1;
 }
 
@@ -112,21 +105,21 @@
 }
 
 .player:hover {
-  color: var(--yellow);
+  color: var(--red-text);
 }
 
 .online {
-  color: var(--cyan-text);
+  color: var(--jade-text);
   font-size: 0.85rem;
   font-weight: 500;
 }
 
 .mine {
-  background: rgb(247 233 62 / 0.08);
+  background: rgb(255 71 85 / 0.1);
 }
 
 .mine .rank {
-  color: var(--yellow);
+  color: var(--red-text);
 }
 
 @media (max-width: 640px) {
@@ -138,14 +131,12 @@
     padding: 14px 6px;
   }
 
-  .podium img {
-    width: 68px;
-    height: 76px;
+  .crest {
+    --size: 68px;
   }
 
-  .podium .place1 img {
-    width: 86px;
-    height: 96px;
+  .place1 .crest {
+    --size: 86px;
   }
 
   .podium strong {
@@ -153,8 +144,10 @@
   }
 
   .place {
-    left: 6px;
-    font-size: 1.8rem;
+    top: -8px;
+    left: 2px;
+    z-index: 1;
+    font-size: 1.3rem;
   }
 
   .meta {
@@ -168,5 +161,9 @@
 
   .rank {
     width: 44px;
+  }
+
+  .player {
+    max-width: 39vw;
   }
 }

@@ -114,7 +114,7 @@ function ChooseOpponent() {
       </div>
       <div className={styles.modes}>
         {modes.map(({ href, title, text, image }) => (
-          <Link key={href} href={href} className={styles.mode}>
+          <Link key={href} href={href} className={styles.mode} data-hover-sound data-sound="confirm">
             <img src={image} alt="" />
             <span className={styles.label}>
               <strong>{title}</strong>

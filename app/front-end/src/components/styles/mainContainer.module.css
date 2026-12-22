@@ -16,7 +16,9 @@
   min-height: 0;
 }
 
+/* The far corner of a table shows faintly behind every page. It stays still while the page scrolls. */
 .main {
+  background: url('/assets/images/art/court.svg') right top / min(1100px, 100%) auto no-repeat;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -47,6 +49,7 @@
     padding: 0 6px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
+    font-size: 1.2rem;
   }
 
   .sidebar,

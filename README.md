@@ -92,7 +92,7 @@ flowchart LR
 
 The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end and a PostgreSQL database.
 
-The [architecture guide](docs/architecture.md) covers the match lifecycle, the WebSocket messages and the data model.
+The [architecture guide](docs/architecture.md) covers the match lifecycle, the WebSocket messages and the data model. The [theme guide](docs/theme.md) covers the colors, components, sounds and motion.
 
 ## Getting started
 

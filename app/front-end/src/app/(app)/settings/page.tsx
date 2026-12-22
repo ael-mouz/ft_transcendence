@@ -9,12 +9,14 @@ import AccountTab from '@/components/SettingsForm/account-tab/accountTab';
 import SecurityTab from '@/components/SettingsForm/security-tab/security';
 import ConfirmIdentity from '@/components/SettingsForm/security-tab/confirmIdentity';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
+import DeviceTab from '@/components/SettingsForm/device-tab/deviceTab';
 import NavBar from '@/components/NavBar/NavBar';
 import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/uploadToCloudinary';
 import { FormContext } from '@/components/SettingsForm/form-components/formContext';
 import { SettingsProps } from '@/lib/settings-types/gameSettingsTypes';
 import { validateInput, getInitialData } from '@/lib/settingsUtils/utils';
 import { useRefreshFrame } from '@/components/mainContainer';
+import { t } from '@/lib/text';
 import { clearPageData } from '@/lib/pageData';
 import Loader from '@/components/Loader/Loader';
 
@@ -96,6 +98,8 @@ const postFormData = async ({
   return postData();
 };
 
+const deviceTab = t('deviceSettings.title');
+
 function SettingsPage() {
   const [valuesToPost, setValuesToPost] = useState<SettingsProps['oldAccountValues']>({});
   const [oldAccountValues, setOldAccountValues] = useState<SettingsProps['oldAccountValues']>({});
@@ -108,7 +112,7 @@ function SettingsPage() {
   if (currentAccoutValues.is_local) {
     options.push('Security');
   }
-  options.push('Game');
+  options.push('Game', deviceTab);
 
   /* Updates a specific field of the input */
   const updateField = (key: string, value: string | boolean) => {
@@ -201,9 +205,10 @@ function SettingsPage() {
           {(Object.keys(oldAccountValues).length === 0 && <Loader label="Loading your settings" />) ||
             (tab === 'Account' && <AccountTab />) ||
             (tab === 'Security' && <SecurityTab />) ||
-            (tab === 'Game' && <GameTab />)}
+            (tab === 'Game' && <GameTab />) ||
+            (tab === deviceTab && <DeviceTab />)}
         </FormContext.Provider>
-        <div className={styles.footer}>
+        <div className={styles.footer} hidden={tab === deviceTab}>
           <button
             type="submit"
             className="button"

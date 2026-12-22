@@ -1,20 +1,21 @@
 import type { ChartOptions } from 'chart.js';
+import { motionIsReduced } from './preferences';
 
 /** Colors checked for contrast and color-blind separation on the panel surface. */
 export const chartColors = {
-  win: '#17a79f',
-  loss: '#ff4655',
-  text: '#9fb0c3',
-  grid: '#22324a',
-  surface: '#0d1523',
+  win: '#27b299',
+  loss: '#ff4755',
+  text: '#a9a8bd',
+  grid: '#2f3449',
+  surface: '#161625',
 };
 
-export const chartFont = { family: 'Archivo, system-ui, sans-serif', size: 12 };
+export const chartFont = { family: 'Tektur, system-ui, sans-serif', size: 12 };
 
 const tooltip = {
-  backgroundColor: '#1f2d45',
-  titleColor: '#f3efe4',
-  bodyColor: '#f3efe4',
+  backgroundColor: '#2c3143',
+  titleColor: '#ffebeb',
+  bodyColor: '#ffebeb',
   padding: 10,
   cornerRadius: 0,
   boxPadding: 4,
@@ -28,6 +29,7 @@ export function lineOptions(legend = false): ChartOptions<'line'> {
   return {
     responsive: true,
     maintainAspectRatio: false,
+    ...(motionIsReduced() && { animation: false }),
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: {
