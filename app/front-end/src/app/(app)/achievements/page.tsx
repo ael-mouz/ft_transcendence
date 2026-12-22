@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
 import Meter from '@/components/Meter/Meter';
 import NavBar from '@/components/NavBar/NavBar';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import { achievementDetails, AchievementType } from '@/lib/achievements';
 import styles from './styles.module.css';
@@ -54,11 +56,13 @@ function AchievementCard({ name, unlocked, date, value, target }: Achievement) {
 
 export default function AchievementsPage() {
   const [tab, setTab] = useState<string>('All');
-  const { data, failed } = usePageData<{ achievements: Achievement[] }>('achievements');
+  const { data, status, failed } = usePageData<{ achievements: Achievement[] }>('achievements');
   const achievements = data?.achievements.filter(({ name }) => name in achievementDetails);
 
   const shown = (achievements ?? []).filter(({ type }) => !types[tab] || type === types[tab]);
   const unlocked = shown.filter((achievement) => achievement.unlocked).length;
+
+  if (failed) return <ErrorScreen code={errorFor(status)} />;
 
   return (
     <div className="page">
@@ -66,7 +70,6 @@ export default function AchievementsPage() {
         <h1 className="page-title">Achievements</h1>
         <NavBar options={Object.keys(types)} setChoosenTab={setTab} />
       </div>
-      {failed && <p className="empty">Your achievements could not be loaded. Reload the page to try again.</p>}
       {!failed && !achievements && <Loader label="Loading your achievements" />}
       {achievements && (
         <>

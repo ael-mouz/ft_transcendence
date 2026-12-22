@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import Crest from '@/components/Crest/Crest';
+import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import LineChart from '@/components/LineChart/LineChart';
 import Loader from '@/components/Loader/Loader';
 import Figures from '@/components/stats/Figures';
 import Zones from '@/components/stats/Zones';
 import statStyles from '@/components/stats/stats.module.css';
 import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
+import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import {
   formatDistance,
@@ -35,11 +37,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
   } = usePageData<MatchStatistics>(`statistics/matches/${encodeURIComponent(params.id)}`);
 
   if (failed)
-    return (
-      <div className="page">
-        <p className="empty">{t(status === 404 ? 'stats.match.notFound' : 'stats.loadFailed')}</p>
-      </div>
-    );
+    return <ErrorScreen code={errorFor(status)} message={status === 404 ? t('stats.match.notFound') : undefined} />;
   if (!match) return <Loader size="page" label={t('stats.match.loading')} />;
 
   const { players, points, head_to_head: duels } = match;
