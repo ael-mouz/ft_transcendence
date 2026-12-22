@@ -10,6 +10,7 @@ import base64
 import http.client
 import json
 import os
+import re
 import ssl
 import sys
 import time
@@ -83,17 +84,23 @@ tokens = tokens.get("tokens", tokens)
 access = tokens["access"]
 signed_in = {"Authorization": f"Bearer {access}", "Cookie": f"access={access}; refresh={tokens['refresh']}"}
 
+scripts = set()
 for page in ("/", "/sign-in", "/sign-up", "/dashboard", "/game", "/chat", "/statistics", "/leaderboard",
              "/achievements", "/settings", f"/profile/{name}", "/chat?username=o-brien", "/admin/login/?next=/admin/",
-             "/game/Tournament", "/api/schema/swagger/"):
-    allowed(page, send("GET", page, headers=signed_in), 200)
+             "/game/Tournament", "/game/Tournament/1", "/match/1", "/api/schema/swagger/"):
+    answer = send("GET", page, headers=signed_in)
+    allowed(page, answer, 200)
+    scripts.update(re.findall(r"/_next/static/[^\"\\\\? ]+\.(?:js|css)", answer[1]))
+for script in sorted(scripts):
+    allowed(script, send("GET", script), 200)
+check("the scripts of pages with a name were found", any("%5B" in script for script in scripts), (len(scripts), ""))
 allowed("page change inside the app", send("GET", "/statistics?_rsc=1abcd", headers={
     **signed_in, "RSC": "1", "Next-Url": "/dashboard",
     "Next-Router-State-Tree": quote('["",{"children":["(app)",{"children":["dashboard",{"children":["__PAGE__",{}]}]}]},null,null,true]'),
 }), 200)
 for path in ("dashboard", "profile", f"profile/{name}", "friends", "friends?scope=friends", "leaderboard", "messages",
              "notifications", "tournaments", "achievements", "game-settings", "statistics/me", "statistics/platform",
-             "matches", "blocked-friends", "account/privacy", "account/export"):
+             "matches", "blocked-friends", "account/privacy", "trails/me", "trails/leaderboard", "account/export"):
     method = "POST" if path == "account/export" else "GET"
     body = {"current_password": password} if method == "POST" else None
     allowed(f"/api/{path}", send(method, f"/api/{path}", body, signed_in), 200)
@@ -119,7 +126,7 @@ for platform, query in (("google", "code=4%2F0AVG7fiQx-abc&scope=email+https%3A%
     allowed(f"return from {platform}", send("GET", f"/api/social/{platform}/callback?{query}"))
 upgrade = {"Connection": "Upgrade", "Upgrade": "websocket", "Sec-WebSocket-Version": "13",
            "Sec-WebSocket-Key": base64.b64encode(os.urandom(16)).decode(), "Origin": f"https://{SITE.netloc}"}
-for path in ("user_data?", "chat/lobby?", "pingpong/?private=false&room=&"):
+for path in ("user_data?", "chat/lobby?", "pingpong/?private=false&room=&", "trails/?"):
     allowed(f"WebSocket {path}", send("GET", f"/ws/{path}token={access}", headers=upgrade), 101)
 
 # Attacks
