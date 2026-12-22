@@ -20,7 +20,6 @@ import secrets
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include, re_path
-from rest_framework_simplejwt.views import TokenRefreshView
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -29,6 +28,8 @@ from drf_spectacular.views import (
 from django.http import JsonResponse
 from django.views import defaults
 from django_prometheus.exports import ExportToDjangoView
+
+from authentication.views import RefreshView
 
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
@@ -62,7 +63,8 @@ urlpatterns = [
     path("api/", include("stats.urls")),
     path("api/", include("trails.urls")),
     path("api/", include("chat.urls")),
-    path("api/refresh", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/", include("privacy.urls")),
+    path("api/refresh", RefreshView.as_view(), name="token_refresh"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),
     path( "api/schema/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
