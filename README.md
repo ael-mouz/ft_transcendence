@@ -74,18 +74,20 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - Email and password, or OAuth with **42**, **Google** and **GitHub**.
 - JWT-authenticated API and WebSockets, with optional two-factor authentication through an authenticator app.
+- **A firewall and a vault.** ModSecurity refuses attacks before they reach the game, and HashiCorp Vault keeps the passwords and keys.
 - **Privacy controls** to download your data, anonymize your profile or delete your account.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser["Browser"] -->|HTTPS / WSS| Nginx["Nginx"]
+    Browser["Browser"] -->|HTTPS / WSS| Nginx["Nginx + ModSecurity"]
     Nginx -->|pages| Next["Next.js + Three.js"]
     Nginx -->|"/api, /ws"| Django["Django REST + Channels"]
     Django --> Postgres[("PostgreSQL")]
     Django <--> Redis[("Redis")]
     Django -->|tournament scores| Chain["Ethereum test chain"]
+    Vault["Vault"] -.->|secrets| Django
     Django -.->|metrics| Monitoring["Prometheus + Grafana"]
     Django -.->|container logs| Logging["Filebeat + ELK"]
 ```
@@ -97,6 +99,7 @@ flowchart LR
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
 | Blockchain | Solidity, web3.py, Anvil (local test chain) |
 | Infrastructure | Docker Compose, Nginx with TLS |
+| Security | ModSecurity with the OWASP Core Rule Set, HashiCorp Vault |
 | Observability | Prometheus, Alertmanager, Grafana, Elasticsearch, Logstash, Kibana, Filebeat |
 
 The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end and a PostgreSQL database.
@@ -118,13 +121,15 @@ The [architecture guide](docs/architecture.md) covers the match lifecycle, the W
 cp .env.example .env
 cp app/front-end/.env.example app/front-end/.env
 
-# 2. Fill in both files (see docs/configuration.md)
+# 2. Fill in both files (see docs/configuration.md). Passwords can stay empty.
 
 # 3. Build the images and start the stack
 make start
 ```
 
 Open **https://localhost** and accept the self-signed certificate.
+
+The first start creates the passwords. `make secret-show name=DJANGO_SUPERUSER_PASSWORD` shows the one of the Django admin.
 
 To try the app with sample users and matches, run `make data-generator`.
 
@@ -136,6 +141,7 @@ To try the app with sample users and matches, run `make data-generator`.
 | `make up` / `make down` | Start or stop the containers |
 | `make logs` | Follow the logs |
 | `make restart` | Restart the containers |
+| `make secrets` | List the passwords and keys in Vault, without their values |
 | `make re` | **Erase the database**, then rebuild and start again |
 
 ### Services
@@ -168,7 +174,8 @@ To try the app with sample users and matches, run `make data-generator`.
 │   ├── front-end/         Next.js application
 │   └── data-base/         PostgreSQL image
 ├── services/
-│   ├── nginx/             reverse proxy and TLS
+│   ├── nginx/             reverse proxy, TLS and firewall
+│   ├── vault/             passwords and keys
 │   ├── redis/             Channels layer
 │   ├── blockchain/        local Ethereum test chain
 │   ├── prometheus-grafana/   metrics, alerts, dashboards
@@ -181,6 +188,7 @@ To try the app with sample users and matches, run `make data-generator`.
 ## Documentation
 
 - [Architecture](docs/architecture.md): request flow, match lifecycle, WebSocket messages, data model
+- [Security](docs/security.md): the firewall, its rules and exceptions, and the vault
 - [Configuration](docs/configuration.md): every environment variable, with values for local use
 
 ## Team

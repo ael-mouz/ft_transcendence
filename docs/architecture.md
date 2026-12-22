@@ -4,7 +4,7 @@
 
 ## Request flow
 
-Nginx is the entry point for the application. It terminates TLS and routes by path:
+Nginx is the entry point for the application. It terminates TLS, checks every request with ModSecurity (see the [security guide](security.md)) and routes by path:
 
 | Path | Destination |
 | --- | --- |
@@ -258,4 +258,4 @@ The [`stats`](../app/back-end/stats) app calculates everything on the statistics
 
 **Metrics.** Prometheus scrapes Django, PostgreSQL, Redis and the containers (through cAdvisor). Grafana starts with a dashboard for each. Alertmanager sends email when a service is down, or when CPU, memory, latency or error rates cross the limits in [`alert_rules.yml`](../services/prometheus-grafana/prometheus/alert_rules.yml).
 
-**Logs.** Filebeat collects container logs and sends them through Logstash to Elasticsearch, with one index per container per day. Logstash reads the level of each line and the parts of each Nginx request, and hides sign-in tokens. Logs are archived, then deleted after 7 days. Kibana starts with a dashboard of traffic and errors. The limits are in the [configuration guide](configuration.md#logging). Traffic between these services uses TLS certificates generated at first start.
+**Logs.** Filebeat collects container logs and sends them through Logstash to Elasticsearch, with one index per container per day. Logstash reads the level of each line and the parts of each Nginx request, and hides sign-in tokens. What the firewall stopped has its own two tables in the dashboard. Logs are archived, then deleted after 7 days. Kibana starts with a dashboard of traffic and errors. The limits are in the [configuration guide](configuration.md#logging). Traffic between these services uses TLS certificates generated at first start.

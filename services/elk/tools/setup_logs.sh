@@ -22,7 +22,7 @@ put _cluster/settings cluster-settings.json
 put _ilm/policy/ft-logs-retention retention.json
 put _index_template/ft-logs index-template.json
 # Logs that arrived before the template existed
-put "ft-logs-*/_settings" index-settings.json
+put "ft-logs-*/_settings?allow_no_indices=true" index-settings.json
 
 echo "Waiting for Kibana, then adding the dashboards"
 for _ in $(seq 60); do
