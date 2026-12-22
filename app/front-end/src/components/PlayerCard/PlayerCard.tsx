@@ -23,7 +23,7 @@ const PlayerCard: React.FC<Player> = ({ name, imageUrl, stats, index, boxShadows
     ['Losses', stats.lose_games],
     ['Matches', stats.total_games],
     ['Points', stats.scores],
-    ['Minutes', stats.total_minutes],
+    ['Minutes', Math.round(stats.total_minutes)],
   ];
   const side = index === 1 ? styles.left : index === 2 ? styles.right : '';
 
