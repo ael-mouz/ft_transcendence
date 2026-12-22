@@ -24,6 +24,14 @@
   overflow-y: auto;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
 .item {
   display: flex;
   align-items: flex-start;

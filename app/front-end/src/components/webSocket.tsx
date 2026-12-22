@@ -5,7 +5,6 @@ import Cookies from 'js-cookie';
 
 interface WebSocketContextValue {
   socket: WebSocket | null;
-  isLoading: boolean;
 }
 
 interface WebSocketProviderProps {
@@ -14,23 +13,14 @@ interface WebSocketProviderProps {
 
 const WebSocketContext = createContext<WebSocketContextValue>({
   socket: null,
-  isLoading: true,
 });
 
 export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }) => {
   const [socket, setSocket] = useState<WebSocket | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const access = Cookies.get('access');
     const newSocket = new WebSocket(`${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/user_data?token=${access}`);
-    newSocket.onopen = () => {
-      setIsLoading(false);
-    };
-    // Live updates are optional: never keep the page behind the loading screen.
-    newSocket.onclose = () => {
-      setIsLoading(false);
-    };
     setSocket(newSocket);
 
     return () => {
@@ -38,7 +28,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
     };
   }, []);
 
-  return <WebSocketContext.Provider value={{ socket, isLoading }}>{children}</WebSocketContext.Provider>;
+  return <WebSocketContext.Provider value={{ socket }}>{children}</WebSocketContext.Provider>;
 };
 
 export const useGlobalContext = () => useContext(WebSocketContext);

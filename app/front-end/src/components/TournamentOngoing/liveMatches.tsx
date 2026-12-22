@@ -1,16 +1,11 @@
 import styles from '@/components/TournamentOngoing/styles.module.css';
 import { UserInfoTypes, UserTypes } from '@/lib/tournament-ongoing-type/ongoingTypes';
-
-const defaultPicture = '/assets/images/gameProfiles/default_profile.png';
+import Avatar from '@/components/Avatar/Avatar';
 
 function MatchPlayer({ user }: { user: UserInfoTypes }) {
   return (
     <span className={styles.player}>
-      <img
-        src={user.photoUrl || defaultPicture}
-        alt=""
-        onError={(event) => (event.currentTarget.src = defaultPicture)}
-      />
+      <Avatar className="" src={user.photoUrl} />
       <span className="truncate" title={user.name}>
         {user.name || 'To be decided'}
       </span>

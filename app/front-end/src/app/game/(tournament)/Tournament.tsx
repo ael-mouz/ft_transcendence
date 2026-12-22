@@ -11,6 +11,8 @@ import { LocalTournamentProps } from '@/lib/game/Tournament';
 import TournamentOngoing from '@/components/TournamentOngoing/tournamentOngoing';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import { serverUnreachable } from '@/utils/notify';
+import Loader from '@/components/Loader/Loader';
 
 type TournamentDetails = {
   tournament_name: string;
@@ -83,7 +85,7 @@ async function fetchTournamentsData(): Promise<TournamentsData | null> {
           return data;
         }
       } catch (error) {
-        toast.error('Error : cannot get data');
+        serverUnreachable();
       }
     }
     return null;
@@ -138,7 +140,7 @@ function getLocalTournamentFromStorage() {
     try {
       tournaments = JSON.parse(data);
     } catch (error) {
-      toast.error(`Error : cannot read tournaments data`);
+      toast.error('Your saved tournaments couldn’t be read, so they were cleared.');
       localStorage.removeItem('tournaments');
     }
   }
@@ -235,6 +237,7 @@ const Tournament: React.FC = () => {
   const [tournamentID, setTournamentID] = useState<string>('');
   /************ used for search bar */
   const [allTournaments, setAllTournaments] = useState<Partial<{ [key: string]: TournamentDetails }>>({});
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSearching, setIsSearching] = useState<Boolean>(false);
 
   /************  Fetches all tournament data from the backend */
@@ -243,6 +246,7 @@ const Tournament: React.FC = () => {
       const data = async () => {
         const promise = await getTournamentsTabData(choosenTab, setTournamentID, setAllTournaments);
         setTournamentsToRender(choosenTab === 'All' ? promise.concat(localTournaments) : promise);
+        setIsLoading(false);
       };
       data();
     }
@@ -280,6 +284,10 @@ const Tournament: React.FC = () => {
   };
 
   const empty = (text: string) => <p className="empty">{text}</p>;
+  const remoteCards = (emptyText: string) => {
+    if (isLoading) return <Loader label="Loading tournaments" />;
+    return tournamentsToRender.length > 0 ? tournamentsToRender : empty(emptyText);
+  };
 
   return (
     <div className="page">
@@ -300,9 +308,7 @@ const Tournament: React.FC = () => {
       <section hidden={Boolean(isSearching)}>
         {choosenTab === 'My Tournament' ? (
           <div className={styles.split}>
-            <div className={styles.cards}>
-              {tournamentsToRender.length > 0 ? tournamentsToRender : empty('You haven’t created a tournament yet.')}
-            </div>
+            <div className={styles.cards}>{remoteCards('You haven’t created a tournament yet.')}</div>
             <RemoteTournamentForm onCreated={() => setRefresh((prev) => prev + 1)} />
           </div>
         ) : choosenTab === 'Local' ? (
@@ -315,14 +321,10 @@ const Tournament: React.FC = () => {
         ) : choosenTab === 'Ongoing' ? (
           <div className={styles.split}>
             <TournamentOngoing pageUrl={tournamentID} />
-            <div className={styles.cards}>
-              {tournamentsToRender.length > 0 ? tournamentsToRender : empty('No tournament is being played right now.')}
-            </div>
+            <div className={styles.cards}>{remoteCards('No tournament is being played right now.')}</div>
           </div>
         ) : (
-          <div className={styles.cards}>
-            {tournamentsToRender.length > 0 ? tournamentsToRender : empty('No tournaments here yet.')}
-          </div>
+          <div className={styles.cards}>{remoteCards('No tournaments here yet.')}</div>
         )}
       </section>
       <section hidden={!isSearching}>

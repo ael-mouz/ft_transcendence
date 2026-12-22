@@ -9,6 +9,7 @@ import Boundary from './Boundary';
 import Wall from './Wall';
 import Ball from './Ball';
 import Paddle from './Paddle';
+import { ComputerLevel, computerBallSpeed, createComputer } from '@/lib/game/computer';
 import BoardItem from '../BoardItem/BoardItem';
 import TableControls from './TableControls';
 import Cookies from 'js-cookie';
@@ -56,6 +57,8 @@ interface LocalGame {
     setWinner: SetWinner_ | null;
     usesetter: 0 | 1;
     difficulty?: string;
+    /** Lets the computer play the left paddle. */
+    computer?: ComputerLevel;
   };
 }
 
@@ -142,7 +145,9 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     });
 
     // Same speeds as the online games
-    const ballSpeed = [0.05, 0.1, 0.15][Number(data.difficulty ?? 0)] ?? 0.05;
+    const ballSpeed = data.computer
+      ? computerBallSpeed(data.computer)
+      : [0.05, 0.1, 0.15][Number(data.difficulty ?? 0)] ?? 0.05;
     const ball = new Ball(0.1, 46, 46, convertHexColor(ball_color), [0, 0.1, 0], ballSpeed, ballSpeed);
     ball.addToScene(scene);
 
@@ -176,13 +181,17 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     light.position.copy(ball.mesh.position).y += 0.1;
     scene.add(light);
 
+    const computerMove = data.computer && createComputer(data.computer);
+    // Alone at the keyboard, both pairs of keys move your own paddle
+    const leftKeysPaddle = computerMove ? paddle2 : paddle1;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       switch (event.code) {
         case 'KeyS':
-          paddle1.move(0.1);
+          leftKeysPaddle.move(0.1);
           break;
         case 'KeyW':
-          paddle1.move(-0.1);
+          leftKeysPaddle.move(-0.1);
           break;
         case 'ArrowDown':
           paddle2.move(0.1);
@@ -203,7 +212,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       switch (event.code) {
         case 'KeyS':
         case 'KeyW':
-          paddle1.stop();
+          leftKeysPaddle.stop();
           break;
         case 'ArrowUp':
         case 'ArrowDown':
@@ -248,6 +257,12 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       if (gameStatus !== 'playing') return;
       ball.intersect(wall1, wall2, paddle1, paddle2);
       ball.ballUpdate();
+      if (computerMove) {
+        const { x, z } = ball.mesh.position;
+        paddle1.move(
+          computerMove({ x, z, velocityX: ball.Velocityx, velocityZ: ball.Velocityz }, paddle1.mesh.position.z),
+        );
+      }
       paddle1.paddleUpdate();
       paddle2.paddleUpdate();
       const z = Math.random() * 2.2;

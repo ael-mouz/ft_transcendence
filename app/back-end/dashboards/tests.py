@@ -9,8 +9,12 @@ from authentication.tests import create_user
 from game.models import Match
 
 from .models import Friendship, Notification
+from .utils import update_ranks
 
-CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+    "game": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+}
 
 
 def add_match(user_one, user_two, score_one, score_two, start=None, minutes=5):
@@ -76,6 +80,43 @@ class FriendsTest(APITestCase):
         self.assertEqual(self.client.delete(url).status_code, 200)
         self.assertEqual(self.client.delete(url).status_code, 404)
 
+    def test_accepting_tells_the_sender_and_answers_the_request(self):
+        self.post(self.alice, "friends-add", "bob")
+        self.post(self.bob, "friends-accept", "alice")
+        notification = Notification.objects.get()
+        self.assertEqual(notification.user, self.alice)
+        self.assertIn("bob", notification.message)
+
+    def test_declining_removes_the_request_everywhere(self):
+        self.post(self.alice, "friends-add", "bob")
+        self.assertEqual(self.post(self.bob, "friends-remove", "alice"), 200)
+        self.assertFalse(Friendship.objects.exists())
+        self.assertFalse(Notification.objects.exists())
+
+    def test_clearing_only_touches_your_own_notifications(self):
+        self.post(self.alice, "friends-add", "bob")
+        self.assertEqual(self.client.delete("/api/notifications").status_code, 200)
+        self.assertEqual(Notification.objects.count(), 1)
+        self.client.force_authenticate(self.bob)
+        self.client.delete("/api/notifications")
+        self.assertEqual(Notification.objects.count(), 0)
+
+    def relation(self, viewer, username):
+        self.client.force_authenticate(viewer)
+        return self.client.get(f"/api/profile/{username}").data["relation"]
+
+    def test_relation_on_a_profile(self):
+        self.assertEqual(self.relation(self.alice, "alice"), "self")
+        self.assertEqual(self.relation(self.alice, "bob"), "none")
+        self.post(self.alice, "friends-add", "bob")
+        self.assertEqual(self.relation(self.alice, "bob"), "sent")
+        self.assertEqual(self.relation(self.bob, "alice"), "received")
+        self.post(self.bob, "friends-accept", "alice")
+        self.assertEqual(self.relation(self.alice, "bob"), "friend")
+        self.post(self.bob, "friends-block", "alice")
+        self.assertEqual(self.relation(self.bob, "alice"), "blocked")
+        self.assertEqual(self.relation(self.alice, "bob"), "unavailable")
+
 
 class StatisticsTest(APITestCase):
     def setUp(self):
@@ -116,3 +157,47 @@ class StatisticsTest(APITestCase):
             self.assertEqual(len(response.data["matches_as_user_one"]), 1, period)
         response = self.client.post("/api/game-stats-report", {"period": "wrong"})
         self.assertEqual(response.status_code, 200)
+
+    def test_matches_name_the_opponent_from_your_side(self):
+        add_match(self.bob, self.alice, 2, 7)
+        for data in (
+            self.client.get("/api/dashboard").data["recent_matches"],
+            self.client.get("/api/profile").data["recent_matches"],
+            self.client.post("/api/game-stats-report", {"period": "day"}).data["matches"],
+        ):
+            match = data[0]
+            self.assertEqual(
+                (match["opponent"], match["score"], match["opponent_score"], match["result"]),
+                ("bob", 7, 2, "WIN"),
+            )
+
+    def test_a_profile_hides_the_email_and_counts_shared_matches(self):
+        add_match(self.alice, self.bob, 7, 3)
+        add_match(self.bob, self.alice, 7, 3)
+        add_match(self.bob, create_user("eve"), 7, 3)
+        data = self.client.get("/api/profile/bob").data
+        self.assertNotIn("email", data)
+        self.assertEqual(data["head_to_head"], {"won": 1, "lost": 1})
+
+    def test_leaderboard(self):
+        eve = create_user("eve")
+        create_user("idle")
+        add_match(self.alice, self.bob, 7, 3)
+        add_match(self.bob, eve, 7, 3)
+        User.objects.filter(id=self.bob.id).update(level=3)
+        Friendship.objects.create(user_from=eve, user_to=self.alice, is_accepted=True)
+        data = self.client.get("/api/leaderboard").data
+        self.assertEqual(
+            [(row["rank"], row["username"]) for row in data["players"]],
+            [(1, "bob"), (2, "alice"), (3, "eve")],
+        )
+        self.assertEqual(data["me"]["rank"], 2)
+        bob = data["players"][0]
+        self.assertEqual((bob["played"], bob["wins"], bob["losses"]), (2, 1, 1))
+        friends = self.client.get("/api/leaderboard?scope=friends").data["players"]
+        self.assertEqual(
+            [(row["rank"], row["username"]) for row in friends], [(2, "alice"), (3, "eve")]
+        )
+        update_ranks()
+        self.assertEqual(User.objects.get(username="eve").rank, 3)
+        self.assertEqual(User.objects.get(username="idle").rank, 0)

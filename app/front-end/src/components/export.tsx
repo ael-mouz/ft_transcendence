@@ -1,46 +1,23 @@
 'use client';
 
-import { useCallback } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
+import { MatchRow } from './table';
 
-interface GameData {
-  image: string;
-  player: string;
-  score: number;
-  date: string;
-  result: 'WIN' | 'LOSS';
-}
+const convertToCSV = (player: string, matches: MatchRow[]) =>
+  [
+    ['Player', 'Opponent', 'Score', 'Opponent score', 'Date', 'Result'],
+    ...matches.map((match) => [player, match.opponent, match.score, match.opponent_score, match.date, match.result]),
+  ]
+    .map((row) => row.join(','))
+    .join('\n');
 
-const convertToCSV = (data: GameData[]) => {
-  if (!data || data.length === 0) {
-    return '';
-  }
-
-  const headers = ['Player', 'Score', 'Date', 'Result'];
-  const csvRows = [];
-
-  csvRows.push(headers.join(','));
-
-  for (const row of data) {
-    const values = [row.player, row.score.toString(), row.date, row.result];
-    csvRows.push(values.join(','));
-  }
-
-  return csvRows.join('\n');
-};
-
-interface ExportCSVProps {
-  data: GameData[];
-  filename?: string;
-}
-
-export const ExportCSV = (data: GameData[], filename: string = 'data.csv') => {
-  if (!data || Object.keys(data).length === 0) {
-    toast.error('No data to export !');
+export const ExportCSV = (player: string, data: MatchRow[], filename: string = 'data.csv') => {
+  if (data.length === 0) {
+    toast.info('No matches in that period to export.');
     return;
   }
 
-  const csvData = convertToCSV(data);
+  const csvData = convertToCSV(player, data);
   const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

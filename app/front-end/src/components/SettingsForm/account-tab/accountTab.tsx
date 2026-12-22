@@ -4,6 +4,7 @@ import { ChangeEvent, useContext } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetInput, Props } from '../form-components/input';
 import { toast } from 'react-toastify';
+import Avatar from '@/components/Avatar/Avatar';
 
 function GenerateInputFields() {
   const { oldAccountValues } = useContext<SettingsProps>(FormContext);
@@ -66,17 +67,14 @@ function GenerateInputFields() {
 function AccountTab() {
   const { updateField, currentAccoutValues } = useContext<SettingsProps>(FormContext);
 
-  const handleImageError = (event: ChangeEvent<HTMLImageElement>) => {
-    event.target.src = '/assets/images/gameProfiles/default_profile.png';
-  };
   return (
     <>
       <div className={styles.picture}>
-        <img
+        <Avatar
+          className=""
           id="profile_pic"
-          src={`${currentAccoutValues['image_url'] ?? '/assets/images/gameProfiles/default_profile.png'}`}
+          src={currentAccoutValues['image_url'] as string}
           alt="Your profile picture"
-          onError={handleImageError}
         />
         <label htmlFor="file_input" className="button quiet small">
           Change picture
@@ -108,7 +106,7 @@ function AccountTab() {
                   }
                 };
               } else {
-                toast.warn('the file is not an image');
+                toast.warn('Choose an image file: JPG, PNG, GIF or WebP.');
               }
             }
           }}

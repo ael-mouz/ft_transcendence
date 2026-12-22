@@ -1,206 +1,109 @@
 'use client';
 
-import React from 'react';
-import { useEffect, useState, Dispatch, SetStateAction } from 'react';
-import styles from './styles.module.css';
-import Cookies from 'js-cookie';
+import { useEffect, useState } from 'react';
+import Loader from '@/components/Loader/Loader';
 import NavBar from '@/components/NavBar/NavBar';
-import { toast } from 'react-toastify';
+import api from '@/lib/api';
+import { achievementDetails, AchievementType } from '@/lib/achievements';
+import styles from './styles.module.css';
 
-interface Props {
-  title?: string;
-  subTitle?: string;
-  imageURL?: string;
-  achieved?: boolean;
+interface Achievement {
+  name: string;
+  type: AchievementType;
+  unlocked: boolean;
+  date: string | null;
+  /** Progress towards the target. Both are null for one-time feats. */
+  value: number | null;
+  target: number | null;
 }
 
-type AchievementsType = {
-  [key: string]: {
-    [key: string]: boolean;
-  };
+const types: Record<string, AchievementType | undefined> = {
+  All: undefined,
+  Match: 'match',
+  Tournament: 'tournament',
+  Career: 'career',
 };
 
-type AchievementsProps = {
-  achievements: Partial<AchievementsType>;
-  choosenTab: string;
-};
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
-interface RenderBadgesProps {
-  content: {
-    title: string;
-    subTitle: string;
-    imageURL: string;
-    achieved: any;
-  }[];
-}
-
-type AchivProps = {
-  choosenTab: string;
-  achievements: Partial<AchievementsType>;
-  setAchievements: Dispatch<SetStateAction<Partial<AchievementsType>>>;
-};
-
-const AchievementsProgressBar: React.FC<AchievementsProps> = React.memo(
-  ({ achievements, choosenTab }: AchievementsProps) => {
-    let achivementsUnlockedCount: number = 0;
-    let totalUnlocked: number = 0;
-    Object.values(achievements).map((value) => {
-      if (value) {
-        Object.values(value).map((v) => {
-          if (v === true) {
-            achivementsUnlockedCount += 1;
-          }
-          totalUnlocked++;
-        });
-      }
-    });
-
-    const unlockedAchievements: number =
-      choosenTab === 'All'
-        ? Math.ceil((achivementsUnlockedCount / (totalUnlocked || 1)) * 100)
-        : choosenTab === 'Match' && achievements.match
-          ? Math.ceil(
-              (Object.values(achievements.match).filter((value) => value === true).length /
-                Object.entries(achievements.match).length) *
-                100,
-            )
-          : choosenTab === 'Tournament' && achievements.tournament
-            ? Math.ceil(
-                (Object.values(achievements.tournament).filter((value) => value === true).length /
-                  Object.entries(achievements.tournament).length) *
-                  100,
-              )
-            : 0;
-    return (
-      <div className={styles.progress}>
-        <div
-          className={styles.track}
-          role="progressbar"
-          aria-label="Achievements unlocked"
-          aria-valuenow={unlockedAchievements || 0}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <span style={{ width: `${unlockedAchievements || 0}%` }} />
-        </div>
-        <strong>{unlockedAchievements || 0}% unlocked</strong>
-      </div>
-    );
-  },
-);
-
-const AchivementCard: React.FC<Props> = React.memo(({ title, subTitle, imageURL, achieved }: Props) => {
+function Progress({ value, max, label }: { value: number; max: number; label: string }) {
   return (
-    <article className={`panel ${achieved ? 'gilded' : styles.locked} ${styles.card}`}>
-      <img src={imageURL} alt="" />
-      <div>
+    <div
+      className={styles.track}
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={max}
+    >
+      <span style={{ width: `${(value / max) * 100}%` }} />
+    </div>
+  );
+}
+
+function AchievementCard({ name, unlocked, date, value, target }: Achievement) {
+  const { title, description, image } = achievementDetails[name];
+
+  return (
+    <article className={`panel ${unlocked ? 'gilded' : styles.locked} ${styles.card}`}>
+      <img src={image} alt="" />
+      <div className={styles.text}>
         <h2 className="panel-title">{title}</h2>
-        <p>{subTitle}</p>
-        <span className={styles.state}>{achieved ? 'Unlocked' : 'Locked'}</span>
+        <p>{description}</p>
+        {!unlocked && target !== null && value !== null ? (
+          <div className={styles.goal}>
+            <Progress value={value} max={target} label={title} />
+            <span>
+              {value} of {target}
+            </span>
+          </div>
+        ) : (
+          <span className={styles.state}>{unlocked && date ? `Unlocked ${formatDate(date)}` : 'Locked'}</span>
+        )}
       </div>
     </article>
   );
-});
+}
 
-const RenderBadges: React.FC<RenderBadgesProps> = React.memo(({ content }: RenderBadgesProps) => {
-  return (
-    <div className={styles.grid}>
-      {content.map(({ title, subTitle, imageURL, achieved }) => (
-        <AchivementCard key={title} title={title} subTitle={subTitle} imageURL={imageURL} achieved={achieved} />
-      ))}
-    </div>
-  );
-});
-
-const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievements, setAchievements }: AchivProps) => {
-  const access = Cookies.get('access');
+export default function AchievementsPage() {
+  const [tab, setTab] = useState<string>('All');
+  const [achievements, setAchievements] = useState<Achievement[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const getAchievements = async () => {
-      try {
-        const csrftoken = Cookies.get('csrftoken') || '';
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/achievements`, {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${access}`, 'X-CSRFToken': csrftoken },
-        });
-
-        const data = await response.json();
-        if (response.ok) setAchievements(data);
-      } catch (error) {
-        // console.error(`Error : ${error}`);
-      }
-    };
-    getAchievements();
+    api<{ achievements: Achievement[] }>('achievements').then(({ ok, data }) => {
+      if (ok && data) setAchievements(data.achievements.filter(({ name }) => name in achievementDetails));
+      else setFailed(true);
+    });
   }, []);
 
-  const badgeContent = [
-    // TOURNAMENT achievements
-    {
-      title: 'Early bird',
-      subTitle: 'Win a quarter-final match within the first three minutes',
-      imageURL: '/assets/images/achievement/achiv_tourn1.png',
-      achieved: achievements.tournament ? achievements.tournament['early'] : false,
-    },
-    {
-      title: 'Unstoppable force',
-      subTitle: 'Win a tournament with the highest ball speed',
-      imageURL: '/assets/images/achievement/achiv_tourn2.png',
-      achieved: achievements.tournament ? achievements.tournament['unstoppable'] : false,
-    },
-    {
-      title: 'Frontrunner',
-      subTitle: 'Win a final of a tournament within five minutes',
-      imageURL: '/assets/images/achievement/achiv_tourn3.png',
-      achieved: achievements.tournament ? achievements.tournament['front'] : false,
-    },
-    {
-      title: 'Speedy victory',
-      subTitle: 'Win a game with a score of 7-0 within three minutes',
-      imageURL: '/assets/images/achievement/achiv_match1.png',
-      achieved: achievements.match ? achievements.match['speedy'] : false,
-    },
-    {
-      title: 'Twenty wins',
-      subTitle: 'Win 20 games',
-      imageURL: '/assets/images/achievement/achiv_match2.png',
-      achieved: achievements.match ? achievements.match['win20'] : false,
-    },
-    {
-      title: 'Table king / queen',
-      subTitle: 'Win ten games in a row without losing',
-      imageURL: '/assets/images/achievement/achiv_match3.png',
-      achieved: achievements.match ? achievements.match['king'] : false,
-    },
-  ];
-
-  return (
-    <>
-      {choosenTab === 'All' ? (
-        <RenderBadges content={badgeContent} />
-      ) : choosenTab === 'Match' ? (
-        <RenderBadges content={badgeContent.slice(3, 6)} />
-      ) : (
-        <RenderBadges content={badgeContent.slice(0, 3)} />
-      )}
-    </>
-  );
-});
-
-function AchievementsPage() {
-  const options = ['All', 'Tournament', 'Match'];
-  const [choosenTab, setChoosenTab] = useState<string>('All');
-  const [achievements, setAchievements] = useState<Partial<AchievementsType>>({});
+  const shown = (achievements ?? []).filter(({ type }) => !types[tab] || type === types[tab]);
+  const unlocked = shown.filter((achievement) => achievement.unlocked).length;
 
   return (
     <div className="page">
       <div className="page-head">
         <h1 className="page-title">Achievements</h1>
-        <NavBar options={options} setChoosenTab={setChoosenTab} />
+        <NavBar options={Object.keys(types)} setChoosenTab={setTab} />
       </div>
-      <AchievementsProgressBar achievements={achievements} choosenTab={choosenTab} />
-      <Achievements choosenTab={choosenTab} achievements={achievements} setAchievements={setAchievements} />
+      {failed && <p className="empty">Your achievements could not be loaded. Reload the page to try again.</p>}
+      {!failed && !achievements && <Loader label="Loading your achievements" />}
+      {achievements && (
+        <>
+          <div className={styles.progress}>
+            <Progress value={unlocked} max={shown.length} label="Achievements unlocked" />
+            <strong>
+              {unlocked} of {shown.length} unlocked
+            </strong>
+          </div>
+          <div className={styles.grid}>
+            {shown.map((achievement) => (
+              <AchievementCard key={achievement.name} {...achievement} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
-
-export default AchievementsPage;

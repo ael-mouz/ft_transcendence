@@ -4,7 +4,7 @@ import styles from '@/app/settings/styles.module.css';
 import Cookies from 'js-cookie';
 import { IoEye, IoEyeOff } from 'react-icons/io5';
 import TwoFa from '@/components/twoFa';
-import { toast } from 'react-toastify';
+import { serverUnreachable } from '@/utils/notify';
 import showErrors from '@/utils/showErrors';
 
 interface Props {
@@ -83,7 +83,7 @@ function GetCheckboxInput({ inputType = 'text', inputId = '', labelText = '' }: 
         }
       } catch (error) {
         setIsChecked(false);
-        toast.error('Cannot reach the server, please try again');
+        serverUnreachable();
       }
     } else {
       updateField(inputId, isChk);
@@ -176,7 +176,7 @@ function GetInputRange() {
 }
 
 function GetInput({ inputType = 'text', placeholder = '', inputId = '', labelText = '', inputLength }: Props) {
-  const { updateField, currentAccoutValues } = useContext<SettingsProps>(FormContext);
+  const { updateField, currentAccoutValues, oldAccountValues } = useContext<SettingsProps>(FormContext);
   const [isPasswordHidden, setIsPasswordHidden] = useState<boolean>(true);
   const [isRepeatHidden, setIsRepeatHidden] = useState<boolean>(true);
   const [inputTogglePassType, setInputTogglePassType] = useState<string>('password');
@@ -212,8 +212,10 @@ function GetInput({ inputType = 'text', placeholder = '', inputId = '', labelTex
                 ? inputToggleRepeatType
                 : inputType
           }
-          placeholder={placeholder as string}
-          {...(inputType === 'password' && { value: (currentAccoutValues[inputId] as string) ?? '' })}
+          key={inputType === 'password' ? inputId : (oldAccountValues[inputId] as string)}
+          {...(inputType === 'password'
+            ? { value: (currentAccoutValues[inputId] as string) ?? '' }
+            : { defaultValue: currentAccoutValues[inputId] as string, placeholder: placeholder as string })}
           className="text-input"
           id={inputId}
           maxLength={inputLength}
