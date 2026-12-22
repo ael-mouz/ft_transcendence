@@ -1,8 +1,7 @@
 import styles from '@/app/settings/styles.module.css';
-import React, { useState } from 'react';
-import { MouseEvent, useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
-import { GetInput, GetColorInput, GetListInput, GetInputRange, Props } from '../form-components/input';
+import { GetColorInput, GetListInput, GetInputRange, Props } from '../form-components/input';
 import GameContainer from '@/components/PongGame/GameContainer';
 import Cookies from 'js-cookie';
 
@@ -18,98 +17,84 @@ function GenerateInputFields() {
   const inputProps = [
     {
       inputId: 'table_color',
-      labelText: 'Table Color',
+      labelText: 'Table color',
       value: currentAccoutValues['table_color'],
     },
     {
       inputId: 'ball_color',
-      labelText: 'Ball Color',
+      labelText: 'Ball color',
       value: currentAccoutValues['ball_color'],
     },
     {
       inputId: 'paddle_color',
-      labelText: 'Paddle Color',
+      labelText: 'Paddle color',
       value: currentAccoutValues['paddle_color'],
     },
     {
       inputId: 'table_position',
-      labelText: 'Table Position',
+      labelText: 'Camera',
       opt: ['default', 'horizantal', 'vertical'],
     },
   ];
 
   return (
-    <div>
-      {inputProps.slice(0, 3).map(({ inputId, labelText, value }: Props) => {
-        return (
-          <div key={inputId}>
-            <GetColorInput
-              className="p-0 m-0 mt-4 row justify-content-center itim-font"
-              inputType="color"
-              inputId={inputId}
-              labelText={labelText}
-              value={value as string}
-            ></GetColorInput>
-          </div>
-        );
-      })}
-
-      <div key={inputProps[3].inputId}>
-        <GetListInput
-          className="p-0 m-0 mt-4 row justify-content-center itim-font"
-          labelText={inputProps[3].labelText}
-          id={inputProps[3].inputId}
-          opt={inputProps[3].opt}
-          choosenPosition={currentAccoutValues['table_position'] as string}
-        ></GetListInput>
-      </div>
-
+    <>
+      {inputProps.slice(0, 3).map(({ inputId, labelText, value }: Props) => (
+        <GetColorInput
+          key={inputId}
+          inputType="color"
+          inputId={inputId}
+          labelText={labelText}
+          value={value as string}
+        />
+      ))}
+      <GetListInput
+        labelText={inputProps[3].labelText}
+        id={inputProps[3].inputId}
+        opt={inputProps[3].opt}
+        choosenPosition={currentAccoutValues['table_position'] as string}
+      />
       <GetInputRange />
-
-      <div className="row p-0 m-0 justify-content-center align-items-center flex-end">
-        <div className="col">
-          <button
-            type="button"
-            disabled={isDisabled}
-            className={`${styles.previewButton} p-0 m-0 my-4 row justify-content-center align-items-center itim-font`}
-            onClick={() => {
-              setIsDisabled(true);
-              setTimeout(() => setIsDisabled(false), 3000);
-              updateField(inputProps[0].inputId, '#161625');
-              updateField(inputProps[1].inputId, '#ffffff');
-              updateField(inputProps[2].inputId, '#ff4655');
-            }}
-          >
-            Default Colors
-          </button>
-        </div>
-        <div className="col">
-          <button
-            type="button"
-            disabled={isDisabled}
-            className={`${styles.previewButton} p-0 m-0 my-4 row justify-content-center align-items-center itim-font`}
-            onClick={() => {
-              setIsDisabled(true);
-              setTimeout(() => setIsDisabled(false), 3000);
-              updateField(
-                inputProps[0].inputId,
-                (Cookies.get(inputProps[0].inputId) as string) ?? oldAccountValues[inputProps[0].inputId],
-              );
-              updateField(
-                inputProps[1].inputId,
-                (Cookies.get(inputProps[1].inputId) as string) ?? oldAccountValues[inputProps[1].inputId],
-              );
-              updateField(
-                inputProps[2].inputId,
-                (Cookies.get(inputProps[2].inputId) as string) ?? oldAccountValues[inputProps[2].inputId],
-              );
-            }}
-          >
-            Your Colors
-          </button>
-        </div>
+      <div className={styles.presets}>
+        <button
+          type="button"
+          disabled={isDisabled}
+          className="button quiet"
+          onClick={() => {
+            setIsDisabled(true);
+            setTimeout(() => setIsDisabled(false), 3000);
+            updateField(inputProps[0].inputId, '#161625');
+            updateField(inputProps[1].inputId, '#ffffff');
+            updateField(inputProps[2].inputId, '#ff4655');
+          }}
+        >
+          Default colors
+        </button>
+        <button
+          type="button"
+          disabled={isDisabled}
+          className="button quiet"
+          onClick={() => {
+            setIsDisabled(true);
+            setTimeout(() => setIsDisabled(false), 3000);
+            updateField(
+              inputProps[0].inputId,
+              (Cookies.get(inputProps[0].inputId) as string) ?? oldAccountValues[inputProps[0].inputId],
+            );
+            updateField(
+              inputProps[1].inputId,
+              (Cookies.get(inputProps[1].inputId) as string) ?? oldAccountValues[inputProps[1].inputId],
+            );
+            updateField(
+              inputProps[2].inputId,
+              (Cookies.get(inputProps[2].inputId) as string) ?? oldAccountValues[inputProps[2].inputId],
+            );
+          }}
+        >
+          Saved colors
+        </button>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -152,26 +137,19 @@ function GameTab() {
 
   return (
     <>
-      <fieldset className="col-12 col-xxl-6 p-0 m-0 d-flex justify-content-center align-items-center">
-        <div
-          className="col-11 p-0 m-0 d-flex justify-content-center align-items-center"
-          style={{ width: '80%', height: '500px' }}
-        >
-          <GameContainer
-            TableColor={convertHexColor(tableColor)}
-            BallColor={convertHexColor(ballColor)}
-            paddleColor={convertHexColor(paddleColor)}
-            Gameposition_x={parseInt(tableView ? tableView.split(',')[0] : '6')}
-            Gameposition_y={parseInt(tableView ? tableView.split(',')[1] : '8')}
-            Gameposition_z={parseInt(tableView ? tableView.split(',')[2] : '0')}
-          />
-        </div>
-      </fieldset>
-      <fieldset className="col-12 col-xxl-6 p-0 m-0 d-flex justify-content-center align-items-center">
-        <div className="row m-0 p-0">
-          <GenerateInputFields />
-        </div>
-      </fieldset>
+      <div className={styles.preview}>
+        <GameContainer
+          TableColor={convertHexColor(tableColor)}
+          BallColor={convertHexColor(ballColor)}
+          paddleColor={convertHexColor(paddleColor)}
+          Gameposition_x={parseInt(tableView ? tableView.split(',')[0] : '6')}
+          Gameposition_y={parseInt(tableView ? tableView.split(',')[1] : '8')}
+          Gameposition_z={parseInt(tableView ? tableView.split(',')[2] : '0')}
+        />
+      </div>
+      <div className={styles.fields}>
+        <GenerateInputFields />
+      </div>
     </>
   );
 }

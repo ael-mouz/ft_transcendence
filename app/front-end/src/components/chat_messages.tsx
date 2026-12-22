@@ -1,14 +1,10 @@
 'use client';
 import styles from './styles/chat_messages.module.css';
-import { InputGroup } from 'react-bootstrap';
-
-import Button from 'react-bootstrap/Button';
 import Cookies from 'js-cookie';
 
 import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { IoIosSend } from 'react-icons/io';
 import { useEffect, useRef, useState } from 'react';
-import { CgHello } from 'react-icons/cg';
 import { toast } from 'react-toastify';
 
 import { useRouter } from 'next/navigation';
@@ -63,7 +59,6 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   const [inputValue, setInputValue] = useState<string>('');
   const [myId, setMyId] = useState<number>(-1);
   const [me, setMe] = useState<string>('');
-  const [hello, setHello] = useState<boolean>(true);
 
   const fetchSearchUser = async () => {
     const access = Cookies.get('access');
@@ -76,13 +71,15 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
 
         if (!res.ok) throw new Error('Failed to fetch data');
         const data = await res.json();
-        const friendsArray = data.friends.filter((friend: Friends) => friend.is_accepted).map((friend: Friends) => ({
-          id: friend.user.id,
-          username: friend.user.username,
-          image_url: friend.user.image_url,
-          freindship_id: friend.freindship_id,
-          is_online: friend.user.is_online,
-        }));
+        const friendsArray = data.friends
+          .filter((friend: Friends) => friend.is_accepted)
+          .map((friend: Friends) => ({
+            id: friend.user.id,
+            username: friend.user.username,
+            image_url: friend.user.image_url,
+            freindship_id: friend.freindship_id,
+            is_online: friend.user.is_online,
+          }));
 
         setSearchedChat(friendsArray.find((friend: Friend) => friend.username === selectedChat));
         setMe(data.username);
@@ -128,10 +125,8 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   };
 
   useEffect(() => {
-    const messageBody = document.querySelector('#test');
-    if (messageBody) {
-      messageBody.scrollTop = messageBody.scrollHeight - messageBody.clientHeight;
-    }
+    const log = chatLogRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [messages, searchedChat]);
 
   const SocketRef = useRef<WebSocket | null>(null);
@@ -158,139 +153,56 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
     }
   };
 
+  if (searchedChat === undefined) {
+    return <p className="empty">This chat isn’t available.</p>;
+  }
+
+  const conversation = (messages ?? []).filter(
+    (message: Message) => Number(message.chat_id) === searchedChat.freindship_id,
+  );
+
   return (
-    <>
-      {searchedChat === undefined ? (
-        <div className="vh-100 border border-dark d-flex flex-column align-items-center justify-content-center">
-          <span style={{ fontFamily: 'itim', color: 'white' }}>Chat not available !!</span>
+    <div className={styles.conversation}>
+      <header className={styles.head}>
+        <img className="avatar" width={44} height={44} src={searchedChat.image_url} alt="" />
+        <div className={styles.who}>
+          <p className={`truncate ${styles.name}`}>{searchedChat.username}</p>
+          <p className={searchedChat.is_online ? styles.online : styles.offline}>
+            {searchedChat.is_online ? 'Online' : 'Offline'}
+          </p>
         </div>
-      ) : (
-        <div className="vh-100 d-flex flex-column border border-dark">
-          <div className="row p-0 m-0 d-flex justify-content-center " style={{ fontFamily: 'itim', color: '#FFEBEB' }}>
-            <div className="col-2 py-3 text-end" style={{ backgroundColor: '#161625', borderBottomLeftRadius: '25px' }}>
-              <img
-                className={`${styles.chat_img}`}
-                width={200}
-                height={200}
-                src={searchedChat ? searchedChat.image_url : '/assets/images/gameProfiles/default_profile.png'}
-                alt="welcome"
-              />
-            </div>
-            <div
-              className="col-5 py-3 d-flex flex-column justify-content-evenly"
-              style={{ backgroundColor: '#161625' }}
-            >
-              <div>
-                <span>{searchedChat ? searchedChat.username : 'unknow'}</span>
-              </div>
-              <div>
-                {searchedChat ? (
-                  searchedChat.is_online ? (
-                    <span>Online</span>
-                  ) : (
-                    <span>Offline</span>
-                  )
-                ) : (
-                  <span>Offline</span>
-                )}
-              </div>
-            </div>
-            <div
-              className="col-3 py-3 d-flex align-items-center justify-content-end"
-              style={{ backgroundColor: '#161625', borderBottomRightRadius: '25px' }}
-            >
-              <FaTableTennisPaddleBall
-                className="mx-2"
-                size="1.8em"
-                style={{ cursor: 'pointer' }}
-                onClick={() => handlePrivateGame()}
-              />
-            </div>
-          </div>
-          <div
-            className="flex-grow-1 valo-font d-flex row p-0 m-0 py-3 align-items-end"
-            style={{ overflowY: 'auto' }}
-            id="test"
-            onChange={() => setHello(!hello)}
-          >
-            {messages &&
-            messages.filter((message: Message) => Number(message.chat_id) === searchedChat?.freindship_id ?? -1)
-              .length ? (
-              <div>
-                {messages
-                  .filter((message: Message) => Number(message.chat_id) === searchedChat?.freindship_id ?? -1)
-                  .map((message, index) => (
-                    <div className="" key={index} style={{ textAlign: message.sender === me ? 'right' : 'left' }}>
-                      {message.sender === selectedChat ? (
-                        <div className="d-flex flex-column align-items-start " style={{ fontFamily: 'itim' }}>
-                          <p
-                            style={{
-                              backgroundColor: '#181b20',
-                              padding: '10px',
-                              borderRadius: '15px',
-                              wordBreak: 'break-word',
-                              maxWidth: '50%',
-                            }}
-                          >
-                            {message.message}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="d-flex flex-column align-items-end " style={{ fontFamily: 'itim' }}>
-                          <p
-                            style={{
-                              backgroundColor: '#222a38',
-                              padding: '10px',
-                              borderRadius: '15px',
-                              textAlign: 'left',
-                              wordBreak: 'break-word',
-                              maxWidth: '50%',
-                            }}
-                          >
-                            {message.message}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            ) : (
-              <div className="justify-content-center text-center">
-                Be the first to start this conversation! <CgHello className="mx-2" size="1.8em" color="#FF4755" />
-              </div>
-            )}
-          </div>
-          <div
-            className="p-4"
-            style={{
-              backgroundColor: '#181B20',
-              borderTopRightRadius: '25px',
-              borderTopLeftRadius: '25px',
-            }}
-          >
-            <InputGroup className="row p-0 m-0" style={{ fontFamily: 'itim' }}>
-              <textarea
-                className="col-9"
-                placeholder="Type..."
-                aria-label="Type..."
-                aria-describedby="basic-addon2"
-                maxLength={512}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-              />
-              <Button className="col-3" variant="outline-secondary" id="button-addon2" onClick={sendMessage}>
-                <IoIosSend className="mx-2" size="1.8em" color="#FF4755" style={{ cursor: 'pointer' }} />
-              </Button>
-            </InputGroup>
-          </div>
-        </div>
-      )}
-    </>
+        <button type="button" className="button small" onClick={() => handlePrivateGame()}>
+          <FaTableTennisPaddleBall aria-hidden /> Challenge
+        </button>
+      </header>
+      <div className={styles.log} ref={chatLogRef}>
+        {conversation.length === 0 && <p className="empty">No messages yet. Say hello.</p>}
+        {conversation.map((message, index) => (
+          <p key={index} className={`${styles.message} ${message.sender === selectedChat ? '' : styles.mine}`}>
+            {message.message}
+          </p>
+        ))}
+      </div>
+      <div className={styles.composer}>
+        <textarea
+          className="text-input"
+          rows={1}
+          placeholder={`Message ${searchedChat.username}`}
+          aria-label="Message"
+          maxLength={512}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendMessage();
+            }
+          }}
+        />
+        <button type="button" className={`button ${styles.send}`} aria-label="Send" onClick={sendMessage}>
+          <IoIosSend size="1.5em" />
+        </button>
+      </div>
+    </div>
   );
 }

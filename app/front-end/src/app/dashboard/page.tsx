@@ -1,21 +1,19 @@
 'use client';
 
 import styles from './style.module.css';
-import { FaHistory } from 'react-icons/fa';
-import { BiStats } from 'react-icons/bi';
 import GameHistoryCard from '../../components/table';
-import ButtonValo from '../../components/button';
 import { Line } from 'react-chartjs-2';
 import { Chart } from 'chart.js/auto';
 import Cookies from 'js-cookie';
 import { useState, useEffect } from 'react';
-import { ChartOptions, ChartData } from 'chart.js';
+import { ChartData } from 'chart.js';
+import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import { LineController } from 'chart.js/auto';
 import { useRouter } from 'next/navigation';
 import { Dropdown } from 'react-bootstrap';
 import { ExportMinutes } from '@/components/exportMatch';
 import { ExportCSV } from '../../components/export';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import { CategoryScale, LinearScale, Title, Legend, Tooltip, PointElement, LineElement } from 'chart.js';
 
 interface TotalMinutes {
@@ -81,12 +79,7 @@ function formatDate(str: string): string {
 
 export default function Dashboard() {
   const [dashboardData, setDashboardData] = useState<UserData | null>(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [dropdownOpenGameStats, setDropdownOpenGameStats] = useState(false);
   const [csvData, setCsvData] = useState<UserData | null>(null);
-
-  const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
-  const toggleDropdownGameStats = () => setDropdownOpenGameStats(!dropdownOpenGameStats);
 
   const router = useRouter();
   const gameData: GameData[] = [];
@@ -192,7 +185,6 @@ export default function Dashboard() {
       });
     }
     ExportCSV(gameCsv, 'game_history_' + value + '.csv');
-    toggleDropdown();
   };
 
   const handleDropdownSelect2 = async (value: string) => {
@@ -205,7 +197,6 @@ export default function Dashboard() {
       }));
     }
     ExportMinutes(mappedData, 'game_stats_' + value + '_' + new Date().getFullYear() + '.csv');
-    toggleDropdownGameStats();
   };
 
   function clickButton() {
@@ -217,158 +208,74 @@ export default function Dashboard() {
 
   Chart.register(CategoryScale, LinearScale, Title, Legend, Tooltip, LineController, PointElement, LineElement);
 
-  Chart.defaults.font.family = 'Itim';
-  Chart.defaults.font.size = 14;
-  const options: ChartOptions<'line'> = {
-    responsive: true,
-    plugins: {
-      legend: {
-        position: 'top' as const,
-      },
-      title: {
-        display: true,
-        text: 'Total minutes per month',
-      },
-    },
-  };
-
   const labels: string[] = chartLabels;
   const data: ChartData<'line'> = {
     labels,
     datasets: [
       {
-        label: 'time',
+        label: 'Minutes played',
         data: chartData,
-        borderColor: 'rgb(255, 99, 132, 0)',
-        backgroundColor: 'rgb(255, 99, 132, 0.5)',
-        fill: true,
+        ...lineStyle(chartColors.win),
       },
     ],
   };
-  return (
-    <div className={`container-fluid ${styles.page_body} vh-100`}>
-      <div className="row m-0 mt-5">
-        <div className="col-12 mt-5">
-          <div className={`row ${styles.card} m-1`}>
-            <div className="col-12 col-md-6">
-              <div className={`${styles.index_img}`}>
-                <div className={`row`}>
-                  <small className={`itim-font ${styles.small_title}`}>upcoming</small>
-                </div>
-                <div className={`row`}>
-                  <div className={`col-12 col-md-8`}>
-                    <h1 className={`${styles.titles} valo-font`}>THE ULTIMATE PING-PONG GAME.</h1>
-                  </div>
-                </div>
-                <div className={`row`}>
-                  <div className={`col-12 col-md-12`}>
-                    <h6 className={`${styles.med_titles} itim-font`}>
-                      Welcome to our online ping pong paradise! Dive into the fast-paced world of table tennis with our
-                      website, where players of all levels can connect, compete, and improve their skills. From casual
-                      matches to intense tournaments, we've got everything you need to serve up some excitement!
-                    </h6>
-                  </div>
-                  <div>
-                    <ButtonValo onClick={clickButton} value="PLAY" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="col-12 col-md-6">
-              <div className={`${styles.imageContainer} position-relative`}>
-                <img
-                  src="/assets/images/dashboard_char.png"
-                  width={350}
-                  height={350}
-                  style={{ width: 'auto', height: 'auto' }}
-                  alt="anime charachter"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="col-12 mt-3">
-          <div className="row">
-            <div className="col-12 col-lg-6">
-              <div className={`d-flex flex-column p-3 ${styles.card} ${styles.buttom_cards} m-1`}>
-                <div className="row">
-                  <div className="col-6 d-flex align-items-start justify-content-start">
-                    <p className={`itim-font ${styles.med_titles}`}>
-                      <FaHistory color="#FFEBEB" /> GAME HISTORY
-                    </p>
-                  </div>
-                  <div className="col-6 d-flex align-items-end justify-content-end">
-                    <Dropdown onClick={toggleDropdown}>
-                      <Dropdown.Toggle variant="dark" id="dropdown-basic" className={`itim-font ${styles.all_down}`}>
-                        ALL
-                      </Dropdown.Toggle>
-                      <Dropdown.Menu show={dropdownOpen}>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect('day')}>
-                          This Day
-                        </Dropdown.Item>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect('month')}>
-                          This Month
-                        </Dropdown.Item>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect('year')}>
-                          This Year
-                        </Dropdown.Item>
-                      </Dropdown.Menu>
-                    </Dropdown>
-                  </div>
-                </div>
-                <hr
-                  style={{
-                    color: '#FFEBEB',
-                    backgroundColor: '#FFEBEB',
-                    height: 1,
-                  }}
-                />
-                <GameHistoryCard data={gameData} />
-              </div>
-            </div>
-            <div className={`col-12 col-lg-6 ${styles.chart_grid}`}>
-              <div className={`d-flex flex-column p-3 ${styles.card} ${styles.buttom_cards} m-1`}>
-                <div className="row">
-                  <div className="col-6 d-flex align-items-start justify-content-start">
-                    <p className={`itim-font ${styles.med_titles}`}>
-                      <BiStats color="#FFEBEB" /> MY GAME STATS
-                    </p>
-                  </div>
-                  <div className="col-6 d-flex align-items-end justify-content-end">
-                    <Dropdown onClick={toggleDropdownGameStats}>
-                      <Dropdown.Toggle variant="dark" id="dropdown-basic" className={`itim-font ${styles.all_down}`}>
-                        ALL
-                      </Dropdown.Toggle>
+  const wins = gameData.filter((game) => game.result === 'WIN').length;
 
-                      <Dropdown.Menu show={dropdownOpenGameStats}>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect2('month')}>
-                          This Month
-                        </Dropdown.Item>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect2('3_months')}>
-                          3 Months
-                        </Dropdown.Item>
-                        <Dropdown.Item className="itim-font" onClick={() => handleDropdownSelect2('year')}>
-                          1 Year
-                        </Dropdown.Item>
-                      </Dropdown.Menu>
-                    </Dropdown>
-                  </div>
-                </div>
-                <hr
-                  style={{
-                    color: '#FFEBEB',
-                    backgroundColor: '#FFEBEB',
-                    height: 1,
-                  }}
-                />
-                <div className="d-flex align-items-center justify-content-center h-75">
-                  <div>&nbsp;</div>
-                  <Line className="itim-font" options={options} data={data} />
-                </div>
-              </div>
-            </div>
+  return (
+    <div className="page">
+      <section className={`panel gilded ${styles.hero}`}>
+        <h1 className={styles.greeting}>
+          Your serve
+          {dashboardData && <span className="truncate">{dashboardData.username}</span>}
+        </h1>
+        {gameData.length > 0 ? (
+          <p className={styles.record}>
+            {wins} won, {gameData.length - wins} lost so far. First to seven takes the next one.
+          </p>
+        ) : (
+          <p className={styles.record}>Your first match is waiting. First to seven takes it.</p>
+        )}
+        <button type="button" className={`button ${styles.play}`} onClick={clickButton}>
+          Play
+        </button>
+      </section>
+
+      <div className={styles.grid}>
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Match history</h2>
+            <Dropdown align="end">
+              <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
+                Export CSV
+              </Dropdown.Toggle>
+              <Dropdown.Menu>
+                <Dropdown.Item onClick={() => handleDropdownSelect('day')}>Today</Dropdown.Item>
+                <Dropdown.Item onClick={() => handleDropdownSelect('month')}>This month</Dropdown.Item>
+                <Dropdown.Item onClick={() => handleDropdownSelect('year')}>This year</Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown>
           </div>
-        </div>
+          <GameHistoryCard data={gameData} />
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Minutes played per month</h2>
+            <Dropdown align="end">
+              <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
+                Export CSV
+              </Dropdown.Toggle>
+              <Dropdown.Menu>
+                <Dropdown.Item onClick={() => handleDropdownSelect2('month')}>This month</Dropdown.Item>
+                <Dropdown.Item onClick={() => handleDropdownSelect2('3_months')}>Last 3 months</Dropdown.Item>
+                <Dropdown.Item onClick={() => handleDropdownSelect2('year')}>Last year</Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown>
+          </div>
+          <div className={styles.chart}>
+            <Line options={lineOptions()} data={data} />
+          </div>
+        </section>
       </div>
     </div>
   );

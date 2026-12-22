@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './styles/user_chat.module.css';
-import Spinner from 'react-bootstrap/Spinner';
 
 interface Users {
   id: number;
@@ -19,6 +18,8 @@ interface Props {
   time: string;
   image_url: string;
   waiting_msg: boolean;
+  selected: boolean;
+  fullscreen: boolean;
 }
 
 export default function UserChat({
@@ -31,6 +32,8 @@ export default function UserChat({
   handleShow,
   waiting_msg,
   setChatUsers,
+  selected,
+  fullscreen,
 }: Props) {
   const updateState = () => {
     handleChat(username);
@@ -40,29 +43,23 @@ export default function UserChat({
     );
   };
 
+  // Below the width of the third column, the picture opens the player's details
+  const openAbout = () => {
+    if (window.innerWidth < 1400) handleAbout();
+  };
+
   return (
-    <>
-      <div className={`${styles.message_container} row m-2 p-2`} onClick={updateState}>
-        <div className={`${styles.img_holder} col-2 d-flex justify-content-center align-items-center`}>
-          <div>
-            <img
-              className={`${styles.profile_img}`}
-              src={image_url}
-              height={200}
-              width={200}
-              alt="profile_image"
-              onClick={handleAbout}
-            />
-          </div>
-        </div>
-        <div className={`col d-flex flex-column d-flex justify-content-evenly align-items-start`} onClick={handleShow}>
-          <span>{username}</span>
-          <span style={{ color: '#bebebe' }}>{last_message}</span>
-        </div>
-        <div className="col-5 m-0 p-0 text-end">
-          <span>{waiting_msg ? <Spinner animation="grow" variant="danger" /> : time}</span>
-        </div>
-      </div>
-    </>
+    <div className={`${styles.row} ${selected ? styles.selected : ''}`} onClick={updateState}>
+      <button type="button" className={styles.picture} aria-label={`About ${username}`} onClick={openAbout}>
+        <img className="avatar" src={image_url} height={46} width={46} alt="" />
+      </button>
+      <button type="button" className={styles.text} onClick={fullscreen ? handleShow : undefined}>
+        <span className={styles.top}>
+          <span className={`truncate ${styles.name}`}>{username}</span>
+          <span className={styles.time}>{waiting_msg ? <b className={styles.fresh}>New</b> : time}</span>
+        </span>
+        <span className={`truncate ${styles.last}`}>{last_message}</span>
+      </button>
+    </div>
   );
 }

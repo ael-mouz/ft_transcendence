@@ -1,6 +1,5 @@
 import React from 'react';
 import styles from './styles/table.module.css';
-import Table from 'react-bootstrap/Table';
 
 interface GameData {
   image: string;
@@ -14,32 +13,33 @@ interface GameHistoryCardProps {
 }
 
 const GameHistoryCard: React.FC<GameHistoryCardProps> = ({ data }: GameHistoryCardProps) => {
+  if (data.length === 0) return <p className="empty">No matches yet. Play one and it shows up here.</p>;
+
   return (
-    <Table responsive className={`${styles.table}`}>
-      <thead>
-        <tr className="text-center">
-          <th className={`${styles.titles} itim-font text-start ps-5`}>Player</th>
-          <th className={`${styles.titles} itim-font`}>Score</th>
-          <th className={`${styles.titles} itim-font`}>Date</th>
-          <th className={`${styles.titles} itim-font`}>Result</th>
-        </tr>
-      </thead>
-      <tbody className="text-center">
-        {data.map((game, index) => (
-          <tr key={index} className={`${styles.game_row}`}>
-            <td className={`${styles.game_col} ${styles.left_col}`}>
-              <div className={`${styles.player_info}`}>
-                <img src={game.image} alt="Player Avatar" />
-                <span className="itim-font">{game.player}</span>
-              </div>
-            </td>
-            <td className={`${styles.game_col} itim-font`}>{game.score}</td>
-            <td className={`${styles.game_col} itim-font`}>{game.date}</td>
-            <td className={`${styles.game_col} ${styles.right_col} itim-font`}>{game.result}</td>
+    <div className={styles.scroll}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">Result</th>
+            <th scope="col">Points</th>
+            <th scope="col">Date</th>
           </tr>
-        ))}
-      </tbody>
-    </Table>
+        </thead>
+        <tbody>
+          {data.map((game, index) => (
+            <tr key={index}>
+              <td>
+                <span className={`result ${game.result === 'WIN' ? 'win' : 'loss'}`}>
+                  {game.result === 'WIN' ? 'Win' : 'Loss'}
+                </span>
+              </td>
+              <td className={styles.points}>{game.score}</td>
+              <td className={styles.date}>{game.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
 

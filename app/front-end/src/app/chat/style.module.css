@@ -1,27 +1,52 @@
-.about_container {
-  background-color: #181b20;
-  color: #ffebeb;
-  font-family: 'itim';
-}
-.chat_container_ {
-  width: 98%;
-}
-.chat_modal {
-  background-color: #000000;
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 300px;
+  height: 100%;
 }
 
-.canvas {
-  background-color: #181b20;
-  z-index: 10;
+.chat,
+.about {
+  min-height: 0;
+  border-left: 1px solid var(--line);
 }
 
-@media (max-width: 1199px) {
+.about {
+  overflow-y: auto;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--muted);
+}
+
+.modal {
+  height: 100%;
+}
+
+.modal :global(.modal-body) {
+  min-height: 0;
+}
+
+@media (max-width: 1399px) {
+  .layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
   .about {
     display: none;
   }
 }
 
 @media (max-width: 768px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .chat {
     display: none;
   }

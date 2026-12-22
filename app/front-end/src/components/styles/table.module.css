@@ -1,50 +1,40 @@
+.scroll {
+  max-height: 480px;
+  overflow: auto;
+}
+
 .table {
-  border-spacing: 0px 0.8rem !important;
-  border-collapse: separate !important;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
-.player_info {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 0 8px 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
-.player_info img {
-  width: 32px;
-  height: 32px;
-  margin-right: 8px;
-  border-radius: 50%;
+.table td {
+  padding: 13px 8px;
+  border-top: 1px solid var(--line);
 }
 
-.titles {
-  background-color: #161625 !important;
-  color: #ffebeb !important;
-  border: none;
+.points {
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
-.game_row {
-  border-radius: 25px !important;
-  color: #ffebeb !important;
-  background-color: transparent !important;
+.table .date,
+.table th:last-child {
+  text-align: right;
 }
 
-.left_col {
-  border-top-left-radius: 25px;
-  border-bottom-left-radius: 25px;
-}
-
-.right_col {
-  border-top-right-radius: 25px;
-  border-bottom-right-radius: 25px;
-}
-
-.game_main_col {
-  margin: 50px !important;
-  padding: 50px !important;
-}
-
-.game_col {
-  border: none;
-  background-color: #1b1e2c !important;
-  color: #ffebeb !important;
+.date {
+  color: var(--muted);
+  font-size: 0.92rem;
 }

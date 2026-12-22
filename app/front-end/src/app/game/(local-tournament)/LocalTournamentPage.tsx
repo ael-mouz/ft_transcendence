@@ -1,5 +1,4 @@
 'use client';
-import './localTournamentPage.css';
 import { NextPage } from 'next';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
@@ -7,11 +6,12 @@ import { toast } from 'react-toastify';
 import { useState, useEffect, use } from 'react';
 import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
 import Link from 'next/link';
+import styles from '@/app/game/game.module.css';
 import type { TournamentData, LocalTournamentProps, TournamentData_User, Tournament_User } from '@/lib/game/Tournament';
 import PongGameLocal from '@/components/PongGame/PongGameLocal';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import Ajv from 'ajv';
-import schema from './schema.json'
+import schema from './schema.json';
 
 const ajv = new Ajv();
 const validate = ajv.compile(schema);
@@ -139,7 +139,6 @@ const LocalTournamentPage: NextPage = () => {
   const router = useRouter();
   useEffect(() => {
     try {
-
       const data = localStorage.getItem('tournaments');
       const tournaments: LocalTournamentProps[] = data ? JSON.parse(data) : [];
       const id = pathname.split('/').pop();
@@ -150,8 +149,7 @@ const LocalTournamentPage: NextPage = () => {
         localStorage.removeItem('tournaments');
         toast.error('invalid tournament data');
         router.push('/game/Tournament');
-        return ;
-        
+        return;
       }
 
       if (index >= 0 && index < tournaments.length) {
@@ -168,24 +166,24 @@ const LocalTournamentPage: NextPage = () => {
         const updatedData = JSON.stringify(tournaments);
         localStorage.setItem('tournaments', updatedData);
         setwinner((prevState: Player) => {
-        return {
-          ...prevState,
-          name: tournament.data.final.match1.user1.status
-          ? tournament.data.final.match1.user1.name
-          : tournament.data.final.match1.user2.name,
-          imageUrl: tournament.data.final.match1.user1.status
-          ? tournament.data.final.match1.user1.photoUrl
-          : tournament.data.final.match1.user2.photoUrl,
-        };
-      });
-    } else {
+          return {
+            ...prevState,
+            name: tournament.data.final.match1.user1.status
+              ? tournament.data.final.match1.user1.name
+              : tournament.data.final.match1.user2.name,
+            imageUrl: tournament.data.final.match1.user1.status
+              ? tournament.data.final.match1.user1.photoUrl
+              : tournament.data.final.match1.user2.photoUrl,
+          };
+        });
+      } else {
+        router.push('/game/Tournament');
+      }
+    } catch (error) {
+      localStorage.removeItem('tournaments');
+      toast.error('invalid tournament data');
       router.push('/game/Tournament');
     }
-  } catch (error) {
-    localStorage.removeItem('tournaments');
-    toast.error('invalid tournament data');
-    router.push('/game/Tournament');
-  }
   }, [pathname, router, localStorage]);
 
   const updateLocalTournamentData = () => {
@@ -426,24 +424,21 @@ const LocalTournamentPage: NextPage = () => {
   }, [filteredTournamentData]);
 
   return (
-    <div className="container-fluid vh-100 p-0 m-0" style={{ overflow: 'auto' }}>
-      <div className="container_localtournament">
-        <div className="page_state">
+    <div style={{ height: '100%' }}>
+      <div className={styles.arena}>
+        <div className={styles.fill}>
           {(pageState === 'Tournamentlobby' || pageState === 'TournamentWinner') && (
             <TournamentLobby {...filteredTournamentData} />
           )}
           {pageState === 'TournamentGame' && <PongGameLocal data={match} />}
         </div>
         {pageState === 'TournamentWinner' && (
-          <div className="winner_page">
-            <div className="winner_conatiner">
-              <PlayerCard {...winner} />
-              <div className="winner_btn">
-                <Link href="/game/Tournament" style={{ textDecoration: 'none' }}>
-                  <div className="go_back">go back</div>
-                </Link>
-              </div>
-            </div>
+          <div className={styles.overlay}>
+            <p className={`${styles.overlayTitle} ${styles.victory}`}>Champion</p>
+            <PlayerCard {...winner} />
+            <Link href="/game/Tournament" className="button">
+              Back to tournaments
+            </Link>
           </div>
         )}
       </div>
