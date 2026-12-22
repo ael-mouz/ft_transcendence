@@ -5,7 +5,7 @@ import { isErrorCode } from '@/lib/errors';
 // scripts of pages like /profile/[username], and those pages stay blank.
 const scripts = '/_next/static/chunks/app/%28app%29/';
 
-/** Sends visitors without a session to the sign-in page before any of the page is sent. The pages stay static. */
+/** Sends visitors without a session to the sign-in page before any of the page is sent. */
 export function middleware(request: NextRequest) {
   const { cookies, nextUrl } = request;
   if (nextUrl.pathname.startsWith(scripts)) {

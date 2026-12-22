@@ -175,6 +175,8 @@ export interface SavedMatch {
   players: SavedPlayer[];
 }
 
+export const trailsMatchPath = (id: string) => `trails/matches/${encodeURIComponent(id)}`;
+
 export interface MatchDetails extends SavedMatch {
   rounds: { winner: number | null; seconds: number; crashes: Crash[] }[];
 }

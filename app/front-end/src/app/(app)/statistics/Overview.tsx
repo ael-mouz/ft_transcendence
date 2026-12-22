@@ -19,6 +19,7 @@ import {
   type RecordName,
   type Split,
 } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t, type TextKey } from '@/lib/text';
 import type { PredictionsData } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 import styles from './styles.module.css';
@@ -173,6 +174,7 @@ function Progress({ progress }: { progress: PlayerStatistics['progress'] }) {
   const [chosen, setName] = useState(names[0]);
   const name = names.includes(chosen) ? chosen : names[0];
   const points = lines[name];
+  const timeZone = useTimeZone();
   const isRank = name === t('stats.page.progressRank');
 
   return (
@@ -203,7 +205,7 @@ function Progress({ progress }: { progress: PlayerStatistics['progress'] }) {
                 y: isRank ? { reverse: true, ticks: { precision: 0 } } : {},
               })}
               data={{
-                labels: points.map(([date]) => formatDay(date)),
+                labels: points.map(([date]) => formatDay(date, timeZone)),
                 datasets: [
                   {
                     label: name,

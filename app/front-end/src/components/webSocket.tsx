@@ -2,7 +2,7 @@
 
 import React, { createContext, useEffect, useState, ReactNode, useContext } from 'react';
 import Cookies from 'js-cookie';
-import { useSignedIn } from './authChecker';
+import { useSignedIn } from '@/lib/signedIn';
 
 interface WebSocketContextValue {
   socket: WebSocket | null;

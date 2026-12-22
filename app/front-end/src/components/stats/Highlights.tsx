@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import usePageData from '@/lib/pageData';
-import type { Highlights as HighlightsData } from '@/lib/stats';
+import { highlightsPath, type Highlights as HighlightsData } from '@/lib/stats';
 import { t } from '@/lib/text';
 import Loader from '@/components/Loader/Loader';
 import Figures from './Figures';
@@ -20,8 +20,7 @@ interface Props {
 
 /** The figures that say most about a player, for the home and profile pages. */
 export default function Highlights({ player, zones = false }: Props) {
-  const who = player ? `players/${encodeURIComponent(player)}` : 'me';
-  const { data, failed } = usePageData<HighlightsData>(`statistics/${who}/highlights`);
+  const { data, failed } = usePageData<HighlightsData>(highlightsPath(player));
   const all = player ? `/statistics?player=${encodeURIComponent(player)}` : '/statistics';
 
   return (
