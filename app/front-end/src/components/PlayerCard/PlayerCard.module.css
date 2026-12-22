@@ -4,7 +4,7 @@
   flex: none;
   width: min(290px, 74vw);
   padding: 2px;
-  background: linear-gradient(160deg, #f0dba6, var(--gold-dim) 50%, var(--gold));
+  background: var(--gold-edge);
   clip-path: var(--cut-corner);
   text-align: left;
 }
@@ -40,7 +40,7 @@
 .info h2 {
   margin: 0;
   font-size: 2.2rem;
-  font-stretch: 62%;
+  font-stretch: 75%;
   font-weight: 850;
   line-height: 0.95;
   text-transform: uppercase;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { motionIsReduced } from '@/lib/preferences';
 import styles from '@/app/styles/LandingPage.module.css';
 
 const ThreeScene = () => {
@@ -24,7 +25,7 @@ const ThreeScene = () => {
     controls.dampingFactor = 0.25;
     // The page scrolls on phones, so the wheel and pinch stay with the page
     controls.enableZoom = false;
-    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.autoRotate = !motionIsReduced();
     controls.autoRotateSpeed = 0.8;
     const ambientLight = new THREE.AmbientLight(0xffffff, 1);
     scene.add(ambientLight);

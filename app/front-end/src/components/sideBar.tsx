@@ -8,6 +8,9 @@ import type { IconType } from 'react-icons';
 import { FaRankingStar, FaTrophy } from 'react-icons/fa6';
 import styles from './styles/sideBar.module.css';
 import { signOut } from '@/components/sign-out/signOut';
+import SoundToggle from '@/components/SoundToggle/SoundToggle';
+import Wordmark from '@/components/Wordmark/Wordmark';
+import { gameName } from '@/lib/brand';
 import { preload } from '@/lib/pageData';
 
 interface Destination {
@@ -40,9 +43,9 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
 
   return (
     <nav className={`${styles.nav} ${expanded ? styles.expanded : ''}`} aria-label="Main">
-      <Link href="/dashboard" className={styles.brand} onClick={onNavigate} aria-label="Val-Pong home">
+      <Link href="/dashboard" className={styles.brand} onClick={onNavigate} aria-label={`${gameName} home`}>
         <img src="/assets/images/icons/LOGO.svg" width={40} height={40} alt="" />
-        <span className={`wordmark ${styles.label}`}>VAL-PONG</span>
+        <Wordmark className={styles.label} />
       </Link>
       <ul className={styles.links}>
         {links.map(({ href, label, Icon, data }) => {
@@ -64,6 +67,7 @@ export default function SideBar({ expanded = false, onNavigate }: Props) {
           );
         })}
       </ul>
+      <SoundToggle className={styles.link} iconClassName={styles.icon} labelClassName={styles.label} />
       <button type="button" className={styles.link} title="Sign out" onClick={() => signOut(router)}>
         <IoMdLogOut className={styles.icon} aria-hidden />
         <span className={styles.label}>Sign out</span>

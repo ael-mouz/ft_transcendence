@@ -54,7 +54,7 @@
 }
 
 .opponent a:hover {
-  color: var(--yellow);
+  color: var(--red-text);
 }
 
 .opponent img {

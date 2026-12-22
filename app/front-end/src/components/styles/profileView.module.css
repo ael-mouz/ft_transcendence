@@ -1,50 +1,11 @@
 .header {
-  --panel-fill: linear-gradient(90deg, var(--surface) 35%, rgb(13 21 35 / 0.78)),
+  --panel-fill: linear-gradient(90deg, var(--surface) 35%, rgb(22 22 37 / 0.78)),
     url('/assets/images/art/arena.jpg') center / cover;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 32px;
   padding: 32px;
-}
-
-/* Gold hexagon with the level on its lower point */
-.portrait {
-  position: relative;
-  width: 168px;
-  height: 188px;
-}
-
-.portrait::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, #f0dba6, var(--gold) 40%, var(--gold-dim));
-  clip-path: var(--hexagon);
-}
-
-.portrait img {
-  position: absolute;
-  inset: 4px;
-  width: calc(100% - 8px);
-  height: calc(100% - 8px);
-  object-fit: cover;
-  clip-path: var(--hexagon);
-}
-
-.level {
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  min-width: 44px;
-  padding: 2px 8px;
-  transform: translateX(-50%);
-  border: 1px solid var(--gold);
-  background: var(--bg);
-  color: #f0dba6;
-  font-size: 1.2rem;
-  font-weight: 750;
-  text-align: center;
 }
 
 .name {
@@ -78,11 +39,8 @@
 
 .honors dd {
   margin: 0;
-  color: #f0dba6;
-  font-size: 3rem;
-  font-stretch: 62%;
-  font-weight: 800;
-  line-height: 1;
+  font-size: 2.6rem;
+  line-height: 1.1;
 }
 
 .grid {
@@ -116,17 +74,6 @@
 
 .levelRow span:last-child {
   color: var(--muted);
-}
-
-.track {
-  height: 8px;
-  background: var(--surface-3);
-}
-
-.track span {
-  display: block;
-  height: 100%;
-  background: var(--gold);
 }
 
 .figures {

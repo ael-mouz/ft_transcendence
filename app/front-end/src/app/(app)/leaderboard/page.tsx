@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
+import Crest from '@/components/Crest/Crest';
 import Loader from '@/components/Loader/Loader';
 import NavBar from '@/components/NavBar/NavBar';
 import usePageData from '@/lib/pageData';
@@ -31,10 +32,13 @@ function Podium({ players }: { players: Player[] }) {
   return (
     <ol className={styles.podium}>
       {players.map((player) => (
-        <li key={player.id} className={`panel ${player.rank === 1 ? 'gilded' : ''} ${styles[`place${player.rank}`]}`}>
+        <li
+          key={player.id}
+          className={`panel ${player.rank === 1 ? 'gilded crowned' : ''} ${styles[`place${player.rank}`]}`}
+        >
           <Link href={`/profile/${player.username}`}>
-            <span className={styles.place}>{player.rank}</span>
-            <Avatar src={player.image_url} className={styles.portrait} />
+            <span className={`honor ${styles.place}`}>{player.rank}</span>
+            <Crest src={player.image_url} gold={player.rank === 1} className={styles.crest} />
             <strong className="truncate">{player.username}</strong>
             <span className={styles.meta}>
               Level {Math.floor(player.level)}, {player.wins} {player.wins === 1 ? 'win' : 'wins'}
