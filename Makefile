@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 
 # Set variables
-DOCKER_COMPOSE		:= docker-compose
+DOCKER_COMPOSE		:= $(shell command -v docker-compose || echo docker compose)
 DOCKER_COMPOSE_FILE	:= docker-compose.yml
 DATA_DIR			:= ${HOME}/Desktop/data
 HOST_NAME			:= $(shell hostname)

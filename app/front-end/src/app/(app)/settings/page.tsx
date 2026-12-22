@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import showErrors from '@/utils/showErrors';
 import AccountTab from '@/components/SettingsForm/account-tab/accountTab';
 import SecurityTab from '@/components/SettingsForm/security-tab/security';
+import ConfirmIdentity from '@/components/SettingsForm/security-tab/confirmIdentity';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
 import NavBar from '@/components/NavBar/NavBar';
 import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/uploadToCloudinary';
@@ -24,8 +25,10 @@ interface PostFormDataTypes {
   setCurrentAccoutValues: SettingsProps['setCurrentAccoutValues'];
   currentAccoutValues: SettingsProps['currentAccoutValues'];
   onSaved: () => void;
+  /* The password or the 2FA code, for changes that need one */
+  proof?: Record<string, string>;
 }
-/* Submits the form */
+/* Submits the form. Resolves to false when nothing was saved. */
 const postFormData = async ({
   valuesToPost,
   isFormChanged,
@@ -33,9 +36,11 @@ const postFormData = async ({
   setCurrentAccoutValues,
   currentAccoutValues,
   onSaved,
-}: PostFormDataTypes) => {
+  proof,
+}: PostFormDataTypes): Promise<boolean> => {
   const changeImageURL = async () => {
-    if (typeof valuesToPost['image_url'] === 'string') {
+    // After a refused save, the picture is already uploaded
+    if (typeof valuesToPost['image_url'] === 'string' && valuesToPost['image_url'].startsWith('data:')) {
       const promise = await handleImageUpload(valuesToPost['image_url']);
       if (promise !== null && typeof promise === 'string') {
         valuesToPost['image_url'] = promise;
@@ -46,8 +51,8 @@ const postFormData = async ({
     }
   };
 
-  const postData = async () => {
-    if ('image_url' in valuesToPost && (await changeImageURL()) === false) return;
+  const postData = async (): Promise<boolean> => {
+    if ('image_url' in valuesToPost && (await changeImageURL()) === false) return false;
     isFormChanged.current = false;
     const access = Cookies.get('access');
     const csrftoken = Cookies.get('csrftoken') || '';
@@ -59,7 +64,7 @@ const postFormData = async ({
           Authorization: `Bearer ${access}`,
           'X-CSRFToken': csrftoken,
         },
-        body: JSON.stringify(valuesToPost),
+        body: JSON.stringify({ ...valuesToPost, ...proof }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -77,15 +82,18 @@ const postFormData = async ({
         if ('paddle_color' in valuesToPost) {
           Cookies.set('paddle_color', valuesToPost['paddle_color'] as string);
         }
-      } else {
-        showErrors(data);
+        return true;
       }
+      showErrors(data);
     } catch (error) {
       toast.error('Your changes couldn’t be saved. Try again.');
     }
+    // Let the same changes be sent again
+    isFormChanged.current = true;
+    return false;
   };
 
-  postData();
+  return postData();
 };
 
 function SettingsPage() {
@@ -93,6 +101,7 @@ function SettingsPage() {
   const [oldAccountValues, setOldAccountValues] = useState<SettingsProps['oldAccountValues']>({});
   const [currentAccoutValues, setCurrentAccoutValues] = useState<SettingsProps['currentAccoutValues']>({});
   const [tab, setTab] = useState<string>('Account');
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const isFormChanged = useRef<boolean>(false);
   const refreshFrame = useRefreshFrame();
   const options = ['Account'];
@@ -143,6 +152,27 @@ function SettingsPage() {
     updatePostValues(currentAccoutValues);
   };
 
+  /* The server asks for the password, or for a code when 2FA is on, before it changes how someone signs in.
+     Accounts made through 42, Google or GitHub have no password. */
+  const needsConfirmation =
+    ('new_password' in valuesToPost || 'email' in valuesToPost || 'is_2fa_enabled' in valuesToPost) &&
+    Boolean(oldAccountValues.is_2fa_enabled || oldAccountValues.is_local);
+
+  const save = (proof?: Record<string, string>) =>
+    postFormData({
+      valuesToPost,
+      isFormChanged,
+      setOldAccountValues,
+      setCurrentAccoutValues,
+      currentAccoutValues,
+      // The new name and picture show in many places
+      onSaved: () => {
+        clearPageData();
+        refreshFrame();
+      },
+      proof,
+    });
+
   /*  Gets Initial Values From Backend */
   useEffect(() => {
     getInitialData({ setOldAccountValues, setCurrentAccoutValues });
@@ -184,18 +214,8 @@ function SettingsPage() {
                 validateInput(currentAccoutValues, oldAccountValues) &&
                 Object.entries(valuesToPost).length > 0
               ) {
-                postFormData({
-                  valuesToPost,
-                  isFormChanged,
-                  setOldAccountValues,
-                  setCurrentAccoutValues,
-                  currentAccoutValues,
-                  // The new name and picture show in many places
-                  onSaved: () => {
-                    clearPageData();
-                    refreshFrame();
-                  },
-                });
+                if (needsConfirmation) setIsConfirming(true);
+                else save();
               }
             }}
           >
@@ -203,6 +223,13 @@ function SettingsPage() {
           </button>
         </div>
       </form>
+      {isConfirming && (
+        <ConfirmIdentity
+          withCode={Boolean(oldAccountValues.is_2fa_enabled)}
+          onConfirm={save}
+          onClose={() => setIsConfirming(false)}
+        />
+      )}
     </div>
   );
 }
