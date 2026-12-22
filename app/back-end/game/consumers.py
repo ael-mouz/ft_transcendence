@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from . import records
 from .engine import registry
 from .engine.live import encode
-from .invitations import are_friends, invite
+from .invitations import can_invite, invite
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -120,10 +120,10 @@ class PrivateGameConsumer(PlayerConsumer):
         me, _, friend_id = self.params.get("private", "").partition("_")
         friend = None
         if me == str(self.user.id) and friend_id.isdecimal():
-            if await database_sync_to_async(are_friends)(me, friend_id):
+            if await database_sync_to_async(can_invite)(me, friend_id):
                 friend = await get_user(friend_id)
         if friend is None:
-            await self.refuse("You can only invite friends")
+            await self.refuse("You can only invite friends and people you played today")
             return
         ball_speed = await records.get_ball_speed(self.user)
         match = registry.add_private(self.user, friend, ball_speed)

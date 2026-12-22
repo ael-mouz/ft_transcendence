@@ -2,10 +2,15 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import CharacterSelect from '@/components/MatchScreens/CharacterSelect';
+import MatchResult from '@/components/MatchScreens/MatchResult';
+import VersusIntro, { Fighter } from '@/components/MatchScreens/VersusIntro';
 import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
+import type { MatchResult as Result, Scores } from '@/lib/game/messages';
 import { t } from '@/lib/text';
+import useStep from '@/lib/useStep';
 import styles from './Computer.module.css';
 
 const levels: { level: ComputerLevel; title: string; text: string }[] = [
@@ -18,16 +23,15 @@ const levels: { level: ComputerLevel; title: string; text: string }[] = [
   { level: 'hard', title: 'Overdrive', text: 'A fast ball and an opponent who rarely gives a point away.' },
 ];
 
-const computer = { name: 'Computer', image: '/assets/images/players/player-4.jpg' };
+const computer = { name: 'Computer', image: '/assets/images/players/player-4.jpg', character: 'nulla' };
 
 export default function Computer() {
   const router = useRouter();
   const [me, setMe] = useState({ name: 'You', image: '/assets/images/gameProfiles/default_profile.png' });
-  const [level, setLevel] = useState<ComputerLevel | null>(null);
-  const [won, setWon] = useState<boolean | null>(null);
-  const [recordId, setRecordId] = useState<number | null>(null);
-  // A new number starts the match over
-  const [round, setRound] = useState(0);
+  const { step, round, go: goTo } = useStep<'level' | 'character' | 'versus' | 'match'>('level');
+  const [level, setLevel] = useState<ComputerLevel>('medium');
+  const [character, setCharacter] = useState<string | null>(null);
+  const [end, setEnd] = useState<{ result: Result; scores: Scores } | null>(null);
 
   useEffect(() => {
     api<{ username: string; image_url: string | null }>('profile').then(({ ok, data }) => {
@@ -35,13 +39,22 @@ export default function Computer() {
     });
   }, []);
 
-  const start = (next: ComputerLevel | null) => {
-    setWon(null);
-    setLevel(next);
-    setRound((old) => old + 1);
+  const go = (next: typeof step) => {
+    setEnd(null);
+    goTo(next);
   };
 
-  if (!level)
+  const fighters: [Fighter, Fighter] = [
+    { name: me.name, imageUrl: me.image, character },
+    {
+      name: computer.name,
+      imageUrl: computer.image,
+      character: computer.character,
+      note: levels.find(({ level: value }) => value === level)?.title,
+    },
+  ];
+
+  if (step === 'level')
     return (
       <div className="page">
         <div className="page-head">
@@ -54,7 +67,15 @@ export default function Computer() {
           <img className={styles.portrait} src={computer.image} alt="" />
           <div className={styles.levels}>
             {levels.map(({ level: value, title, text }) => (
-              <button key={value} type="button" className={`panel ${styles.level}`} onClick={() => start(value)}>
+              <button
+                key={value}
+                type="button"
+                className={`panel ${styles.level}`}
+                onClick={() => {
+                  setLevel(value);
+                  go('character');
+                }}
+              >
                 <strong>{title}</strong>
                 <span>{text}</span>
               </button>
@@ -68,41 +89,54 @@ export default function Computer() {
       </div>
     );
 
+  if (step === 'character')
+    return (
+      <CharacterSelect chosen={character} onChoose={setCharacter} onLock={() => go('versus')}>
+        <button type="button" className="button quiet" data-sound="back" onClick={() => go('level')}>
+          {t('match.found.back')}
+        </button>
+      </CharacterSelect>
+    );
+
+  if (step === 'versus') return <VersusIntro fighters={fighters} />;
+
   return (
     <div className={gameStyles.arena}>
       <div className={gameStyles.fill}>
         <PracticeMatch
           key={round}
           match={{ mode: 'computer', level }}
+          characters={[character!, computer.character]}
           players={[
             { name: me.name, imageUrl: me.image },
             { name: computer.name, imageUrl: computer.image },
           ]}
-          onEnd={(result) => {
-            setWon(result.winnerSeat === 1);
-            setRecordId(result.recordId);
-          }}
+          onEnd={(result, scores) => setEnd({ result, scores })}
         />
       </div>
-      {won !== null && (
-        <div className={gameStyles.overlay} role="status">
-          <p className={`${gameStyles.overlayTitle} ${won ? gameStyles.victory : gameStyles.defeat}`}>
-            {won ? 'Victory' : 'Defeat'}
-          </p>
-          <div className={gameStyles.actions}>
-            <button type="button" className="button" onClick={() => start(level)}>
-              Play again
-            </button>
-            {recordId && (
-              <Link href={`/match/${recordId}`} className="button quiet">
-                {t('stats.match.summary')}
-              </Link>
-            )}
-            <button type="button" className="button quiet" onClick={() => start(null)}>
-              Change level
-            </button>
-          </div>
-        </div>
+      {end && (
+        <MatchResult
+          won={end.result.winnerSeat === 1}
+          fighters={fighters}
+          score={[end.scores.user1, end.scores.user2]}
+          summary={end.result.summary}
+          note={t('match.result.practice')}
+        >
+          <button type="button" className="button hero" onClick={() => go('match')}>
+            {t('match.result.playAgain')}
+          </button>
+          <button type="button" className="button quiet" onClick={() => go('character')}>
+            {t('match.result.changeCharacter')}
+          </button>
+          <button type="button" className="button quiet" onClick={() => go('level')}>
+            {t('match.result.changeLevel')}
+          </button>
+          {end.result.recordId && (
+            <Link href={`/match/${end.result.recordId}`} className="button quiet">
+              {t('stats.match.summary')}
+            </Link>
+          )}
+        </MatchResult>
       )}
     </div>
   );
