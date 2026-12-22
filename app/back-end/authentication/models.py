@@ -37,6 +37,10 @@ reg_validator = RegexValidator(
     code="invalid_username",
 )
 
+# Accounts that were deleted, but whose matches other players still have. No real address ends like this.
+DELETED_EMAIL_DOMAIN = "deleted.invalid"
+
+
 class User(AbstractBaseUser, PermissionsMixin):
     dft_img = "/assets/images/gameProfiles/default_profile.png"
     loc_text = "Morocco/Khouribga"
@@ -92,3 +96,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         db_table = "authentication_users"
+
+    @property
+    def is_deleted(self):
+        return not self.is_active and self.email.endswith(f"@{DELETED_EMAIL_DOMAIN}")
