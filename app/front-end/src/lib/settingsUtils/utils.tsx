@@ -76,9 +76,10 @@ async function getInitialData({
   }
 }
 
-const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues']) => boolean = (
+const validateInput = (
   currentAccoutValues: SettingsProps['currentAccoutValues'],
-) => {
+  oldAccountValues: SettingsProps['oldAccountValues'],
+): boolean => {
   const validateEmail: (email: string) => boolean = (email) => {
     const rgx: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return rgx.test(email) && email.length >= 8;
@@ -88,7 +89,8 @@ const validateInput: (currentAccoutValues: SettingsProps['currentAccoutValues'])
   let isValid: boolean = true;
 
   toCheck.map((key) => {
-    if (currentAccoutValues[key] === '') {
+    // An account can have no name, for example after signing in with GitHub
+    if (currentAccoutValues[key] === '' && oldAccountValues[key] !== '') {
       toast.error(`${key.charAt(0).toUpperCase()}${key.slice(1).replace('_', ' ')} can’t be empty.`);
       isValid = false;
     }

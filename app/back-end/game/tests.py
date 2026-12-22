@@ -348,7 +348,10 @@ class NotificationTest(GameTestCase):
 
         for kind in ("is_match_notif", "is_tourn_notif"):
             message = await asyncio.wait_for(layer.receive("notifications"), 1)
-            self.assertTrue(message[kind])
+            notification = await Notification.objects.aget(
+                notification_id=message["notification_id"]
+            )
+            self.assertTrue(getattr(notification, kind))
 
 
 class TournamentTest(GameTestCase):
