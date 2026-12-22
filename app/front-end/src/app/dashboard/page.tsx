@@ -162,47 +162,47 @@ export default function Dashboard() {
         </button>
       </section>
 
-      <div className={styles.grid}>
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Match history</h2>
-            <Dropdown align="end">
-              <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
-                Export CSV
-              </Dropdown.Toggle>
-              <Dropdown.Menu>
-                <Dropdown.Item onClick={() => handleDropdownSelect('day')}>Today</Dropdown.Item>
-                <Dropdown.Item onClick={() => handleDropdownSelect('month')}>This month</Dropdown.Item>
-                <Dropdown.Item onClick={() => handleDropdownSelect('year')}>This year</Dropdown.Item>
-              </Dropdown.Menu>
-            </Dropdown>
-          </div>
-          {isLoading ? (
-            <Loader label="Loading your matches" />
-          ) : (
+      {isLoading ? (
+        <Loader label="Loading your matches and play time" />
+      ) : (
+        <div className={styles.grid}>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Match history</h2>
+              <Dropdown align="end">
+                <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
+                  Export CSV
+                </Dropdown.Toggle>
+                <Dropdown.Menu>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('day')}>Today</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('month')}>This month</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect('year')}>This year</Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            </div>
             <MatchHistory matches={dashboardData?.recent_matches ?? []} />
-          )}
-        </section>
+          </section>
 
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Minutes played per month</h2>
-            <Dropdown align="end">
-              <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
-                Export CSV
-              </Dropdown.Toggle>
-              <Dropdown.Menu>
-                <Dropdown.Item onClick={() => handleDropdownSelect2('month')}>This month</Dropdown.Item>
-                <Dropdown.Item onClick={() => handleDropdownSelect2('3_months')}>Last 3 months</Dropdown.Item>
-                <Dropdown.Item onClick={() => handleDropdownSelect2('year')}>Last year</Dropdown.Item>
-              </Dropdown.Menu>
-            </Dropdown>
-          </div>
-          <div className={styles.chart}>
-            {isLoading ? <Loader label="Loading your play time" /> : <Line options={lineOptions()} data={data} />}
-          </div>
-        </section>
-      </div>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Minutes played per month</h2>
+              <Dropdown align="end">
+                <Dropdown.Toggle as="button" type="button" bsPrefix="button quiet small">
+                  Export CSV
+                </Dropdown.Toggle>
+                <Dropdown.Menu>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('month')}>This month</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('3_months')}>Last 3 months</Dropdown.Item>
+                  <Dropdown.Item onClick={() => handleDropdownSelect2('year')}>Last year</Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown>
+            </div>
+            <div className={styles.chart}>
+              <Line options={lineOptions()} data={data} />
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

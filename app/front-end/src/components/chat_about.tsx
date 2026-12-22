@@ -12,6 +12,8 @@ import Loader from '@/components/Loader/Loader';
 interface Props {
   handleClose: () => void;
   selectedChat: string;
+  /** Stay empty while loading, when the chat beside it already shows a loader. */
+  quiet?: boolean;
 }
 
 interface MonthlyStats {
@@ -41,7 +43,7 @@ interface ProfileData {
   summary: MonthlyStats;
 }
 
-export default function ChatAbout({ handleClose, selectedChat }: Props) {
+export default function ChatAbout({ handleClose, selectedChat, quiet = false }: Props) {
   const [profile, setProfile] = useState<ProfileData | undefined>(undefined);
 
   const fetchProfileData = async () => {
@@ -69,7 +71,7 @@ export default function ChatAbout({ handleClose, selectedChat }: Props) {
   }, [selectedChat]);
 
   if (selectedChat === 'none') return null;
-  if (!profile) return <Loader label="Loading this player" />;
+  if (!profile) return quiet ? null : <Loader label="Loading this player" />;
 
   return (
     <div className={styles.about}>

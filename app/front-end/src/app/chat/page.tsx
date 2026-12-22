@@ -183,7 +183,7 @@ export default function () {
         )}
       </section>
       <aside className={styles.about}>
-        <ChatAbout selectedChat={selectedChat} handleClose={handleClose} />
+        <ChatAbout quiet selectedChat={selectedChat} handleClose={handleClose} />
       </aside>
 
       <Modal contentClassName={styles.modal} show={show} fullscreen="md-down" onHide={() => setShow(false)}>
