@@ -36,7 +36,7 @@ export default function TouchControls({ keys }: Props) {
   };
 
   return (
-    <div className={styles.controls}>
+    <div className={styles.controls} data-sound="none">
       {move(first)}
       <button
         type="button"

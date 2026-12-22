@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   padding: 6px 4px;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   color: var(--muted);
   text-align: center;
   text-decoration: none;
@@ -36,7 +36,7 @@
   height: 13px;
   border: 2px solid var(--surface);
   border-radius: 50%;
-  background: var(--green);
+  background: var(--jade);
 }
 
 .name {
