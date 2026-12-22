@@ -1,7 +1,7 @@
 #!/bin/bash
 
 if [ x${ELASTIC_PASSWORD} == x ] || [ x${KIBANA_PASSWORD} == x ]; then
-    echo "Set the ELASTIC_PASSWORD and KIBANA_PASSWORD environment variables in the .env file";
+    echo "Vault has not handed over ELASTIC_PASSWORD and KIBANA_PASSWORD";
     exit 1;
 fi;
 

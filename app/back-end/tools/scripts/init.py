@@ -8,6 +8,13 @@ import subprocess
 import logging
 import psycopg2
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from ft_transcendence.vault import load_secrets
+
+load_secrets()
 
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "data-base")
 POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
