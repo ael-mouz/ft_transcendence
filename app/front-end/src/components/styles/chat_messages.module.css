@@ -1,6 +1,87 @@
-.chat_img {
-  height: 64px;
-  width: 64px;
-  border-radius: 999px;
-  cursor: pointer;
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.name,
+.online,
+.offline {
+  margin: 0;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.online,
+.offline {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.online {
+  color: var(--cyan-text);
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* Keeps a short conversation next to the composer */
+.log > :first-child {
+  margin-top: auto;
+}
+
+.message {
+  --cut: 10px;
+  align-self: flex-start;
+  max-width: min(75%, 60ch);
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.mine {
+  align-self: flex-end;
+  background: #5a1c2b;
+  clip-path: var(--cut-corner);
+}
+
+.composer {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px 20px;
+}
+
+.composer textarea {
+  flex: 1;
+  height: 48px;
+  padding: 11px 14px;
+  resize: none;
+}
+
+.send {
+  min-height: 48px;
 }

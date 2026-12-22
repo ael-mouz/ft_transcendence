@@ -2,10 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import Web_Socket from '../../../components/webSoket/WebSocket';
 import Cookies from 'js-cookie';
-import './RemoteMatchGame.css';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGame from '@/components/PongGame/PongGame';
 import Link from 'next/link';
+import styles from '@/app/game/game.module.css';
 import { useSearchParams } from 'next/navigation';
 
 interface Player {
@@ -68,11 +68,11 @@ const RemoteMatchGame: React.FC = () => {
         name: connectionInfo.username1,
         imageUrl: connectionInfo.user1_image,
         stats: {
-            win_games: connectionInfo.win_games,
-            lose_games: connectionInfo.lose_games,
-            total_games: connectionInfo.total_games,
-            scores: connectionInfo.scores,
-            total_minutes: connectionInfo.total_minutes,
+          win_games: connectionInfo.win_games,
+          lose_games: connectionInfo.lose_games,
+          total_games: connectionInfo.total_games,
+          scores: connectionInfo.scores,
+          total_minutes: connectionInfo.total_minutes,
         },
         index: 1,
       },
@@ -81,11 +81,11 @@ const RemoteMatchGame: React.FC = () => {
         name: connectionInfo.username2,
         imageUrl: connectionInfo.user2_image,
         stats: {
-            win_games: connectionInfo.win_games2,
-            lose_games: connectionInfo.lose_games2,
-            total_games: connectionInfo.total_games2,
-            scores: connectionInfo.scores2,
-            total_minutes: connectionInfo.total_minutes2,
+          win_games: connectionInfo.win_games2,
+          lose_games: connectionInfo.lose_games2,
+          total_games: connectionInfo.total_games2,
+          scores: connectionInfo.scores2,
+          total_minutes: connectionInfo.total_minutes2,
         },
         index: 2,
       },
@@ -93,21 +93,23 @@ const RemoteMatchGame: React.FC = () => {
   }, [connectionInfo]);
 
   return (
-    <div className="Lobby_container">
+    <div className={styles.arena}>
       {gameState === 'lobby' && (
-        <>
+        <div className={styles.searching}>
           <PlayerCard {...myProfile} />
-          <div className="blurred-background"></div>
-          <div className="t-text">
-            <div className="search-text">SEARCHING...</div>
-          </div>
-        </>
+          <p className={styles.overlayTitle} role="status">
+            Finding opponent
+          </p>
+          <Link href="/game" className="button quiet">
+            Cancel
+          </Link>
+        </div>
       )}
 
       {gameState === 'opponentFound' && (
         <>
           <PlayerCard {...opponents[0]} />
-          <h1 className="vs_key">VS</h1>
+          <p className={styles.versus}>VS</p>
           <PlayerCard {...opponents[1]} />
         </>
       )}
@@ -120,58 +122,47 @@ const RemoteMatchGame: React.FC = () => {
         webSocket && (
           <>
             {gameState === 'load_game' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="load-text">LOADING...</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Get ready</p>
+              </div>
             )}
             {gameState === 'winner' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="winner-text">WINNER</div>
-                  <Link href="/game">
-                    <button className="play-again-button">play again</button>
+              <div className={styles.overlay} role="status">
+                <p className={`${styles.overlayTitle} ${styles.victory}`}>Victory</p>
+                <div className={styles.actions}>
+                  <Link href="/game" className="button">
+                    Play again
                   </Link>
-                  <Link href="/dashboard">
-                    <button className="back-to-home">back to home</button>
+                  <Link href="/dashboard" className="button quiet">
+                    Home
                   </Link>
                 </div>
-              </>
+              </div>
             )}
             {gameState === 'loser' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="loser-text">LOSER</div>
-                  <Link href="/game">
-                    <button className="play-again-button">play again</button>
+              <div className={styles.overlay} role="status">
+                <p className={`${styles.overlayTitle} ${styles.defeat}`}>Defeat</p>
+                <div className={styles.actions}>
+                  <Link href="/game" className="button">
+                    Play again
                   </Link>
-                  <Link href="/dashboard">
-                    <button className="back-to-home">back to home</button>
+                  <Link href="/dashboard" className="button quiet">
+                    Home
                   </Link>
                 </div>
-              </>
+              </div>
             )}
             {gameState === 'pause' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="pause-text">PAUSED</div>
-                  <div className="pause-text">{countDown}</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Paused</p>
+                <p className={styles.count}>{countDown}</p>
+              </div>
             )}
             {gameState === 'reconnecting' && (
-              <>
-                <div className="blurred-background"></div>
-                <div className="t-text">
-                  <div className="reconnect-text">RECONNECTING...</div>
-                  <div className="reconnect-text">{countDown}</div>
-                </div>
-              </>
+              <div className={styles.overlay} role="status">
+                <p className={styles.overlayTitle}>Reconnecting</p>
+                <p className={styles.count}>{countDown}</p>
+              </div>
             )}
             <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
           </>

@@ -2,8 +2,8 @@
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import PongGameLocal from '@/components/PongGame/PongGameLocal';
 import Link from 'next/link';
+import styles from '@/app/game/game.module.css';
 import { useEffect, useState } from 'react';
-import './Local.css';
 
 type SetScore = (
   side: 'side1' | 'side2',
@@ -88,8 +88,8 @@ function Local() {
   const [match, setMatch] = useState<LocalGame>({
     user1name: 'player1',
     user2name: 'player2',
-    user1image: '/assets/images/gameProfiles/yoru.jpeg',
-    user2image: '/assets/images/gameProfiles/omen.jpeg',
+    user1image: '/assets/images/players/player-1.jpg',
+    user2image: '/assets/images/players/player-7.jpg',
     side: 'side1',
     round: 'quarterfinals',
     matchIndex: 0,
@@ -110,20 +110,17 @@ function Local() {
   }, [winner]);
 
   return (
-    <div className="container_local">
-      <div className="page_state">
+    <div className={styles.arena}>
+      <div className={styles.fill}>
         <PongGameLocal data={match} />
       </div>
       {pageState === 'Winner' && (
-        <div className="winner_page ">
-          <div className="winner_container">
-            <PlayerCard {...winner} />
-            <div className="winner_btn">
-              <Link href="/game" style={{ textDecoration: 'none' }}>
-                <div className="go_back">go back</div>
-              </Link>
-            </div>
-          </div>
+        <div className={styles.overlay}>
+          <p className={`${styles.overlayTitle} ${styles.victory}`}>Match won</p>
+          <PlayerCard {...winner} />
+          <Link href="/game" className="button">
+            Play again
+          </Link>
         </div>
       )}
     </div>

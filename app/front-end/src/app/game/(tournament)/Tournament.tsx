@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import './Tournament.css';
+import styles from './Tournament.module.css';
 import NavBar from '@/components/NavBar/NavBar';
 
 import { RemoteTournamentForm } from '@/components/TournamentForm/remoteForm';
@@ -145,7 +145,11 @@ function getLocalTournamentFromStorage() {
   return tournaments;
 }
 
-function LocalTournamentHTML(value: LocalTournamentProps, index: number, setRerenderLocalTourn ?:React.Dispatch<React.SetStateAction<number>>): React.JSX.Element {
+function LocalTournamentHTML(
+  value: LocalTournamentProps,
+  index: number,
+  setRerenderLocalTourn?: React.Dispatch<React.SetStateAction<number>>,
+): React.JSX.Element {
   return (
     <div key={index}>
       <TournamentCard
@@ -162,7 +166,10 @@ function LocalTournamentHTML(value: LocalTournamentProps, index: number, setRere
   );
 }
 
-function renderLocalTournaments(setLocalTournaments: React.Dispatch<React.SetStateAction<React.JSX.Element[]>>, setRerenderLocalTourn ?:React.Dispatch<React.SetStateAction<number>>) {
+function renderLocalTournaments(
+  setLocalTournaments: React.Dispatch<React.SetStateAction<React.JSX.Element[]>>,
+  setRerenderLocalTourn?: React.Dispatch<React.SetStateAction<number>>,
+) {
   const tournamentCards: React.JSX.Element[] = [];
   let tournaments: LocalTournamentProps[] = getLocalTournamentFromStorage();
 
@@ -226,9 +233,6 @@ const Tournament: React.FC = () => {
   const [refresh, setRefresh] = useState<number>(0);
   /************ used to capture id from pageURL for TournamentOngoing cards */
   const [tournamentID, setTournamentID] = useState<string>('');
-  /************ used to style content */
-  const leftStyle: string = 'col-12 col-xl-5 col-xxl-7 order-2 order-xl-1 d-flex flex-wrap justify-content-center';
-  const rightStyle: string = 'col-12 col-xl-5 order-1 order-xl-2 d-flex justify-content-center';
   /************ used for search bar */
   const [allTournaments, setAllTournaments] = useState<Partial<{ [key: string]: TournamentDetails }>>({});
   const [isSearching, setIsSearching] = useState<Boolean>(false);
@@ -275,59 +279,55 @@ const Tournament: React.FC = () => {
     setIsSearching(true);
   };
 
+  const empty = (text: string) => <p className="empty">{text}</p>;
+
   return (
-    <div className="containerTournament">
-      <div className="Tournament_title">TOURNAMENT</div>
-      <div className="Tournament_search">
+    <div className="page">
+      <div className="page-head">
+        <h1 className="page-title">Tournaments</h1>
         <input
-          className="p-3 itim-font"
-          style={{ color: '#feebeb' }}
+          className={`text-input ${styles.search}`}
           type="search"
-          name=""
           id="search_input"
-          placeholder="Search Tournament"
+          placeholder="Search tournaments"
+          aria-label="Search tournaments"
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => searchTournament(e.target.value)}
         />
       </div>
-      <div className="Tournament_nav_bar">
+      <div className={styles.tabs}>
         <NavBar options={NavBarOptions} setChoosenTab={setChoosenTab} />
       </div>
-      <section className={`Tournament_section p-0 m-0 ${!isSearching ? 'visible' : 'hide'}`}>
+      <section hidden={Boolean(isSearching)}>
         {choosenTab === 'My Tournament' ? (
-          <>
-            <div className={leftStyle}>{tournamentsToRender}</div>
-            <div className={rightStyle}>
-              <RemoteTournamentForm onCreated={() => setRefresh((prev) => prev + 1)} />
+          <div className={styles.split}>
+            <div className={styles.cards}>
+              {tournamentsToRender.length > 0 ? tournamentsToRender : empty('You haven’t created a tournament yet.')}
             </div>
-          </>
+            <RemoteTournamentForm onCreated={() => setRefresh((prev) => prev + 1)} />
+          </div>
         ) : choosenTab === 'Local' ? (
-          <>
-            <div className={leftStyle}>{localTournaments}</div>
-            <div className={rightStyle}>
-              <LocalTournamentForm setRerender={setRerenderLocalTourn} />
+          <div className={styles.split}>
+            <div className={styles.cards}>
+              {localTournaments.length > 0 ? localTournaments : empty('No local tournaments on this device yet.')}
             </div>
-          </>
+            <LocalTournamentForm setRerender={setRerenderLocalTourn} />
+          </div>
         ) : choosenTab === 'Ongoing' ? (
-          <>
-            <div
-              className={
-                tournamentsToRender.length > 0 ? `col-12 col-xl-7 col-xxl-7 order-1 p-0 m-0` : `col-12 order-1 p-0 m-0`
-              }
-            >
-              <TournamentOngoing pageUrl={tournamentID} />
+          <div className={styles.split}>
+            <TournamentOngoing pageUrl={tournamentID} />
+            <div className={styles.cards}>
+              {tournamentsToRender.length > 0 ? tournamentsToRender : empty('No tournament is being played right now.')}
             </div>
-            <div className={`${rightStyle} flex-wrap`}>{tournamentsToRender}</div>
-          </>
+          </div>
         ) : (
-          <div className="col d-flex flex-wrap justify-content-center">{tournamentsToRender}</div>
+          <div className={styles.cards}>
+            {tournamentsToRender.length > 0 ? tournamentsToRender : empty('No tournaments here yet.')}
+          </div>
         )}
       </section>
-      <section
-        className={`text-center itim-font Tournament_section p-0 m-0 ${!isSearching ? 'hide' : 'visible'}`}
-        style={{ color: '#feebeb' }}
-      >
-        <div className="col d-flex flex-wrap justify-content-center">
-          {tournamentsToRenderSearch.length > 0 ? tournamentsToRenderSearch : 'Nothing Found'}
+      <section hidden={!isSearching}>
+        <div className={styles.cards}>
+          {tournamentsToRenderSearch.length > 0 ? tournamentsToRenderSearch : empty('No tournament matches that name.')}
         </div>
       </section>
     </div>

@@ -1,16 +1,18 @@
 import React from 'react';
+import Link from 'next/link';
 import styles from './styles/NotFound.module.css';
 
 export default function NotFound() {
   return (
-    <div className={styles.notFoundContainer}>
-      <h1 className={`valo-font ${styles.notFound404}`}>404</h1>
-      <h2 className={`valo-font ${styles.notFoundTitle}`}>FT_TRANSCENDENCE</h2>
-      <div className={styles.codeAnimation}>
-        <p>{`<Page>`}</p>
-        <p>{`<NotFound />`}</p>
-        <p>{`</Page>`}</p>
-      </div>
-    </div>
+    <main className={styles.page}>
+      <p className={styles.code} aria-hidden>
+        404
+      </p>
+      <h1 className="page-title">Out of bounds</h1>
+      <p className={styles.message}>That page doesn’t exist, or it has moved.</p>
+      <Link className="button" href="/dashboard">
+        Back to home
+      </Link>
+    </main>
   );
 }

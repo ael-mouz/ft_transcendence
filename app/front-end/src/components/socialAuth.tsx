@@ -19,7 +19,7 @@ export default function SocialAuth({ className, platform }: Props) {
   };
 
   return (
-    <button className={className} onClick={handleAuthRedirect} type="button">
+    <button className={className} onClick={handleAuthRedirect} type="button" aria-label={`Continue with ${platform}`}>
       {platform === 'google' && <FaGoogle />}
       {platform === 'github' && <FaGithub />}
       {platform === '42' && <Si42 />}

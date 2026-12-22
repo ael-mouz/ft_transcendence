@@ -1,10 +1,8 @@
 'use client';
 import React from 'react';
-import { Radar } from 'react-chartjs-2';
 import styles from './styles/chat_about.module.css';
-import Chart from 'chart.js/auto';
-import { ChartOptions, ChartData, RadarController } from 'chart.js';
-import { IoCloseCircleSharp } from 'react-icons/io5';
+import Link from 'next/link';
+import { IoClose } from 'react-icons/io5';
 import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
@@ -42,8 +40,6 @@ interface ProfileData {
 }
 
 export default function ChatAbout({ handleClose, selectedChat }: Props) {
-  Chart.register(RadarController);
-
   const [profile, setProfile] = useState<ProfileData | undefined>({
     id: 0,
     username: '.....',
@@ -92,106 +88,43 @@ export default function ChatAbout({ handleClose, selectedChat }: Props) {
     fetchProfileData();
   }, [selectedChat]);
 
-  const data: ChartData<'radar'> = {
-    labels: ['Win', 'Loss', 'High score', 'Time', 'totale games'],
-    datasets: [
-      {
-        label: 'Dataset',
-        data: [
-          profile?.win_games ?? 0,
-          profile?.lose_games ?? 0,
-          profile?.score ?? 0,
-          profile?.all_time_minutes ?? 0,
-          profile?.total_games ?? 0,
-        ],
-        fill: true,
-        pointBackgroundColor: '#FFFFFF',
-        pointBorderColor: 'rgba(0, 255, 0)',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.2)',
-        borderColor: '#FE4755',
-      },
-    ],
-  };
-
-  const options: ChartOptions<'radar'> = {
-    responsive: true,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-      title: {
-        display: true,
-        text: `Win/Lose/High score/Time/totale games`,
-      },
-    },
-    scales: {
-      r: {
-        angleLines: {
-          color: 'grey',
-        },
-        grid: {
-          color: '#FFFFBB',
-        },
-        pointLabels: {
-          color: '#FE4755',
-        },
-        ticks: {
-          color: '#FE4755',
-        },
-      },
-    },
-  };
+  if (selectedChat === 'none' || !profile) return null;
 
   return (
-    <>
-      {profile === undefined ? (
-        <div className="vh-100 border border-dark d-flex flex-column align-items-center justify-content-center">
-          <span style={{ fontFamily: 'itim', color: 'white' }}>User Not Found !!</span>
-        </div>
-      ) : (
-        <div className="d-flex flex-column vh-100 overflow-auto">
-          <div className={`p-4 ${styles.close_btn}`}>
-            <div className="text-end" style={{ cursor: 'pointer' }} onClick={handleClose}>
-              <IoCloseCircleSharp color="white" size="1.5em" />
-            </div>
+    <div className={styles.about}>
+      <button type="button" className={`icon-button ${styles.close}`} aria-label="Close" onClick={handleClose}>
+        <IoClose />
+      </button>
+      <img
+        className={styles.portrait}
+        width={132}
+        height={148}
+        src={profile.image_url || '/assets/images/gameProfiles/default_profile.png'}
+        alt=""
+      />
+      <h2 className={styles.name}>
+        {profile.first_name} {profile.last_name}
+      </h2>
+      {profile.location && <p className={styles.location}>{profile.location}</p>}
+      {profile.quote && <p className={styles.quote}>{profile.quote}</p>}
+      <dl className={styles.figures}>
+        {[
+          ['Rank', profile.rank],
+          ['Score', profile.score],
+          ['Wins', profile.win_games],
+          ['Losses', profile.lose_games],
+          ['Matches', profile.total_games],
+          ['Minutes played', profile.all_time_minutes],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? '–'}</dd>
           </div>
-          <div className="flex-grow-1 d-flex flex-column align-items-center justify-content-evenly">
-            <div>
-              <img
-                className={`${styles.about_img}`}
-                width={200}
-                height={200}
-                src={profile?.image_url ?? '/assets/images/gameProfiles/default_profile.png'}
-                alt="welcome"
-              />
-            </div>
-            <div className="d-flex flex-column text-center">
-              <span className="valo-font display-6">
-                {profile?.first_name} {profile?.last_name}
-              </span>
-              <span className="h2" style={{ color: '#A6A0A0' }}>
-                {profile?.location}
-              </span>
-              <span className="h2" style={{ color: '#A6A0A0' }}>
-                {profile?.quote}
-              </span>
-            </div>
-            <div className="col-12 p-0 m-0">
-              <Radar className="itim-font" options={options} data={data} />
-              &nbsp;
-            </div>
-          </div>
-          <div className="d-flex flex-column p-4 pt-0" style={{ color: '#FFEBEB', fontFamily: 'itim' }}>
-            <hr className="m-3" style={{ color: '#FFEBEB', borderWidth: '2px' }} />
-            <div className="row m-0 text-center">
-              <span className="col">High score: {profile?.score}</span>
-              <span className="col">Rank: {profile?.rank}</span>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+        ))}
+      </dl>
+      <Link className="button quiet" href={`/profile/${selectedChat}`}>
+        View profile
+      </Link>
+    </div>
   );
 }

@@ -7,14 +7,6 @@ import Cookies from 'js-cookie';
 import NavBar from '@/components/NavBar/NavBar';
 import { toast } from 'react-toastify';
 
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      [elemName: string]: React.DetailedHTMLProps<React.HTMLAttributes<React.ElementType>, React.ElementType>;
-    }
-  }
-}
-
 interface Props {
   title?: string;
   subTitle?: string;
@@ -80,75 +72,42 @@ const AchievementsProgressBar: React.FC<AchievementsProps> = React.memo(
               )
             : 0;
     return (
-      <>
-        <div className="col-12 d-flex">
-          <div
-            className={`${styles.progress} progress`}
-            role="progressbar"
-            aria-label="Animated striped example"
-            aria-valuenow={75}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className={`${styles.progress_bar} itim-font progress-bar`}
-              style={{ width: `${unlockedAchievements}%` }}
-            >
-              {unlockedAchievements}%
-            </div>
-          </div>
-          <span className="valo-font ms-2 p-0">100%</span>
+      <div className={styles.progress}>
+        <div
+          className={styles.track}
+          role="progressbar"
+          aria-label="Achievements unlocked"
+          aria-valuenow={unlockedAchievements || 0}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <span style={{ width: `${unlockedAchievements || 0}%` }} />
         </div>
-      </>
+        <strong>{unlockedAchievements || 0}% unlocked</strong>
+      </div>
     );
   },
 );
 
 const AchivementCard: React.FC<Props> = React.memo(({ title, subTitle, imageURL, achieved }: Props) => {
   return (
-    <>
-      <div
-        className={`${styles.card_container} ${
-          achieved ? styles.achived : styles.not_achived
-        } row p-0 m-1 align-items-center justify-content-between`}
-      >
-        <div className={`row ${styles.cardHolder} align-items-center m-0 p-0`}>
-          <div className={`${styles.right_subcard} col-8 p-3 m-0 `}>
-            <div className="row p-0 m-0 h-25 w-100">
-              <h3 className={`${styles.title} valo-font col d-flex align-items-center p-0 m-0`}>{title}</h3>
-            </div>
-            <div className="row p-0 m-0 mt-1 h-50 w-100">
-              <p className={`${styles.font_size} itim-font col-12 p-2`}>{subTitle}</p>
-            </div>
-            <div className="row p-0 m-0 mt-1 h-25 w-100">
-              <h3 className={`col d-flex align-items-end valo-font ${styles.achieved_text}`}>
-                {achieved ? 'ACHIEVED' : ''}
-              </h3>
-            </div>
-          </div>
-          <div className={`col-4 p-0 m-0`}>
-            <div className={`row p-0 m-0`}>
-              <div className={`col`}>
-                <img className={`${styles.achiv_img}`} src={imageURL} alt={title}></img>
-              </div>
-            </div>
-          </div>
-        </div>
+    <article className={`panel ${achieved ? 'gilded' : styles.locked} ${styles.card}`}>
+      <img src={imageURL} alt="" />
+      <div>
+        <h2 className="panel-title">{title}</h2>
+        <p>{subTitle}</p>
+        <span className={styles.state}>{achieved ? 'Unlocked' : 'Locked'}</span>
       </div>
-    </>
+    </article>
   );
 });
 
 const RenderBadges: React.FC<RenderBadgesProps> = React.memo(({ content }: RenderBadgesProps) => {
   return (
-    <div className={`${styles.achi_container} row p-1 m-1`}>
-      {content.map(({ title, subTitle, imageURL, achieved }) => {
-        return (
-          <div className="col-12 col-md-6 col-xxl-4 d-flex justify-content-center" key={title}>
-            <AchivementCard title={title} subTitle={subTitle} imageURL={imageURL} achieved={achieved}></AchivementCard>
-          </div>
-        );
-      })}
+    <div className={styles.grid}>
+      {content.map(({ title, subTitle, imageURL, achieved }) => (
+        <AchivementCard key={title} title={title} subTitle={subTitle} imageURL={imageURL} achieved={achieved} />
+      ))}
     </div>
   );
 });
@@ -177,37 +136,37 @@ const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievement
   const badgeContent = [
     // TOURNAMENT achievements
     {
-      title: 'EARLY BIRD',
-      subTitle: 'Win a Quarter final match within the first three minutes',
+      title: 'Early bird',
+      subTitle: 'Win a quarter-final match within the first three minutes',
       imageURL: '/assets/images/achievement/achiv_tourn1.png',
       achieved: achievements.tournament ? achievements.tournament['early'] : false,
     },
     {
-      title: 'UNSTOPPABLE FORCE',
+      title: 'Unstoppable force',
       subTitle: 'Win a tournament with the highest ball speed',
       imageURL: '/assets/images/achievement/achiv_tourn2.png',
       achieved: achievements.tournament ? achievements.tournament['unstoppable'] : false,
     },
     {
-      title: 'FRONTRUNNER',
+      title: 'Frontrunner',
       subTitle: 'Win a final of a tournament within five minutes',
       imageURL: '/assets/images/achievement/achiv_tourn3.png',
       achieved: achievements.tournament ? achievements.tournament['front'] : false,
     },
     {
-      title: 'SPEEDY VICTORY',
+      title: 'Speedy victory',
       subTitle: 'Win a game with a score of 7-0 within three minutes',
       imageURL: '/assets/images/achievement/achiv_match1.png',
       achieved: achievements.match ? achievements.match['speedy'] : false,
     },
     {
-      title: 'TWENTY WINS',
+      title: 'Twenty wins',
       subTitle: 'Win 20 games',
       imageURL: '/assets/images/achievement/achiv_match2.png',
       achieved: achievements.match ? achievements.match['win20'] : false,
     },
     {
-      title: 'TABLE KING/QUEEN',
+      title: 'Table king / queen',
       subTitle: 'Win ten games in a row without losing',
       imageURL: '/assets/images/achievement/achiv_match3.png',
       achieved: achievements.match ? achievements.match['king'] : false,
@@ -233,27 +192,13 @@ function AchievementsPage() {
   const [achievements, setAchievements] = useState<Partial<AchievementsType>>({});
 
   return (
-    <div className={`${styles.wrapper} container-fluid vh-100`}>
-      <div className="row p-0 m-0 mt-4">
-        <div className="col">
-          <h1 className="valo-font col-6">ACHIEVEMENTS</h1>
-        </div>
+    <div className="page">
+      <div className="page-head">
+        <h1 className="page-title">Achievements</h1>
+        <NavBar options={options} setChoosenTab={setChoosenTab} />
       </div>
-      <div className="row p-0 m-0 mt-4">
-        <AchievementsProgressBar achievements={achievements} choosenTab={choosenTab}></AchievementsProgressBar>
-      </div>
-      <div className="row p-0 mt-4">
-        <div className="col">
-          <NavBar options={options} setChoosenTab={setChoosenTab} />
-        </div>
-      </div>
-      <div className={`row p-1 mt-4 h-75`}>
-        <Achievements
-          choosenTab={choosenTab}
-          achievements={achievements}
-          setAchievements={setAchievements}
-        ></Achievements>
-      </div>
+      <AchievementsProgressBar achievements={achievements} choosenTab={choosenTab} />
+      <Achievements choosenTab={choosenTab} achievements={achievements} setAchievements={setAchievements} />
     </div>
   );
 }

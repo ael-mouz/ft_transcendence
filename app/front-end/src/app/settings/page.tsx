@@ -150,60 +150,52 @@ function SettingsPage() {
     checkDifferences();
   }, [currentAccoutValues]);
   return (
-    <div className={`${styles.wrapper} container-fluid vh-100 p-0 m-0`}>
-      <div className="row h-100 p-0 m-0">
-        <section className="row p-0 m-0 mt-5">
-          <div className="col">
-            <h1 className="valo-font">SETTINGS</h1>
-          </div>
-        </section>
-
-                <main className={`${styles.main_container} row p-0 m-0 h-75 justify-content-center align-items-start`}>
-                    <form className={`row ${styles.form_container} p-1 m-0 justify-content-between align-items-center`}>
-                        <fieldset className={`${styles.tab_container} row p-0 m-0`}>
-                            <div className="col m-2 p-2 d-flex flex-row flex-nowrap">
-                                <NavBar options={options} setChoosenTab={setTab} />
-                            </div>
-                        </fieldset>
-                        <FormContext.Provider
-                            value={{
-                                currentAccoutValues,
-                                oldAccountValues,
-                                updateField,
-                                setOldAccountValues,
-                                setCurrentAccoutValues,
-                            }}>
-                            <div
-                                className={`${styles.content_container} row  p-0 m-0  justify-content-center align-items-center`}>
-                                {(tab === 'Account' && <AccountTab />) ||
-                                    (tab === 'Security' && <SecurityTab />) ||
-                                    (tab === 'Game' && <GameTab />)}
-                            </div>
-                        </FormContext.Provider>
-                    <div className="col-12 d-flex justify-content-center my-4">
-                        <button
-                            className={`valo-font col-8 col-md-6 ${styles.create_button}`}
-                            onClick={(e) => {
-                                e.preventDefault()
-                                if (isFormChanged.current && validateInput(currentAccoutValues)
-                                        && Object.entries(valuesToPost).length > 0) {
-                                    postFormData({
-                                        valuesToPost,
-                                        isFormChanged,
-                                        setOldAccountValues,
-                                        setCurrentAccoutValues,
-                                        currentAccoutValues,
-                                    });
-                                }
-                            }}>
-                            SAVE
-                        </button>
-                    </div>
-                    </form>
-                </main>
-            </div>
+    <div className="page">
+      <div className="page-head">
+        <h1 className="page-title">Settings</h1>
+        <NavBar options={options} setChoosenTab={setTab} />
+      </div>
+      <form className={`panel ${styles.form}`}>
+        <FormContext.Provider
+          value={{
+            currentAccoutValues,
+            oldAccountValues,
+            updateField,
+            setOldAccountValues,
+            setCurrentAccoutValues,
+          }}
+        >
+          {(tab === 'Account' && <AccountTab />) ||
+            (tab === 'Security' && <SecurityTab />) ||
+            (tab === 'Game' && <GameTab />)}
+        </FormContext.Provider>
+        <div className={styles.footer}>
+          <button
+            type="submit"
+            className="button"
+            onClick={(e) => {
+              e.preventDefault();
+              if (
+                isFormChanged.current &&
+                validateInput(currentAccoutValues) &&
+                Object.entries(valuesToPost).length > 0
+              ) {
+                postFormData({
+                  valuesToPost,
+                  isFormChanged,
+                  setOldAccountValues,
+                  setCurrentAccoutValues,
+                  currentAccoutValues,
+                });
+              }
+            }}
+          >
+            Save changes
+          </button>
         </div>
-    );
+      </form>
+    </div>
+  );
 }
 
 export default SettingsPage;
