@@ -17,13 +17,12 @@ from asgiref.sync import sync_to_async
 
 # Local application/library specific imports
 from .Tournament import Tournament
+from .achievements import award_match, award_reached
 from .models import (
     Match,
     GameTable,
     Tournaments as TournamentModel,
     Tournamentsmatches,
-    Achievements,
-    UserAchievements,
 )
 from dashboards.models import Notification
 from dashboards.utils import (
@@ -32,6 +31,7 @@ from dashboards.utils import (
     get_total_games,
     get_scores,
     get_total_minutes_played,
+    update_ranks,
 )
 
 User = get_user_model()
@@ -68,9 +68,7 @@ def get_tournament_(tournament_id):
 @database_sync_to_async
 def set_user_rank():
     try:
-        user_ids = User.objects.order_by("-level", "id").values_list("id", flat=True)
-        for index, user_id in enumerate(user_ids):
-            User.objects.filter(id=user_id).update(rank=index + 1)
+        update_ranks()
     except Exception as e:
         print(f"An error occurred in set_user_rank: {e}", file=sys.stderr)
 
@@ -78,9 +76,10 @@ def set_user_rank():
 @database_sync_to_async
 def set_user_xp(data):
     try:
-        User.objects.filter(id=data["id"]).update(
-            level=data["level"], score=data["score"], xp=data["xp"]
-        )
+        user = User.objects.get(id=data["id"])
+        user.level, user.score, user.xp = data["level"], data["score"], data["xp"]
+        user.save(update_fields=["level", "score", "xp"])
+        award_reached(user, "level5")
     except Exception as e:
         print(f"An error occurred in set_user_xp: {e}", file=sys.stderr)
 
@@ -175,50 +174,8 @@ def add_match(
             tackle_user_one=tackle_user_one,
             tackle_user_two=tackle_user_two,
         )
-        #'Win a match within the first three minutes'
-        early = Achievements.objects.get(achievement_name="early")
-        if (match_end - match_start).total_seconds() < 180 and round == "quarter_final":
-            if score_user_one > score_user_two:
-                user = user_one
-            else:
-                user = user_two
-            achiev = UserAchievements.objects.filter(user=user, achievement=early)
-            if not achiev.exists():
-                UserAchievements.objects.create(
-                    user=user,
-                    achievement=early,
-                    achive_date=match_end,
-                )
-        # Reach the finals of the tournament
-        front = Achievements.objects.get(achievement_name="front")
-        if round == "final" and (match_end - match_start).total_seconds() < 300:
-            if score_user_one > score_user_two:
-                user = user_one
-            else:
-                user = user_two
-            achiev = UserAchievements.objects.filter(user=user, achievement=front)
-            if not achiev.exists():
-                UserAchievements.objects.create(
-                    user=user,
-                    achievement=front,
-                    achive_date=match_end,
-                )
-        # Win a tournament with the highest ball speed
-        unstoppable = Achievements.objects.get(achievement_name="unstoppable")
         tournament = TournamentModel.objects.get(tournament_id=id)
-        difficulty = tournament.game_difficulty
-        if difficulty == 2 and round == "final":
-            if score_user_one > score_user_two:
-                user = user_one
-            else:
-                user = user_two
-            achiev = UserAchievements.objects.filter(user=user, achievement=unstoppable)
-            if not achiev.exists():
-                UserAchievements.objects.create(
-                    user=user,
-                    achievement=unstoppable,
-                    achive_date=match_end,
-                )
+        award_match(match, round, tournament.game_difficulty)
         return match
     except Exception as e:
         print(f"An error occurred in add_match: {e}", file=sys.stderr)

@@ -89,8 +89,9 @@ function Notification({ notification }: Props) {
         });
 
         const data = await res.json();
-        deleteNotification(notification_id);
         if (!res.ok) {
+          // The request is gone, so its notification is out of date
+          deleteNotification(notification_id);
           if (res.status === 400) {
             return toast.error(data.error || 'That action isn’t allowed.');
           } else throw new Error('Failed to fetch data');
@@ -164,7 +165,18 @@ function Notification({ notification }: Props) {
               >
                 Accept
               </button>
-              <button type="button" className="button quiet small" onClick={dismiss}>
+              <button
+                type="button"
+                className="button quiet small"
+                onClick={() =>
+                  fetchUserState(
+                    'friends-remove',
+                    'Friend request declined.',
+                    notification.action_by,
+                    notification.notification_id,
+                  )
+                }
+              >
                 Decline
               </button>
             </>

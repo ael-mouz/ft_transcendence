@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { TbAppsFilled } from 'react-icons/tb';
 import { IoChatbubble, IoGameController, IoStatsChart } from 'react-icons/io5';
 import { IoMdLogOut, IoMdSettings } from 'react-icons/io';
-import { FaTrophy } from 'react-icons/fa6';
+import { FaRankingStar, FaTrophy } from 'react-icons/fa6';
 import styles from './styles/sideBar.module.css';
 import { signOut } from '@/components/sign-out/signOut';
 
@@ -12,6 +12,7 @@ const links = [
   { href: '/dashboard', label: 'Home', Icon: TbAppsFilled },
   { href: '/game', label: 'Play', Icon: IoGameController },
   { href: '/chat', label: 'Chat', Icon: IoChatbubble },
+  { href: '/leaderboard', label: 'Leaderboard', Icon: FaRankingStar },
   { href: '/achievements', label: 'Achievements', Icon: FaTrophy },
   { href: '/statistics', label: 'Statistics', Icon: IoStatsChart },
   { href: '/settings', label: 'Settings', Icon: IoMdSettings },
