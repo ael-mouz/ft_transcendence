@@ -98,6 +98,12 @@ services:
         sync: false
       - key: POSTGRES_PASSWORD
         sync: false
+      # An Ethereum test network for tournament scores, and the key of a wallet with test ether.
+      # Without them, scores are only in the database.
+      - key: BLOCKCHAIN_RPC_URL
+        sync: false
+      - key: BLOCKCHAIN_PRIVATE_KEY
+        sync: false
       # Public address of the front end, for example https://my-app.onrender.com
       - key: FRONTEND_HOST
         sync: false

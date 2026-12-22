@@ -18,6 +18,7 @@ from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
 from authentication.models import DELETED_EMAIL_DOMAIN, User
+from blockchain.models import PlayerSecret
 from chat.models import Messages
 from dashboards.models import Friendship, Notification
 from dashboards.notify import push
@@ -44,6 +45,7 @@ HANDLED_TABLES = {
     Messages,
     Notification,
     OutstandingToken,
+    PlayerSecret,
     RankHistory,
     Tournaments,
     TrailsRating,
@@ -124,6 +126,8 @@ def delete_account(user):
             RankHistory,
             TrailsRating,
             OutstandingToken,
+            # Leaves hashes on the blockchain that lead to nobody.
+            PlayerSecret,
         ):
             table.objects.filter(user=user).delete()
         Tournaments.objects.filter(created_by=user).update(created_by=None)
