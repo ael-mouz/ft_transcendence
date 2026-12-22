@@ -32,3 +32,10 @@
 .preview {
   overflow: hidden;
 }
+
+/* Keep the near end of the table above the touch buttons */
+@media (hover: none) and (pointer: coarse) {
+  .canvas {
+    height: calc(100% - 116px);
+  }
+}
