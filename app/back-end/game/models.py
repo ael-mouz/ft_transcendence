@@ -1,5 +1,7 @@
 from django.db import models
 
+from .engine.arsenal import STYLES
+
 
 class Match(models.Model):
     """A finished match of any game. Its players are in MatchPlayer.
@@ -23,6 +25,9 @@ class Match(models.Model):
     level = models.CharField(max_length=10, blank=True, null=True)  # Of the computer.
     ball_speed = models.FloatField(blank=True, null=True)  # At a serve, in units a second.
     seconds_played = models.FloatField(blank=True, null=True)  # Without pauses.
+    # Ids of engine/arsenal.py. Empty for matches played before there was a choice.
+    arena = models.CharField(max_length=20, blank=True, null=True)
+    style = models.CharField(max_length=10, blank=True, null=True)
     user_one = models.ForeignKey(
         "authentication.User",
         models.DO_NOTHING,
@@ -92,6 +97,10 @@ class MatchPlayer(models.Model):
     # the ball, and where on their side they let it through.
     hit_zones = models.JSONField(blank=True, null=True)
     conceded_zones = models.JSONField(blank=True, null=True)
+    # Only in the arcade style: who they played as, and how often they used an attack or got an orb.
+    character = models.CharField(max_length=20, blank=True, null=True)
+    attacks = models.PositiveSmallIntegerField(blank=True, null=True)
+    orbs = models.PositiveSmallIntegerField(blank=True, null=True)
 
     class Meta:
         db_table = "MatchPlayers"
@@ -114,6 +123,12 @@ class Tournaments(models.Model):
     )
     image_url = models.URLField(max_length=350)
     game_difficulty = models.IntegerField(default=1)
+    style = models.CharField(
+        max_length=10,
+        choices=[(style, style.capitalize()) for style in STYLES],
+        default="arcade",
+        db_default="arcade",
+    )
     participantsJoined = models.IntegerField(default=0)
 
     class Meta:
