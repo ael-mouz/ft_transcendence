@@ -1,0 +1,64 @@
+/* Seen from the side of the table, the paddle on the right moves with the arrows up and down. Seen from its end, the same
+   moves go right and left. */
+const ARROWS: Record<string, number> = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 };
+const LETTERS: Record<string, number> = { KeyS: 1, KeyW: -1 };
+
+export type Side = 'left' | 'right';
+
+interface Controls {
+  /** Two people share the keyboard: W and S move the left paddle. Otherwise all keys move the right one. */
+  shared: boolean;
+  /** Called when a paddle starts, turns or stops: 1, -1 or 0. */
+  onMove: (side: Side, direction: number) => void;
+  onPause: () => void;
+}
+
+/* Listens to the keyboard. The touch buttons press the same keys. Returns a function that stops listening. */
+export default function listenToKeys({ shared, onMove, onPause }: Controls) {
+  const pressed: Record<Side, string[]> = { left: [], right: [] };
+  const directions: Record<Side, number> = { left: 0, right: 0 };
+
+  const sideOf = (code: string): Side | null => {
+    if (code in ARROWS) return 'right';
+    if (code in LETTERS) return shared ? 'left' : 'right';
+    return null;
+  };
+  // The key pressed last wins
+  const apply = (side: Side) => {
+    const code = pressed[side][pressed[side].length - 1];
+    const direction = code ? ARROWS[code] ?? LETTERS[code] : 0;
+    if (direction === directions[side]) return;
+    directions[side] = direction;
+    onMove(side, direction);
+  };
+
+  const press = ({ code }: KeyboardEvent) => {
+    const side = sideOf(code);
+    if (!side || pressed[side].includes(code)) return;
+    pressed[side].push(code);
+    apply(side);
+  };
+  const release = ({ code }: KeyboardEvent) => {
+    if (code === 'Space') onPause();
+    const side = sideOf(code);
+    if (!side) return;
+    pressed[side] = pressed[side].filter((key) => key !== code);
+    apply(side);
+  };
+  // A key released in another window is never reported here
+  const releaseAll = () => {
+    pressed.left = [];
+    pressed.right = [];
+    apply('left');
+    apply('right');
+  };
+
+  document.addEventListener('keydown', press);
+  document.addEventListener('keyup', release);
+  window.addEventListener('blur', releaseAll);
+  return () => {
+    document.removeEventListener('keydown', press);
+    document.removeEventListener('keyup', release);
+    window.removeEventListener('blur', releaseAll);
+  };
+}

@@ -1,10 +1,12 @@
 import asyncio
+import json
 from datetime import timedelta
 from unittest import mock
 
-from channels.layers import channel_layers, get_channel_layer
+from channels.db import database_sync_to_async
+from channels.layers import get_channel_layer
 from channels.testing import WebsocketCommunicator
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
@@ -15,8 +17,10 @@ from dashboards.models import Friendship, Notification
 from dashboards.tests import CHANNEL_LAYERS, add_match
 from ft_transcendence.asgi import application
 
-from . import Tournament_consumers, consumers
+from . import Tournament
 from .achievements import award_match, get_win_streak
+from .engine import registry
+from .invitations import announce_tournament_match, invite
 from .models import (
     Achievements,
     GameTable,
@@ -25,7 +29,6 @@ from .models import (
     Tournamentsmatches,
     UserAchievements,
 )
-from .room import RoomObject
 
 real_sleep = asyncio.sleep
 
@@ -33,57 +36,6 @@ real_sleep = asyncio.sleep
 async def fast_sleep(delay, *args):
     """Play at high speed: a countdown second lasts two milliseconds."""
     await real_sleep(delay / 500, *args)
-
-
-class RoomTest(SimpleTestCase):
-    def setUp(self):
-        self.room = RoomObject(0.1)
-        for name in ("one", "two"):
-            user = User(email=name, username=name, score=0, xp=100, level=1.0)
-            self.room.add_user(name, name, user)
-
-    def test_only_one_game_loop_starts(self):
-        self.assertFalse(RoomObject(0.1).launch())
-        self.assertTrue(self.room.launch())
-        self.assertFalse(self.room.launch())
-
-    def test_players_move_their_own_paddle_at_a_legal_speed(self):
-        self.room.move_user_paddle("one", 50)
-        self.room.move_user_paddle("two", -50)
-        self.room.move_user_paddle("stranger", 0)
-        self.assertEqual((self.room.paddle1_speed, self.room.paddle2_speed), (-0.1, 0.1))
-        for _ in range(100):
-            self.room.paddle_update()
-        self.assertEqual(self.room.paddle1_position["z"], -2)
-        self.assertEqual(self.room.paddle2_position["z"], 2)
-
-    def test_the_player_who_stays_wins(self):
-        for leaver, winner in (("one", "two"), ("two", "one")):
-            room = RoomObject(0.1)
-            for name in ("one", "two"):
-                room.add_user(name, name, User(username=name))
-            room.set_reconect(leaver)
-            room.make_user_winner(room.get_online_user())
-            self.assertEqual(room.get_winner(), winner)
-
-    def test_a_replaced_connection_is_stale(self):
-        self.room.set_reconect("one")
-        self.room.reconecting_user("new tab", "one")
-        self.assertFalse(self.room.is_reconecting())
-        self.assertFalse(self.room.is_current_channel("one", "one"))
-        self.assertTrue(self.room.is_current_channel("new tab", "one"))
-
-    def test_level_only_grows_with_experience(self):
-        self.room.score = {"user1": 7, "user2": 0}
-        self.assertEqual(self.room.calculate_xp()["user1"]["level"], 1.14)
-        self.assertEqual(self.room.calculate_xp()["user1"]["level"], 1.28)
-
-    def test_ball_stays_on_the_table(self):
-        self.room.set_ball_velocity(0, 0.15)
-        for _ in range(500):
-            self.room.ball_update()
-            self.room.ball_intersect()
-            self.assertLess(abs(self.room.ball_position["z"]), 2.8)
 
 
 class SettingsTest(APITestCase):
@@ -223,12 +175,16 @@ class GameTestCase(TransactionTestCase):
     def setUp(self):
         for name in ("early", "unstoppable", "front", "speedy", "win20", "king"):
             Achievements.objects.create(achievement_name=name, achievement_type="match")
-        for module in (consumers, Tournament_consumers):
-            module.Rooms.clear()
-            self.addCleanup(module.Rooms.clear)
-        patcher = mock.patch("asyncio.sleep", fast_sleep)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for live in (registry.matches, registry.results, Tournament.tournaments):
+            live.clear()
+            self.addCleanup(live.clear)
+        for patcher in (
+            mock.patch("asyncio.sleep", fast_sleep),
+            # The game itself runs as fast as the computer can.
+            mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0)),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     async def open(self, user, path, query=""):
         token = AccessToken.for_user(user)
@@ -258,23 +214,36 @@ class MatchTest(GameTestCase):
         self.assertEqual((await self.wait_for(bob, "connection_ack"))["index"], 2)
         await self.wait_for(alice, "start_game")
         await alice.send_json_to({"action": "paddle_move", "speed": 0.1})
-        moved = await self.wait_for(bob, "paddle_update")
-        self.assertEqual(moved["paddle"], 2)
+        while not (update := await self.wait_for(bob, "update"))["paddles"][1]:
+            pass
+        self.assertEqual(update["paddles"][0], 0)
         ends = [await self.wait_for(player, "end_game") for player in (alice, bob)]
         self.assertEqual({end["status"] for end in ends}, {"winner", "loser"})
         await real_sleep(0.3)
         match = await Match.objects.select_related("user_one", "user_two").aget()
         self.assertEqual(max(match.score_user_one, match.score_user_two), 7)
-        self.assertEqual(match.get_winner().email, ends[0]["winner"])
+        self.assertEqual(match.get_winner().id, ends[0]["winner"])
         self.assertEqual(await User.objects.filter(rank__in=(1, 2)).acount(), 2)
-        self.assertEqual(consumers.Rooms, {})
+        self.assertEqual(registry.matches, {})
         winner = await UserAchievements.objects.select_related("user").aget(
             achievement__achievement_name="first_win"
         )
-        self.assertEqual(winner.user.email, ends[0]["winner"])
+        self.assertEqual(winner.user.id, ends[0]["winner"])
         await alice.disconnect()
         await bob.disconnect()
 
+    async def test_players_never_receive_an_email_address(self):
+        alice, bob = await self.open(self.alice, ""), await self.open(self.bob, "")
+        received = []
+        while not received or received[-1]["message"]["action"] != "end_game":
+            received.append(await alice.receive_json_from(timeout=20))
+        self.assertNotIn("@example.com", json.dumps(received))
+        await alice.disconnect()
+        await bob.disconnect()
+
+    # A slower game, so that it is still running when the player comes back.
+    @mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0.002))
+    @mock.patch("game.engine.live.SECONDS_TO_RETURN", 200)
     async def test_leaving_loses_and_coming_back_resumes(self):
         alice = await self.open(self.alice, "")
         bob = await self.open(self.bob, "")
@@ -300,7 +269,7 @@ class MatchTest(GameTestCase):
         alice = await self.open(self.alice, "")
         await self.wait_for(alice, "connection_ack")
         await alice.disconnect()
-        self.assertEqual(consumers.Rooms, {})
+        self.assertEqual(registry.matches, {})
 
     async def test_private_match(self):
         await Friendship.objects.acreate(
@@ -343,14 +312,8 @@ class NotificationTest(GameTestCase):
         layer = get_channel_layer()
         await layer.group_add(f"user_{friend.id}", "notifications")
 
-        invitation = consumers.PrivateGameConsumer()
-        invitation.user, invitation.user2 = user, friend
-        warning = Tournament_consumers.TournamnetGameConsumer()
-        warning.tournament_id = 1
-        for consumer in (invitation, warning):
-            consumer.channel_layer = channel_layers["game"]
-        await invitation.notify_friends_("room")
-        await warning.notify_friends__(friend)
+        await database_sync_to_async(invite)(user, friend, "room")
+        await database_sync_to_async(announce_tournament_match)(friend, 1)
 
         for kind in ("is_match_notif", "is_tourn_notif"):
             message = await asyncio.wait_for(layer.receive("notifications"), 1)
@@ -407,6 +370,6 @@ class TournamentTest(GameTestCase):
         ).acount(), 3)
         await self.cup.arefresh_from_db()
         self.assertIsNotNone(self.cup.tournament_end)
-        self.assertEqual(Tournament_consumers.Rooms, {})
+        self.assertEqual(Tournament.tournaments, {})
         for socket in [*sockets, late]:
             await socket.disconnect()

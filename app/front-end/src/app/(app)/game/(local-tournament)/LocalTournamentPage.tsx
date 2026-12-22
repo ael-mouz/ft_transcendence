@@ -8,7 +8,8 @@ import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
 import Link from 'next/link';
 import styles from '@/app/(app)/game/game.module.css';
 import type { TournamentData, LocalTournamentProps, TournamentData_User, Tournament_User } from '@/lib/game/Tournament';
-import PongGameLocal from '@/components/PongGame/PongGameLocal';
+import PracticeMatch from '@/components/PongGame/PracticeMatch';
+import type { MatchResult, Scores } from '@/lib/game/messages';
 import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import Ajv from 'ajv';
 import schema from './schema.json';
@@ -50,26 +51,6 @@ const initialTournamentData = {
   },
 };
 
-type SetScore = (
-  side: 'side1' | 'side2',
-  round: 'quarterfinals' | 'semifinals' | 'finals',
-  matchIndex: number,
-  userIndex: 0 | 1,
-  newscore: number,
-) => void;
-
-type PromoteWinner = (
-  side: 'side1' | 'side2',
-  round: 'quarterfinals' | 'semifinals' | 'finals',
-  matchIndex: number,
-  userIndex: 0 | 1,
-) => void;
-interface playerdata {
-  name: string;
-  imageUrl: string;
-}
-type SetPageState = (pageState: string) => void;
-type SetWinner_ = (winner: playerdata) => void;
 interface LocalGame {
   user1name: string;
   user2name: string;
@@ -78,14 +59,6 @@ interface LocalGame {
   side: 'side1' | 'side2';
   round: 'quarterfinals' | 'semifinals' | 'finals';
   matchIndex: number;
-  user1Index: 0 | 1;
-  user2Index: 0 | 1;
-  setScore: SetScore | null;
-  promoteWinner: PromoteWinner | null;
-  setPageState_: SetPageState | null;
-  setWinner: SetWinner_ | null;
-  usesetter: 0 | 1;
-  difficulty?: string;
 }
 
 interface Player {
@@ -114,13 +87,6 @@ const LocalTournamentPage: NextPage = () => {
     side: 'side1',
     round: 'quarterfinals',
     matchIndex: 0,
-    user1Index: 0,
-    user2Index: 1,
-    setScore: null,
-    promoteWinner: null,
-    setPageState_: null,
-    setWinner: null,
-    usesetter: 1,
   });
   const [winner, setwinner] = useState<Player>({
     name: '',
@@ -310,8 +276,24 @@ const LocalTournamentPage: NextPage = () => {
     updateLocalTournamentData();
   };
 
-  const setPageState_ = (pageState: string) => {
-    setPageState((prevState: string) => pageState);
+  const endMatch = ({ winnerSeat }: MatchResult, scores: Scores) => {
+    const { side, round, matchIndex } = match;
+    // The two finalists each stand first on their own side of the bracket
+    const places: ['side1' | 'side2', 0 | 1][] =
+      round === 'finals'
+        ? [
+            ['side1', 0],
+            ['side2', 0],
+          ]
+        : [
+            [side, 0],
+            [side, 1],
+          ];
+    setScore(places[0][0], round, matchIndex, places[0][1], scores.user1);
+    setScore(places[1][0], round, matchIndex, places[1][1], scores.user2);
+    const [winnerSide, winnerIndex] = places[winnerSeat - 1];
+    promoteWinner(winnerSide, round, matchIndex, winnerIndex);
+    setPageState('Tournamentlobby');
   };
 
   useEffect(() => {
@@ -352,14 +334,6 @@ const LocalTournamentPage: NextPage = () => {
     side: side,
     round: round,
     matchIndex: matchIndex,
-    user1Index: 0,
-    user2Index: 1,
-    setScore: setScore,
-    promoteWinner: promoteWinner,
-    setPageState_: setPageState_,
-    setWinner: null,
-    usesetter: 1,
-    difficulty: filteredTournamentData.difficulty as string,
   });
   useEffect(() => {
     const createMatchIfStatusTrue = (
@@ -389,7 +363,7 @@ const LocalTournamentPage: NextPage = () => {
     ): LocalGame | null => {
       const userData1 = filteredTournamentData[side1][round][index];
       const userData2 = filteredTournamentData[side2][round][index];
-      if (userData1 && userData1.user1 && userData1.user1.status) {
+      if (userData1?.user1?.status && userData2?.user1?.status) {
         return createMatch(
           userData1.user1.name,
           userData1.user1.photoUrl,
@@ -430,7 +404,20 @@ const LocalTournamentPage: NextPage = () => {
           {(pageState === 'Tournamentlobby' || pageState === 'TournamentWinner') && (
             <TournamentLobby {...filteredTournamentData} />
           )}
-          {pageState === 'TournamentGame' && <PongGameLocal data={match} />}
+          {pageState === 'TournamentGame' && (
+            <PracticeMatch
+              match={{
+                mode: 'local',
+                ball_speed: Number(filteredTournamentData.difficulty),
+                names: [match.user1name.slice(0, 30), match.user2name.slice(0, 30)],
+              }}
+              players={[
+                { name: match.user1name, imageUrl: match.user1image },
+                { name: match.user2name, imageUrl: match.user2image },
+              ]}
+              onEnd={endMatch}
+            />
+          )}
         </div>
         {pageState === 'TournamentWinner' && (
           <div className={styles.overlay}>

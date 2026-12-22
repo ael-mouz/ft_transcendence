@@ -1,699 +1,128 @@
-# Standard library imports
-import asyncio
+"""The WebSockets of matches. They find a match for the player and pass messages both ways."""
+
 import json
-import random
-import sys
+import logging
 from urllib.parse import parse_qsl
 
-# Third-party imports
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
-from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import AnonymousUser
-from django.utils import timezone
-from django.conf import settings
-from django.db.models import Q
 
-# from asgiref.sync import async_to_sync,
-from asgiref.sync import sync_to_async
+from . import records
+from .engine import registry
+from .engine.live import encode
+from .invitations import are_friends, invite
 
-# Local application/library specific imports
-from .room import RoomObject
-from .achievements import award_match, award_reached
-from .models import Match, GameTable
-from dashboards.models import Friendship, Notification
-from dashboards.utils import (
-    get_win_games,
-    get_lose_games,
-    get_total_games,
-    get_scores,
-    get_total_minutes_played,
-    update_ranks,
-)
-
+logger = logging.getLogger(__name__)
 User = get_user_model()
-
-
-def current_time():
-    current_time = timezone.localtime(timezone.now())
-    formatted_time = current_time.strftime("%H:%M:%S")
-    return formatted_time
 
 
 @database_sync_to_async
 def get_user(user_id):
-    try:
-        user = User.objects.get(id=user_id)
-        return user
-    except User.DoesNotExist:
-        return AnonymousUser()
-    except Exception as e:
-        print(f"An error occurred in get_user: {e}", file=sys.stderr)
+    return User.objects.filter(id=user_id).first()
 
 
-@database_sync_to_async
-def set_user_rank():
-    try:
-        update_ranks()
-    except Exception as e:
-        print(f"An error occurred in set_user_rank: {e}", file=sys.stderr)
-
-
-@database_sync_to_async
-def set_user_xp(data):
-    try:
-        user = User.objects.get(id=data["id"])
-        user.level, user.score, user.xp = data["level"], data["score"], data["xp"]
-        user.save(update_fields=["level", "score", "xp"])
-        award_reached(user, "level5")
-    except Exception as e:
-        print(f"An error occurred in set_user_xp: {e}", file=sys.stderr)
-
-
-@database_sync_to_async
-def get_game_data(user):
-    try:
-        game_data = GameTable.objects.get(user=user.id)
-        return game_data
-    except GameTable.DoesNotExist:
-        game_data = GameTable.objects.create(
-            user=user,
-            table_color="#161625",
-            ball_color="#ffffff",
-            paddle_color="#ff4655",
-            game_difficulty=1,
-            table_position="6,8,0",
-        )
-        return game_data
-    except Exception as e:
-        print(f"An error occurred in get_game_data: {e}", file=sys.stderr)
-
-
-@database_sync_to_async
-def add_match(
-    user_one,
-    user_two,
-    score_user_one,
-    score_user_two,
-    match_start,
-    match_end,
-    tackle_user_one,
-    tackle_user_two,
-):
-    try:
-        match = Match.objects.create(
-            user_one=user_one,
-            user_two=user_two,
-            score_user_one=score_user_one,
-            score_user_two=score_user_two,
-            match_start=match_start,
-            match_end=match_end,
-            tackle_user_one=tackle_user_one,
-            tackle_user_two=tackle_user_two,
-        )
-        award_match(match)
-    except Exception as e:
-        print(f"An error occurred in add_match: {e}", file=sys.stderr)
-
-
-@database_sync_to_async
-def are_friends(user_id, other_id):
-    return Friendship.objects.filter(
-        Q(user_from=user_id, user_to=other_id) | Q(user_from=other_id, user_to=user_id),
-        is_accepted=True,
-        u_one_is_blocked_u_two=False,
-        u_two_is_blocked_u_one=False,
-    ).exists()
-
-
-@database_sync_to_async
-def create_notif(user, user2, room_name):
-    try:
-        notification = Notification.objects.create(
-            user=user2,
-            title=f"Game Invite",
-            message=f"{user.username} has invited you to a game. Click the link below to join.",
-            image_url=user.image_url or User.dft_img,
-            link=f"{settings.FRONTEND_HOST}/game/RemoteMatchGame/?room={room_name}",
-            is_match_notif=True,
-            action_by=user.username,
-        )
-        count = Notification.objects.filter(user=user2).count()
-        return notification, count
-    except Exception as e:
-        print(f"An error occurred in create_notif: {e}", file=sys.stderr)
-
-
-Room_index = 0
-Rooms = {}
-
-
-def get_room(room_name):
-    global Rooms
-    try:
-        return Rooms[room_name]
-    except KeyError:
-        print(f"Room {room_name} does not exist", file=sys.stderr)
-    except Exception as e:
-        print(f"An error occurred in get_room: {e}", file=sys.stderr)
-
-
-def delete_room(room_name):
-    global Rooms
-    try:
-        del Rooms[room_name]
-    except KeyError:
-        print(f"Room {room_name} does not exist", file=sys.stderr)
-    except Exception as e:
-        print(f"An error occurred in delete_room: {e}", file=sys.stderr)
-
-
-def add_room(room_name, room):
-    global Rooms
-    try:
-        Rooms[room_name] = room
-    except Exception as e:
-        print(f"An error occurred in add_room: {e}", file=sys.stderr)
-
-
-def get_rooms_items():
-    try:
-        return Rooms.items()
-    except Exception as e:
-        print(f"An error occurred in iterate_rooms: {e}", file=sys.stderr)
-
-
-def get_room_index():
-    global Room_index
-    try:
-        return Room_index
-    except Exception as e:
-        print(f"An error occurred in get_room_index: {e}", file=sys.stderr)
-
-
-def increment_room_index():
-    global Room_index
-    try:
-        Room_index += 1
-    except Exception as e:
-        print(f"An error occurred in increment_room_index: {e}", file=sys.stderr)
-
-
-class PrivateGameConsumer(AsyncWebsocketConsumer):
-    channel_layer_alias = "game"
-
-    async def message(self, event):
-        try:
-            message = event["message"]
-            data = {"message": message, "time": current_time()}
-            await self.send(text_data=json.dumps(data))
-        except Exception as e:
-            print(f"An error occurred in message: {e}", file=sys.stderr)
-
-    async def notify_friends_(self, room_name):
-        try:
-            group_name = f"user_{self.user2.id}"
-            notification, count = await create_notif(self.user, self.user2, room_name)
-            # The notification sockets listen on the default layer, not the game one.
-            await get_channel_layer().group_send(
-                group_name,
-                {
-                    "type": "send_notification",
-                    "notification_id": notification.notification_id,
-                    "count": count,
-                    "title": notification.title,
-                    "message": f"{self.user.username} challenged you to a match.",
-                    "link": notification.link,
-                },
-            )
-        except Exception as e:
-            print(f"An error occurred in notify_friends_: {e}", file=sys.stderr)
+class PlayerConsumer(AsyncWebsocketConsumer):
+    """A signed-in player's connection. Subclasses choose what it leads to."""
 
     async def connect(self):
+        if not self.scope["user"].is_authenticated:
+            await self.close()
+            return
+        await self.accept()
+        self.params = dict(parse_qsl(self.scope["query_string"].decode()))
+        self.user = await get_user(self.scope["user"].id)
+        if self.user is None:
+            await self.close()
+            return
+        await self.open()
+
+    async def deliver(self, text):
+        await self.send(text_data=text)
+
+    async def tell(self, **message):
+        await self.deliver(encode(message))
+
+    async def refuse(self, error):
+        await self.tell(action="error", error=error)
+        await self.close()
+
+    async def receive(self, text_data=None, bytes_data=None):
         try:
-            if self.scope["user"].is_authenticated:
-                await self.accept()
-                query_string = self.scope["query_string"].decode()
-                params = dict(parse_qsl(query_string))
-                self.private = params.get("private")
-                self.ids = (self.private or "").split("_")
-                if (
-                    len(self.ids) == 2
-                    and all(part.isdigit() for part in self.ids)
-                    and self.ids[0] == str(self.scope["user"].id)
-                    and await are_friends(*self.ids)
-                ):
-                    self.user = await get_user(user_id=self.ids[0])
-                    self.user2 = await get_user(user_id=self.ids[1])
-                    increment_room_index()
-                    room_name = f"room_{self.ids[0]}_{self.ids[1]}_{get_room_index()}"
-                    game_data = await get_game_data(self.user)
-                    speeds = {
-                        "0": 0.05,
-                        "1": 0.1,
-                        "2": 0.15,
-                    }
-                    self.speed_ = speeds[str(game_data.game_difficulty)]
-                    room = RoomObject(self.speed_, private=True)
-                    add_room(room_name, room)
-                    await self.notify_friends_(room_name)
-                    # The room exists by now, so the player can join it.
-                    message = {"action": "generated", "room_name": room_name}
-                    await self.message({"message": message})
-                else:
-                    message = {"action": "error", "error": "You can only invite friends"}
-                    await self.message({"message": message})
-                    await self.close()
-            else:
-                await self.close()
-        except Exception as e:
-            print(f"An error occurred in connect: {e}", file=sys.stderr)
+            message = json.loads(text_data or "")
+            if isinstance(message, dict):
+                await self.obey(message)
+        except (TypeError, ValueError):
+            logger.info("Ignored a message that is not valid")
 
-    async def disconnect(self, close_code):
-        pass
-
-    async def receive(self, text_data):
+    async def obey(self, message):
         pass
 
 
-class GameConsumer(AsyncWebsocketConsumer):
-    channel_layer_alias = "game"
+class MatchConsumer(PlayerConsumer):
+    """Plays one match, from whatever page or program it was opened."""
 
-    # -----------------------> 0. send_direct_message <-----------------------
-    async def send_winner_message(self):
-        try:
-            room = self.room
-            winner = room.get_winner()
-            data = {"type": "w_message", "winner": winner}
-            await self.channel_layer.group_send(self.room_name, data)
-        except Exception as e:
-            print(f"An error occurred in send_direct_message: {e}", file=sys.stderr)
+    match = None
 
-    async def w_message(self, event):
-        try:
-            status = "winner" if event["winner"] == self.user.email else "loser"
-            message = {
-                "message": {
-                    "action": "end_game",
-                    "status": status,
-                    "winner": event["winner"],
-                },
-                "time": current_time(),
-            }
-            await self.send(text_data=json.dumps(message))
-        except Exception as e:
-            print(f"An error occurred in message: {e}", file=sys.stderr)
+    async def open(self):
+        await self.enter(*await self.find_match())
 
-    # -----------------------> 1. broadcast_message <-----------------------
-    async def broadcast_message(self, message):
-        try:
-            data = {"type": "message", "message": message}
-            await self.channel_layer.group_send(self.room_name, data)
-        except Exception as e:
-            print(f"An error occurred in broadcast_message: {e}", file=sys.stderr)
+    async def find_match(self):
+        """A practice match, or any other the player already has a seat in."""
+        match = registry.matches.get(self.scope["url_route"]["kwargs"]["match_id"])
+        if match and match.seats_of(self.user.id):
+            return match, "joined"
+        return None, None
 
-    # -----------------------> 2. message <-----------------------
-    async def message(self, event):
-        try:
-            message = event["message"]
-            data = {"message": message, "time": current_time()}
-            await self.send(text_data=json.dumps(data))
-        except Exception as e:
-            print(f"An error occurred in message: {e}", file=sys.stderr)
+    async def enter(self, match, how):
+        if match is None:
+            await self.refuse("This match has ended or isn't yours")
+            return
+        self.match = match
+        match.connect(self, self.user.id)
+        await self.tell(action=how)
+        await match.welcome(self.user.id)
+        match.launch()
+        if how == "reconnected":
+            await match.catch_up(self.user.id)
 
-    # -----------------------> 3. connect <-----------------------
-    async def connction_ack(self):
-        try:
-            game_data = await get_game_data(self.user)
-            index = self.room.get_user_index(self.user.email)
-            win_games = await sync_to_async(get_win_games)(self.user)
-            lose_games = await sync_to_async(get_lose_games)(self.user)
-            total_games = await sync_to_async(get_total_games)(self.user)
-            scores = await sync_to_async(get_scores)(self.user)
-            total_minutes = await sync_to_async(get_total_minutes_played)(self.user)
-            message = {
-                "action": "connection_ack",
-                "index": index,
-                "User": self.user.email,
-                "image_url": self.user.image_url,
-                "username": self.user.username,
-                "Room_name": self.room_name,
-                "table_color": game_data.table_color,
-                "ball_color": game_data.ball_color,
-                "paddle_color": game_data.paddle_color,
-                "table_position": game_data.table_position,
-                "win_games": win_games,
-                "lose_games": lose_games,
-                "total_games": total_games,
-                "scores": scores,
-                "total_minutes": total_minutes,
-            }
-            await self.message({"message": message})
-        except Exception as e:
-            print(f"An error occurred in connction_ack: {e}", file=sys.stderr)
-
-    async def find_or_create_room(self, user):
-        try:
-            if self.private == "true":
-                self.ids = (self.private_room or "").split("_")
-                if self.ids and len(self.ids) == 4:
-                    user_in = str(user.id) in self.ids[1:3]
-                else:
-                    user_in = False
-                if user_in:
-                    room = get_room(self.private_room)
-                    if room and not room.is_ended():
-                        if room.is_user_joined(user.email):
-                            room.reconecting_user(self.channel_name, user.email)
-                            await self.message({"message": {"action": "reconnected"}})
-                            return self.private_room, room
-                        elif not room.is_ready() and not room.is_user_joined(
-                            user.email
-                        ):
-                            room.add_user(self.channel_name, user.email, user)
-                            await self.message({"message": {"action": "joined"}})
-                            return self.private_room, room
-                return None, None
-            # Load this first. Between looking for a room and adding one there must be no await, or two
-            # players who arrive together each open a room and wait there alone.
-            game_data = await get_game_data(self.user)
-            rooms_items = get_rooms_items()
-            for room_name, room in list(rooms_items):
-                if not room.is_ended() and not room.private:
-                    if room.is_user_joined(user.email):
-                        room.reconecting_user(self.channel_name, user.email)
-                        await self.message({"message": {"action": "reconnected"}})
-                        return room_name, room
-                    elif not room.is_ready() and not room.is_user_joined(user.email):
-                        room.add_user(self.channel_name, user.email, user)
-                        await self.message({"message": {"action": "joined"}})
-                        return room_name, room
-            increment_room_index()
-            speeds = {
-                "0": 0.05,
-                "1": 0.1,
-                "2": 0.15,
-            }
-            self.speed_ = speeds[str(game_data.game_difficulty)]
-            new_room = RoomObject(self.speed_)
-            new_room_name = f"room_{get_room_index()}"
-            add_room(new_room_name, new_room)
-            new_room.add_user(self.channel_name, user.email, user)
-            await self.message({"message": {"action": "created"}})
-            return new_room_name, new_room
-        except Exception as e:
-            print(f"An error occurred in find_or_create_room: {e}", file=sys.stderr)
-
-    async def connect(self):
-        try:
-            if self.scope["user"].is_authenticated:
-                await self.accept()
-                self.speed_ = 0.05
-                query_string = self.scope["query_string"].decode()
-                params = dict(parse_qsl(query_string))
-                self.private = params.get("private")
-                self.private_room = params.get("room")
-                self.user = await get_user(user_id=self.scope["user"].id)
-                self.room_name, self.room = await self.find_or_create_room(self.user)
-                if self.room is None:
-                    message = {"action": "error", "error": "Invalid user id or room id"}
-                    await self.message({"message": message})
-                    await self.close()
-                    return
-                await self.channel_layer.group_add(self.room_name, self.channel_name)
-                await self.connction_ack()
-                if self.room.launch():
-                    self.game_task = asyncio.ensure_future(self.start_game())
-                elif self.room.is_started():
-                    await self.resume_game()
-            else:
-                await self.close()
-        except Exception as e:
-            print(f"An error occurred in connect: {e}", file=sys.stderr)
-
-    # -----------------------> 4. disconnect <-----------------------
     async def disconnect(self, close_code):
-        try:
-            room = getattr(self, "room", None)
-            if room is None:
-                return
-            await self.channel_layer.group_discard(self.room_name, self.channel_name)
-            if not room.is_current_channel(self.channel_name, self.user.email):
-                return
-            room.set_reconect(self.user.email)
-            if room.get_user2_stat():
-                room.end_game()
-                delete_room(self.room_name)
-        except Exception as e:
-            print(f"An error occurred in disconnect: {e}", file=sys.stderr)
+        if self.match is None:
+            return
+        self.match.disconnect(self)
+        if self.match.status == "waiting" and self.match.everyone_is_away():
+            self.match.stop()
 
-    # -----------------------> 5. receive <-----------------------
-    async def receive(self, text_data):
-        try:
-            text_data_json = json.loads(text_data)
-            action = text_data_json.get("action")
-            room = self.room
-            if action:
-                if action == "paddle_move":
-                    room.move_user_paddle(self.user.email, text_data_json["speed"])
-                elif action == "paddle_stop":
-                    room.move_user_paddle(self.user.email, 0)
-                elif action == "pause":
-                    if room.is_started() and room.get_user_pause(self.user.email) < 2:
-                        if room.is_paused() != True:
-                            room.set_user_pause(self.user.email)
-                            room.set_game_pause()
-                else:
-                    print(f"Invalid action received: {action}", file=sys.stderr)
-            else:
-                print(f"Received message has no 'action' attribute", file=sys.stderr)
-        except Exception as e:
-            print(f"An error occurred in receive: {e}", file=sys.stderr)
+    async def obey(self, message):
+        if self.match:
+            self.match.control(self.user.id, message)
 
-    # -----------------------> 6. start_game <-----------------------
-    async def opponents(self, only_me=False):
-        try:
-            id ,user1, user1_data, id1, user2, user2_data = self.room.get_original_users()
-            win_games = await sync_to_async(get_win_games)(id)
-            lose_games = await sync_to_async(get_lose_games)(id)
-            total_games = await sync_to_async(get_total_games)(id)
-            scores = await sync_to_async(get_scores)(id)
-            total_minutes = await sync_to_async(get_total_minutes_played)(id)
-            win_games2 = await sync_to_async(get_win_games)(id1)
-            lose_games2 = await sync_to_async(get_lose_games)(id1)
-            total_games2 = await sync_to_async(get_total_games)(id1)
-            scores2 = await sync_to_async(get_scores)(id1)
-            total_minutes2 = await sync_to_async(get_total_minutes_played)(id1)
-            message = {
-                "action": "opponents",
-                "user1": user1,
-                "user1_image_url": user1_data["user_img"],
-                "user1_username": user1_data["username"],
-                "user2": user2,
-                "user2_image_url": user2_data["user_img"],
-                "user2_username": user2_data["username"],
-                "win_games": win_games,
-                "lose_games": lose_games,
-                "total_games": total_games,
-                "score": scores,
-                "total_minutes": total_minutes,
-                "win_games2": win_games2,
-                "lose_games2": lose_games2,
-                "total_games2": total_games2,
-                "score2": scores2,
-                "total_minutes2": total_minutes2,
-            }
-            if only_me:
-                await self.message({"message": message})
-            else:
-                await self.broadcast_message(message)
-        except Exception as e:
-            print(f"An error occurred in opponents: {e}", file=sys.stderr)
 
-    async def update_ball_possiton(self):
-        try:
-            room = self.room
-            ball_position, ball_velocity = room.get_updated_ball()
-            message = {
-                "action": "update",
-                "ball_position_x": ball_position["x"],
-                "ball_position_z": ball_position["z"],
-                "ball_velocity_x": ball_velocity["velocity_x"],
-                "ball_velocity_z": ball_velocity["velocity_z"],
-            }
-            await self.broadcast_message(message)
-        except Exception as e:
-            print(f"An error occurred in update_ball_possiton: {e}", file=sys.stderr)
+class GameConsumer(MatchConsumer):
+    """Online matches: the next opponent who comes along, or a friend with an invitation."""
 
-    async def send_score(self):
-        try:
-            room = self.room
-            message = {
-                "action": "score",
-                "user1score": room.getScores()["user1"],
-                "user2score": room.getScores()["user2"],
-            }
-            await self.broadcast_message(message)
-        except Exception as e:
-            print(f"An error occurred in send_score: {e}", file=sys.stderr)
+    async def find_match(self):
+        if self.params.get("private") == "true":
+            return registry.join_private(self.params.get("room"), self.user, self)
+        # Load this first, so that nothing is awaited while looking for a match.
+        ball_speed = await records.get_ball_speed(self.user)
+        return registry.find_online(self.user, ball_speed, self)
 
-    async def send_padle_position(self):
-        try:
-            room = self.room
-            if room.is_paddle_move(1):
-                message = {
-                    "action": "paddle_update",
-                    "paddle": 1,
-                    "paddle_position_z": room.paddle1_position["z"],
-                }
-                await self.broadcast_message(message)
-            if room.is_paddle_move(2):
-                message = {
-                    "action": "paddle_update",
-                    "paddle": 2,
-                    "paddle_position_z": room.paddle2_position["z"],
-                }
-                await self.broadcast_message(message)
-        except Exception as e:
-            print(f"An error occurred in send_padle_position: {e}", file=sys.stderr)
 
-    async def add_game_to_db(self):
-        try:
-            room = self.room
-            await add_match(
-                room.get_user_id(1),
-                room.get_user_id(2),
-                room.getScores()["user1"],
-                room.getScores()["user2"],
-                room.get_start_date(),
-                timezone.now(),
-                room.get_tackles(1),
-                room.get_tackles(2),
-            )
-        except Exception as e:
-            print(f"An error occurred in add_game_to_db: {e}", file=sys.stderr)
+class PrivateGameConsumer(PlayerConsumer):
+    """Opens a private match and invites a friend to it."""
 
-    async def resume_game(self):
-        """Bring a player who reloaded the page back into the running game."""
-        await self.opponents(only_me=True)
-        await self.message({"message": {"action": "start_game"}})
-        # Give the page time to draw the board before it receives the score.
-        await asyncio.sleep(1)
-        await self.send_score()
-
-    async def start_game(self):
-        try:
-            await self.opponents()
-            await asyncio.sleep(5)
-            await self.broadcast_message({"action": "load_game"})
-            await asyncio.sleep(5)
-            await self.broadcast_message({"action": "start_game"})
-            await asyncio.sleep(2)
-            await self.init_pos()
-            room = self.room
-            while True:
-                if room.is_reconecting():
-                    i = 0
-                    while room.is_reconecting():
-                        if room.is_both_offline():
-                            room.end_game()
-                            return
-                        await asyncio.sleep(1)
-                        message = {"action": "reconnecting"}
-                        await self.broadcast_message(message)
-                        message = {"action": "countdown", "count": 20 - i}
-                        await self.broadcast_message(message)
-                        if (i := i + 1) > 20:
-                            room.end_game()
-                            room.make_user_winner(room.get_online_user())
-                            await self.send_score()
-                            await self.add_game_to_db()
-                            await self.send_winner_message()
-                            data = room.calculate_xp()
-                            await set_user_xp(data["user1"])
-                            await set_user_xp(data["user2"])
-                            await set_user_rank()
-                            return
-                    await self.opponents()
-                    await self.broadcast_message({"action": "start_game"})
-                    await asyncio.sleep(1)
-                    await self.send_score()
-                    await self.update_ball_possiton()
-                    await asyncio.sleep(5)
-                if room.is_paused():
-                    await self.broadcast_message({"action": "pause"})
-                    for i in range(20, 0, -1):
-                        message = {"action": "countdown", "count": i}
-                        await self.broadcast_message(message)
-                        await asyncio.sleep(1)
-                    room.set_game_resume()
-                    # await self.opponents()
-                    await self.broadcast_message({"action": "start_game"})
-                    await self.update_ball_possiton()
-                    await asyncio.sleep(5)
-                room.ball_update()
-                room.ball_intersect()
-                room.paddle_update()
-                await self.send_padle_position()
-                if room.is_out_of_bounds():
-                    room.update_score()
-                    await self.send_score()
-                    if room.is_winner():
-                        room.end_game()
-                        await self.add_game_to_db()
-                        await self.send_winner_message()
-                        data = room.calculate_xp()
-                        await set_user_xp(data["user1"])
-                        await set_user_xp(data["user2"])
-                        await set_user_rank()
-                        break
-                    room.paddle_reset()
-                    await self.reset()
-                    await asyncio.sleep(1)
-                else:
-                    await self.update_ball_possiton()
-                await asyncio.sleep(1 / 60)
-        except Exception as e:
-            print(f"An error occurred in start_game: {e}", file=sys.stderr)
-        finally:
-            self.room.end_game()
-            delete_room(self.room_name)
-
-    # -----------------------> 7. init_pos <-----------------------
-    async def init_pos(self):
-        try:
-            room = self.room
-            ball_position_z = random.uniform(-2.2, 2.2)
-            ball_velocity_x = room.ball_speed * random.choice([-1, 1])
-            ball_velocity_z = room.ball_speed * random.choice([-1, 1])
-            room.set_ball_position(0, ball_position_z)
-            room.set_ball_velocity(ball_velocity_x, ball_velocity_z)
-            room.start_game()
-            return ball_position_z, ball_velocity_x, ball_velocity_z
-        except Exception as e:
-            print(f"An error occurred in init_pos: {e}", file=sys.stderr)
-
-    # -----------------------> 8. reset <-----------------------
-    async def reset(self):
-        try:
-            room = self.room
-            ball_position_z = random.uniform(-2.2, 2.2)
-            if room.ball_position["x"] < 0:
-                ball_velocity_x = room.ball_speed
-            else:
-                ball_velocity_x = -room.ball_speed
-            ball_velocity_z = room.ball_speed * random.choice([-1, 1])
-            room.set_ball_position(0, ball_position_z)
-            room.set_ball_velocity(ball_velocity_x, ball_velocity_z)
-            message = {
-                "action": "reset",
-                "ball_position_x": 0,
-                "ball_position_z": ball_position_z,
-                "ball_velocity_x": ball_velocity_x,
-                "ball_velocity_z": ball_velocity_z,
-            }
-            await self.broadcast_message(message)
-        except Exception as e:
-            print(f"An error occurred in reset: {e}", file=sys.stderr)
-
+    async def open(self):
+        me, _, friend_id = self.params.get("private", "").partition("_")
+        friend = None
+        if me == str(self.user.id) and friend_id.isdecimal():
+            if await database_sync_to_async(are_friends)(me, friend_id):
+                friend = await get_user(friend_id)
+        if friend is None:
+            await self.refuse("You can only invite friends")
+            return
+        ball_speed = await records.get_ball_speed(self.user)
+        match = registry.add_private(self.user, friend, ball_speed)
+        await database_sync_to_async(invite)(self.user, friend, match.id)
+        # The match exists by now, so the player can join it.
+        await self.tell(action="generated", room_name=match.id)

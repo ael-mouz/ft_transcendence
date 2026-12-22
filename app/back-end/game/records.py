@@ -1,0 +1,186 @@
+"""What matches read from the database and leave in it."""
+
+import logging
+
+from channels.db import database_sync_to_async
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
+
+from dashboards.utils import (
+    get_lose_games,
+    get_scores,
+    get_total_games,
+    get_total_minutes_played,
+    get_win_games,
+    update_ranks,
+)
+
+from .achievements import award_match, award_reached
+from .models import GameTable, Match, MatchPlayer, Tournamentsmatches
+
+logger = logging.getLogger(__name__)
+User = get_user_model()
+
+NO_STATS = {
+    "win_games": 0,
+    "lose_games": 0,
+    "total_games": 0,
+    "scores": 0,
+    "total_minutes": 0,
+}
+
+BALL_SPEEDS = {0: 0.05, 1: 0.1, 2: 0.15}
+
+
+def get_table(user):
+    table = GameTable.objects.filter(user=user).first()
+    return table or GameTable.objects.create(
+        user=user,
+        table_color="#161625",
+        ball_color="#ffffff",
+        paddle_color="#ff4655",
+        game_difficulty=1,
+        table_position="6,8,0",
+    )
+
+
+def get_stats(user):
+    return {
+        "win_games": get_win_games(user),
+        "lose_games": get_lose_games(user),
+        "total_games": get_total_games(user),
+        "scores": get_scores(user),
+        "total_minutes": get_total_minutes_played(user),
+    }
+
+
+@database_sync_to_async
+def get_ball_speed(user):
+    return BALL_SPEEDS[get_table(user).game_difficulty]
+
+
+@database_sync_to_async
+def get_player_details(user):
+    table = get_table(user)
+    return {
+        "table_color": table.table_color,
+        "ball_color": table.ball_color,
+        "paddle_color": table.paddle_color,
+        "table_position": table.table_position,
+        **get_stats(user),
+    }
+
+
+@database_sync_to_async
+def load_stats(seats):
+    for seat in seats:
+        if seat.user:
+            seat.stats = get_stats(seat.user)
+
+
+@database_sync_to_async
+def save_match(live):
+    """Keep a finished match. Returns the id of the record, or None if it isn't kept."""
+    if not live.rules.saved:
+        return None
+    try:
+        return create_record(live).match_id
+    except Exception:
+        logger.exception("Could not save match %s", live.id)
+        return None
+
+
+def create_record(live):
+    game = live.game
+    users = [seat.user for seat in live.seats]
+    with transaction.atomic():
+        match = Match(
+            game=game.name,
+            mode=live.mode,
+            match_start=live.started_at,
+            match_end=timezone.now(),
+            summary=game.summary(),
+            ended_by="forfeit" if game.is_forfeit else "score",
+            level=next((seat.computer.name for seat in live.seats if seat.computer), None),
+            ball_speed=game.ball_speed * game.steps_per_second,
+            seconds_played=game.summary()["seconds"],
+        )
+        # Statistics, ranks and achievements read these columns. They only hold ranked Pong matches
+        # between two players, so other games and modes can't change them by accident.
+        if game.name == "pong" and live.rules.ranked and len(users) == 2:
+            match.user_one, match.user_two = users
+            match.score_user_one, match.score_user_two = game.scores[1], game.scores[2]
+            match.tackle_user_one, match.tackle_user_two = (
+                game.players[1].hits,
+                game.players[2].hits,
+            )
+        match.save()
+        MatchPlayer.objects.bulk_create(
+            MatchPlayer(
+                match=match,
+                seat=seat.number,
+                user=seat.user,
+                name=seat.name,
+                is_computer=seat.computer is not None,
+                score=game.scores[seat.number],
+                is_winner=seat.number == game.winner,
+                pauses=seat.pauses,
+                disconnects=seat.disconnects,
+                **game.player_summary(seat.number),
+            )
+            for seat in live.seats
+        )
+        if live.tournament:
+            Tournamentsmatches.objects.create(
+                tournament_id=live.tournament["id"],
+                match=match,
+                tournament_round=live.tournament["round"],
+            )
+    return match
+
+
+@database_sync_to_async
+def reward_players(live):
+    """Give the players what a finished ranked match is worth."""
+    try:
+        match = (
+            Match.objects.select_related("user_one", "user_two")
+            .filter(match_id=live.record_id, user_one__isnull=False)
+            .first()
+        )
+        if match is None:
+            return
+        for seat in live.seats:
+            gained, level = add_experience(
+                seat.user_id,
+                live.game.scores[seat.number],
+                live.game.players[seat.number].hits,
+            )
+            match.players.filter(seat=seat.number).update(
+                experience_gained=gained, level_after=level
+            )
+        update_ranks()
+        cup = live.tournament or {}
+        award_match(match, cup.get("round"), cup.get("difficulty"))
+    except Exception:
+        logger.exception("Could not reward the players of match %s", live.id)
+
+
+def add_experience(user_id, points, hits):
+    """Returns the experience gained and the new level."""
+    with transaction.atomic():
+        user = User.objects.select_for_update().get(id=user_id)
+        gained = points * 2 + hits * 5
+        experience = (user.score or 0) + gained
+        # The fraction is only progress towards the next level.
+        level = int(user.level)
+        while experience >= user.xp:
+            experience -= user.xp
+            level += 1
+            user.xp += 50
+        user.score = experience
+        user.level = round(level + experience / user.xp, 2)
+        user.save(update_fields=["level", "score", "xp"])
+    award_reached(user, "level5")
+    return gained, user.level
