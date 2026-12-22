@@ -140,7 +140,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
 /** For the two people who played. Both of them are asked again, so it also works long after the match. */
 function Rematch({ players }: { players: MatchSeat[] }) {
   const router = useRouter();
-  const me = players.find(({ user_id: id }) => id !== null && id === readAccess()?.user_id);
+  const me = players.find(({ user_id: id }) => id !== null && id === Number(readAccess()?.user_id));
   const rival = players.find((player) => player !== me);
   if (!me || !rival) return null;
   if (rival.is_computer)

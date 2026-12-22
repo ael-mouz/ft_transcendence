@@ -205,6 +205,8 @@ export default function useMatchMessages() {
           total_games: message.total_games,
           scores: message.scores,
           total_minutes: message.total_minutes,
+          level: message.level,
+          rank: message.rank,
         }));
         break;
       case 'opponents':
