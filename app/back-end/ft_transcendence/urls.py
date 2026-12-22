@@ -32,7 +32,11 @@ from django.http import JsonResponse
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
 
+def health(request):
+    return JsonResponse({"status": "ok"})
+
 urlpatterns = [
+    path("api/health", health, name="health"),
     path("admin/", admin.site.urls),
     path("api/", include("authentication.urls")),
     path("api/", include("dashboards.urls")),

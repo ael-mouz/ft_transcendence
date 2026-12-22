@@ -9,7 +9,7 @@ services:
     rootDir: app/back-end
     dockerfilePath: ./Dockerfile.production
     dockerContext: .
-    healthCheckPath: /api/schema/
+    healthCheckPath: /api/health
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: ft_transcendence.settings
