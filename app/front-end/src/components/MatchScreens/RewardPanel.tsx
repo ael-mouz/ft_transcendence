@@ -66,14 +66,17 @@ export default function RewardPanel({ reward }: { reward: Reward | null }) {
         </p>
         <Meter key={level} value={filled} max={100} label={t('match.result.level', { level })} />
       </div>
-      <p className={styles.rank}>
-        <strong className="honor">{t('match.result.rank', { rank: reward.rank_after })}</strong>
-        <span className={climbed > 0 || !reward.rank_before ? styles.up : climbed < 0 ? styles.down : ''}>
-          {reward.rank_before > 0 && climbed > 0 && <FaArrowUp aria-hidden />}
-          {reward.rank_before > 0 && climbed < 0 && <FaArrowDown aria-hidden />}
-          {movement}
-        </span>
-      </p>
+      {/* Only matches between two players are ranked, so somebody may not have a rank yet */}
+      {reward.rank_after > 0 && (
+        <p className={styles.rank}>
+          <strong className="honor">{t('match.result.rank', { rank: reward.rank_after })}</strong>
+          <span className={climbed > 0 || !reward.rank_before ? styles.up : climbed < 0 ? styles.down : ''}>
+            {reward.rank_before > 0 && climbed > 0 && <FaArrowUp aria-hidden />}
+            {reward.rank_before > 0 && climbed < 0 && <FaArrowDown aria-hidden />}
+            {movement}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

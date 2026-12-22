@@ -4,6 +4,7 @@ There is no `await` between looking for a match and changing it, so two players 
 always meet.
 """
 
+import asyncio
 import os
 import random
 
@@ -11,10 +12,14 @@ from asgiref.sync import async_to_sync
 
 from .arsenal import ARENAS
 from .computer import LEVELS
+from .four import Four
+from .four_live import FourMatch
 from .live import LiveMatch
 from .pong import Pong
 
-GAMES = {game.name: game for game in (Pong,)}
+GAMES = {game.name: game for game in (Pong, Four)}
+# Matches of other games are a plain LiveMatch.
+MATCH_CLASSES = {"four": FourMatch}
 
 # An invitation that nobody waits for is forgotten after this long.
 INVITATION_SECONDS = 600
@@ -36,7 +41,7 @@ def pick_arena(style):
 
 def add(mode, ball_speed, game="pong", arena=None, style="arcade"):
     rules = GAMES[game](ball_speed, arena=arena or pick_arena(style), style=style)
-    match = LiveMatch(rules, mode, on_end=_retire, on_refusal=_requeue)
+    match = MATCH_CLASSES.get(game, LiveMatch)(rules, mode, on_end=_retire, on_refusal=_requeue)
     matches[match.id] = match
     return match
 
@@ -62,6 +67,8 @@ def _forget_abandoned():
     for match in list(matches.values()):
         if match.status != "waiting" or match.mode == "tournament":
             continue
+        if isinstance(match, FourMatch):
+            match.drop_absent()
         is_new_invitation = (
             match.mode == "private"
             and not match.seats
@@ -85,7 +92,7 @@ def find_online(
         if match.mode == "online" and match.game.name == game
     ]
     for match in online:
-        if match.seats_of(user.id):
+        if match.holds(user.id):
             return match, "reconnected"
     for match in online:
         if match.status == "waiting" and not match.is_full and match.style == style:
@@ -131,7 +138,8 @@ async def ask_rematch(match, user_id):
     if match.mode not in ("online", "private") or not match.game.winner:
         return
     match.rematch_seats |= {seat.number for seat in match.seats_of(user_id)}
-    if len(match.rematch_seats) < len(match.seats) or match.absent_seats():
+    players = match.rematch_voters()
+    if not players or any(seat.number not in match.rematch_seats for seat in players):
         await tell_rematch(match)
         return
     match.rematch_seats = set()
@@ -139,13 +147,15 @@ async def ask_rematch(match, user_id):
         match.mode, match.game.ball_speed, match.game.name, match.arena, match.style
     )
     again.guests = match.guests
-    again.is_rematch = True
-    for seat in match.seats:
+    again.is_agreed = True
+    for seat in players:
         again.add_user(seat.user, seat.connection).character = seat.character
         if seat.connection:
             seat.connection.match = again
     for seat in again.seats:
         await again.welcome(seat.user_id)
+    if match.game.name == "four":
+        again.add_computers()
     again.launch()
 
 
@@ -155,7 +165,7 @@ async def tell_rematch(match):
         {
             "action": "rematch",
             "seats": sorted(match.rematch_seats),
-            "is_possible": not match.absent_seats(),
+            "is_possible": bool(match.rematch_voters()),
         }
     )
 
@@ -177,6 +187,27 @@ def join_private(match_id, user, connection=None, character=None):
     return match, "joined"
 
 
+def add_party(users, *, ball_speed, arena=None, style="arcade"):
+    """Open a match for four, which only these one to four people may join.
+
+    Its page is /game/four?room=<id of the match>. It starts when all of them are there, or without
+    those who don't come in time. Computers take the empty seats. Returns None when the server is
+    full.
+    """
+    _forget_abandoned()
+    if _is_busy():
+        return None
+    match = add("private", ball_speed, "four", arena, style)
+    match.guests = tuple(user.id for user in users)
+    match.task = asyncio.ensure_future(match.wait_for_guests())
+    return match
+
+
+def _is_busy():
+    # Players who still wait for an opponent cost nothing.
+    return sum(match.is_practice or match.status != "waiting" for match in matches.values()) >= MATCH_LIMIT
+
+
 def add_practice(
     user,
     mode,
@@ -186,6 +217,7 @@ def add_practice(
     arena=None,
     style="arcade",
     characters=(None, None),
+    game="pong",
 ):
     """Against the computer, or between friends at one keyboard. Everyone has one at a time.
 
@@ -196,11 +228,14 @@ def add_practice(
         if match.is_practice and match.seats_of(user.id):
             match.stop()
             matches.pop(match.id, None)
-    # Players who still wait for an opponent cost nothing.
-    running = [match for match in matches.values() if match.is_practice or match.status != "waiting"]
-    if len(running) >= MATCH_LIMIT:
+    if _is_busy():
         return None
-    if mode == "computer":
+    if game == "four":
+        match = add(mode, LEVELS[level]["ball_speed"], game, arena, style)
+        match.level = level
+        match.add_user(user)
+        match.add_computers()
+    elif mode == "computer":
         match = add(mode, LEVELS[level]["ball_speed"], arena=arena, style=style)
         match.add_user(user)
         match.add_seat("Computer", computer=level)

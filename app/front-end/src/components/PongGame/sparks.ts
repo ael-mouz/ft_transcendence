@@ -7,8 +7,8 @@ const RING_LIFE = 0.5;
 interface Burst {
   count: number;
   color: THREE.Color;
-  /** Along the table: 1 is to the right. Left out, they go everywhere. */
-  towards?: number;
+  /** A direction on the table, with a length of 1. Left out, they go everywhere. */
+  towards?: [x: number, z: number];
   speed?: number;
   /** Also sends a ring over the table. */
   ring?: boolean;
@@ -42,17 +42,15 @@ export default function createSparks(scene: THREE.Scene) {
   scene.add(cloud, ring);
 
   return {
-    burst: (x: number, z: number, { count, color, towards = 0, speed = 1, ring: hasRing = false }: Burst) => {
+    burst: (x: number, z: number, { count, color, towards, speed = 1, ring: hasRing = false }: Burst) => {
       for (let index = 0; index < count; index++) {
         const spark = sparks[next];
         spark.age = Math.random() * LIFE * 0.4;
         spark.color.copy(color);
-        const across = Math.random() - 0.5;
-        spark.velocity.set(
-          (towards ? towards * (0.5 + Math.random() * 3.5) : (Math.random() - 0.5) * 4) * speed,
-          (0.6 + Math.random() * 2.2) * speed,
-          across * 5 * speed,
-        );
+        const [x1, z1] = towards ?? [1, 0];
+        const ahead = (towards ? 0.5 + Math.random() * 3.5 : (Math.random() - 0.5) * 4) * speed;
+        const across = (Math.random() - 0.5) * 5 * speed;
+        spark.velocity.set(ahead * x1 - across * z1, (0.6 + Math.random() * 2.2) * speed, ahead * z1 + across * x1);
         positions.set([x, 0.12, z], next * 3);
         next = (next + 1) % COUNT;
       }

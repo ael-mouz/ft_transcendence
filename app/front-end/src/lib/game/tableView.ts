@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-import fitTable from './fitTable';
+import fitTable, { Reach } from './fitTable';
 
 export interface TableColors {
   table_color: string;
@@ -21,9 +21,14 @@ const parseView = (view: string): THREE.Vector3 => {
 };
 
 /* Lets the player turn, move and zoom the table, and fly the camera to one of the views. */
-export function createTableCamera(camera: THREE.PerspectiveCamera, canvas: HTMLElement, startView: string) {
+export function createTableCamera(
+  camera: THREE.PerspectiveCamera,
+  canvas: HTMLElement,
+  startView: string,
+  reach?: Reach,
+) {
   let view = parseView(startView);
-  camera.fov = fitTable(view, camera.aspect);
+  camera.fov = fitTable(view, camera.aspect, reach);
   camera.updateProjectionMatrix();
 
   const controls = new OrbitControls(camera, canvas);
@@ -56,7 +61,7 @@ export function createTableCamera(camera: THREE.PerspectiveCamera, canvas: HTMLE
       onUpdate: () => {
         camera.position.setFromSphericalCoords(step.radius, step.phi, step.theta);
         camera.lookAt(controls.target);
-        camera.fov = THREE.MathUtils.lerp(startFov, fitTable(view, camera.aspect), step.progress);
+        camera.fov = THREE.MathUtils.lerp(startFov, fitTable(view, camera.aspect, reach), step.progress);
         camera.updateProjectionMatrix();
       },
     });
@@ -64,7 +69,7 @@ export function createTableCamera(camera: THREE.PerspectiveCamera, canvas: HTMLE
 
   const resize = (aspect: number) => {
     camera.aspect = aspect;
-    camera.fov = fitTable(view, aspect);
+    camera.fov = fitTable(view, aspect, reach);
     camera.updateProjectionMatrix();
   };
 

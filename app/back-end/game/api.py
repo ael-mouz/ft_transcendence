@@ -57,6 +57,11 @@ class LiveMatchSerializer(serializers.Serializer):
 
 
 class NewMatchSerializer(serializers.Serializer):
+    game = serializers.ChoiceField(
+        list(registry.GAMES),
+        default="pong",
+        help_text='"four" is Pong for four players, online or against three computers.',
+    )
     mode = serializers.ChoiceField(["online", "private", "computer", "local"])
     level = serializers.ChoiceField(
         list(LEVELS), default="medium", help_text="Of the computer"
@@ -96,13 +101,18 @@ class NewMatchSerializer(serializers.Serializer):
     def validate(self, data):
         if data["mode"] == "private" and not data.get("opponent"):
             raise serializers.ValidationError({"opponent": ["Choose a friend to invite."]})
+        if data["game"] == "four" and data["mode"] not in ("online", "computer"):
+            raise serializers.ValidationError(
+                {"mode": ["Four players can only play online or against computers."]}
+            )
         return data
 
 
 class ControlSerializer(serializers.Serializer):
     action = serializers.ChoiceField(["move", "stop", "attack", "pause", "resume"])
     direction = serializers.ChoiceField(
-        list(SPEEDS), required=False, help_text="For a move. It lasts until you stop."
+        list(SPEEDS), required=False, help_text="For a move. It lasts until you stop. In a match for four, up is to your right "
+        "and down to your left, seen from behind your paddle.",
     )
     seat = serializers.IntegerField(
         required=False, help_text="In a local match, which of the two paddles"
@@ -194,8 +204,8 @@ class MatchesView(MatchView):
 
     @extend_schema(
         description=(
-            "Create a match, or join one. An online match starts when a second player comes, and "
-            "a private match when your friend joins. A computer or local match starts when you "
+            "Create a match, or join one. An online match starts when a second player comes, or a "
+            "fourth one in the game for four, and a private match when your friend joins. A computer or local match starts when you "
             "connect to it or send it your first command. Without a WebSocket, call the API at "
             "least every 20 seconds to stay in the match."
         ),
@@ -234,7 +244,11 @@ class MatchesView(MatchView):
         def create():
             if options["mode"] == "online":
                 match, _ = registry.find_online(
-                    user, ball_speed, character=characters[0], **place
+                    user,
+                    ball_speed,
+                    game=options["game"],
+                    character=characters[0],
+                    **place,
                 )
                 self.enter(match)
                 match.launch()
@@ -247,6 +261,7 @@ class MatchesView(MatchView):
                 ball_speed,
                 names,
                 characters=characters,
+                game=options["game"],
                 **place,
             )
             return self.enter(match) if match else None

@@ -79,13 +79,16 @@ def move_ball(ball, arena, step):
     return None
 
 
-def move_paddle(z, speed, wanted, arena, length):
-    """One step of a paddle whose player wants this speed. Returns its new place and speed."""
+def move_paddle(z, speed, wanted, arena, length, width=TABLE_WIDTH):
+    """One step of a paddle whose player wants this speed. Returns its new place and speed.
+
+    "width" is how much room it has from one end to the other.
+    """
     if arena.grip:
         speed += max(-arena.grip, min(arena.grip, wanted - speed))
     else:
         speed = wanted
-    limit = (TABLE_WIDTH - length) / 2
+    limit = (width - length) / 2
     moved = max(-limit, min(limit, z + speed))
     # A sliding paddle stops at the wall.
     return moved, (speed if abs(moved) < limit else 0)

@@ -26,8 +26,14 @@
   min-width: 0;
 }
 
+/* From the winner to the first who was out */
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
 /* The two scores meet in the middle */
-.player:last-child {
+.board:not(.four) .player:last-child {
   flex-direction: row-reverse;
   text-align: right;
 }
@@ -143,8 +149,12 @@
     gap: 20px;
   }
 
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .player,
-  .player:last-child {
+  .board:not(.four) .player:last-child {
     flex-direction: column;
     gap: 12px;
     text-align: center;

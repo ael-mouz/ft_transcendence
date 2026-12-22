@@ -726,5 +726,65 @@
     "attackKeys": "Attack (player 2, local: E)",
     "attacks": "Every character has one attack. Four returns charge it, and so does each goal you let in. Classic matches have no attacks, orbs or arena rules.",
     "orbs": "Orbs drift from the middle to one side and then the other. Catch one with your paddle to use it:"
+  },
+  "four": {
+    "connecting": "Connecting",
+    "found": "{count} of 4 have accepted",
+    "select": "{count} of 4 are ready",
+    "queue": {
+      "title": "Finding players",
+      "party": "Waiting for your party",
+      "count": "{count} of {total} players",
+      "empty": "Open",
+      "fill": "Start with computers",
+      "voted": "Waiting for the others",
+      "votes": "{count} of {total} want to start with computers.",
+      "requeued": "Somebody didn’t accept. You’re back in the queue."
+    },
+    "lost": {
+      "title": "No connection",
+      "text": "The connection to the match was lost. Your seat is kept for 20 seconds.",
+      "retry": "Try again"
+    },
+    "play": {
+      "players": "Players",
+      "lives": "{count} of {full} lives left",
+      "ready": "Last one standing",
+      "readyNote": "Every goal costs a life. Without lives, your side becomes a wall.",
+      "gate": "A gate turns in the middle and sends the ball back.",
+      "outNote": "You have no lives left. Your place is safe if you leave.",
+      "watch": "Watch the rest",
+      "leave": "Leave",
+      "resume": "Go on",
+      "giveUp": "Give up",
+      "giveUpSure": "Your side becomes a wall.",
+      "stay": "Keep playing"
+    },
+    "place": {
+      "1": "1st place",
+      "2": "2nd place",
+      "3": "3rd place",
+      "4": "4th place"
+    },
+    "end": {
+      "place": "Place",
+      "player": "Player",
+      "taken": "Lives taken",
+      "lasted": "Lasted",
+      "rematchAsked": "Waiting for the others",
+      "rematchCount": "{count} want a rematch. Computers take the seats of those who left."
+    },
+    "record": {
+      "kind": "Four players",
+      "lives": "Lives",
+      "goals": "Goal by goal",
+      "lost": "Lost a life",
+      "left": "Lives left",
+      "sentBy": "Sent by",
+      "self": "Themselves",
+      "serve": "The serve",
+      "out": "Out",
+      "time": "Time"
+    }
   }
 }
