@@ -298,6 +298,8 @@ def increment_room_index():
 
 
 class TournamnetGameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     # -----------------------> 0. send_direct_message <-----------------------
     async def send_winner_message(self, match_id, _tournament):
         try:

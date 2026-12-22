@@ -296,6 +296,8 @@ def increment_room_index():
 
 
 class PrivateGameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     async def message(self, event):
         try:
             message = event["message"]
@@ -371,6 +373,8 @@ class PrivateGameConsumer(AsyncWebsocketConsumer):
 
 
 class GameConsumer(AsyncWebsocketConsumer):
+    channel_layer_alias = "game"
+
     # -----------------------> 0. send_direct_message <-----------------------
     async def send_winner_message(self):
         try:

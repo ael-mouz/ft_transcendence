@@ -10,7 +10,10 @@ from game.models import Match
 
 from .models import Friendship, Notification
 
-CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+    "game": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
+}
 
 
 def add_match(user_one, user_two, score_one, score_two, start=None, minutes=5):

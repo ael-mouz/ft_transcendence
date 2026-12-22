@@ -15,6 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+import secrets
+
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include, re_path
@@ -28,9 +30,18 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from django.http import JsonResponse
+from django_prometheus.exports import ExportToDjangoView
 
 def default_handler(request, *args, **kwargs):
     return JsonResponse({"error": ["Not found"]}, status=404)
+
+def metrics(request):
+    token = settings.METRICS_TOKEN
+    if token and not secrets.compare_digest(
+        request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
+    ):
+        return JsonResponse({"error": ["Unauthorized"]}, status=401)
+    return ExportToDjangoView(request)
 
 def health(request):
     return JsonResponse({"status": "ok"})
@@ -51,6 +62,6 @@ urlpatterns = [
 ]
 
 if settings.METRICS_ENABLED:
-    urlpatterns.append(path("", include("django_prometheus.urls")))
+    urlpatterns.append(path("metrics", metrics, name="prometheus-django-metrics"))
 
 urlpatterns.append(re_path(r'^(?!admin).*$', default_handler))
