@@ -1,5 +1,3 @@
-import logging
-
 from game.models import Match, UserAchievements, Achievements
 from drf_spectacular.utils import extend_schema_field, OpenApiTypes
 from django.db.models import Count, F, Q
@@ -14,8 +12,6 @@ from dashboards.utils import (
     get_recent_matches
 )
 
-logger = logging.getLogger(__name__)
-
 class AchievementSerializer(serializers.ModelSerializer):
     class Meta:
         model = Achievements
@@ -25,7 +21,6 @@ class StatisticsSerializer(serializers.ModelSerializer):
     top_player = serializers.SerializerMethodField()
     avg_score = serializers.SerializerMethodField()
     last_achiev = serializers.SerializerMethodField()
-    future_predictions = serializers.SerializerMethodField()
     loses = serializers.SerializerMethodField()
     wins = serializers.SerializerMethodField()
     scores = serializers.SerializerMethodField()
@@ -35,7 +30,7 @@ class StatisticsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'top_player', 'avg_score', 'image_url', 'last_achiev', 'future_predictions',
+        fields = ('id', 'username', 'top_player', 'avg_score', 'image_url', 'last_achiev',
                   'loses', 'wins', 'scores', 'tackles', 'win_rate', 'player_matches')
 
     @extend_schema_field(OpenApiTypes.STR)
@@ -103,44 +98,6 @@ class StatisticsSerializer(serializers.ModelSerializer):
     @extend_schema_field(OpenApiTypes.FLOAT)
     def get_win_rate(self, obj) -> float:
         return get_win_rate(obj)
-
-    @extend_schema_field(OpenApiTypes.OBJECT)
-    def get_future_predictions(self, obj) -> dict:
-        user_matches = Match.objects.filter(Q(user_one=obj) | Q(user_two=obj))
-        if user_matches.count() < 2:
-            return {'error': 'Not enough match data to generate future predictions'}
-        if user_matches.exists():
-            data = []
-            for match in user_matches:
-                if match.user_one == obj:
-                    data.append({'ds': match.match_start, 'y': match.score_user_one})
-                else:
-                    data.append({'ds': match.match_start, 'y': match.score_user_two})
-
-            # Imported here because they add a lot of memory and start-up time.
-            import pandas as pd
-            from prophet import Prophet
-
-            df = pd.DataFrame(data)
-            df['ds'] = pd.to_datetime(df['ds']).dt.tz_localize(None)
-
-            try:
-                model = Prophet()
-                model.fit(df)
-                forecast = model.predict(model.make_future_dataframe(30))
-            except Exception:
-                logger.exception('Could not predict future scores for user %s', obj.id)
-                return {'error': 'Not enough match data to generate future predictions'}
-            forecast['yhat'] = forecast['yhat'].clip(lower=0, upper=7)
-            future_predictions_with_dates = [
-                {
-                    "date": row['ds'].strftime('%Y-%m-%d'),
-                    "predicted_score": row['yhat']
-                }
-                for _, row in forecast.iterrows()
-            ]
-            return future_predictions_with_dates
-        return None
 
     @extend_schema_field(OpenApiTypes.OBJECT)
     def get_player_matches(self, obj) -> list:
