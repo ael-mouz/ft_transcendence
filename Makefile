@@ -130,11 +130,6 @@ clean: down remove-volumes remove-data-dir ## Clean up build artifacts and tempo
 	@${sudo} rm -rf ./app/front-end/node_modules
 	@${sudo} rm -rf ./app/front-end/.next
 	@find . -type d -name '__pycache__' -exec ${sudo} rm -rf {} +
-	@${sudo} rm -rf ./app/back-end/authentication/migrations
-	@${sudo} rm -rf ./app/back-end/compu_ai/migrations
-	@${sudo} rm -rf ./app/back-end/game/migrations
-	@${sudo} rm -rf ./app/back-end/dashboards/migrations
-	@${sudo} rm -rf ./app/back-end/chat/migrations
 
 re: clean start ## Clean and start Docker containers
 

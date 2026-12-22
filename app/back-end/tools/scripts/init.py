@@ -53,21 +53,12 @@ def database_connection():
 
 def migrate_and_run_server():
     logging.info("Applying migrations...")
-    make_migrations_cmd = "python manage.py makemigrations authentication --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations compu_ai --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations dashboards --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations game --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
-    make_migrations_cmd = "python manage.py makemigrations chat --noinput"
-    subprocess.run(make_migrations_cmd.split(), check=True)
     migrate_cmd = "python manage.py migrate"
     subprocess.run(migrate_cmd.split(), check=True)
     time.sleep(3)
     create_superuser()
     create_achievements()
+    reset_online_status()
     logging.info("Starting server...")
     server_cmd = "python manage.py runserver 0.0.0.0:8000"
     subprocess.run(server_cmd.split(), check=True)
@@ -103,6 +94,18 @@ def create_superuser():
 def create_achievements():
     cmd = "python3 tools/scripts/achievements.py --noinput"
     subprocess.run(cmd.split(), check=True)
+
+
+def reset_online_status():
+    """Nobody is connected yet. Counts left by a crash would show users as online."""
+    with psycopg2.connect(
+        host=POSTGRES_HOST,
+        port=POSTGRES_PORT,
+        user=POSTGRES_USER,
+        password=POSTGRES_PASSWORD,
+        dbname=POSTGRES_DB,
+    ) as conn, conn.cursor() as cursor:
+        cursor.execute("UPDATE authentication_users SET is_online = 0")
 
 
 if __name__ == "__main__":
