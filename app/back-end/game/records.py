@@ -188,6 +188,46 @@ def reward_players(live):
     return {seat: reward for seat, reward in rewards.items() if "rank_after" in reward}
 
 
+# For every rival who was out first.
+EXPERIENCE_POINTS_PER_PLACE = 8
+
+
+@database_sync_to_async
+def reward_four(live):
+    """What `reward_players` does, for a match between more than two players.
+
+    Computers don't count as company: with fewer than two people, it was practice.
+    """
+    rewards = {}
+    if len(live.people) < 2 or live.record_id is None:
+        return rewards
+    try:
+        for seat in live.people:
+            before = User.objects.values("level", "rank").get(id=seat.user_id)
+            place = live.game.placing.index(seat.number)
+            gained, level = add_experience(
+                seat.user_id,
+                (len(live.seats) - 1 - place) * EXPERIENCE_POINTS_PER_PLACE,
+                live.game.players[seat.number].hits,
+                won=place == 0,
+            )
+            MatchPlayer.objects.filter(match=live.record_id, seat=seat.number).update(
+                experience_gained=gained, level_after=level
+            )
+            rewards[seat.number] = {
+                "experience": gained,
+                "level_before": before["level"],
+                "level_after": level,
+                "rank_before": before["rank"],
+            }
+        update_ranks()
+        for seat in live.people:
+            rewards[seat.number]["rank_after"] = User.objects.get(id=seat.user_id).rank
+    except Exception:
+        logger.exception("Could not reward the players of match %s", live.id)
+    return {seat: reward for seat, reward in rewards.items() if "rank_after" in reward}
+
+
 # Worth ten hits. A loser can have a few more hits than the winner, and must not earn more for them.
 WIN_BONUS = 50
 

@@ -5,7 +5,7 @@ import styles from './ArenaRule.module.css';
 const SECONDS = 7;
 
 /* Tells the players where they are and what is special there, while the match begins. */
-export default function ArenaRule({ arena }: { arena: ArenaId }) {
+export default function ArenaRule({ arena, rule = arenaText(arena).rule }: { arena: ArenaId; rule?: string }) {
   const [isShown, setIsShown] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setIsShown(false), SECONDS * 1000);
@@ -13,7 +13,7 @@ export default function ArenaRule({ arena }: { arena: ArenaId }) {
   }, []);
 
   if (!isShown) return null;
-  const { name, rule } = arenaText(arena);
+  const { name } = arenaText(arena);
   return (
     <p className={styles.rule} style={{ '--glow': arenas[arena].glow } as React.CSSProperties}>
       <strong>{name}</strong>

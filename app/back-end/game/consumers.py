@@ -79,9 +79,8 @@ class MatchConsumer(PlayerConsumer):
     async def find_match(self):
         """A practice match, or any other the player already has a seat in."""
         match = registry.matches.get(self.scope["url_route"]["kwargs"]["match_id"])
-        if match and match.seats_of(self.user.id):
-            return match, "joined"
-        return None, None
+        how = match.admit(self.user, self) if match else None
+        return (match, how) if how else (None, None)
 
     async def enter(self, match, how):
         if match is None:
@@ -121,10 +120,12 @@ class GameConsumer(MatchConsumer):
             return registry.join_private(self.params.get("room"), self.user, self, character)
         # Load this first, so that nothing is awaited while looking for a match.
         ball_speed = await records.get_ball_speed(self.user)
+        game = self.params.get("game")
         return registry.find_online(
             self.user,
             ball_speed,
             self,
+            game=game if game in registry.GAMES else "pong",
             character=character,
             **self.wishes(),
         )

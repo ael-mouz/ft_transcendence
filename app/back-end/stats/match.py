@@ -8,7 +8,8 @@ from .player import RANKED
 
 def get_match_statistics(match):
     """The match must come with its players and their users."""
-    points = (match.summary or {}).get("points") or []
+    summary = match.summary or {}
+    points = summary.get("points") or []
     players = list(match.players.all())
     cup = Tournamentsmatches.objects.filter(match=match).select_related("tournament").first()
     seconds = match.seconds_played
@@ -29,8 +30,12 @@ def get_match_statistics(match):
         and {"name": cup.tournament.tournament_name, "round": cup.tournament_round},
         "players": [get_seat(player, points) for player in players],
         "points": points,
-        "longest_rally": (match.summary or {}).get("longest_rally"),
-        "top_ball_speed": (match.summary or {}).get("top_ball_speed"),
+        # Matches with more than two players have these instead of points.
+        "placing": summary.get("placing"),
+        "goals": summary.get("goals"),
+        "gave_up": summary.get("gave_up"),
+        "longest_rally": summary.get("longest_rally"),
+        "top_ball_speed": summary.get("top_ball_speed"),
         "lead_changes": count_lead_changes(points) if points else None,
         "head_to_head": get_head_to_head(players),
     }

@@ -48,6 +48,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **A lobby for every match.** Pick a mode, invite up to three friends into your party, and the host takes everybody into the match.
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
 - **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
+- **Four at one table.** On a square table everyone guards one side with five lives, and the last player left wins. Four people meet through the queue, and computers can take the empty places.
 - **Light trails, a second game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.

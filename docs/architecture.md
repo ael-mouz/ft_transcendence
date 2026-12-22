@@ -75,11 +75,14 @@ Every match runs on the server through one engine, in [`game/engine`](../app/bac
 | `table.py` | The size of the table, and how the ball and paddles move |
 | `arsenal.py` | The numbers of the arcade style: arenas, orbs, characters and their attacks |
 | `computer.py` | The computer opponent |
+| `four.py`, `four_computer.py`, `four_live.py` | The same three parts for four players on a square table |
 | `live.py` | One running match: players, pauses, absences, messages and the game loop |
 | `lobby.py` | Accepting an online match, and choosing characters |
 | `registry.py` | All running matches, how players find one, and rematches |
 
 A match is played in one of two styles. `arcade` has an arena with a rule of its own, orbs with effects, and one attack per character. `classic` is plain Pong. Both players of an online match asked for the same style.
+
+In a match for four, everyone guards one side of a square table with five lives. The side of a player who is out becomes a wall, and the last one left wins. Players send the same `paddle_move` as in a match for two, always seen from their own side. `/game/four` looks for three others, `/game/four?with=computer` is practice, and `/game/four?room=<id>` is the match of a party, which `registry.add_party` opens.
 
 The computer opponent looks at the table once a second. Between looks it plays from memory, by working out where the ball should go. It presses the same keys as a player and its paddle is no faster. The levels only change how well it aims and how eagerly it attacks.
 

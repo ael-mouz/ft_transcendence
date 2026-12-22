@@ -8,11 +8,13 @@ interface Props {
   lobby: LobbyState;
   /** The seat of this player. */
   seat: number;
+  /** Said to those who have accepted. */
+  waiting?: string;
   onAnswer: (answer: 'accept' | 'decline') => void;
 }
 
 /** An opponent was found, and both players have a few seconds to accept. */
-export default function MatchFound({ lobby, seat, onAnswer }: Props) {
+export default function MatchFound({ lobby, seat, waiting = t('match.found.wait'), onAnswer }: Props) {
   const [total] = useState(() => Math.max(1, (lobby.endsAt - performance.now()) / 1000));
   const left = useCountdown(lobby.endsAt);
   const accepted = lobby.accepted.includes(seat);
@@ -43,7 +45,7 @@ export default function MatchFound({ lobby, seat, onAnswer }: Props) {
         </p>
         {accepted ? (
           <p className={styles.wait} role="status">
-            {t('match.found.wait')}
+            {waiting}
           </p>
         ) : (
           <button

@@ -8,8 +8,13 @@ export interface Scenery {
   dispose: () => void;
 }
 
-/* The table is 10 by 5, with its surface at height 0. Everything here stays outside of it. */
-const CLEAR = { x: 7, z: 4.4 };
+/** The room around the table that nothing here may enter. */
+interface Clear {
+  x: number;
+  z: number;
+}
+/* The table is 10 by 5, with its surface at height 0. */
+const CLEAR: Clear = { x: 7, z: 4.4 };
 const FLOOR = -4;
 
 /* The same places at every visit, so that an arena is a place and not a pattern. */
@@ -23,11 +28,11 @@ function createDice(seed: number) {
 type Dice = ReturnType<typeof createDice>;
 
 /** A place on the ground around the table. */
-function placeAround(dice: Dice, reach: number): [number, number] {
+function placeAround(dice: Dice, reach: number, clear: Clear): [number, number] {
   for (;;) {
     const x = dice(-reach, reach);
     const z = dice(-reach, reach);
-    if (Math.abs(x) > CLEAR.x || Math.abs(z) > CLEAR.z) return [x, z];
+    if (Math.abs(x) > clear.x || Math.abs(z) > clear.z) return [x, z];
   }
 }
 
@@ -141,11 +146,11 @@ function createMotes(
   return { points, update };
 }
 
-type Build = (group: THREE.Group, dice: Dice) => ((seconds: number) => void) | void;
+type Build = (group: THREE.Group, dice: Dice, clear: Clear) => ((seconds: number) => void) | void;
 
 const builders: Partial<Record<ArenaId, Build>> = {
   /* Roofs of a city at night, far below. */
-  skyline: (group, dice) => {
+  skyline: (group, dice, clear) => {
     const { glow, accent } = arenas.skyline;
     const windows = drawTexture(128, (context) => {
       context.fillStyle = '#150d33';
@@ -163,7 +168,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
     const box = new THREE.BoxGeometry(1, 1, 1);
     const tops: [number, number, number, number, number][] = [];
     const towers = scatter(box, [wall, wall, roof, roof, wall, wall] as unknown as THREE.Material, 90, (tower) => {
-      const [x, z] = placeAround(dice, 17);
+      const [x, z] = placeAround(dice, 17, clear);
       const [width, depth, height] = [dice(1.4, 2.8), dice(1.4, 2.8), dice(2, 7)];
       tower.position.set(x, FLOOR - 5 + height / 2, z);
       tower.scale.set(width, height, depth);
@@ -194,7 +199,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
   },
 
   /* A forge inside a mountain, over a lake of lava. */
-  emberforge: (group, dice) => {
+  emberforge: (group, dice, clear) => {
     const { glow, accent } = arenas.emberforge;
     const lava = drawPlates(dice, 45, '#1f0b07', glow, accent, 0.05);
     const ground = new THREE.MeshBasicMaterial({ map: lava });
@@ -205,7 +210,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
     const rock = new THREE.MeshStandardMaterial({ color: '#5a2f22', roughness: 1, flatShading: true });
     group.add(
       scatter(new THREE.ConeGeometry(1, 1, 5), rock, 46, (cone) => {
-        const [x, z] = placeAround(dice, 16);
+        const [x, z] = placeAround(dice, 16, clear);
         const height = dice(2, 6);
         cone.position.set(x, FLOOR + height / 2, z);
         cone.rotation.set(dice(-0.15, 0.15), dice(0, 3), dice(-0.15, 0.15));
@@ -226,7 +231,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
   },
 
   /* A frozen hollow, with crystals that grow out of the ice. */
-  frosthollow: (group, dice) => {
+  frosthollow: (group, dice, clear) => {
     const { glow, accent } = arenas.frosthollow;
     const ice = drawPlates(dice, 30, '#1d5273', '#8fd4f0', accent, 0.016);
     const lake = new THREE.Mesh(
@@ -247,7 +252,7 @@ const builders: Partial<Record<ArenaId, Build>> = {
     });
     group.add(
       scatter(new THREE.OctahedronGeometry(1), crystal, 70, (shard) => {
-        const [x, z] = placeAround(dice, 16);
+        const [x, z] = placeAround(dice, 16, clear);
         const height = dice(1, 3.6);
         shard.position.set(x, FLOOR + height * 0.5, z);
         shard.rotation.set(dice(-0.45, 0.45), dice(0, 3), dice(-0.45, 0.45));
@@ -344,11 +349,11 @@ const builders: Partial<Record<ArenaId, Build>> = {
 };
 
 /* Draws what surrounds a table in an arena: its sky, ground, light and air. The court has only a dark background. */
-export default function createScenery(scene: THREE.Scene, arena: ArenaId): Scenery {
+export default function createScenery(scene: THREE.Scene, arena: ArenaId, clear = CLEAR): Scenery {
   const { background, light } = arenas[arena];
   scene.background = new THREE.Color(background);
   const group = new THREE.Group();
-  const update = builders[arena]?.(group, createDice(7)) ?? undefined;
+  const update = builders[arena]?.(group, createDice(7), clear) ?? undefined;
   if (update) scene.fog = new THREE.Fog(background, 12, 34);
   const ambient = new THREE.AmbientLight(light, 1);
   group.add(ambient);
