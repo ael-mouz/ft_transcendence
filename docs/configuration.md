@@ -89,6 +89,10 @@ Cloudinary is needed only for avatar uploads, and uses the upload preset named `
 
 Next.js reads this file while the image is built, so rebuild with `make build` after changing it.
 
+### Hosted front end
+
+When the front end is hosted apart from the back end, set `BACKEND_ORIGIN` to the public address of the Django server, for example `https://my-api.example.com`. It replaces `NEXT_PUBLIC_BACKEND_HOST` and `NEXT_PUBLIC_BACKEND_WS_HOST`: API calls go through `/backend` on the front end's own domain, and WebSockets connect to the back end directly. Set it before building, and leave it empty for a local run with Docker Compose.
+
 ## Stored data
 
 PostgreSQL data lives in `~/Desktop/data` on the host. `make clean` and `make re` delete it.

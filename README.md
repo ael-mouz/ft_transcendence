@@ -17,7 +17,26 @@
 
 It is the final project of the [42](https://42.fr) common core, built by a team of four.
 
-[Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Documentation](#documentation) · [Team](#team)
+[Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Documentation](#documentation) · [Team](#team)
+
+## Screenshots
+
+<img src="docs/assets/screenshots/landing.webp" alt="Landing page with a 3D table and the headline First to seven wins" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="Local match on a dark table with red paddles" width="100%"><br><sub>Local match</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/tournament.webp" alt="Eight-player bracket from quarter-finals to final" width="100%"><br><sub>Tournament bracket</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard.webp" alt="Dashboard with match history and minutes played" width="100%"><br><sub>Dashboard</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/statistics.webp" alt="Statistics page with win rate and predicted scores" width="100%"><br><sub>Statistics and score forecast</sub></td>
+  </tr>
+</table>
+
+<img src="docs/assets/screenshots/achievements.webp" alt="Six achievements, three of them unlocked" width="100%">
+
+<sub>Screenshots show sample data.</sub>
 
 ## Features
 
