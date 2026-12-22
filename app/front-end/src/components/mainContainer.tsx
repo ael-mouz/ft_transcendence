@@ -10,6 +10,7 @@ import styles from './styles/mainContainer.module.css';
 import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
 import { useSignedIn } from './authChecker';
+import Wordmark from '@/components/Wordmark/Wordmark';
 import Loader from '@/components/Loader/Loader';
 import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
@@ -218,7 +219,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         <button type="button" className="icon-button" aria-label="Open menu" onClick={showToggle}>
           <IoMenu />
         </button>
-        <span className="wordmark">VAL-PONG</span>
+        <Wordmark />
         <button type="button" className="icon-button" aria-label="Open friends" onClick={toggleShow}>
           <FaUserFriends />
         </button>

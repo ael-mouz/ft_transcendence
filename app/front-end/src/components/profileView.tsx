@@ -3,7 +3,8 @@ import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import MatchHistory, { MatchRow } from './table';
 import { achievementDetails } from '@/lib/achievements';
 import styles from './styles/profileView.module.css';
-import Avatar from '@/components/Avatar/Avatar';
+import Crest from '@/components/Crest/Crest';
+import Meter from '@/components/Meter/Meter';
 
 interface Profile {
   id: number;
@@ -45,11 +46,8 @@ export default function ProfileView({ profile, actions }: Props) {
 
   return (
     <div className="page">
-      <section className={`panel gilded ${styles.header}`}>
-        <div className={styles.portrait}>
-          <Avatar className="" src={profile.image_url} alt="" />
-          <span className={styles.level}>{Math.floor(level)}</span>
-        </div>
+      <section className={`panel gilded crowned ${styles.header}`}>
+        <Crest src={profile.image_url} level={level} />
         <div className={styles.identity}>
           <h1 className={`page-title ${styles.name}`}>{profile.username}</h1>
           <p className={styles.meta}>
@@ -62,11 +60,11 @@ export default function ProfileView({ profile, actions }: Props) {
         <dl className={styles.honors}>
           <div>
             <dt>Rank</dt>
-            <dd>{profile.rank || '–'}</dd>
+            <dd className="honor">{profile.rank || '–'}</dd>
           </div>
           <div>
             <dt>Score</dt>
-            <dd>{profile.score ?? 0}</dd>
+            <dd className="honor">{profile.score ?? 0}</dd>
           </div>
         </dl>
       </section>
@@ -80,16 +78,7 @@ export default function ProfileView({ profile, actions }: Props) {
             <span>Level {Math.floor(level)}</span>
             <span>{progress}% to next</span>
           </div>
-          <div
-            className={styles.track}
-            role="progressbar"
-            aria-label="Progress to next level"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <span style={{ width: `${progress}%` }} />
-          </div>
+          <Meter value={progress} max={100} label="Progress to next level" />
         </section>
 
         <section className="panel">

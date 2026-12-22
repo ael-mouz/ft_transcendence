@@ -29,7 +29,7 @@
   margin: 0;
   color: var(--muted);
   font-size: 1.15rem;
-  font-stretch: 70%;
+  font-stretch: 75%;
   font-weight: 700;
   text-align: center;
   text-transform: uppercase;
@@ -116,7 +116,7 @@
 }
 
 .final h2 {
-  color: #f0dba6;
+  color: var(--honor);
 }
 
 .player {
@@ -151,7 +151,7 @@
 .score {
   min-width: 1ch;
   font-size: 1.4rem;
-  font-stretch: 62%;
+  font-stretch: 75%;
   font-weight: 800;
 }
 
