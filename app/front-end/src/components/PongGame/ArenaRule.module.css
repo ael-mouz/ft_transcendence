@@ -25,6 +25,12 @@
 
 @media (hover: none) and (pointer: coarse) {
   .rule {
-    bottom: 212px;
+    bottom: 206px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+
+  .rule strong {
+    font-size: 1.2rem;
   }
 }
