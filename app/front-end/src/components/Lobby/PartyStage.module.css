@@ -1,0 +1,290 @@
+.stage {
+  --cut: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  padding: 0 24px 18px;
+  overflow: hidden;
+  background: var(--surface);
+  clip-path: var(--cut-corner);
+}
+
+/* The mode's art fills the room behind the banners, dark enough to read on */
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.38;
+  animation: arrive 0.5s var(--ease-out);
+}
+
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(0deg, var(--bg) 30%, transparent);
+  pointer-events: none;
+}
+
+.banners {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-columns: minmax(0, 190px);
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage > :last-child {
+  z-index: 1;
+}
+
+/* A pennant that hangs from the top edge of the stage */
+.banner {
+  --tip: 30px;
+  --edge: var(--line-strong);
+  --pennant: polygon(0 0, 100% 0, 100% calc(100% - var(--tip)), 50% 100%, 0 calc(100% - var(--tip)));
+  position: relative;
+  isolation: isolate;
+  height: 440px;
+  padding: 0 2px 2px;
+  background: var(--edge);
+  clip-path: var(--pennant);
+  animation: unfurl 0.45s var(--ease-out) backwards;
+}
+
+.banner:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.banner:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.banner:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.you {
+  --edge: var(--red);
+}
+
+.portrait {
+  position: absolute;
+  inset: 0 2px 2px;
+  z-index: -1;
+  width: calc(100% - 4px);
+  height: calc(100% - 2px);
+  object-fit: cover;
+  object-position: 50% 0;
+  background: var(--color);
+  clip-path: var(--pennant);
+  transition: filter var(--base) ease;
+}
+
+.absent .portrait {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.plate {
+  position: absolute;
+  inset: auto 2px 2px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 76px 12px 44px;
+  background: linear-gradient(0deg, var(--bg) 52%, transparent);
+  clip-path: var(--pennant);
+  line-height: 1.3;
+}
+
+/* The names stay on one line, although only your own banner has the link under it */
+.banner:not(.you) .plate {
+  padding-bottom: 79px;
+}
+
+.emblem {
+  --size: 82px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
+.player img {
+  width: 26px;
+  height: 26px;
+}
+
+.player strong {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.unranked {
+  color: var(--muted);
+}
+
+.host {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background: rgb(13 13 23 / 0.8);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgb(13 13 23 / 0.8);
+}
+
+.change {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.change:hover {
+  color: var(--text);
+}
+
+.free,
+.pending {
+  --edge: var(--line);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: rgb(18 18 31 / 0.9);
+  clip-path: var(--pennant);
+  color: var(--muted);
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease;
+}
+
+.empty svg {
+  font-size: 2.4rem;
+}
+
+.empty strong {
+  max-width: 100%;
+  color: var(--text);
+}
+
+button.empty:enabled:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.pulse {
+  width: 34px;
+  height: 38px;
+  background: var(--line-strong);
+  clip-path: var(--hexagon);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes unfurl {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  to {
+    background: var(--text);
+  }
+}
+
+@media (max-width: 767px) {
+  /* A cut corner would also cut the bar at the bottom of the screen, which is inside */
+  .stage {
+    padding: 0 12px 20px;
+    clip-path: none;
+    overflow: visible;
+  }
+
+  .banners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 10px;
+  }
+
+  .banners[data-places='1'] {
+    grid-template-columns: minmax(0, 220px);
+  }
+
+  .banner {
+    --tip: 20px;
+    height: 270px;
+  }
+
+  .banner:nth-child(n + 3) {
+    height: 210px;
+  }
+
+  .banners[data-places='3'] .banner:nth-child(3) {
+    grid-column: 1 / -1;
+    width: calc(50% - 5px);
+    justify-self: center;
+  }
+
+  .plate {
+    padding: 50px 8px 24px;
+    font-size: 0.9rem;
+  }
+
+  .banner:not(.you) .plate {
+    padding-bottom: 59px;
+  }
+
+  .emblem {
+    --size: 54px;
+  }
+
+  .player strong {
+    font-size: 1rem;
+  }
+}

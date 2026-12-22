@@ -75,10 +75,13 @@ class PartyTest(GameTestCase):
             await socket.disconnect()
 
     async def test_a_friend_joins_with_an_invitation(self):
-        alice, bob = await self.gather("alice", "bob")
-        note = await Notification.objects.aget(user=self.users["bob"])
-        party_id = next(iter(lobby.parties))
-        self.assertTrue(note.link.endswith(f"/game?party={party_id}"))
+        alice = await self.enter("alice")
+        party_id = await self.invite(alice, "bob")
+        invitations = Notification.objects.filter(user=self.users["bob"])
+        self.assertTrue((await invitations.aget()).link.endswith(f"/game?party={party_id}"))
+        bob = await self.enter("bob", party_id)
+        await self.party(bob, lambda party: len(party["members"]) == 2)
+        self.assertFalse(await invitations.aexists())
         await self.say(alice, "choose", mode="trails", arena="skyline", style="classic")
         party = await self.party(bob, lambda party: party["choice"]["mode"] == "trails")
         self.assertEqual(
@@ -90,6 +93,9 @@ class PartyTest(GameTestCase):
         )
         self.assertEqual(party["invited"], [])
         self.assertEqual(party["members"][0]["crests"], {"pong": None, "trails": None})
+        await self.say(bob, "show_as", character="nobody")
+        await self.say(bob, "show_as", character="rusk")
+        await self.party(alice, lambda party: party["members"][1]["character"] == "rusk")
         await self.close(alice, bob)
 
     async def test_strangers_stay_out(self):
