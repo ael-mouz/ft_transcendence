@@ -27,6 +27,7 @@ services:
             - FORTYTWO_REDIRECT_URI=${FORTYTWO_REDIRECT_URI}
             - HOST_IP=${HOST_IP}
             - FRONTEND_HOST=${FRONTEND_HOST}
+            - MATCH_LIMIT=${MATCH_LIMIT:-}
         volumes:
             - ./app/back-end:/back-end
             - v_data-base:/var/lib/postgresql/data

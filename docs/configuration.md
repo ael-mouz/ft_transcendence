@@ -34,6 +34,7 @@ The values below suit a local run on `https://localhost`. Replace every `<placeh
 | `DJANGO_SUPERUSER_PASSWORD` | `<admin password>` |
 | `HOST_IP` | `localhost` |
 | `FRONTEND_HOST` | `https://localhost` |
+| `MATCH_LIMIT` | Optional. New practice matches are refused while this many matches run. Default `12`, which suits a tenth of a processor. |
 
 ### OAuth
 
