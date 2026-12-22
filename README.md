@@ -117,9 +117,6 @@ make start
 
 Open **https://localhost** and accept the self-signed certificate.
 
-> [!TIP]
-> The Makefile calls `docker-compose`. If you only have the Compose plugin, run `make start DOCKER_COMPOSE="docker compose"`.
-
 To try the app with sample users and matches, run `make data-generator`.
 
 ### Everyday commands
