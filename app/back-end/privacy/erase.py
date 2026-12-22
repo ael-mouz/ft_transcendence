@@ -28,6 +28,8 @@ from game.models import GameTable, Match, MatchPlayer, Tournaments, UserAchievem
 from game.Tournament import tournaments
 from stats.models import RankHistory
 from stats.platform import CACHE_KEY as PLATFORM_CACHE_KEY
+from trails import lobby as trails_lobby
+from trails.models import TrailsRating
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +47,7 @@ HANDLED_TABLES = {
     PlayerSecret,
     RankHistory,
     Tournaments,
+    TrailsRating,
     UserAchievements,
 }
 
@@ -69,6 +72,8 @@ def leave_games(user):
         mine = [match for match in registry.matches.values() if match.seats_of(user.id)]
         cups = [cup for cup in tournaments.values() if user.id in cup.players]
         if cups or any(not match.is_practice and match.status != "waiting" for match in mine):
+            raise StillPlaying
+        if not trails_lobby.withdraw(user):
             raise StillPlaying
         for match in mine:
             match.leave(user.id)
@@ -117,6 +122,7 @@ def delete_account(user):
             GameTable,
             UserAchievements,
             RankHistory,
+            TrailsRating,
             OutstandingToken,
             # Leaves hashes on the blockchain that lead to nobody.
             PlayerSecret,

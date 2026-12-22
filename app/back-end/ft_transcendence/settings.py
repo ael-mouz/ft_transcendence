@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "game.apps.GameConfig",
     "compu_ai.apps.CompuAiConfig",
     "stats.apps.StatsConfig",
+    "trails.apps.TrailsConfig",
     "privacy.apps.PrivacyConfig",
     "blockchain.apps.BlockchainConfig",
     "django.contrib.sessions",

@@ -18,7 +18,9 @@ const useWebSocket = (url: string | null) => {
 
     ws.onmessage = (event) => {
       const { message } = JSON.parse(event.data);
-      if (message.action === 'end_game') isOver = true;
+      if (message.action === 'end_game' || message.action === 'missed') isOver = true;
+      // A rematch
+      else if (message.action === 'connection_ack') isOver = false;
       if (message.action === 'error') {
         isOver = true;
         router.push('/game');

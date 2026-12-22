@@ -62,6 +62,15 @@ const sounds = {
   serve: [swish(700, 2600, 0.16, 0.12)],
   hit: [wood(1150, 0.34), tick(4200, 0.2)],
   wall: [wood(620, 0.2)],
+  /** The gate in the middle of the table. */
+  gate: [wood(320, 0.32), tone(196, 0, 0.18, 0.12)],
+  /** Enough energy for an attack. */
+  ready: [tone(587.3, 0, 0.09, 0.12), tone(1174.7, 0.06, 0.16, 0.12)],
+  attack: [swish(300, 3600, 0.22, 0.2), tone(440, 0.04, 0.24, 0.18, 'sawtooth')],
+  strike: [swish(5000, 500, 0.25, 0.2), tone(293.7, 0, 0.18, 0.18, 'sawtooth')],
+  orb: [tone(880, 0, 0.1, 0.16), tone(1318.5, 0.06, 0.12, 0.16), tone(1760, 0.12, 0.2, 0.14)],
+  /** A barrier or a shield saved a goal. */
+  block: [wood(260, 0.4), tone(220, 0, 0.3, 0.2, 'square')],
   score: [tone(587.3, 0, 0.1, 0.2), tone(880, 0.07, 0.24, 0.22), swish(1200, 6000, 0.2, 0.12)],
   conceded: [tone(293.7, 0, 0.12, 0.2), tone(220, 0.08, 0.26, 0.2)],
   victory: [

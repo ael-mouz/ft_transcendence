@@ -7,7 +7,7 @@
   background: rgb(22 22 37 / 0.92);
 }
 
-.side:last-child {
+.side:nth-child(2) {
   flex-direction: row-reverse;
   border-color: var(--jade);
   text-align: right;
