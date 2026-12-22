@@ -1,13 +1,17 @@
 import React from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 import styles from './styles/table.module.css';
 
 /** One match, told from the side of the player whose history it is. */
 export interface MatchRow {
   match_id: number;
-  opponent: string;
+  /** Null when the account is gone. */
+  opponent: string | null;
   opponent_image: string | null;
+  /** The computer has no profile. */
+  is_computer?: boolean;
   score: number;
   opponent_score: number;
   result: 'WIN' | 'LOSS';
@@ -51,13 +55,22 @@ export default function MatchHistory({ matches, empty = 'No matches yet. Play on
                 </span>
               </td>
               <td className={styles.opponent}>
-                <Link href={`/profile/${match.opponent}`}>
-                  <Avatar src={match.opponent_image} />
-                  <span className="truncate">{match.opponent}</span>
-                </Link>
+                {match.is_computer || !match.opponent ? (
+                  <span className={styles.player}>
+                    <Avatar src={match.opponent_image} />
+                    <span className="truncate">{match.opponent ?? '–'}</span>
+                  </span>
+                ) : (
+                  <Link href={`/profile/${match.opponent}`} className={styles.player}>
+                    <Avatar src={match.opponent_image} />
+                    <span className="truncate">{match.opponent}</span>
+                  </Link>
+                )}
               </td>
               <td className={styles.points}>
-                {match.score}–{match.opponent_score}
+                <Link href={`/match/${match.match_id}`} title={t('stats.platform.view')}>
+                  {match.score}–{match.opponent_score}
+                </Link>
               </td>
               <td className={styles.date} title={formatFull(match.date)}>
                 {formatDate(match.date)}

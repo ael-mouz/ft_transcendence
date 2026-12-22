@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "chat.apps.ChatConfig",
     "game.apps.GameConfig",
     "compu_ai.apps.CompuAiConfig",
+    "stats.apps.StatsConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",

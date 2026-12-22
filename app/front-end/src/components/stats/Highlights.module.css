@@ -1,0 +1,22 @@
+.content {
+  display: grid;
+  gap: 26px;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px 32px;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+}

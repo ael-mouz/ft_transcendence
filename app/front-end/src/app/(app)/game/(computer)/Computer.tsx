@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
+import { t } from '@/lib/text';
 import styles from './Computer.module.css';
 
 const levels: { level: ComputerLevel; title: string; text: string }[] = [
@@ -23,6 +25,7 @@ export default function Computer() {
   const [me, setMe] = useState({ name: 'You', image: '/assets/images/gameProfiles/default_profile.png' });
   const [level, setLevel] = useState<ComputerLevel | null>(null);
   const [won, setWon] = useState<boolean | null>(null);
+  const [recordId, setRecordId] = useState<number | null>(null);
   // A new number starts the match over
   const [round, setRound] = useState(0);
 
@@ -75,7 +78,10 @@ export default function Computer() {
             { name: me.name, imageUrl: me.image },
             { name: computer.name, imageUrl: computer.image },
           ]}
-          onEnd={({ winnerSeat }) => setWon(winnerSeat === 1)}
+          onEnd={(result) => {
+            setWon(result.winnerSeat === 1);
+            setRecordId(result.recordId);
+          }}
         />
       </div>
       {won !== null && (
@@ -87,6 +93,11 @@ export default function Computer() {
             <button type="button" className="button" onClick={() => start(level)}>
               Play again
             </button>
+            {recordId && (
+              <Link href={`/match/${recordId}`} className="button quiet">
+                {t('stats.match.summary')}
+              </Link>
+            )}
             <button type="button" className="button quiet" onClick={() => start(null)}>
               Change level
             </button>

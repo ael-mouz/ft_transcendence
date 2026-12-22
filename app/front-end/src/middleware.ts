@@ -27,6 +27,7 @@ export const config = {
     '/dashboard/:path*',
     '/game/:path*',
     '/leaderboard/:path*',
+    '/match/:path*',
     '/profile/:path*',
     '/settings/:path*',
     '/statistics/:path*',

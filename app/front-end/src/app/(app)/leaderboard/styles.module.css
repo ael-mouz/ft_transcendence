@@ -167,3 +167,8 @@
     max-width: 39vw;
   }
 }
+
+.records {
+  display: grid;
+  gap: var(--gap);
+}
