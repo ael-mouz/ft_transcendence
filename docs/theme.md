@@ -55,8 +55,8 @@ Latin letters only.
 Buttons, links, switches and pop-up messages get their sound without any code. To change one, put
 `data-sound="confirm"` on it or around it. `data-sound="none"` keeps it quiet.
 
-These sounds wait for the match screens: `found`, `count`, `hit`, `wall`, `score`, `conceded`, `victory` and
-`defeat`.
+In a match, `PongGame/effects.ts` plays the ball and the points, and `lib/game/messages.ts` plays what is around
+them: `found`, `count`, `victory` and `defeat`.
 
 ## Motion
 
