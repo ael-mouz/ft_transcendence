@@ -1,16 +1,16 @@
 'use client';
 import React, { useState, useEffect, useRef, use } from 'react';
 import * as THREE from 'three';
-import fitTable from '@/lib/game/fitTable';
+import { TableColors, createTableCamera, paint, tableViews } from '@/lib/game/tableView';
+import { lastColors, loadColors } from '@/lib/game/tableSettings';
 import styles from './PongGame.module.css';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import Surface from './Surface';
 import Boundary from './Boundary';
 import Wall from './Wall';
 import Ball from './Ball';
 import Paddle from './Paddle';
 import BoardItem from '../BoardItem/BoardItem';
-import gsap from 'gsap';
+import TableControls from './TableControls';
 import Cookies from 'js-cookie';
 
 type SetScore = (
@@ -64,8 +64,10 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const controlsRef = useRef<OrbitControls | null>(null);
+  const tableRef = useRef<{ paint: (colors: TableColors) => void; show: (view: string) => void } | null>(null);
   const animateIdRef = useRef<number | null>(null);
+  const [colors, setColors] = useState<TableColors>(lastColors);
+  const colorsChanged = useRef<boolean>(false);
   const [user1score, setUser1Score] = useState<number>(0);
   const [user2score, setUser2Score] = useState<number>(0);
   useEffect(() => {
@@ -79,9 +81,6 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     if (rendererRef.current) {
       rendererRef.current.dispose();
       container.removeChild(rendererRef.current.domElement);
-    }
-    if (controlsRef.current) {
-      controlsRef.current.dispose();
     }
     if (sceneRef.current) {
       sceneRef.current?.traverse((object: THREE.Object3D) => {
@@ -106,40 +105,20 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
 
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
     camera.position.set(0, 25, 0);
-    const targetPosition = new THREE.Vector3(0, 10, 0);
-    camera.fov = fitTable(targetPosition, width / height);
-    camera.updateProjectionMatrix();
-    gsap.to(camera.position, {
-      x: targetPosition.x,
-      y: targetPosition.y,
-      z: targetPosition.z,
-      duration: 2,
-      onUpdate: () => {
-        camera.lookAt(new THREE.Vector3(0, 0, 0));
-      },
-    });
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableZoom = true;
-    controls.enablePan = false;
-    controls.enableDamping = false;
-    controls.enableRotate = false;
-    controls.minDistance = 10;
-    controls.maxDistance = 20;
-    // controls.update();
+    const startView = Cookies.get('local_table_view') ?? tableViews.horizontal;
+    const tableCamera = createTableCamera(camera, renderer.domElement, startView);
+    tableCamera.show(startView, 2);
 
     // Store references to clean up later
     rendererRef.current = renderer;
     sceneRef.current = scene;
     cameraRef.current = camera;
-    controlsRef.current = controls;
 
-    const table_color = Cookies.get('table_color') ?? '#161625';
-    const paddle_color = Cookies.get('paddle_color') ?? '#ff4655';
-    const ball_color = Cookies.get('ball_color') ?? '#ffffff';
+    const { table_color, paddle_color, ball_color } = colors;
 
     const surface = new Surface(10, 5, 1, 1, convertHexColor(table_color));
     surface.addToScene(scene);
@@ -156,9 +135,10 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       { width: 0.05, height: 0.02, depth: 5, positions: [5, 0.01, 0] },
       { width: 0.05, height: 0.02, depth: 5, positions: [0, 0.01, 0] },
     ];
-    boundaries.forEach(({ width, height, depth, positions }) => {
+    const lines = boundaries.map(({ width, height, depth, positions }) => {
       const boundary = new Boundary(width, height, depth, positions, convertHexColor(paddle_color));
       boundary.addToScene(scene);
+      return boundary.mesh;
     });
 
     // Same speeds as the online games
@@ -175,6 +155,15 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     const paddle2 = new Paddle(0.2, 0.2, 1, convertHexColor(paddle_color), [4.8, 0.15, 0]);
     paddle1.addToScene(scene);
     paddle2.addToScene(scene);
+
+    tableRef.current = {
+      paint: (colors) => {
+        paint([surface.mesh, wall1.mesh, wall2.mesh], colors.table_color);
+        paint([ball.mesh], colors.ball_color);
+        paint([paddle1.mesh, paddle2.mesh, ...lines], colors.paddle_color);
+      },
+      show: tableCamera.show,
+    };
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 1);
     scene.add(ambientLight);
@@ -228,9 +217,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     const handleResize = () => {
       const width = container.clientWidth;
       const height = container.clientHeight;
-      camera.fov = fitTable(targetPosition, width / height);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      tableCamera.resize(width / height);
       renderer.setSize(width, height);
     };
 
@@ -320,7 +307,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', handleResize);
-      controls.dispose();
+      tableCamera.dispose();
       if (animateIdRef.current !== null) {
         cancelAnimationFrame(animateIdRef.current);
       }
@@ -341,8 +328,23 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       rendererRef.current = null;
       sceneRef.current = null;
       cameraRef.current = null;
-      controlsRef.current = null;
+      tableRef.current = null;
       animateIdRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isCurrent = true;
+    loadColors()
+      .then((saved) => {
+        // Colors picked while this was loading win
+        if (!isCurrent || colorsChanged.current) return;
+        setColors(saved);
+        tableRef.current?.paint(saved);
+      })
+      .catch(() => {}); // The last colors of this browser stay
+    return () => {
+      isCurrent = false;
     };
   }, []);
 
@@ -384,6 +386,18 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
         <BoardItem championName={data.user1name} score={user1score} imageSrc={data.user1image} />
       </div>
       <div className={styles.canvas} ref={containerRef} />
+      <TableControls
+        colors={colors}
+        onColors={(newColors) => {
+          colorsChanged.current = true;
+          setColors(newColors);
+          tableRef.current?.paint(newColors);
+        }}
+        onView={(view) => {
+          Cookies.set('local_table_view', view);
+          tableRef.current?.show(view);
+        }}
+      />
     </div>
   );
 };

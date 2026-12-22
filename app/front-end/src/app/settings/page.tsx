@@ -177,7 +177,7 @@ function SettingsPage() {
               e.preventDefault();
               if (
                 isFormChanged.current &&
-                validateInput(currentAccoutValues) &&
+                validateInput(currentAccoutValues, oldAccountValues) &&
                 Object.entries(valuesToPost).length > 0
               ) {
                 postFormData({
