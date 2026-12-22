@@ -40,6 +40,23 @@ def find_running(user):
     return None
 
 
+def withdraw(user):
+    """Take a player out of everything but a match against others.
+
+    Returns False when they are in one.
+    """
+    if find_running(user):
+        return False
+    for match in list(matches.values()):
+        if match.is_practice and match.seats_of(user.id):
+            match.stop()
+    matchmaker.queue.pop(user.id, None)
+    for room in list(rooms.values()):
+        if user.id in room.members:
+            room.leave(room.members[user.id][1])
+    return True
+
+
 # ---- Online ----
 
 
