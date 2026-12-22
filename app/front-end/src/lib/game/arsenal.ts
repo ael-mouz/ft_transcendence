@@ -21,6 +21,8 @@ export type OrbId = 'grow' | 'shrink' | 'slow' | 'rush' | 'shield';
 export type EffectId = 'grow' | 'reach' | 'shrink' | 'slow' | 'stasis' | 'crossed' | 'shield' | 'barrier';
 
 export const FULL_ENERGY = 4;
+/** How fast paddles pick up speed on the ice of Frosthollow. Elsewhere they do so at once. */
+export const ICE_GRIP = 0.008;
 
 export const styles: Style[] = ['arcade', 'classic'];
 
@@ -78,6 +80,28 @@ export const orbs: Record<OrbId, { color: string; icon: string }> = {
   rush: { color: '#ff7a3d', icon: 'M14 1L4 14h7l-2 9 11-14h-7z' },
   shield: { color: '#ffd35c', icon: 'M12 1l9 3v8c0 5.5-4 9-9 11-5-2-9-5.5-9-11V4z' },
 };
+
+/** The color of anything an attack or an orb leaves on the table. */
+export const effectColors: Record<EffectId | AttackId | OrbId, string> = {
+  ...(Object.fromEntries(Object.values(characters).map(({ attack, color }) => [attack, color])) as Record<
+    AttackId,
+    string
+  >),
+  ...(Object.fromEntries(Object.entries(orbs).map(([id, { color }]) => [id, color])) as Record<OrbId, string>),
+  reach: characters.oriel.color,
+  crossed: characters.vireo.color,
+  barrier: characters.aldric.color,
+};
+
+const attackOfEffect: Partial<Record<string, AttackId>> = {
+  reach: 'long_reach',
+  crossed: 'crosswire',
+  barrier: 'last_stand',
+};
+
+/** The name of an effect is that of the attack or the orb it comes from. */
+export const effectName = (id: EffectId | AttackId | OrbId) =>
+  id in orbs ? orbText(id as OrbId).name : attackText(attackOfEffect[id] ?? (id as AttackId)).name;
 
 export const orbIds = Object.keys(orbs) as OrbId[];
 

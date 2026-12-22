@@ -1,0 +1,31 @@
+.rule {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: min(420px, calc(100% - 32px));
+  margin: 0;
+  padding: 12px 20px;
+  border-left: 4px solid var(--glow);
+  background: rgb(13 13 23 / 0.88);
+  color: var(--soft);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.rule strong {
+  display: block;
+  color: var(--glow);
+  font-size: 1.6rem;
+  font-stretch: 75%;
+  font-weight: 850;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .rule {
+    bottom: 160px;
+  }
+}

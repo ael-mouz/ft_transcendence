@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSound } from '@/lib/sound';
+import type { ArenaId, CharacterId, Style } from './arsenal';
 
 /* What the server says about a match, online or not, as state for the pages. */
 
@@ -10,6 +11,10 @@ export interface ConnectionInfo {
   index: number;
   mode: MatchMode;
   roomName: string;
+  arena: ArenaId;
+  style: Style;
+  /** Of seat 1, then seat 2. Nobody has one in the classic style. */
+  characters: [CharacterId | null, CharacterId | null];
   user: number;
   user_image: string;
   username: string;
@@ -67,6 +72,9 @@ const unknown: ConnectionInfo = {
   index: 0,
   mode: 'online',
   roomName: '',
+  arena: 'court',
+  style: 'classic',
+  characters: [null, null],
   user: 0,
   user_image: '',
   username: '',
@@ -144,6 +152,9 @@ export default function useMatchMessages() {
         setResult(null);
         setConnectionInfo((prev) => ({
           ...prev,
+          arena: message.arena,
+          style: message.style,
+          characters: message.characters,
           user1: message.user1,
           user1_image: message.user1_image_url,
           username1: message.user1_username,

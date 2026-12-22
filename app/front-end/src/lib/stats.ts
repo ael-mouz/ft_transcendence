@@ -189,6 +189,10 @@ export interface MatchSeat {
   level_after: number | null;
   hit_zones: number[] | null;
   conceded_zones: number[] | null;
+  /** These three only in the arcade style. */
+  character: CharacterId | null;
+  attacks: number | null;
+  orbs: number | null;
   stats: {
     winners: number;
     longest_rally_won: number;
@@ -207,6 +211,8 @@ export interface MatchSeat {
 export interface MatchStatistics {
   match_id: number;
   mode: string;
+  arena: ArenaId | null;
+  style: Style | null;
   level: string | null;
   ball_speed: number | null;
   ended_by: 'score' | 'forfeit' | null;

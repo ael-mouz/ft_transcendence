@@ -363,6 +363,9 @@ class Pong:
         self.rally += 1
         self._charge(player)
         self._happened("hit", seat=seat, rally=self.rally)
+        for kind in self.strikes:
+            if kind != "feint":  # It strikes at the middle line.
+                self._happened("strike", seat=seat, kind=kind)
 
     def _calm_ball(self):
         """End what the last strike did to the ball."""
@@ -384,8 +387,6 @@ class Pong:
                 # Bends away from the rival's paddle.
                 away = -self.paddles[-SIDES[seat]] or random.choice((-1, 1))
                 self.curve = math.copysign(CURVE, away) * (self.ball_speed / 0.1) ** 2
-            if kind != "feint":
-                self._happened("strike", seat=seat, kind=kind)
 
     def _charge(self, player):
         if player.character:
