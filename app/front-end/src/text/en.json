@@ -308,7 +308,10 @@
       "level": "Level after the match",
       "conceded": "Where points got past {name}",
       "hitZones": "Where {name} hit the ball",
-      "playAgain": "Play a match"
+      "playAgain": "Play a match",
+      "orbs": "Orbs caught",
+      "attacks": "Attacks used",
+      "character": "Character"
     },
     "platform": {
       "tab": "Records",
@@ -325,5 +328,403 @@
       "hits": "Balls hit",
       "view": "See the match"
     }
+  },
+  "match": {
+    "searching": "Finding an opponent",
+    "waiting": "Waiting for your friend",
+    "waited": "{time} in the queue",
+    "requeued": "Your opponent didn’t accept. You’re back in the queue.",
+    "nobody": "Nobody else is looking for a match yet. You can keep waiting or play the computer.",
+    "friendTold": "They have a notification with your challenge.",
+    "playComputer": "Play the computer",
+    "leaveQueue": "Leave the queue",
+    "getReady": "First to 7",
+    "paused": "Paused",
+    "reconnecting": "Reconnecting",
+    "found": {
+      "title": "Match found",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted",
+      "wait": "Waiting for your opponent",
+      "seconds": "{count} seconds left",
+      "missedTitle": "You missed it",
+      "missed": "You didn’t accept in time, so you left the queue.",
+      "again": "Find a match",
+      "back": "Back"
+    },
+    "select": {
+      "title": "Choose your character",
+      "lock": "Lock in",
+      "locked": "Locked in",
+      "rivalChoosing": "Your opponent is choosing",
+      "rivalLocked": "Your opponent is ready",
+      "secret": "Neither of you sees the other’s choice until the match starts.",
+      "second": "Player 2, choose",
+      "first": "Player 1, choose"
+    },
+    "versus": {
+      "label": "{first} against {second}",
+      "level": "Level {level}",
+      "rank": "Rank {rank}",
+      "unranked": "Unranked",
+      "computer": "The computer"
+    },
+    "result": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "won": "{name} wins",
+      "level": "Level {level}",
+      "levelUp": "Level up",
+      "experience": "+{count} XP",
+      "rank": "Rank {rank}",
+      "rankUp": "Up {count}",
+      "rankDown": "Down {count}",
+      "rankSame": "No change",
+      "rankNew": "First rank",
+      "practice": "Practice doesn’t change your level or rank.",
+      "counting": "Counting your experience",
+      "rally": "Longest rally",
+      "speed": "Fastest ball",
+      "time": "Time played",
+      "rematch": "Rematch",
+      "rematchAsked": "Waiting for {name}",
+      "rematchAccept": "Accept rematch",
+      "rematchWanted": "{name} wants a rematch.",
+      "gone": "{name} left, so there is no rematch here.",
+      "newMatch": "New match",
+      "playAgain": "Play again",
+      "home": "Home",
+      "bracket": "Back to the bracket in a moment.",
+      "changeLevel": "Change level",
+      "changeCharacter": "Change character",
+      "otherGame": "Other matches"
+    },
+    "energy": "Energy: {energy} of {full}",
+    "attack": "Use {attack}",
+    "attackKey": {
+      "left": "E",
+      "right": "Enter"
+    },
+    "attackShort": "Attack"
+  },
+  "arsenal": {
+    "style": {
+      "arcade": {
+        "name": "Arcade",
+        "text": "Attacks, orbs to catch, and a rule for each arena."
+      },
+      "classic": {
+        "name": "Classic",
+        "text": "Plain Pong. No attacks, no orbs, no arena rules."
+      }
+    },
+    "arena": {
+      "court": {
+        "name": "Court",
+        "rule": "A plain table in your own colors."
+      },
+      "skyline": {
+        "name": "Skyline",
+        "rule": "The wind pushes the ball to one side, and turns with every serve."
+      },
+      "emberforge": {
+        "name": "Emberforge",
+        "rule": "The walls are hot. Every bounce makes the ball faster."
+      },
+      "frosthollow": {
+        "name": "Frosthollow",
+        "rule": "Paddles slide on the ice. Let go early to stop in time."
+      },
+      "tidegate": {
+        "name": "Tidegate",
+        "rule": "A gate glides along the middle and sends the ball back."
+      }
+    },
+    "character": {
+      "lumen": {
+        "name": "Lumen",
+        "role": "Hides the ball"
+      },
+      "brakk": {
+        "name": "Brakk",
+        "role": "Hits hardest"
+      },
+      "tamsin": {
+        "name": "Tamsin",
+        "role": "Bends the ball"
+      },
+      "nulla": {
+        "name": "Nulla",
+        "role": "Slows rivals"
+      },
+      "aldric": {
+        "name": "Aldric",
+        "role": "Guards the goal"
+      },
+      "vireo": {
+        "name": "Vireo",
+        "role": "Confuses rivals"
+      },
+      "rusk": {
+        "name": "Rusk",
+        "role": "Tricks rivals"
+      },
+      "oriel": {
+        "name": "Oriel",
+        "role": "Covers the table"
+      }
+    },
+    "attack": {
+      "blind_spot": {
+        "name": "Blind Spot",
+        "text": "Your next return disappears as it crosses the middle."
+      },
+      "hammerfall": {
+        "name": "Hammerfall",
+        "text": "Your next return is much faster."
+      },
+      "sunspin": {
+        "name": "Sunspin",
+        "text": "Your next return curves away from your rival."
+      },
+      "stasis": {
+        "name": "Stasis",
+        "text": "Your rival’s paddle slows to a crawl for a moment."
+      },
+      "last_stand": {
+        "name": "Last Stand",
+        "text": "A barrier behind your paddle stops every goal for 4 seconds."
+      },
+      "crosswire": {
+        "name": "Crosswire",
+        "text": "Your rival’s controls are swapped for a moment."
+      },
+      "feint": {
+        "name": "Feint",
+        "text": "Your next return changes direction at the middle."
+      },
+      "long_reach": {
+        "name": "Long Reach",
+        "text": "Your paddle grows much longer for 6 seconds."
+      }
+    },
+    "orb": {
+      "grow": {
+        "name": "Grow",
+        "text": "Your paddle is longer."
+      },
+      "shrink": {
+        "name": "Shrink",
+        "text": "Your rival’s paddle is shorter."
+      },
+      "slow": {
+        "name": "Slow",
+        "text": "Your rival’s paddle is slower."
+      },
+      "rush": {
+        "name": "Rush",
+        "text": "Your next return is faster."
+      },
+      "shield": {
+        "name": "Shield",
+        "text": "Stops one goal."
+      }
+    }
+  },
+  "trails": {
+    "name": "Light trails",
+    "pitch": "The second game. Two to four riders, and the last one riding wins.",
+    "intro": "Steer your light, cut the others off and be the last one riding. Two to four riders, three rounds to win.",
+    "back": "Back to light trails",
+    "find": "Find a match",
+    "loading": "Loading light trails",
+    "you": "you",
+    "rank": {
+      "title": "Your rank",
+      "none": "Play an online match to get a rank.",
+      "rating": "{rating} rating",
+      "place": "{place} on the leaderboard",
+      "best": "Best rating",
+      "played": "Ranked matches",
+      "wins": "Wins",
+      "takedowns": "Rivals taken down",
+      "rounds": "Rounds won",
+      "time": "Time ridden"
+    },
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond",
+      "master": "Master"
+    },
+    "mode": {
+      "online": "Online",
+      "private": "With friends",
+      "computer": "Against the computer",
+      "local": "One keyboard"
+    },
+    "level": {
+      "easy": "Rookie",
+      "medium": "Contender",
+      "hard": "Overdrive"
+    },
+    "setup": {
+      "title": "Set up your own match",
+      "note": "Only online matches change your rank.",
+      "arena": "Arena",
+      "any": "Surprise me",
+      "anyRule": "A different arena every time.",
+      "style": "Style",
+      "level": "Computer level",
+      "rivals": "Computer riders",
+      "guest": "Second rider’s name",
+      "guestDefault": "Guest",
+      "computer": "Ride against the computer",
+      "private": "Open a room for friends",
+      "local": "Two on one keyboard"
+    },
+    "style": {
+      "arcade": "Orbs to catch, and a rule for each arena.",
+      "classic": "An empty field. No orbs, no arena rules."
+    },
+    "arena": {
+      "court": "An empty field with a wall around it.",
+      "skyline": "Towers stand in the way.",
+      "emberforge": "The border burns inward as the round goes on.",
+      "frosthollow": "Trails melt from their far end.",
+      "tidegate": "Leave on the left and you come back on the right."
+    },
+    "orb": {
+      "shield": "Breaks through one trail.",
+      "rush": "A free boost and full energy.",
+      "slow": "Every rival rides at half speed.",
+      "shrink": "Rivals lose half of their trail."
+    },
+    "guide": {
+      "title": "How to ride",
+      "turn": "Turn",
+      "boost": "Boost",
+      "pause": "Pause, in practice",
+      "turnTouch": "Swipe on the arena",
+      "boostTouch": "Hold the boost button",
+      "or": "or",
+      "hold": "Hold",
+      "rules": "Every rider leaves a wall of light. Touch a wall or any trail, your own included, and you’re out of the round.",
+      "energy": "Boosting uses energy. Ride close beside a rival’s trail to fill it three times as fast.",
+      "second": "On one keyboard, the first rider has the arrows and Enter, the second W A S D and Space.",
+      "orbs": "Orbs"
+    },
+    "queue": {
+      "title": "Finding riders",
+      "alone": "Nobody else is looking yet. You can keep waiting or ride against the computer.",
+      "found": "{count} riders found",
+      "starts": "Starts in {seconds}. Up to four can join.",
+      "practice": "Ride against the computer",
+      "cancel": "Stop looking"
+    },
+    "room": {
+      "title": "Your room",
+      "guest": "Waiting for the host to start",
+      "invite": "Invite friends",
+      "noFriends": "Add friends from the panel on the right to invite them.",
+      "noFriendsLink": "See all players",
+      "inviteOne": "Invite",
+      "invited": "Invited",
+      "free": "Free place",
+      "host": "Host",
+      "start": "Start the match",
+      "needs": "One more rider is needed.",
+      "leave": "Leave the room",
+      "online": "Online"
+    },
+    "play": {
+      "connecting": "Get ready",
+      "round": "Round {number}",
+      "go": "First to {target} rounds",
+      "out": "Out",
+      "energy": "Boost energy",
+      "boost": "Boost",
+      "pauseButton": "Pause or go on",
+      "paused": "Paused",
+      "pausedNote": "Press P or the pause button to go on.",
+      "resume": "Go on",
+      "draw": "Nobody wins this round",
+      "roundTo": "{name} wins the round",
+      "leave": "Leave",
+      "giveUp": "Give up",
+      "giveUpSure": "Give up this match?",
+      "giveUpYes": "Yes, give up",
+      "giveUpNo": "Keep riding",
+      "slowed": "{name} slowed you down",
+      "shrunk": "{name} halved your trail",
+      "arena": "The arena. Swipe to turn."
+    },
+    "end": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "forfeit": "Everyone else left.",
+      "place": "Place",
+      "rider": "Rider",
+      "rounds": "Rounds",
+      "takedowns": "Takedowns",
+      "rating": "Rating",
+      "again": "Play again",
+      "details": "See the match",
+      "lostTitle": "No match",
+      "lost": "The connection to the match was lost.",
+      "retry": "Try again"
+    },
+    "history": {
+      "title": "Latest matches",
+      "empty": "Your matches will show up here.",
+      "place": "{place} of {count}",
+      "more": "Show older matches"
+    },
+    "board": {
+      "title": "Best riders",
+      "empty": "Nobody has a rank yet. The first online match decides who leads.",
+      "position": "Rank",
+      "player": "Rider",
+      "rating": "Rating",
+      "wins": "Wins"
+    },
+    "match": {
+      "title": "Match",
+      "loading": "Loading the match",
+      "notFound": "This match doesn’t exist, or its players deleted it.",
+      "rounds": "Round by round",
+      "round": "Round",
+      "winner": "Winner",
+      "length": "Length",
+      "crashes": "What happened",
+      "noWinner": "Nobody",
+      "distance": "Cells ridden",
+      "orbs": "Orbs caught",
+      "forfeit": "Ended early because the others left",
+      "wall": "{name} hit the wall",
+      "fire": "{name} was caught by the fire",
+      "left": "{name} left",
+      "own": "{name} hit their own trail",
+      "light": "{name} hit {by}’s trail"
+    }
+  },
+  "matchChoice": {
+    "title": "Pong match setup",
+    "style": "Style",
+    "arena": "Arena",
+    "any": "Surprise me",
+    "anyText": "A different arena every time.",
+    "online": "Online, you meet players who chose the same style, and whoever waited first decides the arena.",
+    "anyClassic": "The plain court, unless you pick an arena.",
+    "lookOnly": "Only the look. Classic has no arena rules."
+  },
+  "rules": {
+    "arcade": "Arcade matches",
+    "attackKeys": "Attack (player 2, local: E)",
+    "attacks": "Every character has one attack. Four returns charge it, and so does each goal you let in. Classic matches have no attacks, orbs or arena rules.",
+    "orbs": "Orbs drift from the middle to one side and then the other. Catch one with your paddle to use it:"
   }
 }

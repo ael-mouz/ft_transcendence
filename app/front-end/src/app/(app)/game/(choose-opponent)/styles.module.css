@@ -66,6 +66,38 @@
   color: var(--soft);
 }
 
+/* The second game, a wide card of its own under the ways to play Pong */
+.otherGame {
+  flex: none;
+  height: 240px;
+  margin-top: var(--gap);
+}
+
+.otherGame .label {
+  z-index: 1;
+  max-width: 560px;
+  padding-top: 0;
+  background: none;
+}
+
+.otherGame:hover .label,
+.otherGame:focus-visible .label {
+  box-shadow: none;
+}
+
+.otherGame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(13 13 23 / 0.95), rgb(13 13 23 / 0.6) 40%, transparent 70%);
+  transition: box-shadow 0.15s ease;
+}
+
+.otherGame:hover::after,
+.otherGame:focus-visible::after {
+  box-shadow: inset 0 -5px 0 var(--red);
+}
+
 .rules {
   padding: 24px;
   line-height: 1.6;
@@ -128,6 +160,10 @@
 }
 
 @media (max-width: 860px) {
+  .otherGame::after {
+    background: linear-gradient(0deg, rgb(13 13 23 / 0.95) 30%, transparent 85%);
+  }
+
   .modes {
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: 190px;

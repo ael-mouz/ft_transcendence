@@ -1,0 +1,45 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--surface-2);
+}
+
+.row :global(.result) {
+  flex: none;
+  min-width: 68px;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.rating {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
