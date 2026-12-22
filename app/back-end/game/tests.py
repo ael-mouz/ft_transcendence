@@ -337,8 +337,10 @@ class MatchTest(GameTestCase):
         await self.wait_for(stranger, "created")
         intruder = await self.open(self.eve, "", query)
         await self.wait_for(intruder, "error")
-        alice = await self.open(self.alice, "", query)
-        bob = await self.open(self.bob, "", query)
+        alice = await self.open(self.alice, "", f"{query}&character=rusk")
+        bob = await self.open(self.bob, "", f"{query}&character=lumen")
+        opponents = await self.wait_for(alice, "opponents")
+        self.assertEqual(opponents["characters"], ["rusk", "lumen"])
         await self.wait_for(alice, "end_game")
         await self.wait_for(bob, "end_game")
         for socket in (invite, stranger, intruder, alice, bob):
