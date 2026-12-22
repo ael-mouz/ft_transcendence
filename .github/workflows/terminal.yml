@@ -1,0 +1,44 @@
+name: Terminal game
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  terminal-tests:
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest]
+        # The oldest version it supports, and the newest
+        python: ['3.9', '3.14']
+        include:
+          - system: windows-latest
+            python: '3.13'
+
+    defaults:
+      run:
+        working-directory: app/terminal
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # It has no dependencies to install
+      - name: Run the tests
+        run: python -m unittest
+
+      - name: Start the program
+        run: python pong.py --help

@@ -38,6 +38,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 <img src="docs/assets/screenshots/lobby.webp" alt="A party of three in the lobby, ready for light trails" width="100%">
 <img src="docs/assets/screenshots/career.webp" alt="A career page with the ranks in both games and the badges" width="100%">
+<img src="docs/assets/screenshots/terminal.webp" alt="The same match in a terminal and in the opponent's browser" width="100%">
 
 <sub>Screenshots show sample data.</sub>
 
@@ -54,6 +55,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard, as a single match or a full local tournament.
 - **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you. Online matches and these also have touch controls for phones.
+- **Play from a terminal.** `make play` opens the game in a terminal window, against people who play in their browser. See the [terminal guide](docs/terminal.md).
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
 
@@ -82,6 +84,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 ```mermaid
 flowchart LR
     Browser["Browser"] -->|HTTPS / WSS| Nginx["Nginx + ModSecurity"]
+    Terminal["Terminal"] -->|HTTPS / WSS| Nginx
     Nginx -->|pages| Next["Next.js + Three.js"]
     Nginx -->|"/api, /ws"| Django["Django REST + Channels"]
     Django --> Postgres[("PostgreSQL")]
@@ -139,6 +142,7 @@ To try the app with sample users and matches, run `make data-generator`.
 | --- | --- |
 | `make` | List every available target |
 | `make up` / `make down` | Start or stop the containers |
+| `make play` | Play from this terminal |
 | `make logs` | Follow the logs |
 | `make restart` | Restart the containers |
 | `make secrets` | List the passwords and keys in Vault, without their values |
@@ -172,6 +176,7 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── blockchain/       smart contract for tournament scores
 │   │   └── privacy/          data export, anonymization, account deletion
 │   ├── front-end/         Next.js application
+│   ├── terminal/          the game for a terminal, in Python
 │   └── data-base/         PostgreSQL image
 ├── services/
 │   ├── nginx/             reverse proxy, TLS and firewall
@@ -188,6 +193,7 @@ To try the app with sample users and matches, run `make data-generator`.
 ## Documentation
 
 - [Architecture](docs/architecture.md): request flow, match lifecycle, WebSocket messages, data model
+- [Terminal](docs/terminal.md): playing from a terminal, its keys and how it works
 - [Security](docs/security.md): the firewall, its rules and exceptions, and the vault
 - [Configuration](docs/configuration.md): every environment variable, with values for local use
 
