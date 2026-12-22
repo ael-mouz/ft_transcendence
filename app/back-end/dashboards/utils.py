@@ -1,6 +1,7 @@
 import calendar
 from authentication.models import User
 from game.models import Match
+from stats.records import keep_ranks
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
@@ -118,10 +119,14 @@ def get_ranked_players(records):
 
 
 def update_ranks():
-    players = list(get_ranked_players(get_records()).only("id", "rank"))
+    moved = []
+    players = get_ranked_players(get_records()).only("id", "rank")
     for rank, player in enumerate(players, start=1):
-        player.rank = rank
-    User.objects.bulk_update(players, ["rank"], batch_size=500)
+        if player.rank != rank:
+            player.rank = rank
+            moved.append(player)
+    User.objects.bulk_update(moved, ["rank"], batch_size=500)
+    keep_ranks(moved)
 
 
 def get_recent_matches(user, limit=10, opponent=None, **filters):

@@ -9,6 +9,7 @@ import { usePathname } from 'next/navigation';
 import TournamentLobby from '../(tournamet-lobby)/TournamentLobby';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import Link from 'next/link';
+import { t } from '@/lib/text';
 import styles from '@/app/(app)/game/game.module.css';
 
 interface Player {
@@ -29,9 +30,8 @@ const TournamentPage: React.FC = () => {
   const pathname = usePathname();
   const id = pathname.split('/').pop();
   const access = Cookies.get('access');
-  const { webSocket, gameState, connectionInfo, countDown, scores, filteredTournamentData, winner } = Web_Socket(
-    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/tournament/${id}/?token=${access}&watch=false`,
-  );
+  const { webSocket, gameState, connectionInfo, countDown, scores, result, filteredTournamentData, winner } =
+    Web_Socket(`${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/tournament/${id}/?token=${access}&watch=false`);
 
   const defaultPlayer: Player = {
     name: '',
@@ -148,6 +148,13 @@ const TournamentPage: React.FC = () => {
             {gameState === 'loser' && (
               <div className={styles.overlay} role="status">
                 <p className={`${styles.overlayTitle} ${styles.defeat}`}>Defeat</p>
+                {result?.recordId && (
+                  <div className={styles.actions}>
+                    <Link href={`/match/${result.recordId}`} className="button quiet">
+                      {t('stats.match.summary')}
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
             {gameState === 'pause' && (

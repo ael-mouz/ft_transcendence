@@ -1,0 +1,161 @@
+.header {
+  --panel-fill: linear-gradient(90deg, var(--surface) 30%, rgb(22 22 37 / 0.8)),
+    url('/assets/images/art/arena.jpg') center / cover;
+  padding: 30px;
+}
+
+.title {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* The two scores meet in the middle */
+.player:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.crest {
+  --size: 84px;
+  flex: none;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.who strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.who a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.who a:hover {
+  color: var(--red-text);
+}
+
+.score {
+  color: var(--muted);
+  font-size: clamp(3.4rem, 2rem + 4vw, 6rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.winner .score {
+  color: var(--text);
+}
+
+.kind {
+  margin: 24px 0 0;
+  color: var(--soft);
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.zones {
+  display: grid;
+  gap: 28px;
+}
+
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare td,
+.compare thead th {
+  text-align: right;
+}
+
+.compare tbody th {
+  color: var(--soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.compare tbody td {
+  font-weight: 700;
+}
+
+.rally {
+  width: 40%;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 24px 18px;
+  }
+
+  .board {
+    gap: 20px;
+  }
+
+  .player,
+  .player:last-child {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .who {
+    flex: none;
+    width: 100%;
+  }
+
+  .crest {
+    --size: 64px;
+  }
+}

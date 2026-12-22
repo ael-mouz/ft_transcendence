@@ -53,6 +53,7 @@ urlpatterns = [
     path("api/", include("dashboards.urls")),
     path("api/", include("game.urls")),
     path("api/", include("compu_ai.urls")),
+    path("api/", include("stats.urls")),
     path("api/", include("chat.urls")),
     path("api/token", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/refresh", TokenRefreshView.as_view(), name="token_refresh"),
