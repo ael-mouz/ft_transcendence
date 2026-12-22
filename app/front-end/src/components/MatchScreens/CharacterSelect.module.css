@@ -1,0 +1,209 @@
+/* The whole window belongs to the choice. The slab has the color of the portrait, so the two are one picture. */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  overflow: hidden auto;
+  background: var(--bg);
+}
+
+.stage {
+  grid-area: 1 / 2;
+  position: relative;
+  margin-left: -9vw;
+  background: var(--color);
+  clip-path: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
+  transition: background-color var(--base) ease;
+}
+
+.stage img {
+  position: absolute;
+  bottom: 0;
+  left: 54%;
+  height: min(100%, 60vw);
+  aspect-ratio: 1;
+  /* The painted background varies a little from the color around it */
+  mask-image: linear-gradient(to top, #000 88%, transparent),
+    linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+  mask-composite: intersect;
+  translate: -50% 0;
+  animation: step-in 0.35s var(--ease-out);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 3.4vh, 36px);
+  padding: 32px clamp(20px, 5vw, 88px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 520px;
+  min-height: 52px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.name {
+  display: block;
+  font-size: clamp(4rem, 9.5vw, 9.5rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.82;
+  text-transform: uppercase;
+}
+
+.about p {
+  margin: 18px 0 0;
+  color: var(--soft);
+  font-size: 1.15rem;
+}
+
+.about b {
+  margin-right: 6px;
+  color: var(--text);
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tile {
+  --cut: 12px;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: var(--line);
+  clip-path: var(--cut-corner);
+  cursor: pointer;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: var(--cut-corner);
+  opacity: 0.6;
+  transition: opacity var(--fast) ease;
+}
+
+.tile input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tile:hover img,
+.tile:has(:checked) img {
+  opacity: 1;
+}
+
+.tile:has(:checked) {
+  background: var(--text);
+}
+
+.tile:has(:focus-visible) {
+  background: var(--red);
+}
+
+.locked .tile {
+  cursor: default;
+}
+
+.locked .tile:not(:has(:checked)) img {
+  opacity: 0.2;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.rival,
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.ready {
+  color: var(--jade-text);
+}
+
+.note {
+  margin-top: -12px;
+  font-size: 0.9rem;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@media (max-width: 860px) {
+  .screen {
+    grid-template-rows: minmax(200px, 38vh) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    grid-area: 1 / 1;
+    margin: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+  }
+
+  .stage img {
+    left: 66%;
+    height: 100%;
+  }
+
+  .panel {
+    grid-area: 2 / 1;
+    justify-content: start;
+    gap: 18px;
+    padding: 0 20px 24px;
+  }
+
+  .name {
+    margin-top: -0.3em;
+    font-size: 5rem;
+  }
+
+  .head {
+    order: -1;
+    position: absolute;
+    top: 8px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .title {
+    max-width: 7em;
+  }
+
+  .tile {
+    aspect-ratio: 5 / 4;
+  }
+}
