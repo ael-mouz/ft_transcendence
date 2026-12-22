@@ -1,6 +1,6 @@
 'use client';
 import styles from './styles.module.css';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormEvent } from 'react';
 import Cookies from 'js-cookie';
@@ -9,10 +9,17 @@ import 'react-toastify/dist/ReactToastify.css';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import TwoFa from '../../../components/twoFa';
+import showErrors from '@/utils/showErrors';
 
 export default function SignInPage() {
   const router = useRouter();
-  const [twoFaData, setTwoFaData] = useState<{ value: string; email: string }>();
+  const [twoFaToken, setTwoFaToken] = useState<string>('');
+
+  /* A social sign-in comes back here when the account also needs a 2FA code */
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('two_fa_token');
+    if (token) setTwoFaToken(token);
+  }, []);
 
   const signInPost = async (event: FormEvent<HTMLFormElement>) => {
     try {
@@ -31,10 +38,9 @@ export default function SignInPage() {
       });
       const data = await response.json();
       if (response.ok) {
-        const { access, refresh, is_2fa_enabled, email } = data;
+        const { access, refresh, is_2fa_enabled, two_fa_token } = data;
         if (is_2fa_enabled == 'True') {
-          const { url_code } = data;
-          setTwoFaData({ value: url_code, email });
+          setTwoFaToken(two_fa_token);
         } else {
           toast.success('Successfully signed in !');
           Cookies.set('access', access, { path: '/' });
@@ -42,22 +48,15 @@ export default function SignInPage() {
           router.push('/dashboard');
         }
       } else {
-        const errors = data;
-        for (const key in errors) {
-          if (errors.hasOwnProperty(key)) {
-            errors[key].forEach((errorMessage: string) => {
-              toast.error(`${key}: ${errorMessage}`);
-            });
-          }
-        }
+        showErrors(data);
       }
     } catch (error) {
-      // console.error('No response received from server.');
+      toast.error('Cannot reach the server, please try again');
     }
   };
   return (
     <div className={`container`}>
-      {twoFaData && <TwoFa value={twoFaData.value} email={twoFaData.email} qr={false} />}
+      {twoFaToken && <TwoFa token={twoFaToken} qr={false} />}
       <div className={`${styles.flexx}`}>
         <div className={`${styles.main_card} shadow row`}>
           <div className={`col-lg-6 ${styles.main_img}`} style={{ position: 'relative', minHeight: '400px' }}>

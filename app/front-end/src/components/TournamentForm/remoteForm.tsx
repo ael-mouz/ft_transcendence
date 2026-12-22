@@ -190,7 +190,7 @@ function RenderInputFields({ handleChange = () => {} }: Props) {
   );
 }
 
-function RemoteTournamentForm() {
+function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
   const [currentValues, setCurrentValues] = useState<string[]>(['', '', '']);
 
   const ValuesToPost: InputValuesProps = {
@@ -213,9 +213,9 @@ function RemoteTournamentForm() {
       if (currentValues[i] && currentValues[i] !== '' && currentValues[i] !== value) {
         if (key === 'tournament_image') {
           const imageURL: string | null = await handleImageUpload(currentValues[i]);
-          imageURL !== null ? (currentValues[i] = imageURL) : toast.error('Error : cannot upload image');
-        }
-        ValuesToPost[key] = currentValues[i];
+          // Without an upload the tournament gets the default image
+          imageURL !== null ? (ValuesToPost[key] = imageURL) : toast.error('Error : cannot upload image');
+        } else ValuesToPost[key] = currentValues[i];
         isChanged = true;
       }
       i++;
@@ -243,6 +243,7 @@ function RemoteTournamentForm() {
       const data: Record<string, string> = await response.json();
       if (response.ok) {
         toast.success(data.success, notificationStyle);
+        onCreated();
       } else {
         Object.values(data).map((v) => {
           if (v[0] && typeof v[0] === 'string') {

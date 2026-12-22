@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Dispatch, SetStateAction } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from 'react-bootstrap/Modal';
 import QRCode from 'react-qr-code';
@@ -10,16 +10,18 @@ import {
 } from 'react-icons/tb';
 import Cookies from 'js-cookie';
 import { Button } from 'react-bootstrap';
-import { ToastContainer, toast } from 'react-toastify';
+import { toast } from 'react-toastify';
+import showErrors from '@/utils/showErrors';
 
 interface QrCode {
   value?: string;
-  email?: string;
+  /* Proof that the password step of the sign-in succeeded. Not used while setting 2FA up. */
+  token?: string;
   qr: boolean;
-  setPassOTP?: Dispatch<SetStateAction<boolean>>;
+  setPassOTP?: (passed: boolean) => void;
 }
 
-export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: QrCode) {
+export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: QrCode) {
   const router = useRouter();
   const [otp, setOtp] = useState('');
   const [showModal, setShowModal] = useState(true);
@@ -31,8 +33,12 @@ export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: 
           const csrftoken = Cookies.get('csrftoken') || '';
           const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/two-fa`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
-            body: JSON.stringify({ email, otp }),
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrftoken,
+              ...(qr && { Authorization: `Bearer ${Cookies.get('access')}` }),
+            },
+            body: JSON.stringify(qr ? { otp } : { two_fa_token: token, otp }),
           });
 
           if (response.ok) {
@@ -49,16 +55,17 @@ export default function TwoFa({ value = '', email, qr, setPassOTP = () => {} }: 
               setShowModal(false);
             }
           } else {
-            toast.error('Failed to set up otp');
+            showErrors(await response.json());
+            setOtp('');
           }
         }
       } catch (error) {
-        // console.error(`Error : ${error}`);
+        toast.error('Cannot reach the server, please try again');
       }
     };
 
     fetchData();
-  }, [otp, email, router]);
+  }, [otp]);
 
   const handleClose = () => {
     setShowModal(false);

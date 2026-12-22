@@ -57,33 +57,6 @@ interface Message {
   timestamp: string;
 }
 
-const Web_Socket = (url: string) => {
-  const [webSocket, setWebSocket] = useState<WebSocket | null>(null);
-
-  const router = useRouter();
-  useEffect(() => {
-    const ws = new WebSocket(url);
-
-    ws.onopen = () => {};
-
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (data.message.action === 'generated') {
-        router.push(`/game/RemoteMatchGame/?${data.message.roomName}`);
-      }
-    };
-
-    ws.onclose = () => {
-    };
-    setWebSocket(ws);
-    return () => {
-      ws.close();
-    };
-  }, [url]);
-
-  return webSocket;
-};
-
 export default function ChatMessages({ selectedChat, setChatUsers, messages, chatSocketRef }: Props) {
   const [searchedChat, setSearchedChat] = useState<Friend | undefined>(undefined);
   const chatLogRef = useRef<HTMLDivElement | null>(null);
@@ -103,7 +76,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
 
         if (!res.ok) throw new Error('Failed to fetch data');
         const data = await res.json();
-        const friendsArray = data.friends.map((friend: Friends) => ({
+        const friendsArray = data.friends.filter((friend: Friends) => friend.is_accepted).map((friend: Friends) => ({
           id: friend.user.id,
           username: friend.user.username,
           image_url: friend.user.image_url,
@@ -111,10 +84,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
           is_online: friend.user.is_online,
         }));
 
-        const friend = friendsArray.filter((friend: Friend) =>
-          friend.username.toLowerCase().includes(selectedChat.toLowerCase()),
-        );
-        setSearchedChat(friend.length ? friend[0] : undefined);
+        setSearchedChat(friendsArray.find((friend: Friend) => friend.username === selectedChat));
         setMe(data.username);
         setMyId(data.id);
       } catch (error) {
@@ -137,6 +107,10 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
 
   const sendMessage = () => {
     if (inputValue.trim() !== '') {
+      if (chatSocketRef.current?.readyState !== WebSocket.OPEN) {
+        toast.error('The chat is not connected, please reload the page');
+        return;
+      }
       chatSocketRef.current?.send(
         JSON.stringify({
           chat_id: searchedChat?.freindship_id ?? -1,
@@ -171,16 +145,13 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
           myId + '_' + searchedChat.id
         }`;
         const ws = new WebSocket(url);
-        ws.onopen = () => {
-        };
         ws.onmessage = (event) => {
           const data = JSON.parse(event.data);
           if (data.message.action === 'generated') {
             router.push(`/game/RemoteMatchGame/?room=${data.message.room_name}`);
+          } else if (data.message.action === 'error') {
+            toast.error(data.message.error);
           }
-        };
-        ws.onclose = () => {};
-        return () => {
           ws.close();
         };
       }
@@ -306,8 +277,9 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
                 maxLength={512}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                onKeyUp={(e) => {
+                onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
                     sendMessage();
                   }
                 }}

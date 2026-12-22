@@ -161,7 +161,7 @@ export default function ChatFriendsResp({
       .filter((msg): msg is LastMesg => msg !== null);
 
     setUsersLastMessage(newMessages);
-  }, [messages]);
+  }, [messages, chatUsers]);
 
   useEffect(() => {
     if (search.length > 2) {

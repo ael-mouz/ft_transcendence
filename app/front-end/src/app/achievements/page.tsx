@@ -65,7 +65,7 @@ const AchievementsProgressBar: React.FC<AchievementsProps> = React.memo(
 
     const unlockedAchievements: number =
       choosenTab === 'All'
-        ? Math.ceil((achivementsUnlockedCount / totalUnlocked) * 100)
+        ? Math.ceil((achivementsUnlockedCount / (totalUnlocked || 1)) * 100)
         : choosenTab === 'Match' && achievements.match
           ? Math.ceil(
               (Object.values(achievements.match).filter((value) => value === true).length /
@@ -166,7 +166,7 @@ const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievement
         });
 
         const data = await response.json();
-        setAchievements(data);
+        if (response.ok) setAchievements(data);
       } catch (error) {
         // console.error(`Error : ${error}`);
       }

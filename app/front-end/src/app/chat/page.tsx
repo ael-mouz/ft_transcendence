@@ -24,6 +24,7 @@ interface Users {
 }
 
 interface Message {
+  message_id?: number;
   chat_id: string;
   message: string;
   sender: string;
@@ -41,9 +42,10 @@ export default function () {
   const [selectedChat, setSelectedChat] = useState<string>('none');
   const [chatUsers, setChatUsers] = useState<Users[]>([]);
   const [fullscreen, setFullscreen] = useState(window.innerWidth <= 768 ? true : false);
-  const [newMessage, setNewMessage] = useState<Message | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [me, setMe] = useState<string>('');
+  // The socket outlives a change of chat, so it reads the open one from here
+  const selectedChatRef = useRef<string>(selectedChat);
+  selectedChatRef.current = selectedChat;
 
   const handleClose = () => setAbout(false);
 
@@ -60,34 +62,20 @@ export default function () {
         const data = await res.json();
         const storedMessages = data.messages
           .map((msg: any) => ({
-            chat_id: msg.chat_id.toString(),
+            message_id: msg.messages_id,
+            // No chat id once the two players are no longer friends
+            chat_id: msg.chat_id?.toString() ?? '',
             message: msg.message_content,
             sender: msg.sender,
             receiver: msg.receiver,
             timestamp: msg.message_date,
           }))
           .reverse();
-        setMessages(storedMessages);
-      } catch (error) {
-        // console.error(`Error : ${error}`);
-      }
-    } else {
-      toast.error('Access token is undefined or falsy');
-    }
-  };
-
-  const fetchSearchUser = async () => {
-    const access = Cookies.get('access');
-    if (access) {
-      try {
-        const csrftoken = Cookies.get('csrftoken') || '';
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_HOST}/api/friends`, {
-          headers: { Authorization: `Bearer ${access}`, 'X-CSRFToken': csrftoken },
-        });
-
-        if (!res.ok) throw new Error('Failed to fetch data');
-        const data = await res.json();
-        setMe(data.username);
+        // Keep the messages that arrived while the history was loading
+        setMessages((live) => [
+          ...storedMessages,
+          ...live.filter((msg) => !storedMessages.some((stored: Message) => stored.message_id === msg.message_id)),
+        ]);
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
@@ -104,14 +92,15 @@ export default function () {
 
         newChatSocket.onmessage = (e: MessageEvent) => {
           const data = JSON.parse(e.data);
-          setNewMessage({
-            chat_id: data.chat_id,
-            message: data.message,
-            sender: data.sender,
-            receiver: data.receiver,
-            timestamp: data.timestamp,
-          });
-          if (data.sender !== selectedChat && data.receiver === me) {
+          if (data.error) {
+            toast.error(data.error);
+            return;
+          }
+          setMessages((prevMessages) =>
+            prevMessages.some((msg) => msg.message_id === data.message_id) ? prevMessages : [...prevMessages, data],
+          );
+          // Our own messages come back too, and we are never in our list of friends
+          if (data.sender !== selectedChatRef.current) {
             setChatUsers((prevUsers) =>
               prevUsers.map((user) => (user.username === data.sender ? { ...user, message_waiting: true } : user)),
             );
@@ -150,17 +139,6 @@ export default function () {
   }, [searchParams]);
 
   useEffect(() => {
-    if (
-      newMessage &&
-      (messages?.length === 0 || messages?.at(messages.length - 1)?.timestamp !== newMessage?.timestamp) &&
-      (newMessage.sender === me || newMessage.receiver === me)
-    )
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
-  }, [newMessage]);
-
-  useEffect(() => {
-    fetchSearchUser();
-
     const handleResize = () => {
       if (window.innerWidth <= 768) setFullscreen(true);
       else setFullscreen(false);
@@ -174,9 +152,7 @@ export default function () {
     };
   }, []); // Empty dependency array ensures the effect runs only once on mount
 
-  useEffect(() => {
-    startChatting();
-  }, [me]);
+  useEffect(() => startChatting(), []);
 
   return (
     <>

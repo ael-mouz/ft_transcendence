@@ -3,6 +3,8 @@ import React, { ChangeEvent, useContext, useState, useEffect } from 'react';
 import styles from '@/app/settings/styles.module.css';
 import Cookies from 'js-cookie';
 import TwoFa from '@/components/twoFa';
+import { toast } from 'react-toastify';
+import showErrors from '@/utils/showErrors';
 
 interface Props {
   inputType?: string;
@@ -69,7 +71,7 @@ function GetCheckboxInput({ className = 'col', inputType = 'text', inputId = '',
   const { oldAccountValues, updateField } = useContext<SettingsProps>(FormContext);
   const [isChecked, setIsChecked] = useState<boolean>(Boolean(oldAccountValues[inputId]));
   const [passOTP, setPassOTP] = useState<boolean>(Boolean(oldAccountValues[inputId]));
-  const [twoFaData, setTwoFaData] = useState<{ value: string; email: string } | null>(null);
+  const [twoFaData, setTwoFaData] = useState<{ value: string } | null>(null);
 
   const fetchData = async (isChk: boolean) => {
     if (isChk && !Boolean(oldAccountValues[inputId])) {
@@ -83,18 +85,27 @@ function GetCheckboxInput({ className = 'col', inputType = 'text', inputId = '',
 
         const data = await response.json();
         if (response.ok) {
-          const { url, email } = data;
-          setTwoFaData({ value: url, email });
+          setTwoFaData({ value: data.url });
+        } else {
+          setIsChecked(false);
+          showErrors(data);
         }
       } catch (error) {
-        // console.error(`Error : ${error}`);
+        setIsChecked(false);
+        toast.error('Cannot reach the server, please try again');
       }
     } else {
-      if ((oldAccountValues[inputId] as Boolean) && !isChk) {
-        updateField(inputId, isChk);
-      }
+      updateField(inputId, isChk);
+      if (!isChk) setPassOTP(false);
       setTwoFaData(null);
     }
+  };
+
+  /* Called when the code is confirmed, or when the window is closed without one */
+  const handleOTP = (passed: boolean) => {
+    setPassOTP(passed);
+    setIsChecked(passed);
+    setTwoFaData(null);
   };
 
   useEffect(() => {
@@ -104,7 +115,7 @@ function GetCheckboxInput({ className = 'col', inputType = 'text', inputId = '',
 
   return (
     <div className={`${className} flex-wrap flex-xxl-nowrap`}>
-      {twoFaData && <TwoFa value={twoFaData.value} email={twoFaData.email} qr={true} setPassOTP={setPassOTP} />}
+      {twoFaData && <TwoFa value={twoFaData.value} qr={true} setPassOTP={handleOTP} />}
       <label
         className={`col-8 col-sm-3 itim-font d-flex align-items-center p-0 m-0 ${styles.inputTitle} ${styles.labelClass}`}
         htmlFor={inputId}
@@ -268,7 +279,7 @@ function GetInput({
   labelText = '',
   inputLength,
 }: Props) {
-  const { updateField } = useContext<SettingsProps>(FormContext);
+  const { updateField, currentAccoutValues } = useContext<SettingsProps>(FormContext);
   const [isPasswordHidden, setIsPasswordHidden] = useState<boolean>(true);
   const [isRepeatHidden, setIsRepeatHidden] = useState<boolean>(true);
   const [inputTogglePassType, setInputTogglePassType] = useState<string>('password');
@@ -308,13 +319,13 @@ function GetInput({
                   : inputType
             }
             placeholder={placeholder as string}
+            {...(inputType === 'password' && { value: (currentAccoutValues[inputId] as string) ?? '' })}
             className={`${styles.input} ${inputClassName} ps-4 `}
             id={inputId}
             maxLength={inputLength}
             autoComplete="off"
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
               updateField(inputId, e.target.value);
-              e.target.type = 'text';
             }}
           />
           {inputId === 'new_password' || inputId === 'repeat_password' ? (

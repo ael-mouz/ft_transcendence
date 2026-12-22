@@ -212,12 +212,12 @@ const useWebSocketTournament = (url: string) => {
                         win_games: data.message.win_games,
             lose_games: data.message.lose_games,
             total_games: data.message.total_games,
-            scores: data.message.scores,
+            scores: data.message.score,
             total_minutes: data.message.total_minutes,
             win_games2: data.message.win_games2,
             lose_games2: data.message.lose_games2,
             total_games2: data.message.total_games2,
-            scores2: data.message.scores2,
+            scores2: data.message.score2,
             total_minutes2: data.message.total_minutes2,
         }));
       }

@@ -67,6 +67,8 @@ export default function InviteFriend({ show, close }: Props) {
         }));
 
         setUsers(transData);
+        setsearchedFriends(transData.filter((friend: Friend_) => friend.is_accepted || friend.is_user_from));
+        setsearchedPendingFriends(transData.filter((friend: Friend_) => !friend.is_accepted && !friend.is_user_from));
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
@@ -91,17 +93,21 @@ export default function InviteFriend({ show, close }: Props) {
         if (!res.ok) throw new Error('Failed to fetch data');
 
         const data = await res.json();
-        const transData = data.map((user: User) => ({
-          user: {
-            id: user.id,
-            username: user.username,
-            image_url: user.image_url,
-          },
-          is_accepted: false,
-          is_user_from: false,
-          blocked: false,
-        }));
-        setsearchedFriends(transData);
+        const known = users.filter((friend) => friend.user.username.toLowerCase().includes(searchTerm.toLowerCase()));
+        const strangers = data
+          .filter((user: User) => !known.some((friend) => friend.user.id === user.id))
+          .map((user: User) => ({
+            user: {
+              id: user.id,
+              username: user.username,
+              image_url: user.image_url,
+            },
+            is_accepted: false,
+            is_user_from: false,
+            blocked: false,
+          }));
+        // A request from the other player is answered in the "Pending" tab
+        setsearchedFriends([...known.filter((friend) => friend.is_accepted || friend.is_user_from), ...strangers]);
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
@@ -132,8 +138,8 @@ export default function InviteFriend({ show, close }: Props) {
         const data = await res.json();
         if (data) {
           if (api === 'friends-unblock') {
-            const unblockedUser = searchedBlockedFriends.at(
-              searchedFriends.findIndex((user) => user.user.username === user_data.user.username),
+            const unblockedUser = searchedBlockedFriends.find(
+              (user) => user.user.username === user_data.user.username,
             );
             if (unblockedUser) {
               setsearchedFriends([...searchedFriends, unblockedUser]);
@@ -148,6 +154,9 @@ export default function InviteFriend({ show, close }: Props) {
             if (api === 'friends-remove' || api === 'friends-block') {
               setUsers(users.filter((user) => user.user.username !== user_data.user.username));
               setsearchedFriends(searchedFriends.filter((friend) => friend.user.username !== user_data.user.username));
+              setsearchedPendingFriends(
+                searchedPendingFriends.filter((friend) => friend.user.username !== user_data.user.username),
+              );
             } else {
               const updatedUsers = searchedFriends.map((item) => {
                 if (item.user.username === user_data.user.username) return { ...item, is_user_from: true };
@@ -204,40 +213,23 @@ export default function InviteFriend({ show, close }: Props) {
 
   const update = () => {
     fetchUsersData();
-    setsearchedFriends(users.filter((friend) => friend.is_accepted || friend.is_user_from));
-    setsearchedPendingFriends(users.filter((friend) => !friend.is_accepted && !friend.is_user_from));
     fetchBlockedUsers();
-    setBlockedUsers(searchedBlockedFriends);
   };
 
   useEffect(() => {
     if (show) update();
-  }, [show]);
-
-  useEffect(() => {
-    update();
-    searchedPendingFriends.map((friend, index) => (
-      console.log(friend, index)
-    ))
-  }, [selectedTab]);
+  }, [show, selectedTab]);
 
   const handle_search = () => {
     if (users) {
-      const foundFriends = users.filter((friend) => friend.is_accepted);
-      if (searchTerm === '') setsearchedFriends(foundFriends);
-      else {
-        const data = foundFriends.filter((friend) =>
-          friend.user.username.toLowerCase().includes(searchTerm.toLowerCase()),
-        );
-        if (data.length !== 0) setsearchedFriends(data);
-        else fetchSearchUser();
-      }
+      if (searchTerm === '') setsearchedFriends(users.filter((friend) => friend.is_accepted || friend.is_user_from));
+      else fetchSearchUser();
     }
   };
 
   const handle_pending_search = () => {
     if (users) {
-      const foundPendingFriends = users.filter((friend) => !friend.is_accepted);
+      const foundPendingFriends = users.filter((friend) => !friend.is_accepted && !friend.is_user_from);
       if (searchTerm === '') setsearchedPendingFriends(foundPendingFriends);
       else {
         const foundFriends = foundPendingFriends.filter((friend) =>
