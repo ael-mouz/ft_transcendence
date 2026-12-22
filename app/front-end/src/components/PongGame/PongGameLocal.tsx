@@ -59,6 +59,7 @@ interface LocalGame {
     difficulty?: string;
     /** Lets the computer play the left paddle. */
     computer?: ComputerLevel;
+    onView?: (view: string) => void;
   };
 }
 
@@ -193,10 +194,13 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
         case 'KeyW':
           leftKeysPaddle.move(-0.1);
           break;
+        // Seen from the end of the table, the same moves go left and right
         case 'ArrowDown':
+        case 'ArrowLeft':
           paddle2.move(0.1);
           break;
         case 'ArrowUp':
+        case 'ArrowRight':
           paddle2.move(-0.1);
           break;
         case 'Space':
@@ -216,6 +220,8 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
           break;
         case 'ArrowUp':
         case 'ArrowDown':
+        case 'ArrowLeft':
+        case 'ArrowRight':
           paddle2.stop();
           break;
         default:
@@ -411,6 +417,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
         onView={(view) => {
           Cookies.set('local_table_view', view);
           tableRef.current?.show(view);
+          data.onView?.(view);
         }}
       />
     </div>
