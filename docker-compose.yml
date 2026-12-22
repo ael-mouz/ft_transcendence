@@ -28,6 +28,8 @@ services:
             - HOST_IP=${HOST_IP}
             - FRONTEND_HOST=${FRONTEND_HOST}
             - MATCH_LIMIT=${MATCH_LIMIT:-}
+            - BLOCKCHAIN_RPC_URL=${BLOCKCHAIN_RPC_URL:-http://blockchain:8545}
+            - BLOCKCHAIN_PRIVATE_KEY=${BLOCKCHAIN_PRIVATE_KEY:-}
         volumes:
             - ./app/back-end:/back-end
             - v_data-base:/var/lib/postgresql/data
@@ -83,6 +85,17 @@ services:
         build:
             context: ./services/redis
             dockerfile: Dockerfile
+        networks:
+            - ft_transcendence
+
+    blockchain:
+        container_name: blockchain
+        restart: always
+        build:
+            context: ./services/blockchain
+            dockerfile: Dockerfile
+        volumes:
+            - blockchaindata:/chain
         networks:
             - ft_transcendence
 
@@ -282,6 +295,8 @@ volumes:
             device: ${HOME}/Desktop/data
     # Docker gives a new volume the owner that the image expects. A folder on the host would belong to
     # root on Linux, and these programs do not run as root.
+    blockchaindata:
+        name: blockchaindata
     prometheusdata:
         name: prometheusdata
     grafanadata:

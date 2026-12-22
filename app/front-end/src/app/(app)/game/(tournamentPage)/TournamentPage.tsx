@@ -51,8 +51,11 @@ export default function TournamentPage() {
         <div className={styles.overlay}>
           <p className={`${styles.overlayTitle} ${styles.victory}`}>Champion</p>
           <PlayerCard {...winner} />
-          <Link href="/game/Tournament" className="button">
-            Back to tournaments
+          <Link href={`/game/Tournament/${id}/results`} className="button">
+            {t('tournament.results')}
+          </Link>
+          <Link href="/game/Tournament" className="button quiet">
+            {t('tournament.back')}
           </Link>
         </div>
       )}
