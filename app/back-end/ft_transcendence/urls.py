@@ -64,6 +64,8 @@ urlpatterns = [
     path("api/", include("trails.urls")),
     path("api/", include("chat.urls")),
     path("api/", include("privacy.urls")),
+    path("api/", include("party.urls")),
+    path("api/", include("career.urls")),
     path("api/refresh", RefreshView.as_view(), name="token_refresh"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/schema/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger"),

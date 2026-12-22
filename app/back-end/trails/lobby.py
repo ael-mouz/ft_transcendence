@@ -1,5 +1,6 @@
 """The live matches of light trails, and the rooms where friends meet."""
 
+import asyncio
 import random
 
 from game.engine.live import deliver, encode
@@ -13,6 +14,8 @@ from .live import LiveMatch
 from .matchmaking import Matchmaker
 
 MAX_INVITATIONS = 12
+# A party starts without whoever didn't open the page in this time.
+SECONDS_FOR_PARTY = 15
 COMPUTER_NAMES = ("Volt", "Neon", "Pulse")
 
 matches = {}
@@ -111,6 +114,7 @@ class Room:
         self.id = self.match.id
         self.guests = {host.id}
         self.members = {}
+        self.expected = set()  # Of a party. The match starts once they are all here.
 
     @property
     def host_id(self):
@@ -127,8 +131,13 @@ class Room:
         for user_id, (_, known) in list(self.members.items()):
             if known is connection:
                 del self.members[user_id]
-        if not self.members:
+        # Somebody of a party who is still on the way must find the room.
+        if not self.members and not self.expected:
             rooms.pop(self.id, None)
+
+    @property
+    def is_complete(self):
+        return bool(self.expected) and self.expected <= self.members.keys()
 
     def can_invite(self, friend):
         return friend.id not in self.guests and len(self.guests) <= MAX_INVITATIONS
@@ -159,6 +168,22 @@ class Room:
                 ],
             }
             await deliver(connection, encode(message))
+
+
+def open_party_room(users, arena, style):
+    """For friends who come from the lobby together. Nobody has to press start."""
+    room = Room(users[0], arena or random.choice(list(ARENAS)), style)
+    room.guests = room.expected = {user.id for user in users}
+    rooms[room.id] = room
+    asyncio.get_running_loop().call_later(SECONDS_FOR_PARTY, _start_party, room)
+    return room
+
+
+def _start_party(room):
+    """Somebody is missing. Alone, a player can still wait in the room."""
+    room.expected = set()
+    if room.id in rooms and not room.start() and not room.members:
+        del rooms[room.id]
 
 
 def open_room(user, connection, *, arena, style):
