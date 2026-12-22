@@ -14,9 +14,9 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  height: 92px;
+  height: 160px;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--line-strong);
   clip-path: var(--cut-corner);
   cursor: pointer;
 }
@@ -28,24 +28,39 @@
 
 .mode img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
   object-fit: cover;
-  opacity: 0.55;
-  transition: opacity var(--fast) ease;
+  background: var(--bg);
+  clip-path: var(--cut-corner);
+  filter: brightness(0.75);
+  transition: filter var(--fast) ease;
 }
 
 .mode:hover img,
 .mode:has(:checked) img {
-  opacity: 1;
+  filter: none;
+}
+
+/* The frame says which one is chosen, as on the choices further down */
+.mode:has(:checked) {
+  background: var(--red);
+}
+
+.mode:has(:checked) img {
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
 }
 
 .label {
   position: relative;
   width: 100%;
-  padding: 26px 12px 9px;
-  background: linear-gradient(0deg, rgb(13 13 23 / 0.95) 40%, transparent);
+  margin: 0 1px 1px;
+  padding: 34px 11px 9px;
+  background: linear-gradient(0deg, rgb(13 13 23) 3px, rgb(13 13 23 / 0.9) 45%, transparent);
+  clip-path: var(--cut-corner);
   line-height: 1.2;
 }
 
@@ -63,7 +78,7 @@
 }
 
 .mode:has(:checked) .label {
-  box-shadow: inset 0 -4px 0 var(--red);
+  box-shadow: inset 0 -3px 0 var(--red);
 }
 
 .mode:has(:focus-visible)::after {
@@ -83,6 +98,20 @@
   opacity: 0.45;
 }
 
+/* Low windows, so that the button to play stays in sight */
+@media (max-height: 800px) {
+  .mode {
+    height: 118px;
+  }
+}
+
+/* Two lines of description would cover the picture. The text under the button to play says more anyway. */
+@media (max-height: 800px), (max-width: 1365px) {
+  .label span {
+    display: none;
+  }
+}
+
 @media (max-width: 1023px) {
   .modes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -96,7 +125,7 @@
   }
 
   .mode {
-    height: 60px;
+    height: 84px;
   }
 
   .label {
@@ -105,9 +134,5 @@
 
   .label strong {
     font-size: 1.05rem;
-  }
-
-  .label span {
-    display: none;
   }
 }
