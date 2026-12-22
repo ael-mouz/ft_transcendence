@@ -6,8 +6,8 @@ import { useSignedIn } from './authChecker';
 
 interface WebSocketContextValue {
   socket: WebSocket | null;
-  /** How many times the connection came back. What was sent in between has to be loaded again. */
-  reconnections: number;
+  /** How many times the connection opened. What changed before that has to be loaded again. */
+  connections: number;
 }
 
 interface WebSocketProviderProps {
@@ -16,14 +16,14 @@ interface WebSocketProviderProps {
 
 const WebSocketContext = createContext<WebSocketContextValue>({
   socket: null,
-  reconnections: 0,
+  connections: 0,
 });
 
 /** One connection for all the signed-in pages. It opens again when it is lost. */
 export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }) => {
   const signedIn = useSignedIn();
   const [socket, setSocket] = useState<WebSocket | null>(null);
-  const [reconnections, setReconnections] = useState(0);
+  const [connections, setConnections] = useState(0);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -39,7 +39,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
       current = new WebSocket(`${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/user_data?token=${access}`);
       current.addEventListener('open', () => {
         attempts = 0;
-        if (lost) setReconnections((count) => count + 1);
+        setConnections((count) => count + 1);
         lost = false;
       });
       current.addEventListener('close', () => {
@@ -73,7 +73,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
     };
   }, [signedIn]);
 
-  return <WebSocketContext.Provider value={{ socket, reconnections }}>{children}</WebSocketContext.Provider>;
+  return <WebSocketContext.Provider value={{ socket, connections }}>{children}</WebSocketContext.Provider>;
 };
 
 export const useGlobalContext = () => useContext(WebSocketContext);
