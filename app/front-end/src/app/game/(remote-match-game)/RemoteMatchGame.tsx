@@ -1,4 +1,5 @@
 'use client';
+import { Rally } from '@/components/Loader/Loader';
 import React, { useEffect, useState } from 'react';
 import Web_Socket from '../../../components/webSoket/WebSocket';
 import Cookies from 'js-cookie';
@@ -97,6 +98,7 @@ const RemoteMatchGame: React.FC = () => {
       {gameState === 'lobby' && (
         <div className={styles.searching}>
           <PlayerCard {...myProfile} />
+          <Rally />
           <p className={styles.overlayTitle} role="status">
             Finding opponent
           </p>

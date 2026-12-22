@@ -9,9 +9,8 @@ import SrightBar from './srightBar';
 import styles from './styles/mainContainer.module.css';
 import InviteFriend from './inviteFriend';
 import { useGlobalContext } from './webSocket';
-import Spinner from 'react-bootstrap/Spinner';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
+import { serverUnreachable, sessionExpired } from '@/utils/notify';
 
 interface FriendSocket {
   id: number;
@@ -67,7 +66,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
   const showToggle = () => setShowSide(true);
   const [webSocketNotifications, setWebSocketNotifications] = useState<Notification[]>([]);
   const [userStatus, setUserStatus] = useState<User[]>([]);
-  const { socket, isLoading } = useGlobalContext();
+  const { socket } = useGlobalContext();
   const [friendsfetched, setFriendsFetched] = useState<FriendSocket[]>([]);
   const [notificationFetch, setNotificationFetch] = useState<Notification[]>([]);
   const [userData, setuserData] = useState<User>({
@@ -76,16 +75,6 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     image_url: '',
     is_online: 0,
   });
-
-  const spinner = useMemo(
-    () => (
-      <div className={styles.loading} role="status">
-        <Spinner animation="border" variant="danger" />
-        <p>Connecting…</p>
-      </div>
-    ),
-    [],
-  );
 
   useEffect(() => {
     if (socket == null) return;
@@ -126,9 +115,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
             setFriendsFetched(transformedData);
             setuserData({ id: data.id, username: data.username, image_url: data.image_url, is_online: 1 });
           } else if (response.status === 401) {
-            toast.error('Unauthorized');
+            sessionExpired();
           } else {
-            toast.error('Error : cannot get data');
+            serverUnreachable();
           }
         } catch (error) {
           // console.error(`Error: ${error}`);
@@ -161,7 +150,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
             }));
             setNotificationFetch(notificationFetch);
           } else if (response.status === 401) {
-            toast.error('Unauthorized');
+            sessionExpired();
           } else {
             // console.error(`An unexpected error happened ${response.status}`);
           }
@@ -208,7 +197,6 @@ export default function MainContainer({ children }: { children: React.ReactNode 
 
   return (
     <div className={styles.shell}>
-      {isLoading && spinner}
       <header className={styles.topbar}>
         <button type="button" className="icon-button" aria-label="Open menu" onClick={showToggle}>
           <IoMenu />

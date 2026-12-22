@@ -2,7 +2,6 @@
 
 import React, { useState, ChangeEvent, FormEvent } from 'react';
 import styles from './form.module.css';
-import { notificationStyle } from '../ToastProvider';
 import { toast } from 'react-toastify';
 import getFormattedDateTime from '@/utils/getFormattedDateTime';
 import { LocalTournamentProps } from '@/lib/game/Tournament';
@@ -59,7 +58,7 @@ function GetInput({ type, id, label, updatePlayersList, inputLength = 20 }: getI
 function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<React.SetStateAction<number>> }) {
   const [players, setPlayers] = useState<LocalTournamentProps>({
     tournament_name: '',
-    tournamentImage: '/assets/images/Backgrounds/Ping_Pong_Battle_4.png',
+    tournamentImage: '/assets/images/art/local.jpg',
     player_1: '',
     player_2: '',
     player_3: '',
@@ -119,13 +118,15 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
           if (playersName[k]) {
             const [key1, value1] = playersName[k];
             if (value1 && value0 && key0 !== key1 && value0 === value1) {
-              toast.error(`Duplicate name : ${key0} - ${key1}`);
+              toast.error(
+                `${key0.replace('player_', 'Player ')} and ${key1.replace('player_', 'player ')} have the same name.`,
+              );
               return false;
             }
           }
         }
         if (value0.length < 3) {
-          toast.error(`Error : player name must be at least 3 charatcters long `);
+          toast.error(`${key0.replace('player_', 'Player ')} needs a name of at least 3 characters.`);
           return false;
         }
       }
@@ -146,24 +147,24 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
       try {
         tournaments = JSON.parse(data);
       } catch (error) {
-        toast.error('Error : cannot read tournaments data', notificationStyle);
+        toast.error('Your saved tournaments couldn’t be read.');
         return;
       }
     }
     if (tournaments.length >= 5) {
-      toast.error('You can only create 5 tournaments', notificationStyle);
+      toast.error('You can keep 5 local tournaments. Delete one to make room.');
       return;
     }
     for (const key in tournaments) {
       if (tournaments[key].tournament_name === players['tournament_name']) {
-        toast.error('Tournament name already exists', notificationStyle);
+        toast.error('You already have a tournament with that name.');
         return;
       }
     }
     players['date'] = getFormattedDateTime();
     tournaments.push(players);
     localStorage.setItem('tournaments', JSON.stringify(tournaments));
-    toast.success(`${players['tournament_name']} local tournament created successfully`, notificationStyle);
+    toast.success(`${players['tournament_name']} is ready to play.`);
     setRerender((prev: number) => (prev += 1));
   };
 

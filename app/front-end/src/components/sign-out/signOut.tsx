@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 import Cookies from 'js-cookie';
-import { notificationStyle } from '../ToastProvider';
 
 type RouterType = ReturnType<typeof useRouter>;
 
@@ -28,28 +28,26 @@ function signOut(router: RouterType) {
 
         if (!response.ok) {
           deleteTokensAndRedirect();
-          toast.warn('Bad Request: invalid token', notificationStyle);
-          toast.error('Try to sign-in again', notificationStyle);
+          sessionExpired();
           return;
         }
 
         if (response.ok) {
           deleteTokensAndRedirect();
-          toast.success(`Successfully logged out`);
+          toast.success('Signed out.');
           return;
         }
       } catch (error) {
-        toast.warn(`Unexpected error ${error}`, notificationStyle);
+        // The tokens on this device are gone either way
         deleteTokensAndRedirect();
-        toast.error('Try to sign-in again', notificationStyle);
+        toast.success('Signed out.');
       }
     };
 
     postSignOut();
   } else {
-    toast.warn('Token : no refresh token found', notificationStyle);
     deleteTokensAndRedirect();
-    toast.error('Try to sign-in again', notificationStyle);
+    sessionExpired();
   }
 }
 

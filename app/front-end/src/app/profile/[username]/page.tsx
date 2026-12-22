@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
+import Loader from '@/components/Loader/Loader';
 
 interface MonthlyStats {
   months: string[];
@@ -47,6 +49,7 @@ interface Friend_ {
 
 export default function ({ params }: { params: { username: string } }) {
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [isMissing, setIsMissing] = useState<boolean>(false);
   const [user, setUser] = useState<Friend_ | undefined>(undefined);
   const router = useRouter();
 
@@ -67,9 +70,9 @@ export default function ({ params }: { params: { username: string } }) {
         const data = await res.json();
         setProfile(data);
       } catch (error) {
-        // console.error(`Error : ${error}`);
+        setIsMissing(true);
       }
-    } else toast.error('Access token is undefined or falsy');
+    } else sessionExpired();
   };
 
   const fetchUser = async () => {
@@ -101,7 +104,7 @@ export default function ({ params }: { params: { username: string } }) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Unauthorized');
+    } else sessionExpired();
   };
 
   const fetchUserState = async (api: string, message: string, username: string) => {
@@ -121,7 +124,7 @@ export default function ({ params }: { params: { username: string } }) {
         });
 
         if (!res.ok) {
-          if (res.status === 400) return toast.error('Action not allowed');
+          if (res.status === 400) return toast.error('That action isn’t allowed.');
           else throw new Error('Failed to fetch data');
         }
 
@@ -158,7 +161,7 @@ export default function ({ params }: { params: { username: string } }) {
       } catch (error) {
         // console.error(`Error : ${error}`);
       }
-    } else toast.error('Unauthorized');
+    } else sessionExpired();
   };
 
   useEffect(() => {
@@ -177,6 +180,12 @@ export default function ({ params }: { params: { username: string } }) {
 
   return (
     <>
+      {!profile &&
+        (isMissing ? (
+          <p className="empty">We couldn’t find {params.username}.</p>
+        ) : (
+          <Loader size="page" label="Loading this profile" />
+        ))}
       {profile && (
         <ProfileView
           profile={profile}
@@ -187,17 +196,17 @@ export default function ({ params }: { params: { username: string } }) {
                   {button('Message', () => router.push(`/chat?username=${profile.username}`))}
                   {button(
                     'Remove friend',
-                    () => fetchUserState('friends-remove', 'Removed from friends', params.username),
+                    () => fetchUserState('friends-remove', 'Friend removed.', params.username),
                     true,
                   )}
                 </>
               ) : user.is_user_from ? (
                 button('Request sent')
               ) : (
-                button('Accept request', () => fetchUserState('friends-accept', 'added to friends', params.username))
+                button('Accept request', () => fetchUserState('friends-accept', 'Friend added.', params.username))
               )
             ) : (
-              button('Add friend', () => fetchUserState('friends-add', 'Friend Request Sent', params.username))
+              button('Add friend', () => fetchUserState('friends-add', 'Friend request sent.', params.username))
             )
           }
         />

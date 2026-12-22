@@ -6,8 +6,11 @@ import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { IoIosSend } from 'react-icons/io';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 
 import { useRouter } from 'next/navigation';
+import Avatar from '@/components/Avatar/Avatar';
+import Loader from '@/components/Loader/Loader';
 interface Users {
   id: number;
   username: string;
@@ -55,6 +58,7 @@ interface Message {
 
 export default function ChatMessages({ selectedChat, setChatUsers, messages, chatSocketRef }: Props) {
   const [searchedChat, setSearchedChat] = useState<Friend | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const chatLogRef = useRef<HTMLDivElement | null>(null);
   const [inputValue, setInputValue] = useState<string>('');
   const [myId, setMyId] = useState<number>(-1);
@@ -88,7 +92,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
         // console.error(`Error : ${error}`);
       }
     } else {
-      toast.error('Access token is undefined or falsy');
+      sessionExpired();
     }
   };
 
@@ -99,13 +103,14 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   }, [inputValue]);
 
   useEffect(() => {
-    fetchSearchUser();
+    setIsLoading(true);
+    fetchSearchUser().then(() => setIsLoading(false));
   }, [selectedChat]);
 
   const sendMessage = () => {
     if (inputValue.trim() !== '') {
       if (chatSocketRef.current?.readyState !== WebSocket.OPEN) {
-        toast.error('The chat is not connected, please reload the page');
+        toast.error('Chat is disconnected. Reload the page to reconnect.');
         return;
       }
       chatSocketRef.current?.send(
@@ -153,6 +158,10 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
     }
   };
 
+  if (isLoading && searchedChat?.username !== selectedChat) {
+    return <Loader size="page" label="Opening the chat" />;
+  }
+
   if (searchedChat === undefined) {
     return <p className="empty">This chat isn’t available.</p>;
   }
@@ -164,7 +173,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   return (
     <div className={styles.conversation}>
       <header className={styles.head}>
-        <img className="avatar" width={44} height={44} src={searchedChat.image_url} alt="" />
+        <Avatar width={44} height={44} src={searchedChat.image_url} alt="" />
         <div className={styles.who}>
           <p className={`truncate ${styles.name}`}>{searchedChat.username}</p>
           <p className={searchedChat.is_online ? styles.online : styles.offline}>

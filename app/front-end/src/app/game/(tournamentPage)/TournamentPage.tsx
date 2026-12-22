@@ -1,4 +1,5 @@
 'use client';
+import { Rally } from '@/components/Loader/Loader';
 import React, { useEffect, useState } from 'react';
 import Web_Socket from '../../../components/webSoket/WebSocketTournament';
 import Cookies from 'js-cookie';
@@ -101,6 +102,7 @@ const TournamentPage: React.FC = () => {
           <TournamentLobby {...filteredTournamentData} />
           {gameState === 'lobby' && (
             <div className={styles.overlay} role="status">
+              <Rally />
               <p className={styles.overlayTitle}>Finding opponent</p>
               <p className={styles.note}>You play when your bracket match is ready.</p>
             </div>
