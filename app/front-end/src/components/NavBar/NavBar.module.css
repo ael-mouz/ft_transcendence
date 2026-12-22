@@ -6,7 +6,8 @@
   scrollbar-width: none;
 }
 
-.tabs button {
+.tabs button,
+.tabs a {
   flex: none;
   min-height: 44px;
   padding: 0 16px;
@@ -16,21 +17,26 @@
   color: var(--muted);
   font-size: 1rem;
   font-weight: 700;
+  line-height: 41px;
+  text-decoration: none;
   text-transform: uppercase;
   transition:
     border-color 0.15s ease,
     color 0.15s ease;
 }
 
-.tabs button:hover {
+.tabs button:hover,
+.tabs a:hover {
   color: var(--text);
 }
 
-.tabs button:focus-visible {
+.tabs button:focus-visible,
+.tabs a:focus-visible {
   outline-offset: -3px;
 }
 
-.tabs button[aria-pressed='true'] {
+.tabs button[aria-pressed='true'],
+.tabs a[aria-current] {
   border-color: var(--red);
   color: var(--text);
 }

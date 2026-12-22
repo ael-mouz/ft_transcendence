@@ -41,6 +41,8 @@ A player in a running match or tournament has to finish it first. A new table th
 | --- | --- |
 | `authentication` | User model, sign-up, sign-in, OAuth (42, Google, GitHub), two-factor codes |
 | `game` | Match engine and API, matchmaking, tournaments, achievements, game settings |
+| `party` | The lobby: parties of up to four friends, invitations, and starting a match together |
+| `career` | The rank in each game, the history of all matches, and badges with how rare they are |
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
 | `compu_ai` | Player statistics and the Prophet score forecast |
@@ -55,6 +57,7 @@ The full REST reference is generated from the code and served at `/api/schema/sw
 | --- | --- |
 | `/ws/user_data` | Presence of friends and notifications |
 | `/ws/chat/<room>` | Chat messages |
+| `/ws/party/` | The player's party, or the one in `party=<id>` that they were invited to |
 | `/ws/pingpong/` | Online matches, public or private |
 | `/ws/pingpong/private/` | Creates a private room and notifies the invited player |
 | `/ws/pingpong/match/<id>/` | One match by its id: computer and local matches |
@@ -148,6 +151,16 @@ Active rooms are held in the memory of the back-end process, so matches do not s
 ## Tournaments
 
 A tournament starts when eight players have joined. The four quarter-finals run in parallel, each semi-final starts as soon as both of its players are known, and the final follows.
+
+## Lobby
+
+Everybody in the lobby has a party, even alone. The first member is the host, who chooses the mode, the style and the arena. Any member can invite friends. A member who loses the connection keeps their place for a minute, and during a match for 45 minutes, so that the party is still there afterwards. Parties live in memory, like running matches.
+
+[`games.py`](../app/back-end/party/games.py) lists how many can start each mode together, and opens a match that only the party can join. All members then receive its address in a `launch` message. Alone, a player doesn't need the server for this: the page goes to the queue of the mode.
+
+## Ranks
+
+[`ranks.py`](../app/back-end/career/ranks.py) turns a Pong level or a light trails rating into a tier with three divisions. Nothing is stored, so a change of the steps counts for everybody at once.
 
 ## Tournament scores on the blockchain
 

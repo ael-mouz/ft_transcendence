@@ -26,6 +26,7 @@ from dashboards.utils import update_ranks
 from game.engine import registry
 from game.models import GameTable, Match, MatchPlayer, Tournaments, UserAchievements
 from game.Tournament import tournaments
+from party import lobby as party_lobby
 from stats.models import RankHistory
 from stats.platform import CACHE_KEY as PLATFORM_CACHE_KEY
 from trails import lobby as trails_lobby
@@ -77,6 +78,7 @@ def leave_games(user):
             raise StillPlaying
         for match in mine:
             match.leave(user.id)
+        party_lobby.withdraw(user.id)
 
     registry.on_event_loop(leave)
 

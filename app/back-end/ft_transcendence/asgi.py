@@ -25,6 +25,7 @@ from blockchain import publisher
 from chat import routing as chat_routing
 from dashboards import routing as dashboard_routing
 from game import routing as game_routing
+from party import routing as party_routing
 from trails import routing as trails_routing
 
 
@@ -55,6 +56,7 @@ application = ProtocolTypeRouter(
                     + game_routing.websocket_urlpatterns
                     + chat_routing.websocket_urlpatterns
                     + trails_routing.websocket_urlpatterns
+                    + party_routing.websocket_urlpatterns
                     + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
                 )
             )

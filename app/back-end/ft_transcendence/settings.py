@@ -52,6 +52,8 @@ INSTALLED_APPS = [
     "stats.apps.StatsConfig",
     "trails.apps.TrailsConfig",
     "privacy.apps.PrivacyConfig",
+    "party.apps.PartyConfig",
+    "career.apps.CareerConfig",
     "blockchain.apps.BlockchainConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
