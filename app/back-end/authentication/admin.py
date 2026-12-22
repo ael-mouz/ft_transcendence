@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .forms import TwoFactorAdminForm
 from .models import User
 
 class UserAdmin(admin.ModelAdmin):
@@ -14,3 +15,4 @@ class UserAdmin(admin.ModelAdmin):
     fieldsets = ()
 
 admin.site.register(User, UserAdmin)
+admin.site.login_form = TwoFactorAdminForm

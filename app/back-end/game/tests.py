@@ -2,6 +2,7 @@ import asyncio
 from datetime import timedelta
 from unittest import mock
 
+import pyotp
 from channels.layers import channel_layers, get_channel_layer
 from channels.testing import WebsocketCommunicator
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
@@ -9,6 +10,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
+from authentication.confirmation import LOCKED_MESSAGE, MAX_FAILURES
 from authentication.models import User
 from authentication.tests import PASSWORD, create_user
 from dashboards.models import Friendship, Notification
@@ -109,10 +111,44 @@ class SettingsTest(APITestCase):
         self.assertEqual(GameTable.objects.count(), 1)
 
     def test_new_password_is_saved(self):
-        self.save(new_password="Another-passw0rd")
+        self.save(new_password="Another-passw0rd", current_password=PASSWORD)
         self.assertTrue(self.user.check_password("Another-passw0rd"))
-        self.save(400, new_password="12345678")
+        self.save(400, new_password="12345678", current_password="Another-passw0rd")
         self.assertTrue(self.user.check_password("Another-passw0rd"))
+
+    def test_changes_to_the_sign_in_need_the_password(self):
+        for change in ({"new_password": "Another-passw0rd"}, {"email": "new@example.com"}):
+            with self.subTest(change=change):
+                self.assertIn("current_password", self.save(400, **change))
+                self.save(400, **change, current_password="wrong")
+        self.assertTrue(self.user.check_password(PASSWORD))
+        self.assertEqual(self.user.email, "player@example.com")
+        # The settings page also sends values that did not change.
+        self.save(email="player@example.com", quote="Hi")
+        self.save(email="new@example.com", current_password=PASSWORD)
+
+    def test_with_2fa_changes_to_the_sign_in_need_a_code(self):
+        self.user.two_fa_secret_key = pyotp.random_base32()
+        self.user.is_2fa_enabled = True
+        self.user.save()
+        code = pyotp.TOTP(self.user.two_fa_secret_key).now()
+        self.assertIn("otp", self.save(400, is_2fa_enabled=False))
+        self.save(400, is_2fa_enabled=False, current_password=PASSWORD)
+        self.save(400, new_password="Another-passw0rd", current_password=PASSWORD)
+        self.assertTrue(self.user.is_2fa_enabled)
+        self.save(is_2fa_enabled=False, otp=code)
+        self.assertFalse(self.user.is_2fa_enabled)
+
+    def test_an_account_without_a_password_can_change_its_email(self):
+        self.user.set_unusable_password()
+        self.user.save()
+        self.save(email="new@example.com")
+
+    def test_guessing_the_password_in_settings_is_limited(self):
+        for _ in range(MAX_FAILURES):
+            self.save(400, email="new@example.com", current_password="wrong")
+        data = self.save(400, email="new@example.com", current_password=PASSWORD)
+        self.assertEqual(data["error"], [LOCKED_MESSAGE])
 
     def test_other_changes_keep_the_password(self):
         self.save(quote="Hi")
