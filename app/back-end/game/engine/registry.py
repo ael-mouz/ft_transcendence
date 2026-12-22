@@ -1,0 +1,124 @@
+"""The live matches of this server, and how players find one.
+
+There is no `await` between looking for a match and changing it, so two players who arrive together
+always meet.
+"""
+
+import os
+
+from asgiref.sync import async_to_sync
+
+from .computer import LEVELS
+from .live import LiveMatch
+from .pong import Pong
+
+GAMES = {game.name: game for game in (Pong,)}
+
+# An invitation that nobody waits for is forgotten after this long.
+INVITATION_SECONDS = 600
+# How many finished matches the API can still show in full.
+KEPT_RESULTS = 200
+# With this many matches running, no new practice starts, so that the others stay smooth. The
+# default suits a tenth of a processor. Measure other servers with tools/scripts/load_test.py.
+MATCH_LIMIT = int(os.environ.get("MATCH_LIMIT") or 12)
+
+matches = {}
+results = {}
+
+
+def add(mode, ball_speed, game="pong"):
+    match = LiveMatch(GAMES[game](ball_speed), mode, on_end=_retire)
+    matches[match.id] = match
+    return match
+
+
+def _retire(match):
+    if matches.pop(match.id, None) and match.game.winner:
+        results[match.id] = match.describe()
+        while len(results) > KEPT_RESULTS:
+            del results[next(iter(results))]
+
+
+def _forget_abandoned():
+    for match in list(matches.values()):
+        if match.status != "waiting" or match.mode == "tournament":
+            continue
+        is_new_invitation = (
+            match.mode == "private"
+            and not match.seats
+            and match.now() - match.created_at < INVITATION_SECONDS
+        )
+        if match.everyone_is_away() and not is_new_invitation:
+            match.stop()
+
+
+def find_online(user, ball_speed, connection=None, game="pong"):
+    """Return to the player's running match, join one that waits, or open a new one."""
+    _forget_abandoned()
+    online = [
+        match
+        for match in matches.values()
+        if match.mode == "online" and match.game.name == game
+    ]
+    for match in online:
+        if match.seats_of(user.id):
+            return match, "reconnected"
+    for match in online:
+        if match.status == "waiting" and not match.is_full:
+            match.add_user(user, connection)
+            return match, "joined"
+    match = add("online", ball_speed, game)
+    match.add_user(user, connection)
+    return match, "created"
+
+
+def add_private(user, friend, ball_speed, game="pong"):
+    _forget_abandoned()
+    match = add("private", ball_speed, game)
+    match.guests = (user.id, friend.id)
+    return match
+
+
+def join_private(match_id, user, connection=None):
+    match = matches.get(match_id)
+    if match is None or match.mode != "private" or user.id not in match.guests:
+        return None, None
+    if match.seats_of(user.id):
+        return match, "reconnected"
+    match.add_user(user, connection)
+    return match, "joined"
+
+
+def add_practice(user, mode, level="medium", ball_speed=0.1, names=("", "")):
+    """Against the computer, or between friends at one keyboard. Everyone has one at a time.
+
+    Returns None when the server is full.
+    """
+    _forget_abandoned()
+    for match in list(matches.values()):
+        if match.is_practice and match.seats_of(user.id):
+            match.stop()
+            matches.pop(match.id, None)
+    # Players who still wait for an opponent cost nothing.
+    running = [match for match in matches.values() if match.is_practice or match.status != "waiting"]
+    if len(running) >= MATCH_LIMIT:
+        return None
+    if mode == "computer":
+        match = add(mode, LEVELS[level]["ball_speed"])
+        match.add_user(user)
+        match.add_seat("Computer", computer=level)
+    else:
+        match = add(mode, ball_speed)
+        match.add_seat(names[0] or user.username, user=user)
+        match.add_seat(names[1] or "Guest")
+    return match
+
+
+async def _call(function, *args):
+    result = function(*args)
+    return await result if hasattr(result, "__await__") else result
+
+
+def on_event_loop(function, *args):
+    """Run a function where the matches live. For views, which run in threads."""
+    return async_to_sync(_call)(function, *args)

@@ -29,7 +29,7 @@ const RemoteMatchGame: React.FC = () => {
   const room = searchParams.get('room');
   const status = room ? true : false;
   const access = Cookies.get('access');
-  const { webSocket, gameState, connectionInfo, countDown } = Web_Socket(
+  const { webSocket, gameState, connectionInfo, countDown, scores } = Web_Socket(
     `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/?token=${access}&private=${status}&room=${room}`,
   );
 
@@ -188,7 +188,7 @@ const RemoteMatchGame: React.FC = () => {
                 <p className={styles.count}>{countDown}</p>
               </div>
             )}
-            <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
+            <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} scores={scores} />
             {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
           </>
         )}

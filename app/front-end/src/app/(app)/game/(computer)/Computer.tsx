@@ -1,13 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Cookies from 'js-cookie';
-import PongGameLocal from '@/components/PongGame/PongGameLocal';
-import TouchControls from '@/components/TouchControls/TouchControls';
+import PracticeMatch, { ComputerLevel } from '@/components/PongGame/PracticeMatch';
 import gameStyles from '@/app/(app)/game/game.module.css';
 import api from '@/lib/api';
-import { ComputerLevel } from '@/lib/game/computer';
-import { tableViews } from '@/lib/game/tableView';
 import styles from './Computer.module.css';
 
 const levels: { level: ComputerLevel; title: string; text: string }[] = [
@@ -27,7 +23,6 @@ export default function Computer() {
   const [me, setMe] = useState({ name: 'You', image: '/assets/images/gameProfiles/default_profile.png' });
   const [level, setLevel] = useState<ComputerLevel | null>(null);
   const [won, setWon] = useState<boolean | null>(null);
-  const [view, setView] = useState<string>(() => Cookies.get('local_table_view') ?? tableViews.horizontal);
   // A new number starts the match over
   const [round, setRound] = useState(0);
 
@@ -73,30 +68,15 @@ export default function Computer() {
   return (
     <div className={gameStyles.arena}>
       <div className={gameStyles.fill}>
-        <PongGameLocal
+        <PracticeMatch
           key={round}
-          data={{
-            user1name: me.name,
-            user1image: me.image,
-            user2name: computer.name,
-            user2image: computer.image,
-            computer: level,
-            onView: setView,
-            side: 'side1',
-            round: 'quarterfinals',
-            matchIndex: 0,
-            user1Index: 0,
-            user2Index: 1,
-            setScore: null,
-            promoteWinner: null,
-            setPageState_: null,
-            setWinner: (winner) => setWon(winner.name !== computer.name || winner.imageUrl !== computer.image),
-            usesetter: 0,
-          }}
+          match={{ mode: 'computer', level }}
+          players={[
+            { name: me.name, imageUrl: me.image },
+            { name: computer.name, imageUrl: computer.image },
+          ]}
+          onEnd={({ winnerSeat }) => setWon(winnerSeat === 1)}
         />
-        {won === null && (
-          <TouchControls keys={view === tableViews.horizontal ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'} />
-        )}
       </div>
       {won !== null && (
         <div className={gameStyles.overlay} role="status">

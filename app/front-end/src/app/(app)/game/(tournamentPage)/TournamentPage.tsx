@@ -29,7 +29,7 @@ const TournamentPage: React.FC = () => {
   const pathname = usePathname();
   const id = pathname.split('/').pop();
   const access = Cookies.get('access');
-  const { webSocket, gameState, connectionInfo, countDown, filteredTournamentData, winner } = Web_Socket(
+  const { webSocket, gameState, connectionInfo, countDown, scores, filteredTournamentData, winner } = Web_Socket(
     `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/tournament/${id}/?token=${access}&watch=false`,
   );
 
@@ -162,7 +162,7 @@ const TournamentPage: React.FC = () => {
                 <p className={styles.count}>{countDown}</p>
               </div>
             )}
-            <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} />
+            <PongGame webSocket={webSocket} connectionInfo={connectionInfo} players={opponents} scores={scores} />
             {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
           </>
         )}
