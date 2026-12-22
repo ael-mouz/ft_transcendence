@@ -5,6 +5,7 @@ import Splayer from './Splayer';
 import NotificationMenu from './notificationMenu';
 import React from 'react';
 import Link from 'next/link';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface Friend {
   id: number;
@@ -54,13 +55,7 @@ export default function SrightBar({
   return (
     <div className={styles.rail}>
       <Link href="/profile" className={styles.me} title="Your profile">
-        <img
-          className="avatar"
-          width={48}
-          height={48}
-          src={userdata.image_url || '/assets/images/gameProfiles/default_profile.png'}
-          alt="Your profile"
-        />
+        <Avatar width={48} height={48} src={userdata.image_url} alt="Your profile" />
       </Link>
       <NotificationMenu notifications={notifications_data} />
       <button type="button" className="icon-button" aria-label="Open friends" title="Friends" onClick={toggleShow}>

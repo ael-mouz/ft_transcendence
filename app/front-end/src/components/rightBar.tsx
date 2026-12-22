@@ -6,6 +6,7 @@ import NotificationMenu from './notificationMenu';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import React, { useState } from 'react';
 import styles from './styles/rightBar.module.css';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface User {
   id: number;
@@ -67,13 +68,7 @@ export default function RightBar({
   return (
     <Offcanvas className={styles.panel} show={show} onHide={handleClose} placement="end" aria-label="Friends">
       <div className={styles.head}>
-        <img
-          className="avatar"
-          src={userdata?.image_url || '/assets/images/gameProfiles/default_profile.png'}
-          width={48}
-          height={48}
-          alt=""
-        />
+        <Avatar src={userdata?.image_url} width={48} height={48} alt="" />
         <div className={styles.identity}>
           <p className={`truncate ${styles.name}`} title={userdata?.username}>
             {userdata?.username}

@@ -5,7 +5,8 @@ import { useEffect, useState, Dispatch, SetStateAction } from 'react';
 import styles from './styles.module.css';
 import Cookies from 'js-cookie';
 import NavBar from '@/components/NavBar/NavBar';
-import { toast } from 'react-toastify';
+import Loader from '@/components/Loader/Loader';
+import { serverUnreachable } from '@/utils/notify';
 
 interface Props {
   title?: string;
@@ -114,6 +115,7 @@ const RenderBadges: React.FC<RenderBadgesProps> = React.memo(({ content }: Rende
 
 const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievements, setAchievements }: AchivProps) => {
   const access = Cookies.get('access');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const getAchievements = async () => {
@@ -127,8 +129,9 @@ const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievement
         const data = await response.json();
         if (response.ok) setAchievements(data);
       } catch (error) {
-        // console.error(`Error : ${error}`);
+        serverUnreachable();
       }
+      setIsLoading(false);
     };
     getAchievements();
   }, []);
@@ -138,40 +141,42 @@ const Achievements: React.FC<AchivProps> = React.memo(({ choosenTab, achievement
     {
       title: 'Early bird',
       subTitle: 'Win a quarter-final match within the first three minutes',
-      imageURL: '/assets/images/achievement/achiv_tourn1.png',
+      imageURL: '/assets/images/badges/early.webp',
       achieved: achievements.tournament ? achievements.tournament['early'] : false,
     },
     {
       title: 'Unstoppable force',
       subTitle: 'Win a tournament with the highest ball speed',
-      imageURL: '/assets/images/achievement/achiv_tourn2.png',
+      imageURL: '/assets/images/badges/unstoppable.webp',
       achieved: achievements.tournament ? achievements.tournament['unstoppable'] : false,
     },
     {
       title: 'Frontrunner',
       subTitle: 'Win a final of a tournament within five minutes',
-      imageURL: '/assets/images/achievement/achiv_tourn3.png',
+      imageURL: '/assets/images/badges/front.webp',
       achieved: achievements.tournament ? achievements.tournament['front'] : false,
     },
     {
       title: 'Speedy victory',
       subTitle: 'Win a game with a score of 7-0 within three minutes',
-      imageURL: '/assets/images/achievement/achiv_match1.png',
+      imageURL: '/assets/images/badges/speedy.webp',
       achieved: achievements.match ? achievements.match['speedy'] : false,
     },
     {
       title: 'Twenty wins',
       subTitle: 'Win 20 games',
-      imageURL: '/assets/images/achievement/achiv_match2.png',
+      imageURL: '/assets/images/badges/win20.webp',
       achieved: achievements.match ? achievements.match['win20'] : false,
     },
     {
       title: 'Table king / queen',
       subTitle: 'Win ten games in a row without losing',
-      imageURL: '/assets/images/achievement/achiv_match3.png',
+      imageURL: '/assets/images/badges/king.webp',
       achieved: achievements.match ? achievements.match['king'] : false,
     },
   ];
+
+  if (isLoading) return <Loader label="Loading your achievements" />;
 
   return (
     <>

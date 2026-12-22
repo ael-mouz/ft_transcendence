@@ -2,7 +2,6 @@
 
 import { FaGoogle, FaGithub } from 'react-icons/fa';
 import { Si42 } from 'react-icons/si';
-import { toast } from 'react-toastify';
 
 interface Props {
   className?: string;

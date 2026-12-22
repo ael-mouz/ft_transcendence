@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { toast } from 'react-toastify';
 import { LocalTournamentProps } from '@/lib/game/Tournament';
 
+const defaultCover = '/assets/images/art/tournament.jpg';
+
 interface TournamentCardProps {
   name: string;
   date: string;
@@ -46,11 +48,13 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
       }
       setRerenderLocalTourn((prev: number) => (prev += 1));
     } catch (error) {
-      toast.error('Error : cannot read tournaments data');
+      toast.error('Your saved tournaments couldn’t be read, so they were cleared.');
       localStorage.removeItem('tournaments');
     }
   }
 
+  // Tournaments created without a cover used to get a banner from Steam
+  const cover = imageUrl?.includes('steamstatic.com') ? defaultCover : imageUrl;
   const label = { WATCH: 'Watch', GO: 'Open bracket' }[buttonText] ?? (isDisabled ? 'Finished' : 'Join');
   const mainButton = (
     <button type="button" className="button small" onClick={() => setTournamentID(id)} disabled={isDisabled}>
@@ -61,7 +65,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
   return (
     <article className={`panel ${styles.card}`}>
       <div className={styles.image}>
-        <SafeImage src={imageUrl} alt="" />
+        <SafeImage src={cover} fallback={defaultCover} />
       </div>
       <h2 className={`truncate ${styles.name}`} title={name}>
         {name}

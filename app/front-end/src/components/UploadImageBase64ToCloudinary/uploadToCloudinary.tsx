@@ -1,5 +1,4 @@
 import { toast } from 'react-toastify';
-import { notificationStyle } from '@/components/ToastProvider';
 
 const isBase64 = (str: string): boolean => {
   if (typeof str !== 'string') {
@@ -15,7 +14,7 @@ const isBase64 = (str: string): boolean => {
 
 const handleImageUpload = async (file: string): Promise<string | null> => {
   if (!isBase64(file)) {
-    toast.error('Error : image not valid', notificationStyle);
+    toast.error('That image can’t be read. Try another one.');
     return null;
   }
 

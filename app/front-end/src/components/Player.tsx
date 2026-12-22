@@ -4,6 +4,7 @@ import Dropdown from 'react-bootstrap/Dropdown';
 import styles from './styles/Player.module.css';
 
 import { useRouter } from 'next/navigation';
+import Avatar from '@/components/Avatar/Avatar';
 
 interface PlayerProps {
   nickname: string;
@@ -18,7 +19,7 @@ function Player({ nickname, id, image, isConnected }: PlayerProps) {
   return (
     <div className={styles.player}>
       <span className={`${styles.avatar} ${isConnected ? styles.online : ''}`}>
-        <img className="avatar" src={image} alt="" width={44} height={44} />
+        <Avatar src={image} alt="" width={44} height={44} />
       </span>
       <div className={styles.text}>
         <p className={`truncate ${styles.name}`} title={nickname}>

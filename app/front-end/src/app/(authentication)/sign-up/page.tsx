@@ -7,16 +7,19 @@ import { useRouter } from 'next/navigation';
 import { FormEvent } from 'react';
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { serverUnreachable } from '@/utils/notify';
 import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import showErrors from '@/utils/showErrors';
 
 export default function SignUp() {
   const router = useRouter();
+  const [isBusy, setIsBusy] = useState(false);
+
   const signUpPost = async (event: FormEvent<HTMLFormElement>) => {
     try {
       event.preventDefault();
+      setIsBusy(true);
       const form = new FormData(event.currentTarget);
       const first_name = form.get('first_name') as string;
       const last_name = form.get('last_name') as string;
@@ -40,7 +43,7 @@ export default function SignUp() {
       const data = await response.json();
       if (response.ok) {
         const { access, refresh } = data;
-        toast.success('Successfully signed up !');
+        toast.success('Account created. Good luck out there.');
         Cookies.set('access', access);
         Cookies.set('refresh', refresh);
         router.push('/dashboard');
@@ -48,7 +51,9 @@ export default function SignUp() {
         showErrors(data);
       }
     } catch (error: any) {
-      toast.error('Cannot reach the server, please try again');
+      serverUnreachable();
+    } finally {
+      setIsBusy(false);
     }
   };
   return (
@@ -80,8 +85,8 @@ export default function SignUp() {
           <span>Password</span>
           <input className="text-input" type="password" autoComplete="new-password" name="password" required />
         </label>
-        <button className="button" type="submit">
-          Create account
+        <button className="button" type="submit" disabled={isBusy}>
+          {isBusy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
       <p className={styles.divider}>or continue with</p>

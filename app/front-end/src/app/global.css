@@ -393,9 +393,80 @@ input[type='file'].imageInput {
   --bs-offcanvas-border-color: var(--line);
 }
 
-.Toastify__toast {
-  --toastify-color-dark: var(--surface-2);
+/* Toasts: a cut panel with the color of the message on its left edge */
+.Toastify {
   --toastify-font-family: var(--font);
+  --toastify-toast-width: min(380px, 100vw);
+  --toastify-toast-min-height: 0;
+}
+
+.Toastify .Toastify__toast {
+  --cut: 14px;
+  --tone: var(--yellow);
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 14px 8px 14px 20px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--tone) 4px, var(--surface-2) 4px);
+  box-shadow: none;
+  clip-path: var(--cut-corner);
+  color: var(--text);
+}
+
+.Toastify .Toastify__toast--success {
+  --tone: var(--cyan);
+}
+
+.Toastify .Toastify__toast--error {
+  --tone: var(--red);
+}
+
+.Toastify .Toastify__toast-body {
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+}
+
+.Toastify .Toastify__toast-icon {
+  width: auto;
+  margin-right: 12px;
+  color: var(--tone);
+  font-size: 1.5rem;
+}
+
+.Toastify .Toastify__progress-bar--wrp {
+  height: 3px;
+}
+
+.Toastify .Toastify__progress-bar--bg {
+  opacity: 0;
+}
+
+.Toastify .Toastify__progress-bar {
+  background: var(--tone);
+}
+
+.toast-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.toast-close:hover {
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .Toastify .Toastify__toast-container {
+    padding: 10px;
+  }
 }
 
 /* Scrollbars */
@@ -404,8 +475,9 @@ input[type='file'].imageInput {
   scrollbar-width: thin;
 }
 
+/* A toast closes when its progress bar ends, so that animation has to stay */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.Toastify__progress-bar),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

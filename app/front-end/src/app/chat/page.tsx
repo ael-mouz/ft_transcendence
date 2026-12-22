@@ -11,6 +11,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { PiChatsFill } from 'react-icons/pi';
 import { toast } from 'react-toastify';
+import { sessionExpired } from '@/utils/notify';
 
 interface Users {
   id: number;
@@ -76,7 +77,7 @@ export default function () {
         // console.error(`Error : ${error}`);
       }
     } else {
-      toast.error('Access token is undefined or falsy');
+      sessionExpired();
     }
   };
 
