@@ -5,9 +5,11 @@ always meet.
 """
 
 import os
+import random
 
 from asgiref.sync import async_to_sync
 
+from .arsenal import ARENAS
 from .computer import LEVELS
 from .live import LiveMatch
 from .pong import Pong
@@ -26,8 +28,15 @@ matches = {}
 results = {}
 
 
-def add(mode, ball_speed, game="pong"):
-    match = LiveMatch(GAMES[game](ball_speed), mode, on_end=_retire)
+def pick_arena(style):
+    """For a match whose players leave it to chance."""
+    # The court has no rule, which is what the classic style is about.
+    return "court" if style == "classic" else random.choice([*ARENAS.keys() - {"court"}])
+
+
+def add(mode, ball_speed, game="pong", arena=None, style="arcade"):
+    rules = GAMES[game](ball_speed, arena=arena or pick_arena(style), style=style)
+    match = LiveMatch(rules, mode, on_end=_retire)
     matches[match.id] = match
     return match
 
@@ -62,8 +71,13 @@ def _forget_abandoned():
             match.stop()
 
 
-def find_online(user, ball_speed, connection=None, game="pong"):
-    """Return to the player's running match, join one that waits, or open a new one."""
+def find_online(
+    user, ball_speed, connection=None, game="pong", arena=None, style="arcade", character=None
+):
+    """Return to the player's running match, join one that waits, or open a new one.
+
+    Only players who want the same style meet. The arena is up to the one who came first.
+    """
     _forget_abandoned()
     online = [
         match
@@ -74,17 +88,17 @@ def find_online(user, ball_speed, connection=None, game="pong"):
         if match.seats_of(user.id):
             return match, "reconnected"
     for match in online:
-        if match.status == "waiting" and not match.is_full:
-            match.add_user(user, connection)
+        if match.status == "waiting" and not match.is_full and match.style == style:
+            match.choose(match.add_user(user, connection), character)
             return match, "joined"
-    match = add("online", ball_speed, game)
-    match.add_user(user, connection)
+    match = add("online", ball_speed, game, arena, style)
+    match.choose(match.add_user(user, connection), character)
     return match, "created"
 
 
-def add_private(user, friend, ball_speed, game="pong"):
+def add_private(user, friend, ball_speed, game="pong", arena=None, style="arcade"):
     _forget_abandoned()
-    match = add("private", ball_speed, game)
+    match = add("private", ball_speed, game, arena, style)
     match.guests = (user.id, friend.id)
     return match
 
@@ -99,7 +113,16 @@ def join_private(match_id, user, connection=None):
     return match, "joined"
 
 
-def add_practice(user, mode, level="medium", ball_speed=0.1, names=("", "")):
+def add_practice(
+    user,
+    mode,
+    level="medium",
+    ball_speed=0.1,
+    names=("", ""),
+    arena=None,
+    style="arcade",
+    characters=(None, None),
+):
     """Against the computer, or between friends at one keyboard. Everyone has one at a time.
 
     Returns None when the server is full.
@@ -114,13 +137,15 @@ def add_practice(user, mode, level="medium", ball_speed=0.1, names=("", "")):
     if len(running) >= MATCH_LIMIT:
         return None
     if mode == "computer":
-        match = add(mode, LEVELS[level]["ball_speed"])
+        match = add(mode, LEVELS[level]["ball_speed"], arena=arena, style=style)
         match.add_user(user)
         match.add_seat("Computer", computer=level)
     else:
-        match = add(mode, ball_speed)
+        match = add(mode, ball_speed, arena=arena, style=style)
         match.add_seat(names[0] or user.username, user=user)
         match.add_seat(names[1] or "Guest")
+    for seat, character in zip(match.seats, characters):
+        match.choose(seat, character)
     return match
 
 
