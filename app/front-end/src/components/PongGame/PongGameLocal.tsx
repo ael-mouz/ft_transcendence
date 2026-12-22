@@ -54,6 +54,7 @@ interface LocalGame {
     setPageState_: SetPageState | null;
     setWinner: SetWinner_ | null;
     usesetter: 0 | 1;
+    difficulty?: string;
   };
 }
 
@@ -163,7 +164,9 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       boundary.addToScene(scene);
     });
 
-    const ball = new Ball(0.1, 46, 46, convertHexColor(ball_color), [0, 0.1, 0], 0.05, 0.05);
+    // Same speeds as the online games
+    const ballSpeed = [0.05, 0.1, 0.15][Number(data.difficulty ?? 0)] ?? 0.05;
+    const ball = new Ball(0.1, 46, 46, convertHexColor(ball_color), [0, 0.1, 0], ballSpeed, ballSpeed);
     ball.addToScene(scene);
 
     const wall1 = new Wall(10, 0.5, 0.1, convertHexColor(table_color), [0, 0.2, 2.6]);
@@ -202,7 +205,8 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
           paddle2.move(-0.1);
           break;
           case 'Space':
-              gameStatus == 'playing' ? gameStatus = 'paused' : gameStatus = 'playing';
+          if (gameStatus === 'playing') gameStatus = 'paused';
+          else if (gameStatus === 'paused') gameStatus = 'playing';
           break;
         default:
           break;
@@ -241,9 +245,13 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
     document.addEventListener('keyup', handleKeyUp);
     window.addEventListener('resize', handleResize);
 
-    setTimeout(() => {
+    const startTimer = setTimeout(() => {
       gameStatus = 'playing';
     }, 4000);
+    // The game advances 60 steps a second, whatever the refresh rate of the screen
+    const stepTime = 1000 / 60;
+    let lastFrame = performance.now();
+    let pendingTime = 0;
     const animate = () => {
       animateIdRef.current = requestAnimationFrame(animate);
       renderer.render(scene, camera);
@@ -251,6 +259,12 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
         handleGameOver();
         // cancelAnimationFrame(animateIdRef.current);
       }
+      const now = performance.now();
+      pendingTime = Math.min(pendingTime + now - lastFrame, 5 * stepTime);
+      lastFrame = now;
+      for (; pendingTime >= stepTime; pendingTime -= stepTime) step();
+    };
+    const step = () => {
       if (gameStatus !== 'playing') return;
       ball.intersect(wall1, wall2, paddle1, paddle2);
       ball.ballUpdate();
@@ -308,6 +322,7 @@ const PongGameLocal: React.FC<LocalGame> = ({ data }: LocalGame) => {
       }
     };
     return () => {
+      clearTimeout(startTimer);
       clearInterval(intervalId11);
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keyup', handleKeyUp);

@@ -30,13 +30,13 @@ class MainDashboardSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.ListField(child=MatchSerializer()))
     def get_matches_as_user_one(self, obj) -> list:
-        matches = Match.objects.filter(user_one=obj)[:10]
+        matches = Match.objects.filter(user_one=obj).order_by('-match_start')[:10]
         serializer = MatchSerializer(matches, many=True)
         return serializer.data
 
     @extend_schema_field(serializers.ListField(child=MatchSerializer()))
     def get_matches_as_user_two(self, obj) -> list:
-        matches = Match.objects.filter(user_two=obj)[:10]
+        matches = Match.objects.filter(user_two=obj).order_by('-match_start')[:10]
         serializer = MatchSerializer(matches, many=True)
         return serializer.data
 
@@ -207,37 +207,26 @@ class GameHistorySerializer(serializers.ModelSerializer):
                   'matches_as_user_one', 'matches_as_user_two',
                   'minutes_per_day')
 
+    def get_period_matches(self, **player) -> list:
+        now = timezone.localtime()
+        filters = {'match_start__year': now.year}
+        period = self.context['period']
+        if period not in ('day', 'month', 'year'):
+            return []
+        if period in ('day', 'month'):
+            filters['match_start__month'] = now.month
+        if period == 'day':
+            filters['match_start__day'] = now.day
+        matches = Match.objects.filter(**player, **filters)
+        return MatchSerializer(matches, many=True).data
+
     @extend_schema_field(serializers.ListField(child=MatchSerializer()))
     def get_matches_as_user_one(self, obj) -> list:
-        period = self.context['period']
-        matches = []
-        if period == 'day':
-            matches = Match.objects.filter(Q(user_one=obj) &
-                                           Q(match_start__day=timezone.now().day))
-        elif period == 'month':
-            matches = Match.objects.filter(Q(user_one=obj) &
-                                           Q(match_start__month=timezone.now().month))
-        elif period == "year":
-            matches = Match.objects.filter(Q(user_one=obj) &
-                                           Q(match_start__year=timezone.now().year))
-        serializer = MatchSerializer(matches, many=True)
-        return serializer.data
+        return self.get_period_matches(user_one=obj)
 
     @extend_schema_field(serializers.ListField(child=MatchSerializer()))
     def get_matches_as_user_two(self, obj) -> list:
-        period = self.context['period']
-        matches = []
-        if period == 'day':
-            matches = Match.objects.filter(Q(user_two=obj) &
-                                           Q(match_start__day=timezone.now().day))
-        elif period == 'month':
-            matches = Match.objects.filter(Q(user_two=obj) &
-                                           Q(match_start__month=timezone.now().month))
-        elif period == "year":
-            matches = Match.objects.filter(Q(user_two=obj) &
-                                           Q(match_start__year=timezone.now().year))
-        serializer = MatchSerializer(matches, many=True)
-        return serializer.data
+        return self.get_period_matches(user_two=obj)
 
     @extend_schema_field(serializers.IntegerField())
     def get_minutes_per_day(self, obj) -> int:

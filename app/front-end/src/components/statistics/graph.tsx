@@ -20,16 +20,13 @@ function rearrangeValues({ futurePredictions }: { futurePredictions: FuturePredi
   return { dataArray, labelArray };
 }
 
-function FuturePredictionGraph(futurePredictions: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
-  const { dataArray, labelArray } = rearrangeValues(futurePredictions);
-
+function FuturePredictionGraph({ futurePredictions }: { futurePredictions: FuturePredictionsTypes[] | string[] }) {
   useEffect(() => {
-    let x = Chart.getChart('playerChart');
-    x?.destroy();
+    const { dataArray, labelArray } = rearrangeValues({ futurePredictions });
     Chart.defaults.color = '#FFEBEB';
     Chart.defaults.font.family = 'Itim';
     Chart.defaults.font.size = 11;
-    new Chart('playerChart', {
+    const chart = new Chart('playerChart', {
       type: 'line',
       data: {
         labels: labelArray,
@@ -63,7 +60,8 @@ function FuturePredictionGraph(futurePredictions: { futurePredictions: FuturePre
         },
       },
     });
-  }, [dataArray, labelArray]);
+    return () => chart.destroy();
+  }, [futurePredictions]);
 
   return (
     <>

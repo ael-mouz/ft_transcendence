@@ -26,7 +26,7 @@ import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { RiProgress1Line } from 'react-icons/ri';
 import { toast } from 'react-toastify';
-import { div } from 'three/examples/jsm/nodes/Nodes';
+import showErrors from '@/utils/showErrors';
 
 interface MonthlyStats {
   months: string[];
@@ -146,17 +146,11 @@ export default function () {
       const data = await res.json()
       if (res.ok){
         toast.success('Data updated');
-        throw new Error('Failed to submit data');
+        fetchProfileData();
+        setModalShow(false);
       } else {
-        Object.entries(data).map((key, value) => {
-          if (key[0] && key[1]) {
-            toast.error(`${key[0]} : ${key[1]}`)
-          }}
-        )
+        showErrors(data);
       }
-
-      fetchProfileData();
-      setModalShow(false);
     } catch (error) {
       // console.error(`Error : ${error}`);
     }
@@ -449,6 +443,7 @@ export default function () {
                             }}
                           >
                             <button
+                              type="button"
                               onClick={() => {
                                 setModalShow(false);
                               }}

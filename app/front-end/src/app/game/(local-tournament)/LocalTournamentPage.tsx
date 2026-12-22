@@ -85,6 +85,7 @@ interface LocalGame {
   setPageState_: SetPageState | null;
   setWinner: SetWinner_ | null;
   usesetter: 0 | 1;
+  difficulty?: string;
 }
 
 interface Player {
@@ -360,6 +361,7 @@ const LocalTournamentPage: NextPage = () => {
     setPageState_: setPageState_,
     setWinner: null,
     usesetter: 1,
+    difficulty: filteredTournamentData.difficulty as string,
   });
   useEffect(() => {
     const createMatchIfStatusTrue = (

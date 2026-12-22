@@ -222,6 +222,8 @@ const Tournament: React.FC = () => {
   /************ used to rerender localTournament */
   const [localTournaments, setLocalTournaments] = useState<React.JSX.Element[]>([]);
   const [rerenderLocalTourn, setRerenderLocalTourn] = useState<number>(0);
+  /************ used to reload the tournaments of the backend */
+  const [refresh, setRefresh] = useState<number>(0);
   /************ used to capture id from pageURL for TournamentOngoing cards */
   const [tournamentID, setTournamentID] = useState<string>('');
   /************ used to style content */
@@ -243,6 +245,7 @@ const Tournament: React.FC = () => {
   }, [
     choosenTab, // cause re-render when switching tab
     isSearching, // cause re-render when search is finished
+    refresh, // cause re-render when a tournament is created
     localTournaments, // cause re-render to display local tournament in "All" tab
   ]);
 
@@ -253,9 +256,9 @@ const Tournament: React.FC = () => {
 
   /************ handles Local Tournament in Session Storage */
   useEffect(() => {
-    window.addEventListener<'storage'>('storage', () => {
-      setRerenderLocalTourn((prev: number) => (prev += 1));
-    });
+    const handleStorage = () => setRerenderLocalTourn((prev: number) => prev + 1);
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   /************ Search Bar */
@@ -294,7 +297,7 @@ const Tournament: React.FC = () => {
           <>
             <div className={leftStyle}>{tournamentsToRender}</div>
             <div className={rightStyle}>
-              <RemoteTournamentForm />
+              <RemoteTournamentForm onCreated={() => setRefresh((prev) => prev + 1)} />
             </div>
           </>
         ) : choosenTab === 'Local' ? (
