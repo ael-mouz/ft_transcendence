@@ -138,11 +138,15 @@ class SettingsTest(APITestCase):
         self.assertEqual(self.client.post(url, data).status_code, 201)
         self.assertEqual(self.client.post(url, data).status_code, 400)
         mine = self.client.get("/api/tournaments").data["my_tournaments"]
-        self.assertEqual(len(mine), 1)
+        self.assertEqual([cup["style"] for cup in mine], ["arcade"])
+        classic = {**data, "tournament_name": "old school", "style": "classic"}
+        self.assertEqual(self.client.post(url, classic).status_code, 201)
+        mine = self.client.get("/api/tournaments").data["my_tournaments"]
+        self.assertEqual({cup["style"] for cup in mine}, {"arcade", "classic"})
         self.client.force_authenticate(create_user("other"))
         data = self.client.get("/api/tournaments").data
         self.assertEqual(data["my_tournaments"], [])
-        self.assertEqual(len(data["all_tournaments"]), 1)
+        self.assertEqual(len(data["all_tournaments"]), 2)
 
     def test_a_new_user_has_no_achievements(self):
         data = self.client.get("/api/achievements").data
@@ -333,8 +337,10 @@ class MatchTest(GameTestCase):
         await self.wait_for(stranger, "created")
         intruder = await self.open(self.eve, "", query)
         await self.wait_for(intruder, "error")
-        alice = await self.open(self.alice, "", query)
-        bob = await self.open(self.bob, "", query)
+        alice = await self.open(self.alice, "", f"{query}&character=rusk")
+        bob = await self.open(self.bob, "", f"{query}&character=lumen")
+        opponents = await self.wait_for(alice, "opponents")
+        self.assertEqual(opponents["characters"], ["rusk", "lumen"])
         await self.wait_for(alice, "end_game")
         await self.wait_for(bob, "end_game")
         for socket in (invite, stranger, intruder, alice, bob):

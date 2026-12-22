@@ -8,13 +8,14 @@
 .scoreboard {
   position: absolute;
   top: 20px;
-  left: 50%;
+  right: 0;
+  left: 0;
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   width: min(680px, calc(100% - 24px));
-  transform: translateX(-50%);
+  margin-inline: auto;
   pointer-events: none;
 }
 

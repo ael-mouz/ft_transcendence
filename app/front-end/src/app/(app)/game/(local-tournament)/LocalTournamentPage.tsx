@@ -408,6 +408,7 @@ const LocalTournamentPage: NextPage = () => {
             <PracticeMatch
               match={{
                 mode: 'local',
+                style: LocaltournamentData?.style ?? 'arcade',
                 ball_speed: Number(filteredTournamentData.difficulty),
                 names: [match.user1name.slice(0, 30), match.user2name.slice(0, 30)],
               }}

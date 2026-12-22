@@ -1,5 +1,6 @@
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import { matchChoiceQuery } from './matchChoice';
 
 /* Invites a friend to a private match, then opens its page to wait for them. */
 export default function challenge(friendId: number, open: (url: string) => void) {
@@ -7,7 +8,7 @@ export default function challenge(friendId: number, open: (url: string) => void)
   if (!access) return;
   const { user_id } = JSON.parse(atob(access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
   const socket = new WebSocket(
-    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/private/?token=${access}&private=${user_id}_${friendId}`,
+    `${process.env.NEXT_PUBLIC_BACKEND_WS_HOST}/ws/pingpong/private/?token=${access}&private=${user_id}_${friendId}&${matchChoiceQuery()}`,
   );
   socket.onmessage = (event) => {
     const { message } = JSON.parse(event.data);

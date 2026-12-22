@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import showErrors from '@/utils/showErrors';
 import handleImageUpload from '../UploadImageBase64ToCloudinary/uploadToCloudinary';
 import Cookies from 'js-cookie';
+import StyleField from './StyleField';
 import { IoImageOutline } from 'react-icons/io5';
 
 interface InputEventProps {
@@ -143,18 +144,20 @@ function RenderInputFields({ handleChange = () => {} }: Props) {
       ></GetInput>
       <GetImageInput handleChange={(e: InputEventProps | string) => handleChange(e, 1)} index={1}></GetImageInput>
       <InputRange handleChange={(e: InputEventProps | string) => handleChange(e, 2)} index={2}></InputRange>
+      <StyleField onChange={(style) => handleChange(style, 3)} />
     </>
   );
 }
 
 function RemoteTournamentForm({ onCreated }: { onCreated: () => void }) {
   const [isBusy, setIsBusy] = useState(false);
-  const [currentValues, setCurrentValues] = useState<string[]>(['', '', '']);
+  const [currentValues, setCurrentValues] = useState<string[]>(['', '', '', '']);
 
   const ValuesToPost: InputValuesProps = {
     tournament_name: '',
     tournament_image: '',
     game_difficulty: '1',
+    style: 'arcade',
   };
 
   const handleChange = (e: InputEventProps | string, i: number) => {
