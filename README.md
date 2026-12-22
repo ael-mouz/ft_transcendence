@@ -68,6 +68,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 - Email and password, or OAuth with **42**, **Google** and **GitHub**.
 - JWT-authenticated API and WebSockets, with optional two-factor authentication through an authenticator app.
+- **Privacy controls** to download your data, anonymize your profile or delete your account.
 
 ## Architecture
 
@@ -150,7 +151,8 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── game/             matches, tournaments, achievements
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
-│   │   └── compu_ai/         statistics and score forecast
+│   │   ├── compu_ai/         statistics and score forecast
+│   │   └── privacy/          data export, anonymization, account deletion
 │   ├── front-end/         Next.js application
 │   └── data-base/         PostgreSQL image
 ├── services/

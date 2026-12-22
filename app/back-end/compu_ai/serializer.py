@@ -36,7 +36,7 @@ class StatisticsSerializer(serializers.ModelSerializer):
     @extend_schema_field(OpenApiTypes.STR)
     def get_top_player(self, obj) -> str:
         users_with_wins = (
-            User.objects.filter(is_superuser=False)
+            User.objects.filter(is_superuser=False, is_active=True)
             .annotate(
                 wins_as_user_one=Count(
                     "match_user_one_set",
