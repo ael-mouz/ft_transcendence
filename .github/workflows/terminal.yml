@@ -16,10 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [ubuntu-latest]
-        # The oldest version it supports, and the newest
-        python: ['3.9', '3.14']
         include:
+          # The oldest version it supports. Newer images of Ubuntu don't have it.
+          - system: ubuntu-24.04
+            python: '3.9'
+          - system: ubuntu-latest
+            python: '3.14'
           - system: windows-latest
             python: '3.13'
 
