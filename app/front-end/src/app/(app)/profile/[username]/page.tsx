@@ -54,6 +54,14 @@ export default function PlayerPage({ params }: { params: { username: string } })
         link={{ href: '/leaderboard', label: t('error.players') }}
       />
     );
+  if (status === 410)
+    return (
+      <ErrorScreen
+        code="404"
+        message={t('privacy.deletedPlayer')}
+        link={{ href: '/leaderboard', label: t('error.players') }}
+      />
+    );
   if (failed) return <ErrorScreen code={errorFor(status)} />;
   if (!profile) return <Loader size="page" label="Loading this profile" />;
 

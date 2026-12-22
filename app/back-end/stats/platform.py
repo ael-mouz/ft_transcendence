@@ -8,6 +8,7 @@ from game.models import Match, MatchPlayer
 from .player import RANKED
 from .records import fill_match_stats
 
+CACHE_KEY = "stats:platform"
 KEPT_FOR = 60
 
 # Each record, with the field that holds it and what else must be true.
@@ -47,8 +48,7 @@ def get_record(name):
 
 
 def get_platform_statistics():
-    key = "stats:platform"
-    statistics = cache.get(key)
+    statistics = cache.get(CACHE_KEY)
     if statistics is None:
         fill_match_stats()
         ranked = Q(match__mode__in=RANKED, match__game="pong")
@@ -67,5 +67,5 @@ def get_platform_statistics():
             "hits": played["hits"] or 0,
             "records": {name: get_record(name) for name in RECORDS},
         }
-        cache.set(key, statistics, KEPT_FOR)
+        cache.set(CACHE_KEY, statistics, KEPT_FOR)
     return statistics
