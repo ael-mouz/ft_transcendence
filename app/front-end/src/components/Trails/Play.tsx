@@ -101,7 +101,7 @@ export default function Play({ query }: { query: string }) {
           end={end}
           setup={setup}
           colors={colors}
-          onAgain={() => (setup.mode === 'private' ? router.push(HOME) : restart())}
+          onAgain={() => (setup.mode === 'private' ? router.push('/game?mode=trails') : restart())}
         />
       ) : (
         <Leave

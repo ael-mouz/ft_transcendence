@@ -90,7 +90,7 @@ class PrivacyTestCase(APITestCase):
             for path in (
                 "dashboard", "profile", "friends", "blocked-friends", "messages", "notifications",
                 "leaderboard", "statistics", "statistics/me", "statistics/me/highlights",
-                "statistics/platform", "tournaments",
+                "statistics/platform", "tournaments", "career/me", "career/me/matches",
                 *(f"statistics/matches/{match.pk}" for match in self.shared),
                 *(f"matches/records/{match.pk}" for match in self.shared),
             )
