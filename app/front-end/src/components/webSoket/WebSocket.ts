@@ -12,6 +12,8 @@ const useWebSocket = (url: string | null) => {
   const { handleMessage, setGameState, ...match } = useMatchMessages();
 
   useEffect(() => {
+    setIsLost(false);
+    setGameState('lobby');
     if (!url) return;
     const ws = new WebSocket(url);
     let isOver = false;
@@ -32,7 +34,6 @@ const useWebSocket = (url: string | null) => {
       if (!isOver) setIsLost(true);
     };
 
-    setIsLost(false);
     setWebSocket(ws);
 
     return () => {

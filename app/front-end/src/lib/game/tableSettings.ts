@@ -34,6 +34,8 @@ export async function loadColors(): Promise<TableColors> {
 
 /* Saves the same settings as the Game tab of the settings page */
 export async function saveTable(changes: Partial<TableColors> & { current_table_view?: string }) {
+  // Without an account, this browser remembers the colors
+  if (!Cookies.get('access')) return rememberColors(changes);
   const response = await request({ method: 'PUT', body: JSON.stringify(changes) });
   if (!response.ok) throw new Error('Cannot save the table');
   rememberColors(changes);
