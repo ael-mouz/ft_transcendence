@@ -18,6 +18,7 @@ ENV BLOCKING_PARANOIA=2 \
 COPY nginx.conf /etc/nginx/templates/nginx.conf.template
 COPY proxy.conf /etc/nginx/templates/includes/proxy.conf.template
 COPY api.conf /etc/nginx/templates/includes/api.conf.template
+COPY services.conf /etc/nginx/templates/includes/services.conf.template
 COPY rules/before.conf /opt/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
 COPY rules/after.conf /opt/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
 COPY blocked.html unavailable.html /usr/share/nginx/html/

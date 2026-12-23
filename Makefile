@@ -41,7 +41,7 @@ build: create-data-dir ## Build Docker images
 
 up: create-data-dir ## Start Docker containers
 	@echo "$(GREEN)Starting Docker containers...$(RESET)"
-	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) up -d
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) up -d --remove-orphans
 
 down: ## Stop and remove Docker containers
 	@echo "$(YELLOW)Stopping and removing Docker containers...$(RESET)"
@@ -183,7 +183,7 @@ test-images: ## Run tests for the images
 	@read -p "Select an image to test (1-5): " image_choice; \
 	case $$image_choice in \
 		1) image_name="front-end";; \
-		2) image_name="back-end";; \
+		2) image_name="back-end-setup";; \
 		3) image_name="data-base";; \
 		4) image_name="adminer";; \
 		5) image_name="redis";; \
@@ -228,7 +228,7 @@ restorenv: ## Restore the .env file
 
 data-generator: ## Generate data
 	@echo "$(YELLOW)Generating data...$(RESET)"
-	@docker exec -it back-end bash -c "python3 tools/scripts/generator/generator.py"
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) run --rm back-end-setup python3 tools/scripts/generator/generator.py
 
 switch_docker_context: ## Switch Docker context
 	@echo "$(YELLOW)Switching Docker context...$(RESET)"

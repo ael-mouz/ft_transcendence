@@ -1,7 +1,7 @@
 import calendar
 from authentication.models import User
 from game.models import Match
-from stats.records import keep_ranks
+from ft_transcendence.calls import tell
 from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 
@@ -126,7 +126,8 @@ def update_ranks():
             player.rank = rank
             moved.append(player)
     User.objects.bulk_update(moved, ["rank"], batch_size=500)
-    keep_ranks(moved)
+    if moved:
+        tell("statistics.keep_ranks", ranks=[(player.id, player.rank) for player in moved])
 
 
 def get_recent_matches(user, limit=10, opponent=None, **filters):

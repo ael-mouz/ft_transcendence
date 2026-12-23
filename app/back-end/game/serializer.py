@@ -1,11 +1,11 @@
 import sys
-from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 from authentication.confirmation import confirm_identity
 from authentication.models import User
 from dashboards.serializer import MatchSerializer
+from ft_transcendence.calls import call
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator, MinLengthValidator
 from .achievements import list_achievements
@@ -143,12 +143,6 @@ class UserAchievementsSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.DictField(child=serializers.BooleanField()))
     def get_match(self, obj) -> dict:
         return self.get_achievement(obj, "match", ["speedy", "win20", "king"])
-
-
-class GameTableSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = GameTable
-        fields = "__all__"
 
 
 class GameTableUpdateSerializer(serializers.ModelSerializer):
@@ -293,18 +287,7 @@ class GameSettingsSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField())
     def get_game_table(self, obj) -> dict:
-        game_table = GameTable.objects.filter(user=obj).first()
-        if not game_table:
-            with transaction.atomic():
-                game_table = GameTable.objects.create(
-                    user=obj,
-                    table_color="#161625",
-                    ball_color="#ffffff",
-                    paddle_color="#ff4655",
-                    game_difficulty=1,
-                    table_position="6,8,0",
-                )
-        return GameTableSerializer(instance=game_table).data
+        return call("games.get_table", user_id=obj.id)
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
