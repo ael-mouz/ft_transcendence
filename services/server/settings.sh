@@ -24,7 +24,7 @@ POSTGRES_DB transcendence
 POSTGRES_USER transcendence
 DJANGO_SETTINGS_MODULE ft_transcendence.settings
 DJANGO_SUPERUSER_USERNAME admin
-DJANGO_SUPERUSER_EMAIL admin@$domain
+DJANGO_SUPERUSER_EMAIL admin@example.com
 FORTYTWO_REDIRECT_URI https://$domain/api/social/42/callback
 GOOGLE_REDIRECT_URI https://$domain/api/social/google/callback
 GITHUB_REDIRECT_URI https://$domain/api/social/github/callback
