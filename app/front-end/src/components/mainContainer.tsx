@@ -2,7 +2,7 @@
 import { FaUserFriends } from 'react-icons/fa';
 import { IoMenu } from 'react-icons/io5';
 import Offcanvas from 'react-bootstrap/Offcanvas';
-import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import SideBar from './sideBar';
 import RightBar from './rightBar';
 import SrightBar from './srightBar';
@@ -16,11 +16,11 @@ import Cookies from 'js-cookie';
 import { serverUnreachable, sessionExpired } from '@/utils/notify';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
+import { t } from '@/lib/text';
 import { partyOf } from '@/lib/party';
 import { notificationText } from '@/lib/serverWords';
 import { isServerPage } from '@/lib/serverPages';
 import { showInvitation } from '@/components/InviteToast/InviteToast';
-import { t } from '@/lib/text';
 
 interface FriendSocket {
   id: number;
@@ -202,6 +202,15 @@ export default function MainContainer({ children }: { children: React.ReactNode 
     };
   }, [webSocketNotifications, userStatus, friendModal, signedIn, connections, refreshes]);
 
+  // A new page starts at its beginning for the keyboard and for screen readers too
+  const main = useRef<HTMLElement>(null);
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (!main.current?.contains(document.activeElement)) main.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   const people = useMemo(
     () => ({ me: userData.id ? userData : null, friends: friendsfetched }),
     [userData, friendsfetched],
@@ -242,6 +251,17 @@ export default function MainContainer({ children }: { children: React.ReactNode 
 
   return (
     <div className={styles.shell}>
+      <a
+        href="#main"
+        className="button small skip-link"
+        onClick={(event) => {
+          // The address keeps what it has after "?"
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        {t('access.skip')}
+      </a>
       <header className={styles.topbar}>
         <button type="button" className="icon-button" aria-label={t('nav.openMenu')} onClick={showToggle}>
           <IoMenu />
@@ -252,7 +272,7 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         </button>
       </header>
       <div className={styles.sidebar}>{memoizedSideBar}</div>
-      <main className={styles.main}>
+      <main id="main" ref={main} tabIndex={-1} className={styles.main}>
         <RefreshFrameContext.Provider value={refresh}>
           <FriendsContext.Provider value={people}>
             {signedIn || isServerPage(pathname) ? children : <Loader size="page" />}

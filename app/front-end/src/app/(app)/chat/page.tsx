@@ -188,9 +188,17 @@ export default function () {
         <ChatAbout quiet selectedChat={selectedChat} handleClose={handleClose} />
       </aside>
 
-      <Modal contentClassName={styles.modal} show={show} fullscreen="md-down" onHide={() => setShow(false)}>
+      <Modal
+        contentClassName={styles.modal}
+        show={show}
+        fullscreen="md-down"
+        onHide={() => setShow(false)}
+        aria-labelledby="chat-title"
+      >
         <Modal.Header closeButton closeVariant="white">
-          <span className="panel-title">{t('chat.title')}</span>
+          <span id="chat-title" className="panel-title">
+            {t('chat.title')}
+          </span>
         </Modal.Header>
         <Modal.Body className="p-0">{conversation}</Modal.Body>
       </Modal>

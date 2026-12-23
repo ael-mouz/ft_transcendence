@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { ArenaId, arenas } from '@/lib/game/arsenal';
-import { motionIsReduced } from '@/lib/preferences';
+import { ArenaId, arenas, lookOf } from '@/lib/game/arsenal';
+import { contrastIsHigh, motionIsReduced } from '@/lib/preferences';
 
 export interface Scenery {
   /** Called before every picture. */
@@ -350,10 +350,11 @@ const builders: Partial<Record<ArenaId, Build>> = {
 
 /* Draws what surrounds a table in an arena: its sky, ground, light and air. The court has only a dark background. */
 export default function createScenery(scene: THREE.Scene, arena: ArenaId, clear = CLEAR): Scenery {
-  const { background, light } = arenas[arena];
+  const { background, light } = lookOf(arena);
   scene.background = new THREE.Color(background);
   const group = new THREE.Group();
-  const update = builders[arena]?.(group, createDice(7), clear) ?? undefined;
+  // High contrast leaves out everything that isn't part of the match
+  const update = contrastIsHigh() ? undefined : builders[arena]?.(group, createDice(7), clear) ?? undefined;
   if (update) scene.fog = new THREE.Fog(background, 12, 34);
   const ambient = new THREE.AmbientLight(light, 1);
   group.add(ambient);

@@ -26,7 +26,7 @@ export default function ErrorScreen({ code = '500', message, link, fullscreen = 
     link ??
     (code === '401' ? { href: '/sign-in', label: t('error.signIn') } : { href: '/dashboard', label: t('error.home') });
 
-  return (
+  const screen = (
     <div className={`${styles.screen} ${fullscreen ? styles.fullscreen : ''}`} role="alert">
       {isErrorCode(code) && (
         <p className={styles.code} aria-hidden>
@@ -48,4 +48,6 @@ export default function ErrorScreen({ code = '500', message, link, fullscreen = 
       </div>
     </div>
   );
+  // The signed-in pages already are inside of one
+  return fullscreen ? <main>{screen}</main> : screen;
 }

@@ -10,6 +10,7 @@ import SecurityTab from '@/components/SettingsForm/security-tab/security';
 import ConfirmIdentity from '@/components/SettingsForm/security-tab/confirmIdentity';
 import GameTab from '@/components/SettingsForm/GameTab/gameTab';
 import DeviceTab from '@/components/SettingsForm/device-tab/deviceTab';
+import AccessTab from '@/components/SettingsForm/access-tab/accessTab';
 import PrivacyTab from '@/components/SettingsForm/privacy-tab/privacyTab';
 import NavBar from '@/components/NavBar/NavBar';
 import handleImageUpload from '@/components/UploadImageBase64ToCloudinary/uploadToCloudinary';
@@ -99,10 +100,11 @@ const postFormData = async ({
   return postData();
 };
 
-type Tab = 'account' | 'security' | 'game' | 'device' | 'privacy';
+type Tab = 'account' | 'security' | 'game' | 'device' | 'access' | 'privacy';
 
 const tabName = (tab: Tab) => {
   if (tab === 'device') return t('deviceSettings.title');
+  if (tab === 'access') return t('access.settings.title');
   return tab === 'privacy' ? t('privacy.title') : t(`settings.${tab}`);
 };
 
@@ -119,6 +121,7 @@ function SettingsPage() {
     ...(currentAccoutValues.is_local ? ['security' as const] : []),
     'game',
     'device',
+    'access',
     'privacy',
   ];
 
@@ -221,9 +224,10 @@ function SettingsPage() {
             (tab === 'security' && <SecurityTab />) ||
             (tab === 'game' && <GameTab />) ||
             (tab === 'device' && <DeviceTab />) ||
+            (tab === 'access' && <AccessTab />) ||
             (tab === 'privacy' && <PrivacyTab onAnonymized={onAnonymized} />)}
         </FormContext.Provider>
-        <div className={styles.footer} hidden={tab === 'device' || tab === 'privacy'}>
+        <div className={styles.footer} hidden={['device', 'access', 'privacy'].includes(tab)}>
           <button
             type="submit"
             className="button"

@@ -1,5 +1,6 @@
 import '@/styles';
 import type { Metadata, Viewport } from 'next';
+import Announcer from '@/components/Announcer';
 import LanguageProvider from '@/components/LanguageProvider';
 import Hints from '@/components/Hints/Hints';
 import ToastProvider from '@/components/ToastProvider';
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LanguageProvider language={language} texts={texts}>
           <ToastProvider children={children} />
           <Hints />
+          <Announcer />
         </LanguageProvider>
       </body>
     </html>
