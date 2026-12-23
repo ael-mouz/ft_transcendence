@@ -2,6 +2,7 @@
 
 import { FaGoogle, FaGithub } from 'react-icons/fa';
 import { Si42 } from 'react-icons/si';
+import { t } from '@/lib/text';
 
 /** Hidden until their keys are set on the server. To bring one back, take it out of this list. */
 const turnedOff = ['google'];
@@ -23,7 +24,12 @@ export default function SocialAuth({ className, platform }: Props) {
   if (platform && turnedOff.includes(platform)) return null;
 
   return (
-    <button className={className} onClick={handleAuthRedirect} type="button" aria-label={`Continue with ${platform}`}>
+    <button
+      className={className}
+      onClick={handleAuthRedirect}
+      type="button"
+      aria-label={t('auth.with', { platform: platform ?? '' })}
+    >
       {platform === 'google' && <FaGoogle aria-hidden />}
       {platform === 'github' && <FaGithub aria-hidden />}
       {platform === '42' && <Si42 aria-hidden />}

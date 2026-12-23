@@ -28,13 +28,14 @@ export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props
   return (
     <div
       className={styles.screen}
+      dir="ltr"
       role="img"
       aria-label={t('match.versus.label', { first: fighters[0].name, second: fighters[1].name })}
     >
       {fighters.map((fighter, index) => (
         <Side key={index} fighter={fighter} side={index === 0 ? styles.first : styles.second} />
       ))}
-      <p className={styles.versus}>VS</p>
+      <p className={styles.versus}>{t('common.versus')}</p>
       {arena && (
         <p className={styles.arena}>
           <strong>{arenaText(arena).name}</strong>

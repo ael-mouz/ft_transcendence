@@ -2,13 +2,15 @@ import Link from 'next/link';
 import LandingScene from '@/components/LandingScene/LandingScene';
 import ContrastToggle from '@/components/ContrastToggle';
 import InterfaceSounds from '@/components/InterfaceSounds';
+import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
 import Wordmark from '@/components/Wordmark/Wordmark';
-import { t } from '@/lib/text';
+import { getText } from '@/lib/serverText';
 import styles from './styles/LandingPage.module.css';
 
 const LandingPage = () => {
+  const t = getText();
   return (
     <div className={styles.page}>
       <WakeServer />
@@ -16,10 +18,11 @@ const LandingPage = () => {
       <header className={styles.header}>
         <Wordmark />
         <div className={styles.tools}>
+          <LanguageSwitch className="button quiet small" labelClassName={styles.language} />
           <ContrastToggle />
           <SoundToggle />
           <Link className="button quiet small" href="/sign-in">
-            Sign in
+            {t('landing.signIn')}
           </Link>
         </div>
       </header>
@@ -27,16 +30,13 @@ const LandingPage = () => {
         <LandingScene />
         <div className={styles.copy}>
           <h1 className={styles.headline}>
-            First to
+            {t('landing.headline')}
             <br />
-            <em>seven</em>
+            <em>{t('landing.seven')}</em>
             <br />
-            wins
+            {t('landing.headlineEnd')}
           </h1>
-          <p className={styles.lead}>
-            3D ping pong in your browser. Play a friend on one device, find an opponent online, or fight through an
-            eight-player knockout.
-          </p>
+          <p className={styles.lead}>{t('landing.lead')}</p>
           <div className={styles.actions}>
             <Link className="button hero" href="/play">
               {t('guest.play')}
@@ -51,7 +51,7 @@ const LandingPage = () => {
       <footer className={styles.footer}>
         <span>© 2024 ft_transcendence</span>
         <a href="https://github.com/zakarm/ft_transcendence" target="_blank" rel="noopener noreferrer">
-          Made by zmrabet, ael-mouz, mfouadi and onouakch
+          {t('landing.madeBy')}
         </a>
       </footer>
     </div>

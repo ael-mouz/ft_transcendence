@@ -14,6 +14,7 @@ import PlayerCard from '@/components/PlayerCard/PlayerCard';
 import { playSound } from '@/lib/sound';
 import Ajv from 'ajv';
 import schema from './schema.json';
+import { t } from '@/lib/text';
 
 const ajv = new Ajv();
 const validate = ajv.compile(schema);
@@ -36,7 +37,7 @@ const initialMatchFinal = {
 const initialRound = [{ ...initialMatch }, { ...initialMatch }];
 
 const initialTournamentData = {
-  TournamentName: 'Local Tournament',
+  TournamentName: '',
   difficulty: '0',
   side1: {
     index: 1,
@@ -114,7 +115,7 @@ const LocalTournamentPage: NextPage = () => {
 
       if (!valid) {
         localStorage.removeItem('tournaments');
-        toast.error('This tournament couldn’t be opened.');
+        toast.error(t('tournaments.openFailed'));
         router.push('/game/Tournament');
         return;
       }
@@ -148,7 +149,7 @@ const LocalTournamentPage: NextPage = () => {
       }
     } catch (error) {
       localStorage.removeItem('tournaments');
-      toast.error('This tournament couldn’t be opened.');
+      toast.error(t('tournaments.openFailed'));
       router.push('/game/Tournament');
     }
   }, [pathname, router, localStorage]);
@@ -424,10 +425,10 @@ const LocalTournamentPage: NextPage = () => {
         </div>
         {pageState === 'TournamentWinner' && (
           <div className={styles.overlay}>
-            <p className={`${styles.overlayTitle} ${styles.victory}`}>Champion</p>
+            <p className={`${styles.overlayTitle} ${styles.victory}`}>{t('tournaments.champion')}</p>
             <PlayerCard {...winner} />
             <Link href="/game/Tournament" className="button">
-              Back to tournaments
+              {t('tournaments.back')}
             </Link>
           </div>
         )}

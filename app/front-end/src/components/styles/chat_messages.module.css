@@ -91,7 +91,7 @@
   margin-top: 2px;
   color: var(--muted);
   font-size: 0.75rem;
-  text-align: right;
+  text-align: end;
 }
 
 .mine time {

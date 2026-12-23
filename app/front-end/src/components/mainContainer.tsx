@@ -18,6 +18,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { t } from '@/lib/text';
 import { partyOf } from '@/lib/party';
+import { notificationText } from '@/lib/serverWords';
 import { isServerPage } from '@/lib/serverPages';
 import { showInvitation } from '@/components/InviteToast/InviteToast';
 
@@ -111,7 +112,9 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           const party = partyOf(data.link);
           if (party) showInvitation(party, data, (link) => router.push(link));
           else if (data.title) {
-            toast.info(`${data.title}: ${data.message}`, { onClick: () => router.push(data.link) });
+            toast.info(t('notification.toast', { ...notificationText(data) }), {
+              onClick: () => router.push(data.link),
+            });
           }
           break;
         case 'user_status':
@@ -260,11 +263,11 @@ export default function MainContainer({ children }: { children: React.ReactNode 
         {t('access.skip')}
       </a>
       <header className={styles.topbar}>
-        <button type="button" className="icon-button" aria-label="Open menu" onClick={showToggle}>
+        <button type="button" className="icon-button" aria-label={t('nav.openMenu')} onClick={showToggle}>
           <IoMenu />
         </button>
         <Wordmark />
-        <button type="button" className="icon-button" aria-label="Open friends" onClick={toggleShow}>
+        <button type="button" className="icon-button" aria-label={t('nav.openFriends')} onClick={toggleShow}>
           <FaUserFriends />
         </button>
       </header>
@@ -276,10 +279,16 @@ export default function MainContainer({ children }: { children: React.ReactNode 
           </FriendsContext.Provider>
         </RefreshFrameContext.Provider>
       </main>
-      <aside className={styles.rail} aria-label="Friends">
+      <aside className={styles.rail} aria-label={t('friends.title')}>
         {memorizedSrightBar}
       </aside>
-      <Offcanvas className={styles.menu} show={showSide} placement="start" onHide={handleToggle} aria-label="Menu">
+      <Offcanvas
+        className={styles.menu}
+        show={showSide}
+        placement="start"
+        onHide={handleToggle}
+        aria-label={t('nav.menu')}
+      >
         <SideBar expanded onNavigate={handleToggle} />
       </Offcanvas>
       {memorizedRightBar}

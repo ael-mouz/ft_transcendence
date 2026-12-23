@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import { sessionExpired } from '@/utils/notify';
 import UserChat from './user_chat';
 import Loader from '@/components/Loader/Loader';
+import { currentLocale, t } from '@/lib/text';
 
 interface Users {
   id: number;
@@ -106,22 +107,15 @@ export default function ChatFriends({
 
     const date = new Date(timestamp);
     const now = new Date();
-
-    if (date.toDateString() === now.toDateString()) {
-      return `${('0' + date.getHours()).slice(-2)}:${('0' + date.getMinutes()).slice(-2)}`;
-    }
+    const time = date.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+    if (date.toDateString() === now.toDateString()) return time;
 
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
-    if (date.toDateString() === yesterday.toDateString()) {
-      return `Yesterday, ${('0' + date.getHours()).slice(-2)}:${('0' + date.getMinutes()).slice(-2)}`;
-    }
+    if (date.toDateString() === yesterday.toDateString()) return t('common.yesterdayAt', { time });
 
-    const day = ('0' + date.getDate()).slice(-2);
-    const month = ('0' + (date.getMonth() + 1)).slice(-2);
-    const year = date.getFullYear();
-    const time = `${('0' + date.getHours()).slice(-2)}:${('0' + date.getMinutes()).slice(-2)}`;
-    return `${day}/${month}/${year}, ${time}`;
+    const day = date.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return `${day}, ${time}`;
   };
 
   useEffect(() => {
@@ -147,12 +141,12 @@ export default function ChatFriends({
 
   return (
     <section className={styles.friends}>
-      <h1 className="page-title">Chat</h1>
+      <h1 className="page-title">{t('chat.title')}</h1>
       <input
         className="text-input"
         type="search"
-        aria-label="Search friends"
-        placeholder="Search friends"
+        aria-label={t('chat.search')}
+        placeholder={t('chat.search')}
         onChange={(e) => setSearch(e.target.value)}
       />
       <div className={styles.list}>
@@ -170,15 +164,15 @@ export default function ChatFriends({
               handleShow={handleShow}
               handleAbout={handleAbout}
               setChatUsers={setChatUsers}
-              last_message={last?.message ?? 'No messages yet'}
+              last_message={last?.message ?? t('chat.noMessages')}
               time={last ? formatDate(last.time) : ''}
             />
           );
         })}
         {/* The chat that is opening shows its own loader */}
-        {isLoading && selectedChat === 'none' && <Loader label="Loading your friends" />}
+        {isLoading && selectedChat === 'none' && <Loader label={t('chat.loadingFriends')} />}
         {!isLoading && visibleUsers.length === 0 && (
-          <p className="empty">{search ? 'No friend matches that name.' : 'Add a friend to start chatting.'}</p>
+          <p className="empty">{search ? t('chat.noMatch') : t('chat.noFriends')}</p>
         )}
       </div>
     </section>

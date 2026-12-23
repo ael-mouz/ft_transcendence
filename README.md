@@ -61,6 +61,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Play from a terminal.** `make play` opens the game in a terminal window, against people who play in their browser. See the [terminal guide](docs/terminal.md).
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
+- **English, French and Arabic.** Change the language from any page. Arabic turns the whole layout from right to left.
 - **For players with low vision or none.** High contrast, text up to 150%, screen reader support, every page usable from the keyboard, and tones that let you follow the ball by ear.
 
 ### Connect

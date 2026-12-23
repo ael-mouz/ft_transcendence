@@ -41,11 +41,11 @@
 }
 
 .keys kbd:not(:first-child) {
-  margin-left: 14px;
+  margin-inline-start: 14px;
 }
 
 .keys kbd:nth-child(2) {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .tools {
@@ -63,6 +63,7 @@
 }
 
 @media (max-width: 767px) {
+  .language,
   .keys {
     display: none;
   }

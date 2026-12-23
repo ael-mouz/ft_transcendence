@@ -17,6 +17,16 @@
   unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0;
 }
 
+/* Arabic letters. Tektur has none, and Changa is as square and as heavy. */
+@font-face {
+  font-family: 'Changa';
+  src: url('/fonts/changa-arabic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+
 * {
   box-sizing: border-box;
   padding: 0;
@@ -59,6 +69,15 @@ button {
   white-space: nowrap;
 }
 
+/* A match looks the same in every language, so its parts keep their sides. The words in them don't. */
+[dir='rtl'] [dir='ltr'] {
+  text-align: left;
+}
+
+[dir='rtl'] [dir='ltr'] :is(p, strong, span, button, label) {
+  unicode-bidi: plaintext;
+}
+
 /* Page scaffold */
 .page {
   width: 100%;
@@ -80,7 +99,7 @@ button {
   margin: 0;
   font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.9rem);
   font-weight: 850;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
   text-transform: uppercase;
   text-wrap: balance;
 }

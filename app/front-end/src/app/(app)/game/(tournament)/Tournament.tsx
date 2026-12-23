@@ -13,6 +13,7 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { serverUnreachable } from '@/utils/notify';
 import Loader from '@/components/Loader/Loader';
+import { currentLocale, t } from '@/lib/text';
 
 type TournamentDetails = {
   tournament_name: string;
@@ -35,32 +36,27 @@ type TournamentsData = {
 
 interface RemoteTournamentHTMLTypes {
   obj: TournamentDetails;
-  currentTab: string;
+  currentTab: Tab;
   setTournamentID: React.Dispatch<React.SetStateAction<string>>;
 }
 
 /********** Utils */
 
-function rename_keys_to_match_tab_options(data: TournamentsData) {
-  data['All'] = data['all_tournaments'];
-  data['Ongoing'] = data['ongoing_tournaments'];
-  data['Completed'] = data['completed_tournaments'];
-  data['My Tournament'] = data['my_tournaments'];
-  delete data['all_tournaments'];
-  delete data['ongoing_tournaments'];
-  delete data['completed_tournaments'];
-  delete data['my_tournaments'];
+const tabs = ['all', 'ongoing', 'completed', 'mine', 'local'] as const;
+type Tab = (typeof tabs)[number];
 
-  return data;
-}
+/** Where the answer of the back end holds the tournaments of a tab. */
+const listOf = {
+  all: 'all_tournaments',
+  ongoing: 'ongoing_tournaments',
+  completed: 'completed_tournaments',
+  mine: 'my_tournaments',
+};
 
 function formatDate(str: string): string {
   const date = new Date(str);
-  const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-  const timeOptions: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: 'numeric', hour12: true };
-  const newTime: string = Intl.DateTimeFormat('en-US', timeOptions).format(date);
-  const newDate: string = Intl.DateTimeFormat('en-US', dateOptions).format(date);
-  return `${newDate}, ${newTime}`;
+  if (Number.isNaN(date.getTime())) return str;
+  return date.toLocaleString(currentLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 /********** Remote Tournaments */
@@ -100,12 +96,12 @@ function RemoteTournamentHTML({ obj, currentTab, setTournamentID }: RemoteTourna
       <TournamentCard
         key={obj.tournament_name}
         name={obj.tournament_name}
-        date={currentTab === 'Completed' ? formatDate(obj.tournament_end) : formatDate(obj.tournament_start)}
+        date={currentTab === 'completed' ? formatDate(obj.tournament_end) : formatDate(obj.tournament_start)}
         participantsJoined={obj.participantsJoined}
         imageUrl={obj.image_url}
         id={obj.tournament_id.toString()}
         pageUrl={`/game/Tournament/${obj.tournament_id}`}
-        buttonText={obj.tournament_end === null && currentTab === 'Ongoing' ? 'WATCH' : 'JOIN'}
+        buttonText={obj.tournament_end === null && currentTab === 'ongoing' ? 'WATCH' : 'JOIN'}
         setTournamentID={setTournamentID}
         isFinished={obj.tournament_end !== null}
       />
@@ -114,16 +110,15 @@ function RemoteTournamentHTML({ obj, currentTab, setTournamentID }: RemoteTourna
 }
 
 async function getTournamentsTabData(
-  currentTab: string,
+  currentTab: Exclude<Tab, 'local'>,
   setTournamentID: React.Dispatch<React.SetStateAction<string>>,
   setAllTournaments: React.Dispatch<React.SetStateAction<Partial<{ [key: string]: TournamentDetails }>>>,
 ): Promise<React.JSX.Element[]> {
-  let data: TournamentsData | null = await fetchTournamentsData();
+  const data: TournamentsData | null = await fetchTournamentsData();
   const tournamentCards: React.JSX.Element[] = [];
   if (data) {
-    data = rename_keys_to_match_tab_options(data);
-    setAllTournaments(data['All']);
-    Object.values(data[currentTab]).map((obj) => {
+    setAllTournaments(data[listOf.all]);
+    Object.values(data[listOf[currentTab]]).map((obj) => {
       tournamentCards.push(RemoteTournamentHTML({ obj, currentTab, setTournamentID }));
     });
   }
@@ -140,7 +135,7 @@ function getLocalTournamentFromStorage() {
     try {
       tournaments = JSON.parse(data);
     } catch (error) {
-      toast.error('Your saved tournaments couldn’t be read, so they were cleared.');
+      toast.error(t('tournaments.cleared'));
       localStorage.removeItem('tournaments');
     }
   }
@@ -221,10 +216,8 @@ function findNeedleInHaystack({
 }
 
 const Tournament: React.FC = () => {
-  /************ used for NavBar */
-  const NavBarOptions: string[] = ['All', 'Ongoing', 'Completed', 'My Tournament', 'Local'];
   /************ used to decide which tab to render */
-  const [choosenTab, setChoosenTab] = useState<string>('All');
+  const [choosenTab, setChoosenTab] = useState<Tab>('all');
   /************ holds the JSX elements that will be rendered */
   const [tournamentsToRender, setTournamentsToRender] = useState<React.JSX.Element[]>([]);
   const [tournamentsToRenderSearch, setTournamentsToRenderSearch] = useState<React.JSX.Element[]>([]);
@@ -242,10 +235,10 @@ const Tournament: React.FC = () => {
 
   /************  Fetches all tournament data from the backend */
   useEffect(() => {
-    if (choosenTab !== 'Local') {
+    if (choosenTab !== 'local') {
       const data = async () => {
         const promise = await getTournamentsTabData(choosenTab, setTournamentID, setAllTournaments);
-        setTournamentsToRender(choosenTab === 'All' ? promise.concat(localTournaments) : promise);
+        setTournamentsToRender(choosenTab === 'all' ? promise.concat(localTournaments) : promise);
         setIsLoading(false);
       };
       data();
@@ -285,51 +278,51 @@ const Tournament: React.FC = () => {
 
   const empty = (text: string) => <p className="empty">{text}</p>;
   const remoteCards = (emptyText: string) => {
-    if (isLoading) return <Loader label="Loading tournaments" />;
+    if (isLoading) return <Loader label={t('tournaments.loading')} />;
     return tournamentsToRender.length > 0 ? tournamentsToRender : empty(emptyText);
   };
 
   return (
     <div className="page">
       <div className="page-head">
-        <h1 className="page-title">Tournaments</h1>
+        <h1 className="page-title">{t('tournaments.title')}</h1>
         <input
           className={`text-input ${styles.search}`}
           type="search"
           id="search_input"
-          placeholder="Search tournaments"
-          aria-label="Search tournaments"
+          placeholder={t('tournaments.search')}
+          aria-label={t('tournaments.search')}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => searchTournament(e.target.value)}
         />
       </div>
       <div className={styles.tabs}>
-        <NavBar options={NavBarOptions} setChoosenTab={setChoosenTab} />
+        <NavBar tabs={tabs} label={(tab) => t(`tournaments.tab.${tab}`)} onChange={setChoosenTab} />
       </div>
       <section hidden={Boolean(isSearching)}>
-        {choosenTab === 'My Tournament' ? (
+        {choosenTab === 'mine' ? (
           <div className={styles.split}>
-            <div className={styles.cards}>{remoteCards('You haven’t created a tournament yet.')}</div>
+            <div className={styles.cards}>{remoteCards(t('tournaments.none.mine'))}</div>
             <RemoteTournamentForm onCreated={() => setRefresh((prev) => prev + 1)} />
           </div>
-        ) : choosenTab === 'Local' ? (
+        ) : choosenTab === 'local' ? (
           <div className={styles.split}>
             <div className={styles.cards}>
-              {localTournaments.length > 0 ? localTournaments : empty('No local tournaments on this device yet.')}
+              {localTournaments.length > 0 ? localTournaments : empty(t('tournaments.none.local'))}
             </div>
             <LocalTournamentForm setRerender={setRerenderLocalTourn} />
           </div>
-        ) : choosenTab === 'Ongoing' ? (
+        ) : choosenTab === 'ongoing' ? (
           <div className={styles.split}>
             <TournamentOngoing pageUrl={tournamentID} />
-            <div className={styles.cards}>{remoteCards('No tournament is being played right now.')}</div>
+            <div className={styles.cards}>{remoteCards(t('tournaments.none.ongoing'))}</div>
           </div>
         ) : (
-          <div className={styles.cards}>{remoteCards('No tournaments here yet.')}</div>
+          <div className={styles.cards}>{remoteCards(t('tournaments.none.all'))}</div>
         )}
       </section>
       <section hidden={!isSearching}>
         <div className={styles.cards}>
-          {tournamentsToRenderSearch.length > 0 ? tournamentsToRenderSearch : empty('No tournament matches that name.')}
+          {tournamentsToRenderSearch.length > 0 ? tournamentsToRenderSearch : empty(t('tournaments.none.search'))}
         </div>
       </section>
     </div>

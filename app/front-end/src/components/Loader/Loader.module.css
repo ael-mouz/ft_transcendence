@@ -53,7 +53,7 @@
 /* The track moves the ball across and the ball itself moves up and down */
 .track {
   flex: 1;
-  margin-right: 10px;
+  margin-inline-end: 10px;
   animation: across 0.6s linear infinite alternate;
 }
 

@@ -10,25 +10,31 @@
 }
 
 .stage {
+  --slant: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
   grid-area: 1 / 2;
   position: relative;
-  margin-left: -9vw;
+  margin-inline-start: -9vw;
   background: var(--color);
-  clip-path: polygon(16vw 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: var(--slant);
   transition: background-color var(--base) ease;
+}
+
+:global([dir='rtl']) .stage {
+  --slant: polygon(0 0, calc(100% - 16vw) 0, 100% 100%, 0 100%);
 }
 
 .stage img {
   position: absolute;
   bottom: 0;
-  left: 54%;
+  inset-inline-start: 54%;
   height: min(100%, 60vw);
   aspect-ratio: 1;
   /* The painted background varies a little from the color around it */
   mask-image: linear-gradient(to top, #000 88%, transparent),
-    linear-gradient(90deg, transparent, #000 8% 92%, transparent);
+    linear-gradient(var(--to-end), transparent, #000 8% 92%, transparent);
   mask-composite: intersect;
-  translate: -50% 0;
+  translate: calc(-50% * var(--flip)) 0;
+  scale: var(--flip) 1;
   animation: step-in 0.35s var(--ease-out);
 }
 
@@ -62,7 +68,7 @@
   font-size: clamp(4rem, 9.5vw, 9.5rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.82;
+  line-height: calc(0.82 * var(--tall));
   text-transform: uppercase;
 }
 
@@ -73,7 +79,7 @@
 }
 
 .about b {
-  margin-right: 6px;
+  margin-inline-end: 6px;
   color: var(--text);
 }
 
@@ -158,7 +164,7 @@
 @keyframes step-in {
   from {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(calc(48px * var(--flip)));
   }
 }
 
@@ -171,11 +177,15 @@
   .stage {
     grid-area: 1 / 1;
     margin: 0;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+    --slant: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+  }
+
+  :global([dir='rtl']) .stage {
+    --slant: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 56px));
   }
 
   .stage img {
-    left: 66%;
+    inset-inline-start: 66%;
     height: 100%;
   }
 
@@ -195,8 +205,8 @@
     order: -1;
     position: absolute;
     top: 8px;
-    left: 20px;
-    right: 20px;
+    inset-inline-start: 20px;
+    inset-inline-end: 20px;
   }
 
   .title {

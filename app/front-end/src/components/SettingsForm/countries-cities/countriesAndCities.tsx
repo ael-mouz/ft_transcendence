@@ -1,5 +1,7 @@
 import React, { ChangeEvent, useEffect, useState, useContext, useRef, MutableRefObject } from 'react';
 import { FormContext, SettingsProps } from '../form-components/formContext';
+import { countryName } from '@/lib/names';
+import { t } from '@/lib/text';
 
 const data: { [country: string]: string[] } = require('./countries.min.json');
 
@@ -26,7 +28,7 @@ function CountriesAndCities({ labelText1 = '', labelText2 = '', id = 'country' }
   useEffect(() => {
     let countryOption: React.JSX.Element[] = Object.keys(data).map((country) => (
       <option key={country} value={country}>
-        {country}
+        {countryName(country)}
       </option>
     ));
     setcountryOptions(countryOption);
@@ -88,7 +90,7 @@ function CountriesAndCities({ labelText1 = '', labelText2 = '', id = 'country' }
           }}
         >
           <option hidden value={selectedCountry as string}>
-            {selectedCountry || 'Choose a country'}
+            {countryName(selectedCountry) || t('settings.chooseCountry')}
           </option>
           {countryOptions}
         </select>

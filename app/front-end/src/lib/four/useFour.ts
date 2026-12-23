@@ -1,4 +1,5 @@
 'use client';
+import { fromServer } from '@/lib/serverWords';
 import { useEffect, useRef, useState } from 'react';
 import Cookies from 'js-cookie';
 import api from '@/lib/api';
@@ -168,7 +169,7 @@ function next(state: State, message: any): State {
     case 'rematch':
       return { ...state, rematch: { seats: message.seats, isPossible: message.is_possible } };
     case 'error':
-      return { ...state, phase: 'lost', problem: message.error };
+      return { ...state, phase: 'lost', problem: fromServer(message.error) };
     case 'closed':
       if (state.phase === 'lost' || state.phase === 'missed') return state;
       if (state.phase === 'over') return { ...state, rematch: { ...state.rematch, isPossible: false } };

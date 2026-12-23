@@ -5,16 +5,17 @@ import { FormContext, SettingsProps } from '../form-components/formContext';
 import { GetInput, Props } from '../form-components/input';
 import { toast } from 'react-toastify';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 // The list of every city weighs more than all the rest of the page, so it comes after it
 const CountriesAndCities = dynamic(() => import('../countries-cities/countriesAndCities'), {
   ssr: false,
   loading: () => (
     <>
-      {['Country', 'City'].map((label) => (
-        <div className="field" key={label}>
-          <span>{label}</span>
-          <select className="text-input" aria-label={label} disabled />
+      {(['country', 'city'] as const).map((name) => (
+        <div className="field" key={name}>
+          <span>{t(`field.${name}`)}</span>
+          <select className="text-input" aria-label={t(`field.${name}`)} disabled />
         </div>
       ))}
     </>
@@ -27,35 +28,35 @@ function GenerateInputFields() {
   const inputProps = [
     {
       inputId: 'first_name',
-      labelText: 'First name',
+      labelText: t('field.first_name'),
       inputType: 'text',
       placeholder: oldAccountValues['first_name'],
       inputLength: 30,
     },
     {
       inputId: 'last_name',
-      labelText: 'Last name',
+      labelText: t('field.last_name'),
       inputType: 'text',
       placeholder: oldAccountValues['last_name'],
       inputLength: 30,
     },
     {
       inputId: 'display_name',
-      labelText: 'Display name',
+      labelText: t('field.display_name'),
       inputType: 'text',
       placeholder: oldAccountValues['display_name'],
       inputLength: 30,
     },
     {
       inputId: 'username',
-      labelText: 'Username',
+      labelText: t('field.username'),
       inputType: 'text',
       placeholder: oldAccountValues['username'],
       inputLength: 30,
     },
     {
       inputId: 'email',
-      labelText: 'Email',
+      labelText: t('field.email_name'),
       // inputType: 'email',
       placeholder: oldAccountValues['email'],
       inputLength: 55,
@@ -74,7 +75,7 @@ function GenerateInputFields() {
           inputLength={inputLength}
         />
       ))}
-      <CountriesAndCities labelText1="Country" labelText2="City" />
+      <CountriesAndCities labelText1={t('field.country')} labelText2={t('field.city')} />
     </>
   );
 }
@@ -89,10 +90,10 @@ function AccountTab() {
           className=""
           id="profile_pic"
           src={currentAccoutValues['image_url'] as string}
-          alt="Your profile picture"
+          alt={t('settings.picture')}
         />
         <label htmlFor="file_input" className="button quiet small">
-          Change picture
+          {t('settings.changePicture')}
         </label>
         <input
           type="file"
@@ -121,7 +122,7 @@ function AccountTab() {
                   }
                 };
               } else {
-                toast.warn('Choose an image file: JPG, PNG, GIF or WebP.');
+                toast.warn(t('field.image'));
               }
             }
           }}

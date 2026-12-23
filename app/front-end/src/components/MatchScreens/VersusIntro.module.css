@@ -105,7 +105,7 @@
   font-size: clamp(1.9rem, 4.6vw, 5.6rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.95;
+  line-height: calc(0.95 * var(--tall));
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -134,7 +134,7 @@
   font-size: clamp(5rem, 13vw, 14rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.8;
+  line-height: calc(0.8 * var(--tall));
   text-shadow: 0 0 0.35em rgb(13 13 23 / 0.75);
   translate: -50% -50%;
   animation: slam 0.35s 0.28s var(--ease-out) both;
