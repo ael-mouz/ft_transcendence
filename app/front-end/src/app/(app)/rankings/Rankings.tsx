@@ -14,7 +14,6 @@ import usePageData from '@/lib/pageData';
 import { type Rank, rankName } from '@/lib/ranks';
 import { formatNumber, formatShare } from '@/lib/stats';
 import { t } from '@/lib/text';
-import type { Leaderboard } from '@/lib/trails/types';
 import Records from './Records';
 import styles from './styles.module.css';
 
@@ -25,7 +24,7 @@ interface Entry {
   image: string | null;
   isOnline: boolean;
   crest: Rank;
-  /** The level in Pong, the rating in the other games. */
+  /** The level in Pong, the rating in air hockey. */
   value: number;
   played: number;
   wins: number;
@@ -47,7 +46,22 @@ interface PongBoard {
   me: PongPlayer | null;
 }
 
-const boards = ['pong', 'hockey', 'trails', 'records'] as const;
+interface HockeyPlayer {
+  position: number;
+  username: string;
+  image_url: string | null;
+  rating: number;
+  crest: Rank;
+  played: number;
+  wins: number;
+}
+
+interface HockeyBoard {
+  players: HockeyPlayer[];
+  me: HockeyPlayer | null;
+}
+
+const boards = ['pong', 'hockey', 'records'] as const;
 type Tab = (typeof boards)[number];
 type Game = Exclude<Tab, 'records'>;
 type Scope = 'everyone' | 'friends';
@@ -62,7 +76,7 @@ const pongEntry = ({ rank, image_url, is_online, level, ...player }: PongPlayer)
   value: level,
 });
 
-const ratingEntry = ({ position, image_url, rating, ...player }: Leaderboard['players'][number]): Entry => ({
+const hockeyEntry = ({ position, image_url, rating, ...player }: HockeyPlayer): Entry => ({
   ...player,
   place: position,
   image: image_url,
@@ -107,7 +121,7 @@ export default function Rankings() {
       </div>
       {tab === 'records' && <Records />}
       {tab === 'pong' && <PongRanking key={scope} scope={scope} />}
-      {(tab === 'hockey' || tab === 'trails') && <RatingRanking key={tab} game={tab} />}
+      {tab === 'hockey' && <HockeyRanking />}
     </div>
   );
 }
@@ -127,12 +141,11 @@ function PongRanking({ scope }: { scope: Scope }) {
   );
 }
 
-/** The games where strangers' results move a rating. */
-function RatingRanking({ game }: { game: Exclude<Game, 'pong'> }) {
-  const { data, status, failed } = usePageData<Leaderboard>(`${game}/leaderboard`);
+function HockeyRanking() {
+  const { data, status, failed } = usePageData<HockeyBoard>('hockey/leaderboard');
   if (failed) return <ErrorScreen code={errorFor(status)} />;
   if (!data) return <Loader label={t('leaderboard.loading')} />;
-  return <Board game={game} players={data.players.map(ratingEntry)} me={data.me && ratingEntry(data.me)} hasPodium />;
+  return <Board game="hockey" players={data.players.map(hockeyEntry)} me={data.me && hockeyEntry(data.me)} hasPodium />;
 }
 
 interface BoardProps {
@@ -144,12 +157,12 @@ interface BoardProps {
 
 function Board({ game, players, me, hasPodium }: BoardProps) {
   if (!players.length)
-    return <p className="empty">{t(game === 'pong' ? 'leaderboard.empty' : 'trails.board.empty')}</p>;
+    return <p className="empty">{t(game === 'pong' ? 'leaderboard.empty' : 'leaderboard.unrated')}</p>;
 
   const first = hasPodium && players.length >= 3 ? players.slice(0, 3) : [];
   const rest = players.slice(first.length);
   const isBelow = me && !players.some(({ username }) => username === me.username);
-  const unit = t(game === 'pong' ? 'leaderboard.level' : 'trails.board.rating');
+  const unit = t(game === 'pong' ? 'leaderboard.level' : 'leaderboard.rating');
 
   return (
     <>

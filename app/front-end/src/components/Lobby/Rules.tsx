@@ -93,30 +93,6 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
           </dl>
         </section>
         <section>
-          <h3>{t('lobby.mode.trails.name')}</h3>
-          <p>{t('trails.guide.rules')}</p>
-          <p>{t('trails.guide.energy')}</p>
-          <dl className={styles.keys}>
-            <div>
-              <dt>{t('trails.guide.turn')}</dt>
-              <dd className="by-key">
-                <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> {t('common.or')} <kbd>W</kbd> <kbd>A</kbd>{' '}
-                <kbd>S</kbd> <kbd>D</kbd>
-              </dd>
-              <dd className="by-touch">{t('trails.guide.turnTouch')}</dd>
-            </div>
-            <div>
-              <dt>{t('trails.guide.boost')}</dt>
-              <dd className="by-key">
-                <kbd>{t('common.space')}</kbd> {t('common.or')} <kbd>{t('common.enter')}</kbd>
-              </dd>
-              <dd className="by-touch">{t('trails.guide.boostTouch')}</dd>
-            </div>
-          </dl>
-          <p className="by-key">{t('trails.guide.second')}</p>
-          <p className="by-touch">{t('trails.guide.secondTouch')}</p>
-        </section>
-        <section>
           <h3>{t('rulesPage.pauses')}</h3>
           <p>{t('rulesPage.pausesText')}</p>
         </section>

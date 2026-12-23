@@ -1,5 +1,6 @@
 import { t } from '@/lib/text';
-import type { Tier } from '@/lib/trails/types';
+
+export type Tier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master';
 
 /** A place on the ladder of one game, from the back end's career/ranks.py. */
 export interface Rank {
@@ -12,12 +13,12 @@ export interface Rank {
 }
 
 /** Null before the first ranked match. */
-export type Ranks = Record<'pong' | 'hockey' | 'trails', Rank | null>;
+export type Ranks = Record<'pong' | 'hockey', Rank | null>;
 
 const numerals = ['', 'I', 'II', 'III'];
 
 /** "Gold II" */
 export const rankName = (rank: { tier: Tier; division: number | null } | null) =>
   rank
-    ? t('rank.name', { tier: t(`trails.tier.${rank.tier}`), division: numerals[rank.division ?? 0] }).trim()
+    ? t('rank.name', { tier: t(`rank.tier.${rank.tier}`), division: numerals[rank.division ?? 0] }).trim()
     : t('rank.none');
