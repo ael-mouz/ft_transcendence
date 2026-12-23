@@ -7,6 +7,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from authentication.tests import create_user
 from career.history import filter_seats, get_page
+from dashboards.models import Friendship, Notification
 from game.engine import registry
 from game.engine.arsenal import ARENAS, CHARACTERS
 from game.engine.pong import LEFT, RIGHT, SERVE_STEPS
@@ -256,6 +257,24 @@ class LiveTest(GameTestCase):
         await alice.disconnect()
         await bob.disconnect()
 
+    async def test_a_match_with_a_friend_is_not_ranked(self):
+        await Friendship.objects.acreate(user_from=self.alice, user_to=self.bob, is_accepted=True)
+        query = f"&private={self.alice.id}_{self.bob.id}&game=hockey"
+        invitation = await self.open(self.alice, "private/", query)
+        room = (await self.wait_for(invitation, "generated"))["room_name"]
+        link = (await Notification.objects.aget(user=self.bob)).link
+        self.assertTrue(link.endswith(f"/game/hockey?room={room}"))
+        alice = await self.open(self.alice, "", f"&private=true&room={room}")
+        bob = await self.open(self.bob, "", f"&private=true&room={room}")
+        self.assertEqual(registry.matches[room].game.name, "hockey")
+        await self.wait_for(alice, "end_game")
+        await self.wait_for(bob, "end_game")
+        await real_sleep(0.1)
+        self.assertEqual(await HockeyRating.objects.acount(), 0)
+        self.assertEqual((await Match.objects.aget()).mode, "private")
+        for socket in (invitation, alice, bob):
+            await socket.disconnect()
+
 
 class ApiTest(APITestCase):
     def setUp(self):
@@ -296,13 +315,14 @@ class ApiTest(APITestCase):
             match_start="2026-01-01T10:00Z",
             match_end="2026-01-01T10:04Z",
             seconds_played=200,
-            summary={"ratings": {"1": [1000, 1016], "2": [1000, 984]}, "placing": [1, 2]},
+            summary={"ratings": {"1": [1000, 1016], "2": [1000, 984]}},
         )
         for seat, user in enumerate((self.alice, self.bob), start=1):
             MatchPlayer.objects.create(
                 match=match, seat=seat, user=user, name=user.username, is_winner=seat == 1
             )
         row = get_page(filter_seats(self.bob, game="hockey"))["matches"][0]
+        self.assertIsNone(row["place"])
         self.assertEqual((row["game"], row["won"], row["rating"]), ("hockey", False, [1000, 984]))
         page = self.client.get(f"/api/statistics/matches/{match.match_id}").data
         self.assertEqual(page["head_to_head"], {1: 1, 2: 0})

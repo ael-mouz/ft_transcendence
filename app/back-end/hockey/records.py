@@ -59,10 +59,7 @@ def save_match(live):
     try:
         with transaction.atomic():
             ratings = _update_ratings(live) if live.rules.ranked else {}
-            winner = live.game.winner
-            match = create_record(
-                live, summary={"ratings": ratings, "placing": [winner, 3 - winner]}
-            )
+            match = create_record(live, summary={"ratings": ratings})
             return match.match_id, ratings
     except Exception:
         logger.exception("Could not save match %s", live.id)
