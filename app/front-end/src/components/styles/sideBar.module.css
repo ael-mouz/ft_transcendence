@@ -4,7 +4,7 @@
   height: 100%;
   padding: 20px 12px;
   overflow-y: auto;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: var(--surface);
 }
 
@@ -45,7 +45,7 @@
   color: var(--muted);
   font-size: 1.05rem;
   font-weight: 650;
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
   text-decoration: none;
   transition:
@@ -60,7 +60,7 @@
 
 .active,
 .active:hover {
-  background: linear-gradient(90deg, rgb(255 71 85 / 0.2), transparent);
+  background: linear-gradient(var(--to-end), rgb(255 71 85 / 0.2), transparent);
   box-shadow: inset 3px 0 0 var(--red);
   color: var(--text);
 }

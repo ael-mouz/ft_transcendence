@@ -34,8 +34,8 @@
   align-items: center;
   gap: 18px;
   min-height: 76px;
-  padding-right: 20px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 20%, var(--surface)), var(--surface) 45%);
+  padding-inline-end: 20px;
+  background: linear-gradient(var(--to-end), color-mix(in srgb, var(--tone) 20%, var(--surface)), var(--surface) 45%);
   clip-path: var(--cut-corner);
 }
 
@@ -44,14 +44,18 @@
 }
 
 .row:hover {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 26%, var(--surface-2)), var(--surface-2) 45%);
+  background: linear-gradient(
+    var(--to-end),
+    color-mix(in srgb, var(--tone) 26%, var(--surface-2)),
+    var(--surface-2) 45%
+  );
 }
 
 .portrait {
   width: 76px;
   height: 100%;
   max-height: 96px;
-  border-left: 4px solid var(--tone);
+  border-inline-start: 4px solid var(--tone);
   object-fit: cover;
   object-position: 50% 20%;
 }
@@ -146,7 +150,7 @@
 }
 
 .when {
-  text-align: right;
+  text-align: end;
 }
 
 .older {
@@ -169,7 +173,7 @@
     display: flex;
     justify-content: space-between;
     padding-bottom: 10px;
-    text-align: left;
+    text-align: start;
   }
 
   .portrait {
@@ -195,7 +199,7 @@
   .row {
     grid-template-columns: 60px minmax(0, 1fr) auto;
     column-gap: 12px;
-    padding-right: 14px;
+    padding-inline-end: 14px;
   }
 
   .portrait {
@@ -211,7 +215,7 @@
   .gain {
     grid-row: 2;
     grid-column: 3;
-    text-align: right;
+    text-align: end;
   }
 
   .when {

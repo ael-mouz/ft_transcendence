@@ -133,7 +133,7 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  margin-right: 7px;
+  margin-inline-end: 7px;
 }
 
 .totals dd {

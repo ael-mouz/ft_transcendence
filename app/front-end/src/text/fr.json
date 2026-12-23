@@ -5,6 +5,20 @@
     "on": "Son activé",
     "off": "Son coupé"
   },
+  "guest": {
+    "play": "Jouer maintenant",
+    "free": "Sans compte.",
+    "createAccount": "Créer un compte",
+    "home": "Accueil",
+    "you": "Invité",
+    "move": "bouger",
+    "attack": "attaquer",
+    "pause": "pause",
+    "waking": "Le serveur dormait et redémarre. Cela peut prendre une minute.",
+    "full": "Toutes les places pour les invités sont prises. Réessayez dans une minute, ou connectez-vous pour jouer.",
+    "unreachable": "Le serveur n’a pas pu lancer le match.",
+    "practice": "Ce match n’est pas enregistré. Avec un compte, vous affrontez d’autres joueurs, montez dans le classement et gardez vos résultats."
+  },
   "error": {
     "retry": "Réessayer",
     "home": "Retour à l’accueil",

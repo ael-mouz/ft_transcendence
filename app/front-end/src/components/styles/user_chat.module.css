@@ -12,7 +12,7 @@
 
 .selected,
 .selected:hover {
-  background: linear-gradient(90deg, rgb(255 71 85 / 0.16), transparent);
+  background: linear-gradient(var(--to-end), rgb(255 71 85 / 0.16), transparent);
   box-shadow: inset 3px 0 0 var(--red);
 }
 
@@ -31,7 +31,7 @@
 .text {
   flex: 1;
   min-width: 0;
-  text-align: left;
+  text-align: start;
 }
 
 .top {

@@ -140,7 +140,7 @@
 .host {
   position: absolute;
   top: 10px;
-  left: 10px;
+  inset-inline-start: 10px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -153,7 +153,7 @@
 .remove {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   background: rgb(13 13 23 / 0.8);
 }
 

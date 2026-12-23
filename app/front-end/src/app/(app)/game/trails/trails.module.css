@@ -10,7 +10,7 @@
   margin-bottom: var(--gap);
   padding: 32px;
   background:
-    linear-gradient(90deg, rgb(13 13 23 / 0.85), transparent 60%),
+    linear-gradient(var(--to-end), rgb(13 13 23 / 0.85), transparent 60%),
     linear-gradient(0deg, rgb(13 13 23 / 0.96), rgb(13 13 23 / 0.35) 65%, transparent),
     url('/assets/images/art/trails.jpg') center / cover;
   clip-path: var(--cut-corner);
@@ -156,7 +156,7 @@
 }
 
 .orbs strong {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   color: var(--text);
 }
 
@@ -197,7 +197,7 @@
 
 .board th:last-child,
 .board td:last-child {
-  text-align: right;
+  text-align: end;
 }
 
 /* The name takes the room that is left, and a long one is shortened */

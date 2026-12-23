@@ -1,5 +1,5 @@
 .header {
-  --panel-fill: linear-gradient(90deg, var(--surface) 30%, rgb(22 22 37 / 0.8)),
+  --panel-fill: linear-gradient(var(--to-end), var(--surface) 30%, rgb(22 22 37 / 0.8)),
     url('/assets/images/art/arena.jpg') center / cover;
   padding: 30px;
 }
@@ -35,7 +35,7 @@
 /* The two scores meet in the middle */
 .board:not(.four) .player:last-child {
   flex-direction: row-reverse;
-  text-align: right;
+  text-align: end;
 }
 
 .crest {
@@ -111,7 +111,7 @@
 
 .compare td,
 .compare thead th {
-  text-align: right;
+  text-align: end;
 }
 
 .compare tbody th {

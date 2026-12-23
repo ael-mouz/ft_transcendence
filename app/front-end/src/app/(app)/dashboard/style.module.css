@@ -1,6 +1,6 @@
 .hero {
   --cut: 28px;
-  --panel-fill: linear-gradient(90deg, var(--surface) 20%, rgb(22 22 37 / 0.1) 75%),
+  --panel-fill: linear-gradient(var(--to-end), var(--surface) 20%, rgb(22 22 37 / 0.1) 75%),
     url('/assets/images/art/arena.jpg') center / cover;
   display: flex;
   flex-direction: column;
