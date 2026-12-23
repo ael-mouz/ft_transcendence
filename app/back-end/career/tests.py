@@ -61,7 +61,7 @@ class CrestTest(SimpleTestCase):
                 self.assertEqual(self.name("pong", level), expected)
 
     def test_the_tiers_of_light_trails_are_those_of_its_leaderboard(self):
-        from trails.rating import tier_of
+        from game.rating import tier_of
 
         for rating in range(100, 1700, 7):
             self.assertEqual(get_crest("trails", rating)["tier"], tier_of(rating), rating)
@@ -96,18 +96,19 @@ class CareerTest(APITestCase):
 
     def test_a_new_player_has_no_rank_yet(self):
         career = self.get("me")
-        self.assertEqual([rank["crest"] for rank in career["ranks"]], [None, None])
+        self.assertEqual([rank["crest"] for rank in career["ranks"]], [None] * 3)
         self.assertEqual(career["totals"], {"played": 0, "wins": 0, "seconds": 0, "games": {}})
         self.assertEqual(self.get("me/matches")["matches"], [])
 
-    def test_ranks_in_both_games(self):
+    def test_ranks_in_every_game(self):
         play(self.alice, self.bob, [1] * 7)
         self.alice.level = 5.5
         self.alice.save()
         update_ranks()
         TrailsRating.objects.create(user=self.alice, rating=1100, best=1210)
         TrailsRating.objects.create(user=self.bob, rating=1300)
-        pong, trails = self.get("players/alice")["ranks"]
+        pong, hockey, trails = self.get("players/alice")["ranks"]
+        self.assertEqual((hockey["game"], hockey["crest"], hockey["position"]), ("hockey", None, None))
         self.assertEqual((pong["crest"]["tier"], pong["position"], pong["level"]), ("silver", 1, 5))
         self.assertEqual((trails["crest"]["tier"], trails["position"]), ("gold", 2))
         self.assertEqual((trails["rating"], trails["best_rating"]), (1100, 1210))

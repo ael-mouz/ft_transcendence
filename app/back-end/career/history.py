@@ -5,7 +5,7 @@ from django.db.models import Count, Prefetch, Q, Sum
 from game.models import MatchPlayer, Tournamentsmatches
 
 PAGE_LENGTH = 20
-GAMES = ("pong", "four", "trails")
+GAMES = ("pong", "four", "hockey", "trails")
 MODES = ("online", "private", "tournament", "computer")
 RESULTS = ("won", "lost")
 

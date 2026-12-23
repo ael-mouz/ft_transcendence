@@ -92,7 +92,7 @@ class PartyTest(GameTestCase):
             (party["host"], party["you"]), (self.users["alice"].id, self.users["bob"].id)
         )
         self.assertEqual(party["invited"], [])
-        self.assertEqual(party["members"][0]["crests"], {"pong": None, "trails": None})
+        self.assertEqual(party["members"][0]["crests"], {"pong": None, "hockey": None, "trails": None})
         await self.say(bob, "show_as", character="nobody")
         await self.say(bob, "show_as", character="rusk")
         await self.party(alice, lambda party: party["members"][1]["character"] == "rusk")

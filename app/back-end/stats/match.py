@@ -2,8 +2,8 @@
 
 from game.models import MatchPlayer, Tournamentsmatches
 
-from .points import count_lead_changes, summarize
 from .player import RANKED
+from .points import count_lead_changes, summarize
 
 
 def get_match_statistics(match):
@@ -37,7 +37,7 @@ def get_match_statistics(match):
         "longest_rally": summary.get("longest_rally"),
         "top_ball_speed": summary.get("top_ball_speed"),
         "lead_changes": count_lead_changes(points) if points else None,
-        "head_to_head": get_head_to_head(players),
+        "head_to_head": get_head_to_head(match, players),
     }
 
 
@@ -67,15 +67,17 @@ def get_seat(player, points):
     }
 
 
-def get_head_to_head(players):
+def get_head_to_head(match, players):
     """Ranked matches won by each of the two players against the other, by seat."""
     if len(players) != 2 or not all(player.user_id for player in players):
         return None
     first, second = players
+    # Only online matches of the other games count for a rank.
+    modes = RANKED if match.game == "pong" else ("online",)
     shared = MatchPlayer.objects.filter(
         user=first.user_id,
-        match__mode__in=RANKED,
-        match__game="pong",
+        match__mode__in=modes,
+        match__game=match.game,
         match__players__user=second.user_id,
     ).values_list("is_winner", flat=True)
     wins = sum(shared)

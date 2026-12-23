@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "game.apps.GameConfig",
     "compu_ai.apps.CompuAiConfig",
     "stats.apps.StatsConfig",
+    "hockey.apps.HockeyConfig",
     "trails.apps.TrailsConfig",
     "privacy.apps.PrivacyConfig",
     "party.apps.PartyConfig",

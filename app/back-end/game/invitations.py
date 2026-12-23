@@ -37,10 +37,11 @@ def can_invite(user_id, other_id):
     return are_friends(user_id, other_id) or can_rematch(user_id, other_id)
 
 
-def invite(user, friend, match_id):
+def invite(user, friend, match_id, game="pong"):
     """Tell a friend that a private match waits for them."""
     title = "Game Invite"
-    link = f"{settings.FRONTEND_HOST}/game/RemoteMatchGame/?room={match_id}"
+    page = "hockey" if game == "hockey" else "RemoteMatchGame/"
+    link = f"{settings.FRONTEND_HOST}/game/{page}?room={match_id}"
     notify(
         friend,
         title=title,

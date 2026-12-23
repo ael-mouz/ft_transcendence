@@ -9,10 +9,10 @@ from django.utils import timezone
 
 from career.ranks import get_crest
 from game.models import Match, MatchPlayer
+from game.rating import new_ratings, tier_of
 
 from .engine import Trails
 from .models import FIRST_RATING, TrailsRating
-from .rating import new_ratings, tier_of
 
 logger = logging.getLogger(__name__)
 

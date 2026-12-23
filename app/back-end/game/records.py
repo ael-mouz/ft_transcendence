@@ -104,7 +104,8 @@ def save_match(live):
         return None
 
 
-def create_record(live):
+def create_record(live, summary=None):
+    """"summary" is what to keep next to the game's own."""
     game = live.game
     users = [seat.user for seat in live.seats]
     with transaction.atomic():
@@ -113,7 +114,7 @@ def create_record(live):
             mode=live.mode,
             match_start=live.started_at,
             match_end=timezone.now(),
-            summary=game.summary(),
+            summary={**game.summary(), **(summary or {})},
             ended_by="forfeit" if game.is_forfeit else "score",
             arena=live.arena,
             style=live.style,

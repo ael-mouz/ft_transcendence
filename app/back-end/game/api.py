@@ -26,6 +26,8 @@ User = get_user_model()
 
 # Seen from the side of the table, where a smaller z is further up.
 SPEEDS = {"up": -MAX_PADDLE_SPEED, "down": MAX_PADDLE_SPEED}
+# In air hockey, mallets also move along the rink.
+DIRECTIONS = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 
 
 class LivePlayerSerializer(serializers.Serializer):
@@ -61,7 +63,8 @@ class NewMatchSerializer(serializers.Serializer):
     game = serializers.ChoiceField(
         list(registry.GAMES),
         default="pong",
-        help_text='"four" is Pong for four players, online or against three computers.',
+        help_text='"four" is Pong for four players, online or against three computers. '
+        '"hockey" is air hockey for two.',
     )
     mode = serializers.ChoiceField(["online", "private", "computer", "local"])
     level = serializers.ChoiceField(
@@ -106,14 +109,20 @@ class NewMatchSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"mode": [gettext("Four players can only play online or against computers.")]}
             )
+        if data["game"] == "hockey" and data["mode"] == "local":
+            raise serializers.ValidationError(
+                {"mode": [gettext("Air hockey can't be played by two people on one device.")]}
+            )
         return data
 
 
 class ControlSerializer(serializers.Serializer):
     action = serializers.ChoiceField(["move", "stop", "attack", "pause", "resume"])
     direction = serializers.ChoiceField(
-        list(SPEEDS), required=False, help_text="For a move. It lasts until you stop. In a match for four, up is to your right "
-        "and down to your left, seen from behind your paddle.",
+        list(DIRECTIONS),
+        required=False,
+        help_text="For a move. It lasts until you stop. Only air hockey has left and right. In a "
+        "match for four, up is to your right and down to your left, seen from behind your paddle.",
     )
     seat = serializers.IntegerField(
         required=False, help_text="In a local match, which of the two paddles"
@@ -121,7 +130,7 @@ class ControlSerializer(serializers.Serializer):
 
     def validate(self, data):
         if data["action"] == "move" and "direction" not in data:
-            raise serializers.ValidationError({"direction": [gettext("Choose up or down.")]})
+            raise serializers.ValidationError({"direction": [gettext("Choose a direction.")]})
         return data
 
 
@@ -234,12 +243,12 @@ class MatchesView(MatchView):
                 return self.error(gettext("You can only invite friends"), status.HTTP_403_FORBIDDEN)
 
             def create():
-                match = registry.add_private(user, friend, ball_speed, **place)
+                match = registry.add_private(user, friend, ball_speed, game=options["game"], **place)
                 match.choose(match.add_user(user), characters[0])
                 return self.enter(match)
 
             match = registry.on_event_loop(create)
-            invite(user, friend, match["id"])
+            invite(user, friend, match["id"], options["game"])
             return Response(match, status=status.HTTP_201_CREATED)
 
         def create():
@@ -358,11 +367,22 @@ class ControlMatchView(MatchView):
         serializer = ControlSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         command = serializer.validated_data
-        message = {"action": command["action"], "seat": command.get("seat")}
-        if command["action"] == "move":
-            message.update(action="paddle_move", speed=SPEEDS[command["direction"]])
-        elif command["action"] == "stop":
-            message["action"] = "paddle_stop"
+
+        def translate(game):
+            """What the website would send for this command."""
+            message = {"action": command["action"], "seat": command.get("seat")}
+            if command["action"] not in ("move", "stop"):
+                return message
+            direction = command["direction"] if command["action"] == "move" else None
+            if game == "hockey":
+                x, z = DIRECTIONS.get(direction, (0, 0))
+                message.update(action="mallet_move", x=x, z=z)
+            elif direction:
+                # A paddle can't go left or right, so it stops.
+                message.update(action="paddle_move", speed=SPEEDS.get(direction, 0))
+            else:
+                message["action"] = "paddle_stop"
+            return message
 
         def control():
             match = registry.matches.get(match_id)
@@ -371,7 +391,7 @@ class ControlMatchView(MatchView):
             match.touch(request.user.id)
             if match.is_practice:
                 match.launch()
-            was_done = match.control(request.user.id, message)
+            was_done = match.control(request.user.id, translate(match.game.name))
             return match.describe(), was_done
 
         match, was_done = registry.on_event_loop(control)
