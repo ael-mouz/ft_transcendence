@@ -1,5 +1,6 @@
 """What players can do with their own data: download it, anonymize it, or delete the account."""
 
+from django.utils.translation import gettext
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -24,7 +25,7 @@ class DeletionSerializer(ProofSerializer):
 
     def validate_username(self, value):
         if value != self.context["request"].user.username:
-            raise serializers.ValidationError("This is not your username.")
+            raise serializers.ValidationError(gettext("This is not your username."))
         return value
 
 
@@ -56,7 +57,7 @@ class PrivacyView(APIView):
             leave_games(self.request.user)
         except StillPlaying:
             return Response(
-                {"error": ["Finish your match or tournament first."]},
+                {"error": [gettext("Finish your match or tournament first.")]},
                 status=status.HTTP_409_CONFLICT,
             )
         return Response({"pictures": action(self.request.user)})

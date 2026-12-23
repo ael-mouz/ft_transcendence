@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.utils.translation import gettext
 from rest_framework.serializers import ValidationError
 
 from .confirmation import LOCKED_MESSAGE, check_two_fa_code
@@ -22,10 +23,10 @@ class TwoFactorAdminForm(AdminAuthenticationForm):
             return
         code = self.cleaned_data.get("otp")
         if not code:
-            raise forms.ValidationError("Enter your 2FA code.")
+            raise forms.ValidationError(gettext("Enter your 2FA code."))
         try:
             correct = check_two_fa_code(user, code)
         except ValidationError as error:
             raise forms.ValidationError(LOCKED_MESSAGE) from error
         if not correct:
-            raise forms.ValidationError("Invalid 2FA code.")
+            raise forms.ValidationError(gettext("Invalid 2FA code."))

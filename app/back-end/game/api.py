@@ -4,6 +4,7 @@ The website plays over WebSockets instead, which reach the same matches.
 """
 
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -100,10 +101,10 @@ class NewMatchSerializer(serializers.Serializer):
 
     def validate(self, data):
         if data["mode"] == "private" and not data.get("opponent"):
-            raise serializers.ValidationError({"opponent": ["Choose a friend to invite."]})
+            raise serializers.ValidationError({"opponent": [gettext("Choose a friend to invite.")]})
         if data["game"] == "four" and data["mode"] not in ("online", "computer"):
             raise serializers.ValidationError(
-                {"mode": ["Four players can only play online or against computers."]}
+                {"mode": [gettext("Four players can only play online or against computers.")]}
             )
         return data
 
@@ -120,7 +121,7 @@ class ControlSerializer(serializers.Serializer):
 
     def validate(self, data):
         if data["action"] == "move" and "direction" not in data:
-            raise serializers.ValidationError({"direction": ["Choose up or down."]})
+            raise serializers.ValidationError({"direction": [gettext("Choose up or down.")]})
         return data
 
 
@@ -183,7 +184,7 @@ class MatchView(APIView):
         return Response({"error": [message]}, status=code)
 
     def not_found(self):
-        return self.error("Match not found", status.HTTP_404_NOT_FOUND)
+        return self.error(gettext("Match not found"), status.HTTP_404_NOT_FOUND)
 
 
 class MatchesView(MatchView):
@@ -230,7 +231,7 @@ class MatchesView(MatchView):
         if options["mode"] == "private":
             friend = User.objects.filter(username=options["opponent"]).first()
             if friend is None or not are_friends(user.id, friend.id):
-                return self.error("You can only invite friends", status.HTTP_403_FORBIDDEN)
+                return self.error(gettext("You can only invite friends"), status.HTTP_403_FORBIDDEN)
 
             def create():
                 match = registry.add_private(user, friend, ball_speed, **place)
@@ -269,7 +270,7 @@ class MatchesView(MatchView):
         match = registry.on_event_loop(create)
         if match is None:
             return self.error(
-                "Too many matches are running. Try again in a minute.",
+                gettext("Too many matches are running. Try again in a minute."),
                 status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         return Response(match, status=status.HTTP_201_CREATED)
@@ -377,7 +378,7 @@ class ControlMatchView(MatchView):
         if match is None:
             return self.not_found()
         if not was_done:
-            return self.error("This can't be done now", status.HTTP_409_CONFLICT)
+            return self.error(gettext("This can't be done now"), status.HTTP_409_CONFLICT)
         return Response(match)
 
 

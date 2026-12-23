@@ -5,6 +5,7 @@ import pyotp
 from django.conf import settings
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
+from django.utils.translation import gettext
 from requests.exceptions import RequestException
 
 from rest_framework import status
@@ -39,9 +40,9 @@ class VerifyTokenView(APIView):
             access_token = AccessToken(token)
             user_id = access_token["user_id"]
             if User.objects.filter(id=user_id, is_active=True).exists():
-                return Response({"detail": "Token is valid"}, status=status.HTTP_200_OK)
+                return Response({"detail": gettext("Token is valid")}, status=status.HTTP_200_OK)
             else:
-                res_message = {"error": {"User not found"}}
+                res_message = {"error": {gettext("User not found")}}
                 return Response(res_message, status=status.HTTP_401_UNAUTHORIZED)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
@@ -52,7 +53,7 @@ class RefreshView(TokenRefreshView):
         try:
             return super().post(request, *args, **kwargs)
         except User.DoesNotExist:
-            res_message = {"error": {"User not found"}}
+            res_message = {"error": {gettext("User not found")}}
             return Response(res_message, status=status.HTTP_401_UNAUTHORIZED)
 
 
@@ -76,13 +77,13 @@ class SignUpView(APIView):
         username_ = request.data.get("username", None)
         display_name_ = request.data.get("display_name", None)
         if User.objects.filter(email=email_).exists():
-            res_message = {"error": {"Email already exists"}}
+            res_message = {"error": {gettext("Email already exists")}}
             return Response(res_message, status=status.HTTP_409_CONFLICT)
         if User.objects.filter(username=username_).exists():
-            res_message = {"error": {"Username already exists"}}
+            res_message = {"error": {gettext("Username already exists")}}
             return Response(res_message, status=status.HTTP_409_CONFLICT)
         if User.objects.filter(display_name=display_name_).exists():
-            res_message = {"error": {"display_name already exists"}}
+            res_message = {"error": {gettext("display_name already exists")}}
             return Response(res_message, status=status.HTTP_409_CONFLICT)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -162,7 +163,7 @@ class Control2Fa(APIView):
             if user_obj.is_2fa_enabled:
                 # A new secret here would lock the user out of their account.
                 return Response(
-                    {"error": {"2FA is already enabled"}},
+                    {"error": {gettext("2FA is already enabled")}},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             user_obj.two_fa_secret_key = pyotp.random_base32()
@@ -174,7 +175,7 @@ class Control2Fa(APIView):
             return Response(res_message, status=status.HTTP_200_OK)
         except User.DoesNotExist:
             return Response(
-                {"error": {"User does not exist"}}, status=status.HTTP_400_BAD_REQUEST
+                {"error": {gettext("User does not exist")}}, status=status.HTTP_400_BAD_REQUEST
             )
 
 
@@ -185,19 +186,19 @@ class SignOutView(APIView):
         refresh_token = request.data.get("refresh")
 
         if refresh_token is None:
-            res_message = {"error": {"Refresh token is required"}}
+            res_message = {"error": {gettext("Refresh token is required")}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             token = RefreshToken(refresh_token)
             token.blacklist()
-            res_message = {"success": {"Successfully logged out"}}
+            res_message = {"success": {gettext("Successfully logged out")}}
             return Response(res_message, status=status.HTTP_200_OK)
         except TokenError as e:
-            res_message = {"error": {"Invalid or expired refresh token"}}
+            res_message = {"error": {gettext("Invalid or expired refresh token")}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
-            res_message = {"error": {"An unexpected error occurred"}}
+            res_message = {"error": {gettext("An unexpected error occurred")}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -225,7 +226,7 @@ class SocialAuthExchangeView(SocialAuthView):
         code = request.GET.get("code")
         platform = platform.lower()
         if not code:
-            res_message = {"error": {"No code provided"}}
+            res_message = {"error": {gettext("No code provided")}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
         if platform == "github":
             data = {
@@ -268,7 +269,7 @@ class SocialAuthExchangeView(SocialAuthView):
         try:
             user = User.objects.get(email=email)
         except User.objects.model.DoesNotExist:
-            res_message = {"error": {"User does not exist"}}
+            res_message = {"error": {gettext("User does not exist")}}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
         if user.is_active and user.is_2fa_enabled:
             # The provider replaces the password, not the second factor.
@@ -282,7 +283,7 @@ class SocialAuthExchangeView(SocialAuthView):
             response.set_cookie("refresh", refresh)
             return response
         else:
-            res_message = {"error": "Invalid credentials"}
+            res_message = {"error": gettext("Invalid credentials")}
             return Response(res_message, status=status.HTTP_400_BAD_REQUEST)
 
 
