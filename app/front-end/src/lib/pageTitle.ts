@@ -7,4 +7,4 @@ import type { TextKey } from './text';
 export const pageTitle = (name: string): Metadata => ({ title: `${name} · ${gameName}` });
 
 /** The "generateMetadata" of a page with this name. */
-export const titled = (key: TextKey) => () => pageTitle(getText()(key));
+export const titled = (key: TextKey) => async () => pageTitle((await getText())(key));

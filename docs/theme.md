@@ -104,7 +104,7 @@ The game speaks English, French and Arabic. The words are in `src/text`, one fil
 the one to start from. A player's choice is kept in the `language` cookie. Without it, the browser's languages decide.
 
 - Read words with `t('sound.on')` from `src/lib/text.ts`, only while something renders or answers an event. At the top
-  of a file it's too early to know the language. Server components use `const t = getText()` from
+  of a file it's too early to know the language. Server components use `const t = await getText()` from
   `src/lib/serverText.ts`.
 - Put values in braces, `"Level {level}"`, and pass them along: `t('profile.level', { level })`. Words that depend on a
   number have one text for each plural form, such as `{ "one": "{count} hit", "other": "{count} hits" }`. Arabic has up to

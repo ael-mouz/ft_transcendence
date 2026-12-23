@@ -7,7 +7,7 @@ import type { TextKey } from '@/lib/translate';
 const maxLength = Math.ceil((10 * 1024 * 1024 * 4) / 3) + 100;
 const imageData = /^data:image\/(png|jpe?g|gif|webp);base64,/;
 
-const fail = (error: TextKey, status: number) => Response.json({ error: getText()(error) }, { status });
+const fail = async (error: TextKey, status: number) => Response.json({ error: (await getText())(error) }, { status });
 
 /** The number of the signed-in player, or null. */
 async function getPlayer(req: Request) {

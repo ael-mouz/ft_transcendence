@@ -9,13 +9,16 @@ import { languages } from '@/lib/languages';
 import { motionScript } from '@/lib/motionScript';
 import { getLanguage, getText } from '@/lib/serverText';
 
-export const generateMetadata = (): Metadata => ({ title: gameName, description: getText()('landing.description') });
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: gameName,
+  description: (await getText())('landing.description'),
+});
 
 /** Colors the browser's own bars on phones, like --bg. */
 export const viewport: Viewport = { themeColor: '#0d0d17' };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const { language, texts } = getLanguage();
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { language, texts } = await getLanguage();
   return (
     <html lang={language} dir={languages[language].direction} data-bs-theme="dark" suppressHydrationWarning>
       <head>
