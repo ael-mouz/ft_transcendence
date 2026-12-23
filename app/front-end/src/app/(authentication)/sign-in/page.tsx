@@ -78,11 +78,7 @@ export default function SignInPage() {
         </button>
       </form>
       <p className={styles.divider}>{t('auth.orWith')}</p>
-      <div className={styles.social}>
-        <SocialAuth className="button quiet" platform="google" />
-        <SocialAuth className="button quiet" platform="github" />
-        <SocialAuth className="button quiet" platform="42" />
-      </div>
+      <SocialAuth />
       <p className={styles.switch}>
         {t('auth.newHere')} <Link href="/sign-up">{t('auth.createLink')}</Link>
       </p>
