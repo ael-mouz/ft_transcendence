@@ -1,8 +1,10 @@
 import '@/styles';
 import type { Metadata, Viewport } from 'next';
 import Announcer from '@/components/Announcer';
+import InterfaceSounds from '@/components/InterfaceSounds';
 import LanguageProvider from '@/components/LanguageProvider';
 import Hints from '@/components/Hints/Hints';
+import Music from '@/components/Music';
 import ToastProvider from '@/components/ToastProvider';
 import { gameName } from '@/lib/brand';
 import { languages } from '@/lib/languages';
@@ -30,6 +32,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ToastProvider children={children} />
           <Hints />
           <Announcer />
+          <InterfaceSounds />
+          <Music />
         </LanguageProvider>
       </body>
     </html>

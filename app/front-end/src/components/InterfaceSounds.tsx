@@ -4,7 +4,13 @@ import { useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { playSound, SoundName, soundNames } from '@/lib/sound';
 
-const controls = 'a[href], button, [role="button"], [role="tab"], summary, input[type="checkbox"], input[type="radio"]';
+const controls = [
+  'a[href], button, summary, select, input[type="checkbox"], input[type="radio"]',
+  '[role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemradio"]',
+].join();
+const disabled = ':disabled, [aria-disabled="true"]';
+/* Crossing a list quickly makes a few ticks, not one for each row. */
+const POINT_GAP_MS = 50;
 
 const isSound = (name: string): name is SoundName => (soundNames as string[]).includes(name);
 
@@ -24,14 +30,18 @@ export default function InterfaceSounds() {
     // While it is captured, because some menus stop the click from going further
     const onClick = (event: MouseEvent) => {
       const control = (event.target as Element).closest?.(controls);
-      if (!control || control.matches(':disabled, [aria-disabled="true"]')) return;
+      if (!control || control.matches(disabled)) return;
       const name = soundOf(control);
       if (name) playSound(name);
     };
+    let pointedAt = 0;
     const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      const target = (event.target as Element).closest?.('[data-hover-sound]');
-      if (target && !target.contains(event.relatedTarget as Node | null)) playSound('hover');
+      if (event.pointerType !== 'mouse' || event.buttons) return;
+      const target = (event.target as Element).closest?.(`[data-hover-sound], ${controls}`);
+      if (!target || target.contains(event.relatedTarget as Node | null) || target.matches(disabled)) return;
+      if (event.timeStamp - pointedAt < POINT_GAP_MS) return;
+      pointedAt = event.timeStamp;
+      playSound(target.matches('[data-hover-sound]') ? 'hover' : 'point');
     };
     document.addEventListener('click', onClick, true);
     document.addEventListener('pointerover', onPointerOver);
