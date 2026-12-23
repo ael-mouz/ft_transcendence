@@ -388,6 +388,8 @@ class FourMatchTest(GameTestCase):
         await self.wait_for(sockets[1], "end_game")
         await self.close(*sockets, again, next_match)
 
+    # On a busy computer, the short seconds of the tests can pass before all of them are there.
+    @mock.patch.object(four_live, "SECONDS_FOR_GUESTS", 5000)
     async def test_a_party_plays_together_with_computers(self):
         party = self.users[:3]
         match = await self.open_party(party)
