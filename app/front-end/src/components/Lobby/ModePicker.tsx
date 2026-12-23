@@ -1,9 +1,8 @@
-import { Mode, modes } from '@/lib/party';
+import { Mode, modeIds, modes } from '@/lib/party';
 import { t } from '@/lib/text';
 import styles from './ModePicker.module.css';
 
 interface Props {
-  available: Mode[];
   chosen: Mode;
   /** How many are in the party. Modes for fewer can't be chosen. */
   players: number;
@@ -12,20 +11,19 @@ interface Props {
   onChoose: (mode: Mode) => void;
 }
 
-const sizeText = (size: number) => (size === 1 ? t('lobby.fitsOne') : t('lobby.fits', { count: size }));
-
-export default function ModePicker({ available, chosen, players, isLocked, onChoose }: Props) {
+export default function ModePicker({ chosen, players, isLocked, onChoose }: Props) {
   return (
     <fieldset className={`${styles.modes} ${isLocked ? styles.locked : ''}`} disabled={isLocked}>
       <legend className="visually-hidden">{t('lobby.modes')}</legend>
-      {available.map((mode) => {
+      {modeIds.map((mode) => {
         const { size, image, focus } = modes[mode];
         const isFull = players > size;
+        const limit = t('lobby.fits', { count: size });
         return (
           <label
             key={mode}
             className={styles.mode}
-            title={isFull ? sizeText(size) : undefined}
+            title={isFull ? limit : undefined}
             data-hover-sound={isLocked || isFull ? undefined : true}
           >
             <input
@@ -40,7 +38,7 @@ export default function ModePicker({ available, chosen, players, isLocked, onCho
             <img src={image} alt="" style={{ objectPosition: focus }} />
             <span className={styles.label}>
               <strong>{t(`lobby.mode.${mode}.name`)}</strong>
-              <span>{isFull ? sizeText(size) : t(`lobby.mode.${mode}.text`)}</span>
+              <span>{isFull ? limit : t(`lobby.mode.${mode}.text`)}</span>
             </span>
           </label>
         );

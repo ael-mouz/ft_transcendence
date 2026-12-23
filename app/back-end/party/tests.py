@@ -12,7 +12,7 @@ from ft_transcendence.asgi import application
 from game.engine import registry
 from game.tests import GameTestCase
 
-from . import games, lobby
+from . import lobby
 
 
 @override_settings(CHANNEL_LAYERS=CHANNEL_LAYERS)
@@ -253,7 +253,6 @@ class PartyTest(GameTestCase):
         add_party = mock.Mock(return_value=mock.Mock(id="f" * 32))
         with mock.patch.object(registry, "add_party", add_party, create=True):
             sockets = await self.gather("alice", "bob", "carol")
-            self.assertIn("four", games.available())
             path, room = await self.start(sockets, "four", arena="skyline")
             self.assertEqual((path, room), ("/game/four", "f" * 32))
             (users,), options = add_party.call_args

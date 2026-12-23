@@ -3,7 +3,7 @@ import { FaCrown } from 'react-icons/fa6';
 import RankEmblem from '@/components/RankEmblem/RankEmblem';
 import Avatar from '@/components/Avatar/Avatar';
 import { characterOf, characters } from '@/lib/game/characters';
-import { ladderOf, Member, Mode, modes, Party } from '@/lib/party';
+import { Against, ladderOf, Member, Mode, modes, Party } from '@/lib/party';
 import { rankName } from '@/lib/ranks';
 import { t } from '@/lib/text';
 import styles from './PartyStage.module.css';
@@ -15,6 +15,8 @@ interface Props {
   /** Null while the player is alone. */
   host: number | null;
   invited: Party['invited'];
+  /** Who sits in the free seat, unless it is for somebody online. */
+  rival: Exclude<Against, 'online'> | null;
   canInvite: boolean;
   isHost: boolean;
   onRemove: (id: number) => void;
@@ -24,12 +26,18 @@ interface Props {
   children: React.ReactNode;
 }
 
+const rivalImages = {
+  computer: '/assets/images/players/player-4.jpg',
+  local: '/assets/images/art/local.jpg',
+};
+
 /** One banner for every player that the mode has a place for, hanging in the hall. */
 export default function PartyStage(props: Props) {
-  const { mode, members, you, host, invited, canInvite, isHost, onRemove, onChange, onInvite, children } = props;
+  const { mode, members, you, host, invited, rival, canInvite, isHost, onRemove, onChange, onInvite, children } = props;
   const places = Math.max(modes[mode].size, members.length);
   const pending = invited.slice(0, places - members.length);
-  const free = places - members.length - pending.length;
+  const rivals = rival && !pending.length ? [rival] : [];
+  const free = places - members.length - pending.length - rivals.length;
   const owner = members.find(({ id }) => id === host);
 
   return (
@@ -68,6 +76,15 @@ export default function PartyStage(props: Props) {
                 <IoClose />
               </button>
             )}
+          </li>
+        ))}
+        {rivals.map((id) => (
+          <li key={id} className={`${styles.banner} ${styles.rival}`}>
+            <img className={styles.portrait} src={rivalImages[id]} alt="" />
+            <div className={styles.plate}>
+              <strong>{id === 'local' ? t('common.playerNumber', { number: 2 }) : t(`lobby.against.${id}`)}</strong>
+              <span>{t(`lobby.rival.${id}`)}</span>
+            </div>
           </li>
         ))}
         {Array.from({ length: free }, (_, index) => (

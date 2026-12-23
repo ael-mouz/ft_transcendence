@@ -169,7 +169,7 @@ class Party:
             "host": self.host_id,
             "size": MAX_MEMBERS,
             "choice": self.choice,
-            "modes": games.available(),
+            "modes": list(games.MODES),
             "members": [
                 {
                     "id": member.user.id,
