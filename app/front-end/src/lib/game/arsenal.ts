@@ -128,6 +128,10 @@ export const arenaText = (arena: ArenaId) => ({
   rule: t(`arsenal.arena.${arena}.rule`),
 });
 
+/** What the arena does to a match of a game that uses the arsenal. */
+export const arenaRule = (arena: ArenaId, game: 'pong' | 'hockey') =>
+  game === 'hockey' ? t(`hockey.arena.${arena}`) : arenaText(arena).rule;
+
 /** "role" says in a few words how the character plays. */
 export const characterText = (character: CharacterId) => ({
   name: t(`arsenal.character.${character}.name`),

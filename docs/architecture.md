@@ -24,7 +24,7 @@ Under Docker Compose, the back end is four containers. Each has one task, its ow
 | --- | --- | --- |
 | `accounts` | Who the players are: sign-in, settings, personal data | `authentication`, `privacy` |
 | `social` | What happens between players: friends, presence, notifications, chat | `dashboards`, `chat` |
-| `games` | Everything that is played, and the scores on the blockchain | `game`, `trails`, `party`, `guests`, `blockchain` |
+| `games` | Everything that is played, and the scores on the blockchain | `game`, `hockey`, `party`, `guests`, `blockchain` |
 | `statistics` | What the matches say about the players | `stats`, `compu_ai`, `career` |
 
 ```mermaid
@@ -208,7 +208,7 @@ Everybody in the lobby has a party, even alone. The first member is the host, wh
 
 ## Ranks
 
-[`ranks.py`](../app/back-end/career/ranks.py) turns a Pong level or a light trails rating into a tier with three divisions. Nothing is stored, so a change of the steps counts for everybody at once.
+[`ranks.py`](../app/back-end/career/ranks.py) turns a Pong level or an air hockey rating into a tier with three divisions. Nothing is stored, so a change of the steps counts for everybody at once.
 
 ## Tournament scores on the blockchain
 

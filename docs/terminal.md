@@ -20,7 +20,7 @@ It accepts the self-signed certificate of `localhost`. For your own copy on anot
 - **Practice** against the computer at three levels.
 - **Rematches**, pauses, and 20 seconds to come back after a lost connection.
 
-Results count like any other: XP, rank, history and badges. Four-player matches, light trails and tournaments are only on the website.
+Results count like any other: XP, rank, history and badges. Four-player matches, air hockey and tournaments are only on the website.
 
 ## Keys
 

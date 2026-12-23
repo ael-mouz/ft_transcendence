@@ -6,7 +6,7 @@ import { statisticsPath } from '@/lib/stats';
 /* The answers of the back end's "career" app. */
 
 export interface Ladder {
-  game: 'pong' | 'trails';
+  game: 'pong' | 'hockey';
   /** Null before the first ranked match. */
   crest: Rank | null;
   /** On the leaderboard. */
@@ -34,7 +34,7 @@ export interface Career {
   badges: Badge[];
 }
 
-export const games = ['pong', 'four', 'trails'] as const;
+export const games = ['pong', 'four', 'hockey'] as const;
 export const matchModes = ['online', 'private', 'tournament', 'computer'] as const;
 export const results = ['won', 'lost'] as const;
 

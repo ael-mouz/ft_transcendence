@@ -25,8 +25,8 @@ from dashboards.models import Friendship, Notification
 from dashboards.notify import push
 from ft_transcendence.calls import call, check_running, tell
 from game.models import GameTable, Match, MatchPlayer, Tournaments, UserAchievements
+from hockey.models import HockeyRating
 from stats.models import RankHistory
-from trails.models import TrailsRating
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 HANDLED_TABLES = {
     Friendship,
     GameTable,
+    HockeyRating,
     LogEntry,
     Match,
     MatchPlayer,
@@ -44,7 +45,6 @@ HANDLED_TABLES = {
     PlayerSecret,
     RankHistory,
     Tournaments,
-    TrailsRating,
     UserAchievements,
 }
 

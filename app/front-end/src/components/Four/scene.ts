@@ -95,7 +95,9 @@ export default function createFourScene(container: HTMLElement, { colors, arena,
   camera.position.set(18, 20, 10);
   const renderer = createRenderer(container);
   renderer.setSize(...size());
-  const tableCamera = createTableCamera(camera, renderer.domElement, VIEW, [HALF + 0.5, HALF + 0.5]);
+  const tableCamera = createTableCamera(camera, renderer.domElement, VIEW, {
+    reach: [HALF + 0.5, HALF + 0.5],
+  });
   tableCamera.show(VIEW, motionIsReduced() ? 0 : 2);
 
   const surface = new THREE.Mesh(
@@ -284,6 +286,9 @@ export default function createFourScene(container: HTMLElement, { colors, arena,
           break;
         case 'score':
           effects.play({ type, x, z, isGood: seat !== viewer, towards });
+          break;
+        case 'held':
+          // Only air hockey has a rule for that
           break;
         case 'out':
           ripple(-towards[0] * PADDLE_OUT, -towards[1] * PADDLE_OUT, sides[seat!].color);

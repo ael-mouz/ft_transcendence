@@ -11,7 +11,6 @@ from dashboards.tests import CHANNEL_LAYERS
 from ft_transcendence.asgi import application
 from game.engine import registry
 from game.tests import GameTestCase
-from trails import lobby as trails
 
 from . import games, lobby
 
@@ -20,9 +19,8 @@ from . import games, lobby
 class PartyTest(GameTestCase):
     def setUp(self):
         super().setUp()
-        for live in (lobby.parties, trails.matches, trails.rooms):
-            live.clear()
-            self.addCleanup(live.clear)
+        lobby.parties.clear()
+        self.addCleanup(lobby.parties.clear)
         names = ("alice", "bob", "carol", "dave", "eve")
         self.users = {name: create_user(name) for name in names}
         for name in names[1:]:
@@ -82,17 +80,15 @@ class PartyTest(GameTestCase):
         bob = await self.enter("bob", party_id)
         await self.party(bob, lambda party: len(party["members"]) == 2)
         self.assertFalse(await invitations.aexists())
-        await self.say(alice, "choose", mode="trails", arena="skyline", style="classic")
-        party = await self.party(bob, lambda party: party["choice"]["mode"] == "trails")
-        self.assertEqual(
-            party["choice"], {"mode": "trails", "style": "classic", "arena": "skyline"}
-        )
+        await self.say(alice, "choose", mode="four", arena="skyline", style="classic")
+        party = await self.party(bob, lambda party: party["choice"]["mode"] == "four")
+        self.assertEqual(party["choice"], {"mode": "four", "style": "classic", "arena": "skyline"})
         self.assertEqual([member["name"] for member in party["members"]], ["alice", "bob"])
         self.assertEqual(
             (party["host"], party["you"]), (self.users["alice"].id, self.users["bob"].id)
         )
         self.assertEqual(party["invited"], [])
-        self.assertEqual(party["members"][0]["crests"], {"pong": None, "trails": None})
+        self.assertEqual(party["members"][0]["crests"], {"pong": None, "hockey": None})
         await self.say(bob, "show_as", character="nobody")
         await self.say(bob, "show_as", character="rusk")
         await self.party(alice, lambda party: party["members"][1]["character"] == "rusk")
@@ -131,7 +127,7 @@ class PartyTest(GameTestCase):
     async def test_only_the_host_decides(self):
         alice, bob = await self.gather("alice", "bob")
         for action in ("choose", "start", "remove"):
-            await self.say(bob, action, mode="trails", id=self.users["alice"].id)
+            await self.say(bob, action, mode="four", id=self.users["alice"].id)
         await self.say(alice, "choose", mode="chess", style="none", arena="moon")
         party = await self.party(alice)
         self.assertEqual(party["choice"], {"mode": "duel", "style": "arcade", "arena": None})
@@ -210,7 +206,7 @@ class PartyTest(GameTestCase):
         alice, bob, carol = await self.gather("alice", "bob", "carol")
         await self.say(alice, "start")
         self.assertEqual(await self.problem(alice), "too_many")
-        await self.say(alice, "choose", mode="trails")
+        await self.say(alice, "choose", mode="four")
         await carol.disconnect()
         await self.party(alice, lambda party: party["members"][2]["state"] == "away")
         await self.say(alice, "start")
@@ -252,38 +248,6 @@ class PartyTest(GameTestCase):
         self.assertEqual(again["id"], party.id)
         self.assertFalse(party.is_playing)
         await self.close(*sockets)
-
-    async def test_light_trails_starts_once_the_whole_party_is_there(self):
-        names = ("alice", "bob", "carol")
-        sockets = await self.gather(*names)
-        path, room = await self.start(sockets, "trails", arena="skyline")
-        self.assertEqual(path, "/game/trails/play")
-        await self.close(*sockets)
-        riders = [await self.open_socket("/ws/trails/", names[0], f"&room={room}")]
-        await self.wait_for(riders[0], "room")
-        # Reloading the page must not close the room for the others.
-        await riders.pop().disconnect()
-        self.assertIn(room, trails.rooms)
-        for name in names:
-            riders.append(await self.open_socket("/ws/trails/", name, f"&room={room}"))
-        for rider in riders:
-            setup = await self.wait_for(rider, "setup")
-            self.assertEqual((len(setup["players"]), setup["arena"]), (3, "skyline"))
-        self.assertEqual(trails.rooms, {})
-        await self.close(*riders)
-
-    async def test_light_trails_starts_without_somebody_who_does_not_come(self):
-        with mock.patch.object(trails, "SECONDS_FOR_PARTY", 0.5):
-            names = ("alice", "bob", "carol")
-            sockets = await self.gather(*names)
-            _, room = await self.start(sockets, "trails")
-            await self.close(*sockets)
-            riders = [
-                await self.open_socket("/ws/trails/", name, f"&room={room}") for name in names[:2]
-            ]
-            setup = await self.wait_for(riders[0], "setup")
-            self.assertEqual(len(setup["players"]), 2)
-            await self.close(*riders)
 
     async def test_four_players_go_through_the_registry(self):
         add_party = mock.Mock(return_value=mock.Mock(id="f" * 32))

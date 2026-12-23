@@ -7,7 +7,7 @@ import { useFriends } from '@/components/mainContainer';
 import type { CharacterId } from '@/lib/game/arsenal';
 import { characters } from '@/lib/game/characters';
 import { getMatchChoice, setMatchChoice, useMatchChoice } from '@/lib/game/matchChoice';
-import { Choice, isMode, Member, Mode, modes } from '@/lib/party';
+import { Choice, isMode, ladderOf, Member, Mode, modes } from '@/lib/party';
 import { playSound } from '@/lib/sound';
 import { t } from '@/lib/text';
 import LastMatches from '@/components/stats/LastMatches';
@@ -17,7 +17,7 @@ import ModePicker from './ModePicker';
 import PartyStage from './PartyStage';
 import RankPanel from './RankPanel';
 import Rules from './Rules';
-import Setup, { trailsAddress, type TrailsAgainst } from './Setup';
+import Setup, { hockeyAddress, type Against } from './Setup';
 import useParty from './useParty';
 import styles from './Lobby.module.css';
 
@@ -54,7 +54,7 @@ export default function Lobby() {
   const [isPicking, setIsPicking] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
-  const [against, setAgainst] = useState<TrailsAgainst>({ mode: 'online' });
+  const [against, setAgainst] = useState<Against>('online');
   const friendList = useRef<HTMLElement>(null);
 
   const { party, status, send, retry } = useParty(invitation, {
@@ -118,7 +118,7 @@ export default function Lobby() {
     name: account.username,
     image_url: account.image_url,
     level: 0,
-    crests: { pong: null, trails: null },
+    crests: { pong: null, hockey: null },
     character,
     state: 'here',
   };
@@ -137,7 +137,7 @@ export default function Lobby() {
       : problem ?? (!isAlone && absent ? t('lobby.waitAway', { name: absent.name }) : null);
 
   const play = () => {
-    if (isAlone) return router.push(shown === 'trails' ? trailsAddress(against, setup) : modes[shown].href);
+    if (isAlone) return router.push(shown === 'hockey' ? hockeyAddress(against) : modes[shown].href);
     setIsStarting(true);
     // The answer takes everybody to the match. Without one, the button works again.
     setTimeout(() => setIsStarting(false), 5000);
@@ -208,14 +208,18 @@ export default function Lobby() {
             style={choice.style}
             arena={choice.arena}
             onChoose={setSetup}
-            against={isAlone && shown === 'trails' ? against : null}
+            against={isAlone && shown === 'hockey' ? against : null}
             onChooseAgainst={setAgainst}
             isLocked={isGuest}
             text={
               isGuest && host
                 ? t('lobby.setupHost', { name: host.name })
                 : isAlone
-                  ? t(`lobby.solo.${shown}`)
+                  ? t(
+                      shown === 'hockey' && against === 'computer'
+                        ? 'lobby.solo.hockeyComputer'
+                        : `lobby.solo.${shown}`,
+                    )
                   : togetherText(shown)
             }
           >
@@ -259,7 +263,7 @@ export default function Lobby() {
 
       <div className={styles.about}>
         <LastMatches title={t('stats.lastMatches.title')} all="/profile?tab=statistics" />
-        <RankPanel game={shown === 'trails' ? 'trails' : 'pong'} />
+        <RankPanel game={ladderOf(shown)} />
       </div>
 
       <CharacterPicker
@@ -274,4 +278,4 @@ export default function Lobby() {
 }
 
 const togetherText = (mode: Mode) =>
-  mode === 'duel' || mode === 'four' || mode === 'trails' ? t(`lobby.together.${mode}`) : null;
+  mode === 'duel' || mode === 'four' || mode === 'hockey' ? t(`lobby.together.${mode}`) : null;

@@ -3,7 +3,7 @@ import { FaCrown } from 'react-icons/fa6';
 import RankEmblem from '@/components/RankEmblem/RankEmblem';
 import Avatar from '@/components/Avatar/Avatar';
 import { characterOf, characters } from '@/lib/game/characters';
-import { Member, Mode, modes, Party } from '@/lib/party';
+import { ladderOf, Member, Mode, modes, Party } from '@/lib/party';
 import { rankName } from '@/lib/ranks';
 import { t } from '@/lib/text';
 import styles from './PartyStage.module.css';
@@ -43,7 +43,7 @@ export default function PartyStage(props: Props) {
           <Banner
             key={member.id}
             member={member}
-            game={mode === 'trails' ? 'trails' : 'pong'}
+            game={ladderOf(mode)}
             isYou={member.id === you}
             isHost={member.id === host}
             onRemove={isHost && member.id !== you ? () => onRemove(member.id) : undefined}
@@ -87,7 +87,7 @@ export default function PartyStage(props: Props) {
 
 interface BannerProps {
   member: Member;
-  game: 'pong' | 'trails';
+  game: keyof Member['crests'];
   isYou: boolean;
   isHost: boolean;
   onRemove?: () => void;

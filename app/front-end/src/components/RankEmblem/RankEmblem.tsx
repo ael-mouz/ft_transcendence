@@ -1,5 +1,5 @@
 import type { Rank } from '@/lib/ranks';
-import type { Tier } from '@/lib/trails/types';
+import type { Tier } from '@/lib/ranks';
 import styles from './RankEmblem.module.css';
 
 /* Every tier keeps the shape of the one below and adds to it: feathers, then points on the crown, then a halo. */

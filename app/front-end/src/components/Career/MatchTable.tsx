@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
-import Change from '@/components/Trails/Change';
 import type { CareerMatch } from '@/lib/career';
 import { arenaText } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
@@ -8,6 +7,7 @@ import { writtenName } from '@/lib/serverWords';
 import { formatDay, formatDuration, formatMoment, formatNumber } from '@/lib/stats';
 import { t } from '@/lib/text';
 import { useTimeZone } from '@/lib/timeZone';
+import Change from './Change';
 import styles from './MatchTable.module.css';
 
 /** Matches of any game, the newest first. A row opens its match. */
@@ -62,7 +62,7 @@ function Row({ match }: { match: CareerMatch }) {
     <tr>
       <td>
         <Link
-          href={game === 'trails' ? `/game/trails/match/${match_id}` : `/match/${match_id}`}
+          href={`/match/${match_id}`}
           className={`result ${won ? 'win' : 'loss'} ${styles.open}`}
           aria-label={`${t(won ? 'stats.result.win' : 'stats.result.loss')}. ${t('career.open', {
             date: formatMoment(match.date, timeZone, 'medium'),
@@ -75,9 +75,7 @@ function Row({ match }: { match: CareerMatch }) {
         <Opponents others={others} />
       </td>
       <td className={styles.score}>
-        {place
-          ? t('trails.history.place', { place, count: others.length + 1 })
-          : `${match.score}–${others[0]?.score ?? 0}`}
+        {place ? t('career.placeOf', { place, count: others.length + 1 }) : `${match.score}–${others[0]?.score ?? 0}`}
       </td>
       <td className={styles.wide}>
         {character ? (

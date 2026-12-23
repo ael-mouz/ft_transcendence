@@ -11,6 +11,9 @@ import random
 
 from asgiref.sync import async_to_sync
 
+from hockey.live import HockeyMatch
+from hockey.rules import Hockey
+
 from .arsenal import ARENAS
 from .computer import LEVELS
 from .four import Four
@@ -18,9 +21,9 @@ from .four_live import FourMatch
 from .live import LiveMatch
 from .pong import Pong
 
-GAMES = {game.name: game for game in (Pong, Four)}
+GAMES = {game.name: game for game in (Pong, Four, Hockey)}
 # Matches of other games are a plain LiveMatch.
-MATCH_CLASSES = {"four": FourMatch}
+MATCH_CLASSES = {"four": FourMatch, "hockey": HockeyMatch}
 
 # An invitation that nobody waits for is forgotten after this long.
 INVITATION_SECONDS = 600
@@ -241,7 +244,7 @@ def add_practice(
         match.add_user(user)
         match.add_computers()
     elif mode == "computer":
-        match = add(mode, LEVELS[level]["ball_speed"], arena=arena, style=style)
+        match = add(mode, LEVELS[level]["ball_speed"], game, arena, style)
         match.add_user(user)
         match.add_seat("Computer", computer=level)
     else:

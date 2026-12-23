@@ -351,6 +351,15 @@
     max-width: 36vw;
   }
 
+  [data-text='large'] .player {
+    max-width: 30vw;
+  }
+
+  [data-text='large'] .table :is(th, td) {
+    padding-inline: 4px;
+    font-stretch: 75%;
+  }
+
   .rate::after {
     display: none;
   }

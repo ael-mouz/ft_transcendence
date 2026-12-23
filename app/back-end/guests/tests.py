@@ -9,7 +9,6 @@ from ft_transcendence.asgi import application
 from game.engine import registry
 from game.models import GameTable, Match
 from game.tests import GameTestCase, real_sleep
-from trails.lobby import matches as trails_matches
 
 slowly = mock.patch("game.engine.live.Pace.wait", lambda pace, seconds: real_sleep(0.002))
 
@@ -100,7 +99,7 @@ class GuestTest(GameTestCase):
     async def test_guests_wait_while_half_of_the_server_is_taken(self):
         with (
             mock.patch.object(registry, "MATCH_LIMIT", 4),
-            mock.patch.dict(trails_matches, {"a": mock.Mock(), "b": mock.Mock()}),
+            mock.patch.object(registry, "count_running", return_value=2),
         ):
             guest = await self.play()
             await self.wait_for(guest, "full")

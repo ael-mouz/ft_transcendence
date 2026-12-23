@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { motionIsReduced } from '@/lib/preferences';
 import { playSound } from '@/lib/sound';
 import createSparks from './sparks';
-import type { Table } from './table';
-import createTrail from './trail';
+import createTrail, { Rolling } from './trail';
 
 /** Something that happened in the match, as this player sees the table. Sparks fly "towards" the middle, and "isGood"
     says whether a point pleases them. */
@@ -23,6 +22,13 @@ export interface TableEffects {
   dispose: () => void;
 }
 
+/** The parts of a table that move and shake. */
+interface Lively {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  ball: Rolling;
+}
+
 const LIGHT = 0.6;
 const FLASH = 4;
 /* The sound of a hit rises with the rally, by a third at most. */
@@ -37,7 +43,7 @@ const LOST = new THREE.Color('#ff4755');
 
 /* Everything that makes the match feel alive, apart from the table itself: the trail, sparks, shakes and sounds. A
    light follows the ball, and flashes when a paddle hits it. Reduced motion leaves only the light and the sounds. */
-export default function createEffects({ scene, camera, ball }: Pick<Table, 'scene' | 'camera' | 'ball'>): TableEffects {
+export default function createEffects({ scene, camera, ball }: Lively): TableEffects {
   const light = new THREE.PointLight(0xffffff, LIGHT);
   scene.add(light);
   const trail = createTrail(scene, ball);

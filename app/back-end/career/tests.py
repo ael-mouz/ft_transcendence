@@ -8,17 +8,17 @@ from dashboards.tests import CHANNEL_LAYERS
 from dashboards.utils import update_ranks
 from game.achievements import award
 from game.models import Match, MatchPlayer, Tournaments, Tournamentsmatches
+from hockey.models import HockeyRating
 from stats.tests import play
-from trails.models import TrailsRating
 
 from .history import PAGE_LENGTH
 from .ranks import STEPS, get_crest
 
 
-def play_trails(users, placing, **details):
-    """Save a finished match of light trails. "placing" holds the seats from first to last."""
+def play_four(users, placing, **details):
+    """Save a finished match of four players. "placing" holds the seats from first to last."""
     match = Match.objects.create(
-        game="trails",
+        game="four",
         mode="online",
         match_start=timezone.now(),
         match_end=timezone.now(),
@@ -60,17 +60,17 @@ class CrestTest(SimpleTestCase):
             with self.subTest(level=level):
                 self.assertEqual(self.name("pong", level), expected)
 
-    def test_the_tiers_of_light_trails_are_those_of_its_leaderboard(self):
-        from trails.rating import tier_of
+    def test_the_tiers_of_air_hockey_are_those_of_its_leaderboard(self):
+        from game.rating import tier_of
 
         for rating in range(100, 1700, 7):
-            self.assertEqual(get_crest("trails", rating)["tier"], tier_of(rating), rating)
+            self.assertEqual(get_crest("hockey", rating)["tier"], tier_of(rating), rating)
 
     def test_progress_leads_to_the_next_division(self):
         crest = get_crest("pong", 11)
         self.assertEqual(crest["progress"], 50)
         self.assertEqual(crest["next"], {"tier": "gold", "division": 2})
-        self.assertEqual(get_crest("trails", 100)["progress"], 0)
+        self.assertEqual(get_crest("hockey", 100)["progress"], 0)
         top = get_crest("pong", 40)
         self.assertEqual((top["progress"], top["next"]), (None, None))
 
@@ -96,21 +96,21 @@ class CareerTest(APITestCase):
 
     def test_a_new_player_has_no_rank_yet(self):
         career = self.get("me")
-        self.assertEqual([rank["crest"] for rank in career["ranks"]], [None, None])
+        self.assertEqual([rank["crest"] for rank in career["ranks"]], [None] * 2)
         self.assertEqual(career["totals"], {"played": 0, "wins": 0, "seconds": 0, "games": {}})
         self.assertEqual(self.get("me/matches")["matches"], [])
 
-    def test_ranks_in_both_games(self):
+    def test_ranks_in_every_game(self):
         play(self.alice, self.bob, [1] * 7)
         self.alice.level = 5.5
         self.alice.save()
         update_ranks()
-        TrailsRating.objects.create(user=self.alice, rating=1100, best=1210)
-        TrailsRating.objects.create(user=self.bob, rating=1300)
-        pong, trails = self.get("players/alice")["ranks"]
+        HockeyRating.objects.create(user=self.alice, rating=1100, best=1210)
+        HockeyRating.objects.create(user=self.bob, rating=1300)
+        pong, hockey = self.get("players/alice")["ranks"]
         self.assertEqual((pong["crest"]["tier"], pong["position"], pong["level"]), ("silver", 1, 5))
-        self.assertEqual((trails["crest"]["tier"], trails["position"]), ("gold", 2))
-        self.assertEqual((trails["rating"], trails["best_rating"]), (1100, 1210))
+        self.assertEqual((hockey["crest"]["tier"], hockey["position"]), ("gold", 2))
+        self.assertEqual((hockey["rating"], hockey["best_rating"]), (1100, 1210))
 
     def test_history_holds_every_game_from_the_players_side(self):
         cup = Tournaments.objects.create(
@@ -119,13 +119,13 @@ class CareerTest(APITestCase):
         final = play(self.bob, self.alice, [1] * 7 + [2] * 3, mode="tournament")
         Tournamentsmatches.objects.create(tournament=cup, match=final, tournament_round="final")
         play(self.alice, None, [1] * 7, mode="computer", level="hard")
-        play_trails([self.alice, self.bob, None], [2, 1, 3])
+        play_four([self.alice, self.bob, None], [2, 1, 3])
         play(self.bob, self.eve, [1] * 7)
-        trails, practice, lost = self.get("me/matches")["matches"]
+        four, practice, lost = self.get("me/matches")["matches"]
 
-        self.assertEqual((trails["game"], trails["place"], trails["won"]), ("trails", 2, False))
-        self.assertEqual(trails["rating"], [1000, 1012])
-        self.assertEqual([other["place"] for other in trails["others"]], [1, 3])
+        self.assertEqual((four["game"], four["place"], four["won"]), ("four", 2, False))
+        self.assertEqual(four["rating"], [1000, 1012])
+        self.assertEqual([other["place"] for other in four["others"]], [1, 3])
         self.assertEqual((practice["level"], practice["won"], practice["score"]), ("hard", True, 7))
         self.assertTrue(practice["others"][0]["is_computer"])
         self.assertIsNone(practice["others"][0]["username"])
@@ -136,11 +136,11 @@ class CareerTest(APITestCase):
         play(self.alice, self.bob, [1] * 7)
         play(self.bob, self.alice, [1] * 7)
         play(self.alice, None, [1] * 7, mode="computer")
-        play_trails([self.alice, self.bob], [1, 2])
+        play_four([self.alice, self.bob], [1, 2])
         for filters, played, wins in (
             ({}, 4, 3),
             ({"game": "pong"}, 3, 2),
-            ({"game": "trails"}, 1, 1),
+            ({"game": "four"}, 1, 1),
             ({"game": "pong", "mode": "online"}, 2, 1),
             ({"result": "lost"}, 1, 0),
         ):
@@ -154,7 +154,7 @@ class CareerTest(APITestCase):
 
     def test_older_matches_come_page_by_page(self):
         for _ in range(PAGE_LENGTH + 2):
-            play_trails([self.alice, self.bob], [1, 2])
+            play_four([self.alice, self.bob], [1, 2])
         first = self.get("me/matches")
         self.assertEqual(len(first["matches"]), PAGE_LENGTH)
         second = self.get("me/matches", before=first["next"])
@@ -164,7 +164,7 @@ class CareerTest(APITestCase):
 
     def test_a_page_of_matches_needs_few_queries(self):
         for _ in range(8):
-            play_trails([self.alice, self.bob, self.eve], [1, 2, 3])
+            play_four([self.alice, self.bob, self.eve], [1, 2, 3])
         with self.assertNumQueries(4):
             self.get("me/matches")
 

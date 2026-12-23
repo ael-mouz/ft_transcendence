@@ -1,6 +1,6 @@
 import Avatar from '@/components/Avatar/Avatar';
 import RankEmblem from '@/components/RankEmblem/RankEmblem';
-import { ArenaId, arenaText, Style } from '@/lib/game/arsenal';
+import { ArenaId, arenaRule, arenaText, Style } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
 import type { Rank } from '@/lib/ranks';
 import { t } from '@/lib/text';
@@ -24,10 +24,11 @@ interface Props {
   arena?: ArenaId | null;
   /** Only the arcade style has arena rules. */
   style?: Style;
+  game?: 'pong' | 'hockey';
 }
 
 /** Both players, right before the match. */
-export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props) {
+export default function VersusIntro({ fighters, arena, style = 'arcade', game = 'pong' }: Props) {
   return (
     <div
       className={styles.screen}
@@ -42,7 +43,7 @@ export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props
       {arena && (
         <p className={styles.arena}>
           <strong>{arenaText(arena).name}</strong>
-          {style === 'arcade' && <span>{arenaText(arena).rule}</span>}
+          {style === 'arcade' && <span>{arenaRule(arena, game)}</span>}
         </p>
       )}
     </div>
