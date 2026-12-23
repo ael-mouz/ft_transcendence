@@ -5,6 +5,7 @@ import InterfaceSounds from '@/components/InterfaceSounds';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
 import Wordmark from '@/components/Wordmark/Wordmark';
+import { t } from '@/lib/text';
 import styles from './styles/LandingPage.module.css';
 
 const LandingPage = () => {
@@ -37,13 +38,14 @@ const LandingPage = () => {
             eight-player knockout.
           </p>
           <div className={styles.actions}>
-            <Link className="button hero" href="/sign-up">
-              Create account
+            <Link className="button hero" href="/play">
+              {t('guest.play')}
             </Link>
-            <Link className={`button quiet ${styles.cta}`} href="/sign-in">
-              Sign in
+            <Link className={`button quiet ${styles.cta}`} href="/sign-up">
+              {t('guest.createAccount')}
             </Link>
           </div>
+          <p className={styles.free}>{t('guest.free')}</p>
         </div>
       </main>
       <footer className={styles.footer}>

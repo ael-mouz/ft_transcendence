@@ -87,6 +87,11 @@
   font-size: 1.2rem;
 }
 
+.free {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
 .footer {
   flex-wrap: wrap;
   color: var(--muted);
@@ -118,8 +123,15 @@
     position: relative;
     inset: auto;
     width: 100%;
-    height: 34vh;
-    min-height: 220px;
+    height: 22vh;
+    min-height: 130px;
+  }
+
+  /* Keeps the buttons in sight on small phones */
+  .lead {
+    margin: 20px 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
   }
 }
 
