@@ -3,7 +3,7 @@ SHELL := /bin/bash
 
 # Set variables
 DOCKER_COMPOSE		:= $(shell command -v docker-compose || echo docker compose)
-DOCKER_COMPOSE_FILE	:= docker-compose.yml$(if $(shell grep -s '^SITE_DOMAIN=.' .env), -f docker-compose.server.yml)
+DOCKER_COMPOSE_FILE	:= docker-compose.yml$(if $(shell grep -s '^SITE_DOMAIN=.' .env), -f docker-compose.server.yml)$(if $(CODESPACES), -f docker-compose.codespaces.yml)
 DATA_DIR			:= ${HOME}/Desktop/data
 VAULT_VOLUMES		:= vault-data vault-keys vault-agent
 VAULT_SETUP			:= $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) run --rm -T vault-setup setup.sh

@@ -60,3 +60,23 @@ Run the installer again. It downloads the newest version, builds it and restarts
 ## Sign-in with 42, Google and GitHub
 
 Register `https://<address>/api/social/42/callback`, or the same with `google` or `github`, with the provider. Then write its `_CLIENT_ID` and `_CLIENT_SECRET` in `/opt/ft_transcendence/.env` and run `sudo make up`. The secret moves into Vault.
+
+## Without a server: GitHub Codespaces
+
+A codespace is a computer at GitHub that runs only while you use it. It fits a demo or a test, not a site that stays online. The free hours of a GitHub account pay for it.
+
+1. On the page of the repository, choose **Code**, **Codespaces**, then **New with options**, and create one with 4 cores. The stack needs the 16 GB of memory that come with them.
+2. The first start builds every image, which takes a while. Later starts don't.
+3. Open the **Ports** tab, and the address next to the service:
+
+| Port | Service |
+| --- | --- |
+| 8000 | Game |
+| 8001 | Grafana |
+| 8002 | Kibana |
+
+Only you can open these addresses. To play with somebody else, right-click port 8000 and set **Port Visibility** to **Public**. Read passwords with `make secret-show`, as on a server.
+
+It stops by itself after 30 minutes without use. Stop it earlier on [github.com/codespaces](https://github.com/codespaces) to save free hours. Players and scores stay until you delete the codespace.
+
+[`devcontainer.json`](../.devcontainer/devcontainer.json) describes the computer. [`docker-compose.codespaces.yml`](../docker-compose.codespaces.yml) puts Caddy in front of the services, and GitHub adds the certificates.

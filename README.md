@@ -203,6 +203,7 @@ To try the app with sample users and matches, run `make data-generator`.
 │   ├── nginx/             reverse proxy, TLS and firewall
 │   ├── caddy/             certificates, on a public server
 │   ├── server/            installer for a public server
+│   ├── codespaces/        scripts that start the stack in GitHub Codespaces
 │   ├── vault/             passwords and keys
 │   ├── redis/             Channels layer
 │   ├── blockchain/        local Ethereum test chain
@@ -211,6 +212,7 @@ To try the app with sample users and matches, run `make data-generator`.
 ├── docs/                  guides and diagrams
 ├── docker-compose.yml
 ├── docker-compose.server.yml   added on a public server
+├── docker-compose.codespaces.yml   added in GitHub Codespaces
 └── Makefile
 ```
 
@@ -219,7 +221,7 @@ To try the app with sample users and matches, run `make data-generator`.
 - [Architecture](docs/architecture.md): request flow, the four services, match lifecycle, WebSocket messages, data model
 - [Terminal](docs/terminal.md): playing from a terminal, its keys and how it works
 - [Security](docs/security.md): the firewall, its rules and exceptions, and the vault
-- [Hosting](docs/hosting.md): the whole stack on one public server, with a script that installs it
+- [Hosting](docs/hosting.md): the whole stack on one public server, with a script that installs it, or in GitHub Codespaces
 - [Configuration](docs/configuration.md): every environment variable, with values for local use
 
 ## Team
