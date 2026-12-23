@@ -57,11 +57,11 @@ export interface LobbyState {
   picks: Record<number, { character: string | null; locked: boolean }>;
 }
 
-/** What a ranked match was worth. */
+/** What a ranked match was worth: experience in Pong, and a change of the rating in air hockey. */
 export interface Reward {
-  experience: number;
-  level_before: number;
-  level_after: number;
+  experience?: number;
+  rating_before?: number;
+  rating_after?: number;
   rank_before: number;
   rank_after: number;
   /** The tier and division. Null before the first ranked match. */

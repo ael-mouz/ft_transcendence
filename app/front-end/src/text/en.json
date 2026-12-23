@@ -818,7 +818,8 @@
     "next": "{progress}% of the way to {rank}",
     "top": "The highest rank",
     "pong": "Pong",
-    "trails": "Light trails"
+    "trails": "Light trails",
+    "hockey": "Air hockey"
   },
   "lobby": {
     "title": "Play",
@@ -845,6 +846,10 @@
       "local": {
         "name": "Local",
         "text": "Two players, one device"
+      },
+      "hockey": {
+        "name": "Air hockey",
+        "text": "Mallets, a puck and goals"
       }
     },
     "solo": {
@@ -852,12 +857,15 @@
       "four": "You will be placed with other players who are online now.",
       "trails": "You will be placed with other riders who are online now.",
       "computer": "You choose the level next. It doesn’t count for your rank.",
-      "local": "Play against a friend beside you."
+      "local": "Play against a friend beside you.",
+      "hockey": "First to seven goals. You will be paired with a player who is online now.",
+      "hockeyComputer": "First to seven goals. You choose the level next, and it doesn’t count for your rank."
     },
     "together": {
       "duel": "You play against each other.",
       "four": "You play against each other. The computer takes the empty seats.",
-      "trails": "You ride against each other."
+      "trails": "You ride against each other.",
+      "hockey": "You play against each other. The first to seven goals wins."
     },
     "play": "Play",
     "start": "Start match",
@@ -938,14 +946,16 @@
     "rating": "Rating {rating}, best {best}",
     "unranked": {
       "pong": "Win or lose one online match to get a rank.",
-      "trails": "Ride one online match to get a rank."
+      "trails": "Ride one online match to get a rank.",
+      "hockey": "Win or lose one online match of air hockey to get a rank."
     },
     "game": {
       "label": "Game",
       "all": "All games",
       "pong": "Pong",
       "four": "Four players",
-      "trails": "Light trails"
+      "trails": "Light trails",
+      "hockey": "Air hockey"
     },
     "mode": {
       "label": "Mode",
@@ -1611,5 +1621,52 @@
       "out": "out"
     },
     "contrast": "High contrast"
+  },
+  "hockey": {
+    "rink": "The rink. Goals are read out as they are scored.",
+    "hint": "Move the mallet with the mouse or the arrow keys",
+    "hintArcade": "Move the mallet with the mouse or the arrow keys. Click to attack",
+    "hintTouch": "Drag anywhere to move the mallet",
+    "keys": "Your goal is at the bottom. Move with the four arrow keys. Pause with Space.",
+    "keysArcade": "Your goal is at the bottom. Move with the four arrow keys. Attack with Enter. Pause with Space.",
+    "shoot": "Shoot within {count}",
+    "heldByYou": "You kept the puck for too long.",
+    "heldByRival": "Your rival kept the puck for too long.",
+    "adjust": "Adjust rink",
+    "ice": "Ice",
+    "puck": "Puck",
+    "mallet": "Your mallet",
+    "speed": "Fastest shot",
+    "run": "Goals in a row",
+    "practice": "Move with the mouse, {arrows} or {letters}, attack with a click, and pause with {space}. These matches are practice, so they don’t change your rank.",
+    "practiceTouch": "Drag anywhere to move your mallet. These matches are practice, so they don’t change your rank.",
+    "level": {
+      "easy": "A slow puck and an opponent who often lets it through. Good for learning the rink.",
+      "medium": "A regular match. It guards its goal, but it can be caught out.",
+      "hard": "A fast puck and an opponent who shoots hard and rarely lets one in."
+    },
+    "rules": "Push the puck into the goal of your opponent. Your mallet stays in your own half. A goal gives the puck to whoever let it in, and the first to seven goals wins.",
+    "hold": "Shoot within seven seconds. A player who keeps the puck for longer loses it, and one who never touches it also loses the point.",
+    "move": "Move the mallet",
+    "moveMouse": "Mouse,",
+    "moveTouch": "Drag anywhere",
+    "attack": "Attack",
+    "attackClick": "Click,",
+    "attackTouch": "The button in the corner",
+    "report": {
+      "speed": "Fastest shot",
+      "topSpeed": "Fastest own shot",
+      "openings": "First pucks missed",
+      "saved": "Match goals saved",
+      "conceded": "Where goals went past {name}",
+      "hitZones": "Where {name} hit the puck"
+    },
+    "arena": {
+      "court": "A plain rink in your own colors.",
+      "skyline": "The wind pushes the puck to one side, and can turn with every new puck.",
+      "emberforge": "The walls are hot. Every bounce makes the puck faster.",
+      "frosthollow": "Mallets slide on the ice. Turn early to be there in time.",
+      "tidegate": "A gate glides along the middle and sends the puck back."
+    }
   }
 }

@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import type Ball from './Ball';
+
+/** A ball or a puck. */
+export interface Rolling {
+  mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  /** Half as wide as its trail, on a quiet day. */
+  trail?: number;
+}
 
 const LENGTH = 16;
 /* Seconds between two points of the trail, so that it is as long on every screen. */
@@ -9,7 +15,7 @@ const HOT = new THREE.Color('#ff4755');
 const JUMP = 1.5;
 
 /* A flat ribbon behind the ball. It gets wider and redder as the rally goes on. */
-export default function createTrail(scene: THREE.Scene, ball: Ball) {
+export default function createTrail(scene: THREE.Scene, ball: Rolling) {
   const points = Array.from({ length: LENGTH }, () => new THREE.Vector2());
   const positions = new Float32Array(LENGTH * 6);
   const colors = new Float32Array(LENGTH * 6);
@@ -69,7 +75,7 @@ export default function createTrail(scene: THREE.Scene, ball: Ball) {
         const alongZ = previous.y - next.y;
         const length = Math.hypot(alongX, alongZ) || 1;
         const fade = 1 - index / (LENGTH - 1);
-        const width = (0.07 + 0.04 * heat) * fade;
+        const width = ((ball.trail ?? 0.07) + 0.04 * heat) * fade;
         const sideX = (-alongZ / length) * width;
         const sideZ = (alongX / length) * width;
         const at = index * 6;

@@ -3,7 +3,6 @@ import { ArenaId, OrbId, effectColors, lookOf, orbs } from '@/lib/game/arsenal';
 import type { Arcade, ServerEvent } from '@/lib/game/motion';
 import { motionIsReduced } from '@/lib/preferences';
 import { playSound } from '@/lib/sound';
-import type { Table } from './table';
 
 type Side = 'left' | 'right';
 const sides: Side[] = ['left', 'right'];
@@ -20,7 +19,29 @@ export interface ArcadeTable {
   dispose: () => void;
 }
 
+/** Something a player moves: a paddle, or a mallet. */
+interface Mover {
+  mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+}
+
+/** What the arcade style is added to. */
+export interface ArcadeOptions {
+  scene: THREE.Scene;
+  ball: Mover;
+  left: Mover;
+  right: Mover;
+  /** What glows around a paddle while something works on it. */
+  aura?: THREE.BufferGeometry;
+  /** How wide the gap is that a barrier or a shield closes. */
+  goalWidth?: number;
+  /** Makes a paddle as large as the server says. */
+  resize?: (mesh: THREE.Mesh, length: number) => void;
+}
+
 const guards = ['barrier', 'shield'] as const;
+const resizePaddle = (mesh: THREE.Mesh, length: number) => {
+  mesh.scale.z = length;
+};
 
 export function iconTexture(path: string, color: string) {
   const canvas = document.createElement('canvas');
@@ -66,7 +87,18 @@ export const see = (color: string, opacity: number) =>
 
 /* Everything the arcade style adds to the table: orbs, the gate, the wind, what stands behind a paddle, and what attacks
    do to paddles and the ball. */
-export default function createArcade({ scene, ball, left, right }: Table, arena: ArenaId): ArcadeTable {
+export default function createArcade(
+  {
+    scene,
+    ball,
+    left,
+    right,
+    aura: auraShape = new THREE.BoxGeometry(0.42, 0.34, 1.2),
+    goalWidth = 5.1,
+    resize = resizePaddle,
+  }: ArcadeOptions,
+  arena: ArenaId,
+): ArcadeTable {
   const look = lookOf(arena);
   const group = new THREE.Group();
   scene.add(group);
@@ -94,13 +126,14 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
   group.add(wind);
 
   const paddles = { left, right };
+  const lengths = { left: 1, right: 1 };
   // A glow around a paddle shows what works on it
   const auras = { left: see('#ffffff', 0.35), right: see('#ffffff', 0.35) };
   const auraMeshes = {} as Record<Side, THREE.Mesh>;
   const walls = {} as Record<Side, THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>>;
   sides.forEach((side) => {
-    auraMeshes[side] = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 1), auras[side]);
-    walls[side] = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 5.1), see('#ffffff', 0.45));
+    auraMeshes[side] = new THREE.Mesh(auraShape, auras[side]);
+    walls[side] = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, goalWidth), see('#ffffff', 0.45));
     walls[side].position.set(signs[side] * 5.12, 0.3, 0);
     group.add(auraMeshes[side], walls[side]);
   });
@@ -152,7 +185,8 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
       sides.forEach((side) => {
         const index = (side === 'left') === !turned ? 0 : 1;
         const { mesh } = paddles[side];
-        mesh.scale.z = THREE.MathUtils.lerp(state.lengths[index], mesh.scale.z, Math.exp(-14 * seconds));
+        lengths[side] = THREE.MathUtils.lerp(state.lengths[index], lengths[side], Math.exp(-14 * seconds));
+        resize(mesh, lengths[side]);
 
         const effects = state.effects[index];
         const latest = [
@@ -163,7 +197,7 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
         aura.visible = !!latest;
         if (latest) auras[side].color.set(effectColors[latest]);
         aura.position.copy(mesh.position);
-        aura.scale.z = mesh.scale.z + 0.2;
+        aura.scale.copy(mesh.scale);
 
         const guard = guards.find((id) => effects.includes(id));
         walls[side].visible = !!guard;
@@ -180,7 +214,7 @@ export default function createArcade({ scene, ball, left, right }: Table, arena:
     play: ({ type, x, z, kind, side }) => {
       const color = kind ? effectColors[kind] : look.accent;
       if (type === 'attack' && side) {
-        ripple(signs[side] * 4.8, paddles[side].mesh.position.z, color);
+        ripple(paddles[side].mesh.position.x, paddles[side].mesh.position.z, color);
         playSound('attack');
       } else if (type === 'strike') {
         heat(color);

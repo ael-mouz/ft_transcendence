@@ -839,7 +839,8 @@
     "next": "{progress} % du chemin vers {rank}",
     "top": "Le rang le plus élevé",
     "pong": "Pong",
-    "trails": "Traînées de lumière"
+    "trails": "Traînées de lumière",
+    "hockey": "Air hockey"
   },
   "lobby": {
     "title": "Jouer",
@@ -866,6 +867,10 @@
       "local": {
         "name": "Local",
         "text": "Deux joueurs, un appareil"
+      },
+      "hockey": {
+        "name": "Air hockey",
+        "text": "Des poussoirs, un palet et des buts"
       }
     },
     "solo": {
@@ -873,12 +878,15 @@
       "four": "Vous jouerez avec d’autres joueurs connectés en ce moment.",
       "trails": "Vous roulerez avec d’autres pilotes connectés en ce moment.",
       "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
-      "local": "Jouez contre un ami à côté de vous."
+      "local": "Jouez contre un ami à côté de vous.",
+      "hockey": "Le premier à sept buts gagne. Vous affronterez un joueur connecté en ce moment.",
+      "hockeyComputer": "Le premier à sept buts gagne. Vous choisissez ensuite le niveau, et cela ne compte pas pour votre rang."
     },
     "together": {
       "duel": "Vous jouez l’un contre l’autre.",
       "four": "Vous jouez les uns contre les autres. L’ordinateur prend les places vides.",
-      "trails": "Vous roulez les uns contre les autres."
+      "trails": "Vous roulez les uns contre les autres.",
+      "hockey": "Vous jouez l’un contre l’autre. Le premier à sept buts gagne."
     },
     "play": "Jouer",
     "start": "Lancer le match",
@@ -959,14 +967,16 @@
     "rating": "Cote de {rating}, record {best}",
     "unranked": {
       "pong": "Gagnez ou perdez un match en ligne pour obtenir un rang.",
-      "trails": "Disputez un match en ligne pour obtenir un rang."
+      "trails": "Disputez un match en ligne pour obtenir un rang.",
+      "hockey": "Gagnez ou perdez un match d’air hockey en ligne pour obtenir un rang."
     },
     "game": {
       "label": "Jeu",
       "all": "Tous les jeux",
       "pong": "Pong",
       "four": "Quatre joueurs",
-      "trails": "Traînées de lumière"
+      "trails": "Traînées de lumière",
+      "hockey": "Air hockey"
     },
     "mode": {
       "label": "Mode",
@@ -1641,5 +1651,52 @@
       "out": "éliminé"
     },
     "contrast": "Contraste élevé"
+  },
+  "hockey": {
+    "rink": "La patinoire. Les buts sont annoncés dès qu’ils sont marqués.",
+    "hint": "Déplacez le poussoir avec la souris ou les flèches",
+    "hintArcade": "Déplacez le poussoir avec la souris ou les flèches. Cliquez pour attaquer",
+    "hintTouch": "Glissez n’importe où pour déplacer le poussoir",
+    "keys": "Votre but est en bas. Déplacez-vous avec les quatre flèches. Pause avec Espace.",
+    "keysArcade": "Votre but est en bas. Déplacez-vous avec les quatre flèches. Attaquez avec Entrée. Pause avec Espace.",
+    "shoot": "Tirez avant {count}",
+    "heldByYou": "Vous avez gardé le palet trop longtemps.",
+    "heldByRival": "Votre adversaire a gardé le palet trop longtemps.",
+    "adjust": "Régler la patinoire",
+    "ice": "Glace",
+    "puck": "Palet",
+    "mallet": "Votre poussoir",
+    "speed": "Tir le plus rapide",
+    "run": "Buts d’affilée",
+    "practice": "Déplacez-vous avec la souris, {arrows} ou {letters}, attaquez d’un clic et mettez en pause avec {space}. Ces matchs sont un entraînement : ils ne changent pas votre rang.",
+    "practiceTouch": "Glissez n’importe où pour déplacer votre poussoir. Ces matchs sont un entraînement : ils ne changent pas votre rang.",
+    "level": {
+      "easy": "Un palet lent et un adversaire qui le laisse souvent passer. Idéal pour découvrir la patinoire.",
+      "medium": "Un match normal. Il garde bien son but, mais on peut le surprendre.",
+      "hard": "Un palet rapide et un adversaire qui tire fort et encaisse rarement."
+    },
+    "rules": "Poussez le palet dans le but de votre adversaire. Votre poussoir reste dans votre moitié. Après un but, le palet va à celui qui l’a encaissé, et le premier à sept buts gagne.",
+    "hold": "Tirez dans les sept secondes. Qui garde le palet plus longtemps le perd, et qui n’y touche pas perd aussi le point.",
+    "move": "Déplacer le poussoir",
+    "moveMouse": "Souris,",
+    "moveTouch": "Glissez n’importe où",
+    "attack": "Attaquer",
+    "attackClick": "Clic,",
+    "attackTouch": "Le bouton dans le coin",
+    "report": {
+      "speed": "Tir le plus rapide",
+      "topSpeed": "Son tir le plus rapide",
+      "openings": "Premiers palets manqués",
+      "saved": "Buts décisifs évités",
+      "conceded": "Où les buts ont dépassé {name}",
+      "hitZones": "Où {name} a frappé le palet"
+    },
+    "arena": {
+      "court": "Une patinoire simple, à vos couleurs.",
+      "skyline": "Le vent pousse le palet d’un côté et peut tourner à chaque nouveau palet.",
+      "emberforge": "Les murs sont brûlants. Chaque rebond accélère le palet.",
+      "frosthollow": "Les poussoirs glissent sur la glace. Tournez tôt pour arriver à temps.",
+      "tidegate": "Une porte glisse au milieu et renvoie le palet."
+    }
   }
 }

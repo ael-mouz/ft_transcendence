@@ -4,7 +4,7 @@
 import type { AttackId, EffectId, OrbId } from './arsenal';
 
 export interface ServerEvent {
-  type: 'hit' | 'wall' | 'score' | 'serve' | 'gate' | 'orb' | 'attack' | 'strike' | 'block' | 'out';
+  type: 'hit' | 'wall' | 'score' | 'serve' | 'gate' | 'orb' | 'attack' | 'strike' | 'block' | 'out' | 'held';
   x: number;
   z: number;
   seat?: number;
@@ -29,6 +29,9 @@ export interface Arcade {
   wind: number | null;
 }
 
+/** x and z. */
+export type Place = [number, number];
+
 export interface Update {
   /** Steps of the game so far. */
   tick: number;
@@ -39,6 +42,8 @@ export interface Update {
   ball_velocity_z: number;
   /** The left paddle, then the right one. In a match for four, from seat 1 to 4 on their own sides. */
   paddles: number[];
+  /** Only in air hockey: the left one, then the right one. */
+  mallets?: Place[];
   arcade?: Arcade;
   events: ServerEvent[];
 }
@@ -47,6 +52,7 @@ export interface Positions {
   x: number;
   z: number;
   paddles: number[];
+  mallets?: Place[];
   arcade?: Arcade;
 }
 
@@ -65,6 +71,9 @@ const timeOf = ({ tick }: Update) => tick / STEPS_PER_MS;
 /* The end of a match is shown again: this much of it, at this speed. */
 const REPLAY_MS = 900;
 const REPLAY_SPEED = 0.4;
+
+/* What is taken from one update, without what lies between it and the next. */
+const stillOf = ({ paddles, mallets, arcade }: Update) => ({ paddles, mallets, arcade });
 
 /* Only the orb and the gate move. The rest changes at once. */
 const mixArcade = (from: Arcade, to: Arcade, part: number): Arcade => ({
@@ -161,15 +170,14 @@ export class Motion {
     const time = this.timeAt(now);
     // The replay ends where the ball went out
     if (this.replayedAt !== null && time >= timeOf(last))
-      return { x: last.ball_position_x, z: last.ball_position_z, paddles: last.paddles, arcade: last.arcade };
+      return { ...stillOf(last), x: last.ball_position_x, z: last.ball_position_z };
     const next = this.updates.findIndex((update) => timeOf(update) > time);
     if (next === -1) {
       const guess = Math.min(time - timeOf(last), MAX_GUESS_MS) * STEPS_PER_MS;
       return {
         x: clamp(last.ball_position_x + last.ball_velocity_x * guess, this.reach.x),
         z: clamp(last.ball_position_z + last.ball_velocity_z * guess, this.reach.z),
-        paddles: last.paddles,
-        arcade: last.arcade,
+        ...stillOf(last),
       };
     }
     const to = this.updates[next];
@@ -181,6 +189,10 @@ export class Motion {
       x: mix(from.ball_position_x, to.ball_position_x, part),
       z: mix(from.ball_position_z, to.ball_position_z, part),
       paddles: from.paddles.map((paddle, index) => mix(paddle, to.paddles[index], part)),
+      mallets: from.mallets?.map(([x, z], index) => {
+        const [nextX, nextZ] = to.mallets?.[index] ?? [x, z];
+        return [mix(x, nextX, part), mix(z, nextZ, part)];
+      }),
       arcade: from.arcade && to.arcade && mixArcade(from.arcade, to.arcade, part),
     };
   }

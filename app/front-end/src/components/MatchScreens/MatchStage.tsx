@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import HockeyGame from '@/components/Hockey/HockeyGame';
 import PongGame from '@/components/PongGame/PongGame';
 import TouchControls from '@/components/TouchControls/TouchControls';
 import type useMatchMessages from '@/lib/game/messages';
@@ -14,6 +15,7 @@ import VersusIntro, { Fighter } from './VersusIntro';
 type Match = Omit<ReturnType<typeof useMatchMessages>, 'handleMessage' | 'setGameState'>;
 
 interface Props {
+  game?: 'pong' | 'hockey';
   match: Match;
   webSocket: WebSocket | null;
   /** A line under the result. */
@@ -46,7 +48,7 @@ export function fightersOf({ connectionInfo: info }: Match): [Fighter, Fighter] 
 }
 
 /** A match against another person, from the moment they were found until the next one. */
-export default function MatchStage({ match, webSocket, note, actions }: Props) {
+export default function MatchStage({ game = 'pong', match, webSocket, note, actions }: Props) {
   const { gameState, connectionInfo, countDown, scores, result, lobby, reward } = match;
   const router = useRouter();
   const seat = connectionInfo.index;
@@ -84,7 +86,7 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
 
   const fighters = fightersOf(match);
   if (gameState === 'opponentFound')
-    return <VersusIntro fighters={fighters} arena={connectionInfo.arena} style={connectionInfo.style} />;
+    return <VersusIntro fighters={fighters} arena={connectionInfo.arena} style={connectionInfo.style} game={game} />;
 
   const isOver = gameState === 'winner' || gameState === 'loser';
   if (!isOver && !['load_game', 'start_game', 'pause', 'reconnecting'].includes(gameState)) return null;
@@ -94,6 +96,7 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
     pause: t('match.paused'),
     reconnecting: t('match.reconnecting'),
   };
+  const Table = game === 'hockey' ? HockeyGame : PongGame;
   return (
     <>
       {overlays[gameState] && (
@@ -106,7 +109,7 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
           )}
         </div>
       )}
-      <PongGame
+      <Table
         key={connectionInfo.roomName}
         webSocket={webSocket}
         connectionInfo={connectionInfo}
@@ -118,9 +121,10 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
         isOver={isOver}
         onReplayed={() => setIsShown(true)}
       />
-      {gameState === 'start_game' && <TouchControls keys="ArrowLeft ArrowRight" />}
+      {gameState === 'start_game' && <TouchControls keys={game === 'hockey' ? undefined : 'ArrowLeft ArrowRight'} />}
       {isOver && isShown && result && (
         <MatchResult
+          game={game}
           won={gameState === 'winner'}
           fighters={fighters}
           score={seat === 2 ? [scores.user2, scores.user1] : [scores.user1, scores.user2]}

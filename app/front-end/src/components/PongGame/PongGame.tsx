@@ -1,27 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TableColors } from '@/lib/game/tableView';
-import listenToKeys, { Side, attackKeys } from '@/lib/game/controls';
-import { EffectId, ICE_GRIP } from '@/lib/game/arsenal';
-import { Arcade, Motion, OwnPaddle } from '@/lib/game/motion';
+import listenToKeys, { Side } from '@/lib/game/controls';
+import { ICE_GRIP } from '@/lib/game/arsenal';
+import { Motion, OwnPaddle } from '@/lib/game/motion';
+import { paceOf } from '@/lib/game/paces';
+import useReplay from '@/lib/game/useReplay';
 import createBallGuide from '@/lib/game/ballGuide';
-import { announce } from '@/lib/announce';
 import { motionIsReduced } from '@/lib/preferences';
 import { t } from '@/lib/text';
 import type { ConnectionInfo, Scores } from '@/lib/game/messages';
 import styles from './PongGame.module.css';
-import BoardItem from '../BoardItem/BoardItem';
 import createArcade from './arcade';
 import ArenaRule from './ArenaRule';
-import Energy from './Energy';
+import Scoreboard, { Player, Powers } from './Scoreboard';
 import TableControls from './TableControls';
 import createEffects from './effects';
 import createTable, { Table } from './table';
-import { writtenName } from '@/lib/serverWords';
-
-interface Player {
-  name: string;
-  imageUrl: string;
-}
 
 interface Props {
   webSocket: WebSocket;
@@ -37,18 +31,10 @@ interface Props {
   onReplayed?: () => void;
 }
 
-/* A moment to see the ball out before the replay, and to see it again after. */
-const BEFORE_REPLAY_MS = 350;
-const AFTER_REPLAY_MS = 250;
-
 const PADDLE_SPEED = 0.1;
 /* How far from the middle the paddles stand. */
 const PADDLE_OUT = 4.8;
 const WALL = 2.45;
-
-/* The same numbers as in game/engine/arsenal.py, so that the player's own paddle moves like the server's. */
-const paces: Partial<Record<EffectId, number>> = { slow: 0.65, stasis: 0.35, crossed: -1 };
-const paceOf = (effects: EffectId[]) => effects.reduce((pace, effect) => pace * (paces[effect] ?? 1), 1);
 
 const PongGame: React.FC<Props> = ({
   webSocket,
@@ -62,16 +48,16 @@ const PongGame: React.FC<Props> = ({
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<Table | null>(null);
-  const replayRef = useRef<() => number>(() => 0);
+  const replay = useReplay(isOver, onReplayed);
   const isPaused = useRef(false);
   const [colors, setColors] = useState<TableColors>({
     table_color: connectionInfo.table_color,
     ball_color: connectionInfo.ball_color,
     paddle_color: connectionInfo.paddle_color,
   });
-  const { arena, style, characters } = connectionInfo;
+  const { arena, style } = connectionInfo;
   // Drawn by React, so it only holds what rarely changes. The table reads the rest at every picture.
-  const [powers, setPowers] = useState<Pick<Arcade, 'energy' | 'effects' | 'armed'> | null>(null);
+  const [powers, setPowers] = useState<Powers | null>(null);
   const isPractice = connectionInfo.mode === 'computer' || connectionInfo.mode === 'local';
 
   useEffect(() => {
@@ -161,7 +147,7 @@ const PongGame: React.FC<Props> = ({
     const effects = createEffects(table);
     const arcade = style === 'arcade' ? createArcade(table, arena) : null;
     tableRef.current = table;
-    replayRef.current = () => {
+    replay.current = () => {
       const length = motionIsReduced() ? 0 : motion.replay(performance.now());
       if (length) effects.slowMotion();
       return length;
@@ -200,73 +186,18 @@ const PongGame: React.FC<Props> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (!isOver) return;
-    let timer = setTimeout(() => {
-      timer = setTimeout(() => onReplayed?.(), replayRef.current() + AFTER_REPLAY_MS);
-    }, BEFORE_REPLAY_MS);
-    return () => clearTimeout(timer);
-  }, [isOver]);
-
   const isLocal = connectionInfo.mode === 'local';
-  const nameOf = (seat: number) => players[seat - 1].name || `Player ${seat}`;
-
-  // What the scoreboard shows, for players who can't see it
-  useEffect(() => {
-    announce(t('access.match.start', { one: nameOf(1), two: nameOf(2) }));
-    if (!isLocal) announce(t(style === 'arcade' ? 'access.match.keysArcade' : 'access.match.keys'));
-  }, []);
-  const lastScores = useRef(scores);
-  useEffect(() => {
-    const { user1, user2 } = lastScores.current;
-    lastScores.current = scores;
-    if (scores.user1 + scores.user2 <= user1 + user2) return;
-    announce(
-      t('access.match.point', {
-        name: nameOf(scores.user1 > user1 ? 1 : 2),
-        one: nameOf(1),
-        first: scores.user1,
-        two: nameOf(2),
-        second: scores.user2,
-      }),
-    );
-  }, [scores]);
-
-  const floatOf = (seat: number): 'center' | 'left' | 'right' => (!isLocal ? 'center' : seat === 2 ? 'left' : 'right');
-  const board = [scores.user1, scores.user2].map((score, index) => {
-    const seat = index + 1;
-    const isMine = isLocal || connectionInfo.index === seat;
-    // The server lists the left player first, who is seat 2
-    const list = 1 - index;
-    return {
-      ...players[index],
-      score,
-      seat,
-      energy: powers && {
-        character: characters[index],
-        energy: powers.energy[list],
-        effects: [...powers.effects[list], ...powers.armed[list]],
-        floats: isMine ? floatOf(seat) : undefined,
-        attackKey: isMine ? attackKeys[isLocal && seat === 2 ? 'left' : 'right'] : undefined,
-      },
-    };
-  });
-  // Practice is seen from the side, with seat 1 on the right
-  if (isPractice) board.reverse();
-
   return (
     <div className={styles.table} dir="ltr">
-      <div className={styles.scoreboard}>
-        {board.map(({ name, imageUrl, score, seat }) => (
-          <BoardItem
-            key={seat}
-            championName={writtenName(name) || t('common.playerNumber', { number: seat })}
-            score={score}
-            imageSrc={imageUrl}
-          />
-        ))}
-        {board.map(({ seat, energy }) => energy && <Energy key={`energy-${seat}`} {...energy} />)}
-      </div>
+      <Scoreboard
+        connectionInfo={connectionInfo}
+        players={players}
+        scores={scores}
+        powers={powers}
+        // Practice is seen from the side, with seat 1 on the right
+        first={isPractice ? 2 : 1}
+        keys={isLocal ? null : t(style === 'arcade' ? 'access.match.keysArcade' : 'access.match.keys')}
+      />
       {style === 'arcade' && <ArenaRule arena={arena} />}
       <div className={styles.canvas} ref={containerRef} role="img" aria-label={t('access.match.table')} />
       <TableControls
