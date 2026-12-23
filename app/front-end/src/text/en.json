@@ -1235,7 +1235,8 @@
     "undo": "Undo",
     "pictureNote": "JPG, PNG, GIF or WebP, up to 10 MB",
     "quote": "Quote, up to 25 letters",
-    "intro": "Introduction, up to 45 letters"
+    "intro": "Introduction, up to 45 letters",
+    "noPassword": "You sign in through GitHub, Google or 42, so there is no password to change here."
   },
   "upload": {
     "unreachable": "The server can’t be reached.",
