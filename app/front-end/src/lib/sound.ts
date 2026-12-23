@@ -50,8 +50,8 @@ const sounds = {
   toggle: [tick(2600, 0.16), wood(980, 0.14, 0.02)],
   message: [tone(880, 0, 0.12, 0.16), tone(1174.7, 0.09, 0.2, 0.16)],
   /** The ball guide: the paddle has to move, or is in line with the ball. */
-  guideMove: [{ length: 0.07, gain: 0.34, from: 392, wave: 'triangle' }],
-  guideHold: [{ length: 0.06, gain: 0.3, from: 988, wave: 'triangle' }],
+  guideMove: [{ length: 0.07, gain: 0.34, from: 740, wave: 'triangle' }],
+  guideHold: [{ length: 0.06, gain: 0.3, from: 1175, wave: 'triangle' }],
   success: [tone(587.3, 0, 0.12, 0.16), tone(880, 0.08, 0.26, 0.18)],
   error: [tone(196, 0, 0.14, 0.2, 'square'), tone(146.8, 0.11, 0.22, 0.18, 'square')],
   /** An opponent was found and the player has to answer. */

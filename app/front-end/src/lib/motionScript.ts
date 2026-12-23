@@ -14,5 +14,8 @@ export const motionScript = `(function () {
     (kept.contrast !== 'standard' && matchMedia('(prefers-contrast: more)').matches);
   page.dataset.motion = still ? 'reduced' : 'full';
   page.dataset.contrast = strong ? 'high' : 'standard';
-  if (kept.textSize > 100) page.style.fontSize = kept.textSize + '%';
+  if (kept.textSize > 100) {
+    page.style.fontSize = kept.textSize + '%';
+    page.dataset.text = 'large';
+  }
 })()`;

@@ -9,7 +9,7 @@ import createBallGuide from '@/lib/game/ballGuide';
 import { announce } from '@/lib/announce';
 import { motionIsReduced } from '@/lib/preferences';
 import { t, type TextKey } from '@/lib/text';
-import { GOAL_WIDTH, LIVES, PADDLE_LENGTH, PADDLE_OUT, SEATS, colorOf, seenBy, spotOf } from '@/lib/four/table';
+import { GOAL_WIDTH, HALF, LIVES, PADDLE_LENGTH, PADDLE_OUT, SEATS, colorOf, seenBy, spotOf } from '@/lib/four/table';
 import type { Four } from '@/lib/four/useFour';
 import createFourScene, { FourScene } from './scene';
 import styles from './FourTable.module.css';
@@ -73,9 +73,16 @@ export default function FourTable({ match, onReplayed }: Props) {
           now.current.lives[viewer]
         ) {
           const [x, z] = seenBy(viewer, positions.x, positions.z);
-          const [speed] = seenBy(viewer, latest.ball_velocity_x, latest.ball_velocity_z);
+          const [speedX, speedZ] = seenBy(viewer, latest.ball_velocity_x, latest.ball_velocity_z);
           const length = latest.arcade?.lengths[mine] ?? PADDLE_LENGTH;
-          guide(time, { ball: { x, z }, speed, paddle: { z: own.z, length }, reach: PADDLE_OUT });
+          guide(time, {
+            ball: { x, z },
+            speed: { x: speedX, z: speedZ },
+            paddle: { z: own.z, length },
+            reach: PADDLE_OUT,
+            width: HALF,
+            hasWalls: false,
+          });
         }
         if (!positions.arcade) return;
         scene.showArcade(positions.arcade, seconds);

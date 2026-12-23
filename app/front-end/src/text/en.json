@@ -1048,7 +1048,7 @@
         "150": "Largest"
       },
       "guide": "Ball guide",
-      "guideNote": "Short tones tell you where the ball is while it comes to you. A low tone in one ear means press that arrow key, and a high tone in both ears means your paddle is in line. They speed up as the ball gets closer. Wear headphones.",
+      "guideNote": "Short tones tell you where the ball will arrive while it comes to you. A tone in one ear means press that arrow key, and a lower tone means you are further away. A high tone in both ears means your paddle is in line. Wear headphones.",
       "guideMuted": "Turn sounds on to use the ball guide.",
       "reader": "Screen readers",
       "readerNote": "Matches read out the score, who is out and when your attack is ready. There is nothing to turn on."

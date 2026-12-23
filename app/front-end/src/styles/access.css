@@ -99,6 +99,14 @@
   }
 }
 
+/* Larger text can need a second line */
+[data-text='large'] :is(.button, .btn) {
+  max-width: 100%;
+  padding-block: 4px;
+  white-space: normal;
+  text-align: center;
+}
+
 /* The first thing a keyboard reaches: past the menus, to the page */
 .skip-link {
   position: fixed;
