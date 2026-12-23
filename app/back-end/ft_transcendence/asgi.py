@@ -8,6 +8,7 @@ https://docs.djangoproject.com/en/4.2/howto/deployment/asgi/
 """
 
 import os
+from importlib import import_module
 
 from django.core.asgi import get_asgi_application
 
@@ -22,12 +23,8 @@ from django.urls import re_path
 from django_channels_jwt_auth_middleware.auth import JWTAuthMiddlewareStack
 
 from blockchain import publisher
-from chat import routing as chat_routing
-from dashboards import routing as dashboard_routing
-from game import routing as game_routing
-from guests import routing as guests_routing
-from party import routing as party_routing
-from trails import routing as trails_routing
+
+from .services import running, runs
 
 
 class ActiveUsersOnly:
@@ -53,12 +50,12 @@ application = ProtocolTypeRouter(
         "websocket": JWTAuthMiddlewareStack(
             ActiveUsersOnly(
                 URLRouter(
-                    dashboard_routing.websocket_urlpatterns
-                    + game_routing.websocket_urlpatterns
-                    + chat_routing.websocket_urlpatterns
-                    + trails_routing.websocket_urlpatterns
-                    + party_routing.websocket_urlpatterns
-                    + guests_routing.websocket_urlpatterns
+                    [
+                        address
+                        for service in running()
+                        for module in service.sockets
+                        for address in import_module(module).websocket_urlpatterns
+                    ]
                     + [re_path(r"^.*$", DefaultConsumer.as_asgi())]
                 )
             )
@@ -67,4 +64,5 @@ application = ProtocolTypeRouter(
 )
 
 # Tournaments that ended while the blockchain was out of reach, or just before the last stop.
-publisher.wake()
+if runs("games"):
+    publisher.wake()

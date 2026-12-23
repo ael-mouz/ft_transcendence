@@ -1,19 +1,24 @@
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 
+from ft_transcendence.calls import tell
+
 from .models import Notification
 
 
-def notify(user, **fields):
-    """Save a notification and show it to the user straight away if they are online."""
-    notification = Notification.objects.create(user=user, **fields)
-    push(user, notification.notification_id, title=notification.title,
-         message=notification.message, link=notification.link)
-    return notification
+def notify(user, shown=None, **fields):
+    """Save a notification and show it to the user straight away if they are online.
+
+    `shown` replaces the title, message and link that pop up.
+    """
+    tell("social.save_notification", user_id=user.id, fields=fields, shown=shown)
 
 
 def push(user, notification_id=None, **details):
-    """Tell the user's open pages that their list of notifications has changed."""
+    """Tell the user's open pages that their list of notifications has changed.
+
+    Any service can do this. Redis brings it to the one that holds the user's connection.
+    """
     async_to_sync(get_channel_layer().group_send)(
         f"user_{user.id}",
         {
