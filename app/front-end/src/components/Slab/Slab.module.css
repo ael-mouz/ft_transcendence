@@ -27,7 +27,7 @@
 }
 
 .fill {
-  background: var(--color, var(--surface-3));
+  background: var(--scenery, var(--color, var(--surface-3)));
   translate: 4px 0;
   transition: background-color var(--base) ease;
 }

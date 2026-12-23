@@ -11,13 +11,15 @@ interface Props {
   /** Losing drains the color. */
   isDrained?: boolean;
   className?: string;
+  /** Only the color, for a scene that is drawn in front of it. */
+  isBare?: boolean;
 }
 
 /**
  * A character on a leaning slab of their own color, behind the words of a screen. It fills the nearest positioned
  * element. "--from" and "--to" are where the edge starts at the top and ends at the bottom.
  */
-export default function Slab({ character: id, picture, isDrained = false, className = '' }: Props) {
+export default function Slab({ character: id, picture, isDrained = false, className = '', isBare = false }: Props) {
   const character = characterOf(id);
 
   return (
@@ -27,7 +29,7 @@ export default function Slab({ character: id, picture, isDrained = false, classN
       aria-hidden
     >
       <div className={styles.fill}>
-        <Avatar key={id} className="" src={character ? character.cutout : picture} />
+        {!isBare && <Avatar key={id} className="" src={character ? character.cutout : picture} />}
       </div>
     </div>
   );
