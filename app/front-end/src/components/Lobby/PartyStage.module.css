@@ -54,6 +54,13 @@
   grid-auto-columns: minmax(0, 170px);
 }
 
+/* Beside the full menu and the friends, the setup needs the room more than two banners do */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .banners[data-places='2'] {
+    grid-auto-columns: minmax(0, 150px);
+  }
+}
+
 /* A pennant that hangs from the top edge of the stage */
 .banner {
   --tip: 30px;
