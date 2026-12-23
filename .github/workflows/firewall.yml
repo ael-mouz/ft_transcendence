@@ -62,6 +62,9 @@ jobs:
       - name: Send attacks and normal requests
         run: python3 services/nginx/tests/check_firewall.py https://localhost:8443
 
+      - name: Use what takes several services of the back end
+        run: python3 services/nginx/tests/check_services.py https://localhost:8443
+
       - name: Show the logs
         if: failure()
         run: docker compose logs --tail 60

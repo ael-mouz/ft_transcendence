@@ -76,6 +76,19 @@ def tell(address, **arguments):
         pass
 
 
+@async_unsafe
+def check_running(*services):
+    """Raises ServiceDown if one can't be reached. For before a change that takes several of them."""
+    for service in services:
+        if runs(service):
+            continue
+        try:
+            requests.get(f"http://{service}:8000/api/health", timeout=TIMEOUT).raise_for_status()
+        except requests.RequestException as error:
+            logger.warning("%s could not reach %s: %s", CURRENT, service, error)
+            raise ServiceDown from error
+
+
 @csrf_exempt
 @require_POST
 def answer(request, name):

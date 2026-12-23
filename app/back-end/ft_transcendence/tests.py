@@ -107,8 +107,7 @@ class CallTest(SimpleTestCase):
     """What differs once the other service is in another process."""
 
     def setUp(self):
-        for module in (calls, ):
-            self.enterContext(mock.patch.object(module, "CURRENT", "social"))
+        self.enterContext(mock.patch.object(calls, "CURRENT", "social"))
         self.enterContext(mock.patch.object(calls, "runs", lambda name: name == "social"))
         self.enterContext(override_settings(INTERNAL_TOKEN="secret"))
 
@@ -128,6 +127,15 @@ class CallTest(SimpleTestCase):
             with self.assertRaises(calls.ServiceDown):
                 calls.call("games.leave_games", user_id=1)
             calls.tell("games.award_reached", user_id=1, names=[])
+
+    def test_changes_that_take_several_services_look_first(self):
+        with mock.patch.object(calls.requests, "get") as get:
+            calls.check_running("social", "games")
+            get.assert_called_once()
+            self.assertEqual(get.call_args.args, ("http://games:8000/api/health",))
+            get.side_effect = requests.ConnectionError
+            with self.assertLogs(calls.logger, "WARNING"), self.assertRaises(calls.ServiceDown):
+                calls.check_running("social", "games")
 
     async def test_it_never_waits_on_the_event_loop(self):
         with self.assertRaises(Exception) as caught:
@@ -355,6 +363,15 @@ class RightsTest(TransactionTestCase):
         self.assertEqual(MatchPlayer.objects.get(user=self.alice).name, f"Deleted player {self.alice.pk}")
 
     def test_nothing_is_deleted_while_a_service_is_down(self):
+        Friendship.objects.create(user_from=self.alice, user_to=self.bob, is_accepted=True)
+        client = APIClient()
+        client.force_authenticate(self.alice)
+        data = {"username": "alice", "current_password": PASSWORD}
+        with mock.patch("privacy.erase.check_running", side_effect=calls.ServiceDown):
+            self.assertEqual(client.post("/api/account/delete", data).status_code, 503)
+        self.assertEqual(Friendship.objects.count(), 1)
+
+    def test_the_account_stays_when_a_service_stops_halfway(self):
         client = APIClient()
         client.force_authenticate(self.alice)
         data = {"username": "alice", "current_password": PASSWORD}
