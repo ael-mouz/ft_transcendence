@@ -1,3 +1,32 @@
+# The services of the back end are one Django project. BACKEND_SERVICE says which part of it runs.
+x-back-end: &back-end
+    restart: always
+    image: ft_transcendence-back-end
+    pull_policy: never
+    healthcheck:
+        test: ['CMD', 'python3', 'tools/scripts/healthy.py']
+        interval: 10s
+        timeout: 10s
+        start_period: 60s
+        start_interval: 2s
+    # The database has to be ready for them
+    depends_on:
+        vault-agent:
+            condition: service_healthy
+        back-end-setup:
+            condition: service_completed_successfully
+    networks:
+        - ft_transcendence
+
+x-back-end-settings: &back-end-settings
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE}
+    POSTGRES_HOST: ${POSTGRES_HOST}
+    POSTGRES_DB: ${POSTGRES_DB}
+    POSTGRES_PORT: ${POSTGRES_PORT}
+    HOST_IP: ${HOST_IP}
+    FRONTEND_HOST: ${FRONTEND_HOST}
+    SECRETS_DIR: /run/secrets
+
 services:
     # Keeps the secrets. The three Vault containers have no network: they talk through a socket.
     vault:
@@ -49,7 +78,11 @@ services:
         volumes:
             - vault-agent:/vault/agent:ro
             - vault-socket:/vault/socket
-            - secrets_back-end:/run/services/back-end
+            - secrets_back-end-setup:/run/services/back-end-setup
+            - secrets_accounts:/run/services/accounts
+            - secrets_social:/run/services/social
+            - secrets_games:/run/services/games
+            - secrets_statistics:/run/services/statistics
             - secrets_front-end:/run/services/front-end
             - secrets_data-base:/run/services/data-base
             - secrets_grafana:/run/services/grafana
@@ -69,39 +102,83 @@ services:
             vault-setup:
                 condition: service_completed_successfully
 
-    back-end:
-        container_name: back-end
-        restart: always
+    # Builds the image of the four services. At every start it migrates the database and gives each
+    # service the rights to its own tables, then ends.
+    back-end-setup:
+        container_name: back-end-setup
         build:
             context: ./app/back-end
             dockerfile: Dockerfile
+        image: ft_transcendence-back-end
+        command: python3 tools/scripts/init.py
         environment:
-            - POSTGRES_HOST=${POSTGRES_HOST}
-            - POSTGRES_DB=${POSTGRES_DB}
-            - POSTGRES_USER=${POSTGRES_USER}
-            - POSTGRES_PORT=${POSTGRES_PORT}
-            - DJANGO_SUPERUSER_USERNAME=${DJANGO_SUPERUSER_USERNAME}
-            - DJANGO_SUPERUSER_EMAIL=${DJANGO_SUPERUSER_EMAIL}
-            - DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE}
-            - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
-            - GITHUB_REDIRECT_URI=${GITHUB_REDIRECT_URI}
-            - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-            - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
-            - FORTYTWO_CLIENT_ID=${FORTYTWO_CLIENT_ID}
-            - FORTYTWO_REDIRECT_URI=${FORTYTWO_REDIRECT_URI}
-            - HOST_IP=${HOST_IP}
-            - FRONTEND_HOST=${FRONTEND_HOST}
-            - MATCH_LIMIT=${MATCH_LIMIT:-}
-            - BLOCKCHAIN_RPC_URL=${BLOCKCHAIN_RPC_URL:-http://blockchain:8545}
-            - SECRETS_DIR=/run/secrets
+            <<: *back-end-settings
+            POSTGRES_USER: ${POSTGRES_USER}
+            DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME}
+            DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_back-end-setup:/run/secrets:ro
         depends_on:
             vault-agent:
                 condition: service_healthy
-        volumes:
-            - ./app/back-end:/back-end
-            - secrets_back-end:/run/secrets:ro
+            data-base:
+                condition: service_started
         networks:
             - ft_transcendence
+
+    # Sign-in, settings and personal data
+    accounts:
+        <<: *back-end
+        container_name: accounts
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: accounts
+            GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+            GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI}
+            GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+            GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI}
+            FORTYTWO_CLIENT_ID: ${FORTYTWO_CLIENT_ID}
+            FORTYTWO_REDIRECT_URI: ${FORTYTWO_REDIRECT_URI}
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_accounts:/run/secrets:ro
+
+    # Friends, presence, notifications and chat
+    social:
+        <<: *back-end
+        container_name: social
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: social
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_social:/run/secrets:ro
+
+    # Everything that is played. Matches are in its memory, so there is only ever one of it.
+    games:
+        <<: *back-end
+        container_name: games
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: games
+            MATCH_LIMIT: ${MATCH_LIMIT:-}
+            GUEST_LIMIT: ${GUEST_LIMIT:-}
+            BLOCKCHAIN_RPC_URL: ${BLOCKCHAIN_RPC_URL:-http://blockchain:8545}
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_games:/run/secrets:ro
+
+    # Statistics, forecasts and careers
+    statistics:
+        <<: *back-end
+        container_name: statistics
+        environment:
+            <<: *back-end-settings
+            BACKEND_SERVICE: statistics
+        volumes:
+            - ./app/back-end:/back-end
+            - secrets_statistics:/run/secrets:ro
 
     front-end:
         container_name: front-end
@@ -152,7 +229,9 @@ services:
             - '80:8080'
             - '443:8443'
         networks:
-            - ft_transcendence
+            ft_transcendence:
+                # Sends each request for the back end to the right service
+                aliases: [back-end]
 
     redis:
         container_name: redis
@@ -411,12 +490,20 @@ volumes:
     vault-socket:
         name: vault-socket
     # The secrets of each service. They are only in memory, and gone when the containers stop.
-    secrets_back-end:
+    secrets_back-end-setup:
         driver: local
         driver_opts: &memory
             type: tmpfs
             device: tmpfs
             o: size=1m,mode=755
+    secrets_accounts:
+        driver_opts: *memory
+    secrets_social:
+        driver_opts: *memory
+    secrets_games:
+        driver_opts: *memory
+    secrets_statistics:
+        driver_opts: *memory
     secrets_front-end:
         driver_opts: *memory
     secrets_data-base:

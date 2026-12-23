@@ -9,6 +9,7 @@
   gap: 22px;
 }
 
+/* On the right in every language, because the table keeps its sides */
 .leave {
   position: absolute;
   right: 16px;
@@ -43,7 +44,7 @@
   font-size: 3rem;
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--tall));
   text-transform: uppercase;
 }
 

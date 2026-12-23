@@ -36,7 +36,7 @@ export default function Play({ query }: { query: string }) {
       <div className={`${game.arena} ${styles.screen}`} role="alert">
         <div className={game.searching}>
           <p className={styles.title}>{t('trails.end.lostTitle')}</p>
-          <p className={game.note}>{problem ? `${problem}.`.replace('..', '.') : t('trails.end.lost')}</p>
+          <p className={game.note}>{problem ?? t('trails.end.lost')}</p>
           <div className={game.actions}>
             {/* A room that is closed stays closed */}
             {!new URLSearchParams(query).has('room') && (
@@ -180,7 +180,9 @@ function Countdown({ number, seconds, target }: { number: number; seconds: numbe
   return (
     <div className={styles.countdown} role="status">
       <p>{t('trails.play.round', { number })}</p>
-      <strong key={left}>{Math.max(left, 1)}</strong>
+      <strong key={left} aria-live="off">
+        {Math.max(left, 1)}
+      </strong>
       <p>{t('trails.play.go', { target })}</p>
     </div>
   );

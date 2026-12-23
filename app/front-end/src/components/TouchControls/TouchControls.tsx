@@ -49,7 +49,7 @@ export default function TouchControls({ keys, shared = false }: Props) {
   );
 
   return (
-    <div className={styles.controls} data-sound="none">
+    <div className={styles.controls} dir="ltr" data-sound="none">
       {shared ? pair(letters, 2) : <Move way={ways[0]} code={arrows[ways[0]]} />}
       <button
         type="button"

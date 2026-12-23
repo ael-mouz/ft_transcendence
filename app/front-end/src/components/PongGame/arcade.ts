@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ArenaId, OrbId, arenas, effectColors, orbs } from '@/lib/game/arsenal';
+import { ArenaId, OrbId, effectColors, lookOf, orbs } from '@/lib/game/arsenal';
 import type { Arcade, ServerEvent } from '@/lib/game/motion';
 import { motionIsReduced } from '@/lib/preferences';
 import { playSound } from '@/lib/sound';
@@ -67,7 +67,7 @@ export const see = (color: string, opacity: number) =>
 /* Everything the arcade style adds to the table: orbs, the gate, the wind, what stands behind a paddle, and what attacks
    do to paddles and the ball. */
 export default function createArcade({ scene, ball, left, right }: Table, arena: ArenaId): ArcadeTable {
-  const look = arenas[arena];
+  const look = lookOf(arena);
   const group = new THREE.Group();
   scene.add(group);
 

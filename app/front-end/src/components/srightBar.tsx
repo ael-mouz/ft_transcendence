@@ -7,6 +7,7 @@ import React from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
 import { preload } from '@/lib/pageData';
+import { t } from '@/lib/text';
 
 interface Friend {
   id: number;
@@ -59,17 +60,29 @@ export default function SrightBar({
         href="/profile"
         prefetch
         className={styles.me}
-        title="Your profile"
+        title={t('nav.profile')}
         onPointerEnter={() => preload('profile')}
       >
-        <Avatar width={48} height={48} src={userdata.image_url} alt="Your profile" />
+        <Avatar width={48} height={48} src={userdata.image_url} alt={t('nav.profile')} />
       </Link>
       <NotificationMenu notifications={notifications_data} />
-      <button type="button" className="icon-button" aria-label="Open friends" title="Friends" onClick={toggleShow}>
+      <button
+        type="button"
+        className="icon-button"
+        aria-label={t('nav.openFriends')}
+        title={t('friends.title')}
+        onClick={toggleShow}
+      >
         <FaUserFriends />
       </button>
       <div className={styles.friends}>{data}</div>
-      <button type="button" className="icon-button" aria-label="Add friend" title="Add friend" onClick={setfriendModal}>
+      <button
+        type="button"
+        className="icon-button"
+        aria-label={t('friends.addFriend')}
+        title={t('friends.addFriend')}
+        onClick={setfriendModal}
+      >
         <ImUserPlus />
       </button>
     </div>

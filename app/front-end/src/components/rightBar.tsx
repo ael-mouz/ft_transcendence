@@ -7,6 +7,7 @@ import Offcanvas from 'react-bootstrap/Offcanvas';
 import React, { useState } from 'react';
 import styles from './styles/rightBar.module.css';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 interface User {
   id: number;
@@ -66,7 +67,13 @@ export default function RightBar({
   };
 
   return (
-    <Offcanvas className={styles.panel} show={show} onHide={handleClose} placement="end" aria-label="Friends">
+    <Offcanvas
+      className={styles.panel}
+      show={show}
+      onHide={handleClose}
+      placement="end"
+      aria-label={t('friends.title')}
+    >
       <div className={styles.head}>
         <Avatar src={userdata?.image_url} width={48} height={48} alt="" />
         <div className={styles.identity}>
@@ -76,7 +83,7 @@ export default function RightBar({
           <p className={styles.id}>#{userdata?.id}</p>
         </div>
         <NotificationMenu notifications={notifications_data} />
-        <button type="button" className="icon-button" aria-label="Close friends" onClick={handleClose}>
+        <button type="button" className="icon-button" aria-label={t('friends.close')} onClick={handleClose}>
           <IoClose />
         </button>
       </div>
@@ -85,8 +92,8 @@ export default function RightBar({
         <input
           className="text-input"
           type="search"
-          placeholder="Find a friend"
-          aria-label="Find a friend"
+          placeholder={t('friends.findOne')}
+          aria-label={t('friends.findOne')}
           onChange={searchOnlineFriends}
         />
       </label>
@@ -94,7 +101,7 @@ export default function RightBar({
         {filteredFriends.length > 0 ? (
           filteredFriends
         ) : (
-          <p className="empty">{searchTerm ? 'No friend matches that name.' : 'No friends yet. Add one to play.'}</p>
+          <p className="empty">{searchTerm ? t('friends.noMatch') : t('friends.none')}</p>
         )}
       </div>
       <button
@@ -105,7 +112,7 @@ export default function RightBar({
           setfriendModal();
         }}
       >
-        <ImUserPlus aria-hidden /> Add friend
+        <ImUserPlus aria-hidden /> {t('friends.addFriend')}
       </button>
     </Offcanvas>
   );

@@ -2,7 +2,8 @@ import ServerData from '@/components/ServerData/ServerData';
 import { trailsMatchPath } from '@/lib/trails/types';
 import TrailsMatch from './TrailsMatch';
 
-export default function TrailsMatchPage({ params: { id } }: { params: { id: string } }) {
+export default async function TrailsMatchPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   return (
     <ServerData load={(get) => get(trailsMatchPath(id))}>
       <TrailsMatch id={id} />

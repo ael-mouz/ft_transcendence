@@ -62,21 +62,21 @@
 
 .swatch::before {
   bottom: 14px;
-  left: 0;
+  inset-inline-start: 0;
   width: 45%;
   height: 3px;
 }
 
 .swatch i {
   bottom: 14px;
-  left: 45%;
+  inset-inline-start: 45%;
   width: 3px;
   height: 28px;
 }
 
 .swatch::after {
   bottom: 39px;
-  left: 45%;
+  inset-inline-start: 45%;
   width: 34%;
   height: 3px;
 }
@@ -105,6 +105,7 @@
 
 .segments {
   display: flex;
+  flex-wrap: wrap;
 }
 
 .segments label {

@@ -16,7 +16,8 @@ from authentication.models import User
 from rest_framework import status
 from rest_framework.generics import GenericAPIView
 from django.db.models import F, Q
-from game.achievements import award_reached
+from django.utils.translation import gettext
+from ft_transcendence.calls import tell
 from .notify import notify, push
 from .utils import get_ranked_players, get_records
 from django.contrib.auth.models import AnonymousUser
@@ -51,11 +52,11 @@ class ProfileIdView(APIView):
         try:
             user = User.objects.get(username=username)
             if user.is_deleted:
-                return Response({'error': 'This account was deleted'}, status=status.HTTP_410_GONE)
+                return Response({'error': gettext('This account was deleted')}, status=status.HTTP_410_GONE)
             serializer_data = self.serializer_class(instance=user, context={'viewer': request.user})
             return Response(serializer_data.data)
         except User.objects.model.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 class LeaderboardView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -130,12 +131,12 @@ class RemoveFriendshipView(APIView):
         try:
             user_remove = User.objects.get(username=username)
         except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
         try:
             friendship = Friendship.objects.get(Q(user_from=user_from, user_to=user_remove)|
                                                 Q(user_from=user_remove, user_to=user_from))
             if friendship.u_one_is_blocked_u_two == True or friendship.u_two_is_blocked_u_one == True:
-                return Response({'error': 'Friendship blocked'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': gettext('Friendship blocked')}, status=status.HTTP_400_BAD_REQUEST)
             friendship.delete()
             Notification.objects.filter(
                 Q(user=user_from, action_by=user_remove.username) |
@@ -144,9 +145,9 @@ class RemoveFriendshipView(APIView):
             ).delete()
             for user in (user_from, user_remove):
                 push(user)
-            return Response({'success': 'Friendship removed'}, status=status.HTTP_200_OK)
+            return Response({'success': gettext('Friendship removed')}, status=status.HTTP_200_OK)
         except Friendship.DoesNotExist:
-            return Response({'error': 'Friendship does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 class AcceptFriendshipView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -159,17 +160,17 @@ class AcceptFriendshipView(APIView):
         try:
             user_accept = User.objects.get(username=username)
         except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
         try:
             friendship = Friendship.objects.get(Q(user_from=user_from, user_to=user_accept)|
                                                 Q(user_from=user_accept, user_to=user_from))
             if friendship.user_from == user_from and not friendship.is_accepted:
-                return Response({'error': 'Waiting for the other player to accept'},
+                return Response({'error': gettext('Waiting for the other player to accept')},
                                 status=status.HTTP_400_BAD_REQUEST)
             if friendship.is_accepted == True:
-                return Response({'error': 'Friendship already accepted'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': gettext('Friendship already accepted')}, status=status.HTTP_400_BAD_REQUEST)
             elif friendship.u_one_is_blocked_u_two == True or friendship.u_two_is_blocked_u_one == True:
-                return Response({'error': 'Friendship blocked'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': gettext('Friendship blocked')}, status=status.HTTP_400_BAD_REQUEST)
             friendship.is_accepted = True
             friendship.save()
             # The request is answered, so its notification has no use any more.
@@ -185,10 +186,10 @@ class AcceptFriendshipView(APIView):
                 action_by=user_from.username,
             )
             for user in (user_from, user_accept):
-                award_reached(user, "squad")
-            return Response({'success': 'Friendship accepted'}, status=status.HTTP_200_OK)
+                tell("games.award_reached", user_id=user.id, names=["squad"])
+            return Response({'success': gettext('Friendship accepted')}, status=status.HTTP_200_OK)
         except Friendship.DoesNotExist:
-            return Response({'error': 'Friendship does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 class AddFriendshipView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -201,12 +202,12 @@ class AddFriendshipView(APIView):
         try:
             user_add = User.objects.get(username=username, is_active=True)
         except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
         if user_from.id == user_add.id:
-            return Response({'error': 'wach nta wa7id t ajoute rassk?'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext("You can't add yourself as a friend")}, status=status.HTTP_400_BAD_REQUEST)
         elif Friendship.objects.filter(Q(user_from=user_from, user_to=user_add) |
                                      Q(user_from=user_add, user_to=user_from)).exists():
-            return Response({'error': 'Friendship already exists'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship already exists')}, status=status.HTTP_400_BAD_REQUEST)
         try:
 
             friendship = Friendship.objects.create(user_from=user_from, user_to=user_add,
@@ -222,9 +223,9 @@ class AddFriendshipView(APIView):
                 is_friend_notif=True,
                 action_by=user_from.username,
             )
-            return Response({'success': 'Friendship Added'}, status=status.HTTP_200_OK)
+            return Response({'success': gettext('Friendship Added')}, status=status.HTTP_200_OK)
         except Friendship.DoesNotExist:
-            return Response({'error': 'Friendship does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 def serialize_user(user):
     if isinstance(user, AnonymousUser):
@@ -247,13 +248,13 @@ class BlockFriendshipView(APIView):
             block_flag = 'u_two_is_blocked_u_one'
 
         if getattr(friendship, block_flag):
-            return Response({'error': 'Friend already blocked'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friend already blocked')}, status=status.HTTP_400_BAD_REQUEST)
         else:
             setattr(friendship, block_flag, True)
             friendship.save()
             for user in (friendship.user_from, friendship.user_to):
                 push(user)
-            return Response({'success': 'Friend blocked'}, status=status.HTTP_200_OK)
+            return Response({'success': gettext('Friend blocked')}, status=status.HTTP_200_OK)
 
     def post(self, request):
         user_from = request.user
@@ -261,13 +262,13 @@ class BlockFriendshipView(APIView):
         try:
             user_accept = User.objects.get(username=username)
         except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
         try:
             friendship = Friendship.objects.get(Q(user_from=user_from, user_to=user_accept)|
                                                 Q(user_from=user_accept, user_to=user_from))
             return self.block_friend(friendship, user_from)
         except Friendship.DoesNotExist:
-            return Response({'error': 'Friendship does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 class UnblockFriendshipView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -281,13 +282,13 @@ class UnblockFriendshipView(APIView):
             block_flag = 'u_two_is_blocked_u_one'
 
         if not getattr(friendship, block_flag):
-            return Response({'error': 'Friend is not blocked'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friend is not blocked')}, status=status.HTTP_400_BAD_REQUEST)
         else:
             setattr(friendship, block_flag, False)
             friendship.save()
             for user in (friendship.user_from, friendship.user_to):
                 push(user)
-            return Response({'success': 'Friend unblocked'}, status=status.HTTP_200_OK)
+            return Response({'success': gettext('Friend unblocked')}, status=status.HTTP_200_OK)
 
     def post(self, request):
         user_from = request.user
@@ -295,13 +296,13 @@ class UnblockFriendshipView(APIView):
         try:
             user_accept = User.objects.get(username=username)
         except User.DoesNotExist:
-            return Response({'error': 'User does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('User does not exist')}, status=status.HTTP_400_BAD_REQUEST)
         try:
             friendship = Friendship.objects.get(Q(user_from=user_from, user_to=user_accept)|
                                                 Q(user_from=user_accept, user_to=user_from))
             return self.unblock_friend(friendship, user_from)
         except Friendship.DoesNotExist:
-            return Response({'error': 'Friendship does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)
 
 class BlockedFriendsView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -339,7 +340,7 @@ class NotificationsView(APIView):
     def delete(self, request):
         Notification.objects.filter(user=request.user).delete()
         push(request.user)
-        return Response({'success': 'Notifications cleared'}, status=status.HTTP_200_OK)
+        return Response({'success': gettext('Notifications cleared')}, status=status.HTTP_200_OK)
 
 class NotificationDetailView(APIView):
     authentication_classes = [JWTAuthentication]
@@ -350,9 +351,9 @@ class NotificationDetailView(APIView):
         try:
             notification = Notification.objects.get(notification_id=notification_id)
             if notification.user != request.user:
-                return Response({'error': {'You do not have permission to delete this notification'}}, status=status.HTTP_403_FORBIDDEN)
+                return Response({'error': {gettext('You do not have permission to delete this notification')}}, status=status.HTTP_403_FORBIDDEN)
             notification.delete()
             push(user, notification_id)
-            return Response({'success': {'Notification deleted'}}, status=status.HTTP_200_OK)
+            return Response({'success': {gettext('Notification deleted')}}, status=status.HTTP_200_OK)
         except Notification.DoesNotExist:
-            return Response({'error': {'Notification does not exist'}}, status=status.HTTP_404_NOT_FOUND)
+            return Response({'error': {gettext('Notification does not exist')}}, status=status.HTTP_404_NOT_FOUND)

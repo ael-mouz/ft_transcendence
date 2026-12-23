@@ -1,0 +1,25 @@
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* The list lies unseen over the whole switch, so a click anywhere opens it */
+.switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch select option {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.switch:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

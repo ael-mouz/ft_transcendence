@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Avatar from '@/components/Avatar/Avatar';
 import RewardPanel from '@/components/MatchScreens/RewardPanel';
@@ -26,6 +26,11 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
     const timer = setTimeout(() => setIsBanner(false), BANNER_MS);
     return () => clearTimeout(timer);
   }, []);
+  // The table is gone, and with it the place of the keyboard
+  const details = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!isBanner) details.current?.focus({ preventScroll: true });
+  }, [isBanner]);
 
   if (!result) return null;
   const me = players.find((player) => player.seat === seat);
@@ -52,7 +57,7 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
     summary.gave_up[other] ?? summary.goals.find((goal) => goal.seat === other && goal.lives === 0)?.seconds;
 
   return (
-    <section className={`${end.details} ${look}`} style={color} aria-label={word}>
+    <section ref={details} tabIndex={-1} className={`${end.details} ${look}`} style={color} aria-label={word}>
       <div className={end.stage}>
         {character ? <img src={character.image} alt="" /> : <Avatar className="" src={me?.image_url} />}
       </div>

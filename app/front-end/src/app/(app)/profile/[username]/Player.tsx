@@ -36,7 +36,7 @@ export default function Player({ username }: { username: string }) {
   const act = async (path: string, done: string) => {
     const { ok } = await api(path, 'POST', { username });
     if (ok) toast.success(done);
-    else toast.error('That did not work. Reload the page and try again.');
+    else toast.error(t('problem.failed'));
     reload();
   };
 
@@ -58,11 +58,11 @@ export default function Player({ username }: { username: string }) {
       />
     );
   if (failed) return <ErrorScreen code={errorFor(status)} />;
-  if (!profile) return <Loader size="page" label="Loading this profile" />;
+  if (!profile) return <Loader size="page" label={t('profile.loadingOther')} />;
 
   const { relation } = profile;
   const online = profile.is_online > 0;
-  const block = () => act('friends-block', `${username} is blocked.`);
+  const block = () => act('friends-block', t('friends.done.isBlocked', { name: username }));
   const decline = (message: string) => () => act('friends-remove', message);
 
   return (
@@ -72,21 +72,21 @@ export default function Player({ username }: { username: string }) {
         <>
           {relation === 'self' && (
             <Link href="/profile" className="button">
-              Your profile
+              {t('profile.own')}
             </Link>
           )}
           {relation === 'none' && (
-            <button type="button" className="button" onClick={() => act('friends-add', 'Friend request sent.')}>
-              Add friend
+            <button type="button" className="button" onClick={() => act('friends-add', t('friends.done.sent'))}>
+              {t('friends.addFriend')}
             </button>
           )}
           {relation === 'sent' && (
             <>
               <button type="button" className="button" disabled>
-                Request sent
+                {t('friends.requestSent')}
               </button>
-              <button type="button" className="button quiet" onClick={decline('Friend request cancelled.')}>
-                Cancel request
+              <button type="button" className="button quiet" onClick={decline(t('friends.done.cancelled'))}>
+                {t('friends.cancelRequest')}
               </button>
             </>
           )}
@@ -95,12 +95,12 @@ export default function Player({ username }: { username: string }) {
               <button
                 type="button"
                 className="button"
-                onClick={() => act('friends-accept', `${username} is now your friend.`)}
+                onClick={() => act('friends-accept', t('friends.done.nowFriend', { name: username }))}
               >
-                Accept request
+                {t('friends.acceptRequest')}
               </button>
-              <button type="button" className="button quiet" onClick={decline('Friend request declined.')}>
-                Decline
+              <button type="button" className="button quiet" onClick={decline(t('friends.done.declined'))}>
+                {t('friends.decline')}
               </button>
             </>
           )}
@@ -112,29 +112,29 @@ export default function Player({ username }: { username: string }) {
                 disabled={!online}
                 onClick={() => challenge(profile.id, router.push)}
               >
-                {online ? 'Challenge' : 'Offline'}
+                {online ? t('friends.challenge') : t('common.offline')}
               </button>
               <button
                 type="button"
                 className="button quiet"
                 onClick={() => router.push(`/chat?username=${encodeURIComponent(username)}`)}
               >
-                Message
+                {t('friends.message')}
               </button>
               <Dropdown>
                 <Dropdown.Toggle
                   as="button"
                   type="button"
                   bsPrefix="icon-button"
-                  aria-label={`More options for ${username}`}
+                  aria-label={t('friends.moreOptions', { name: username })}
                 >
                   <RxDotsVertical />
                 </Dropdown.Toggle>
                 <Dropdown.Menu popperConfig={{ strategy: 'fixed' }}>
-                  <Dropdown.Item onClick={decline(`${username} is no longer your friend.`)}>
-                    Remove friend
+                  <Dropdown.Item onClick={decline(t('friends.done.noFriend', { name: username }))}>
+                    {t('friends.removeFriend')}
                   </Dropdown.Item>
-                  <Dropdown.Item onClick={block}>Block</Dropdown.Item>
+                  <Dropdown.Item onClick={block}>{t('friends.block')}</Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>
             </>
@@ -143,12 +143,12 @@ export default function Player({ username }: { username: string }) {
             <button
               type="button"
               className="button quiet"
-              onClick={() => act('friends-unblock', `${username} is unblocked.`)}
+              onClick={() => act('friends-unblock', t('friends.done.isUnblocked', { name: username }))}
             >
-              Unblock
+              {t('friends.unblock')}
             </button>
           )}
-          {relation === 'unavailable' && <span>This player can’t be contacted.</span>}
+          {relation === 'unavailable' && <span>{t('friends.unavailable')}</span>}
         </>
       }
     />

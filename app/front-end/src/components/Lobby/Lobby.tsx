@@ -175,7 +175,7 @@ export default function Lobby() {
       <div className={`page-head ${styles.head}`}>
         <h1 className="page-title">{t('lobby.title')}</h1>
         <button type="button" className="button quiet small" onClick={() => setShowRules(true)}>
-          Rules and controls
+          {t('rulesPage.title')}
         </button>
       </div>
 

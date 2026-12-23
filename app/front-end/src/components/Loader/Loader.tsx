@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import styles from './Loader.module.css';
+import { t } from '@/lib/text';
 
 interface Props {
   label?: string;
@@ -11,10 +12,8 @@ interface Props {
   size?: 'panel' | 'page' | 'fullscreen';
 }
 
-const wakingUp = 'Waking the server up. The first visit can take a minute.';
-
 /** A short rally between two paddles. */
-export default function Loader({ label = 'Loading', slowLabel = wakingUp, size = 'panel' }: Props) {
+export default function Loader({ label = t('common.loading'), slowLabel = t('common.waking'), size = 'panel' }: Props) {
   const [isSlow, setIsSlow] = useState(false);
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white">
+  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white">
   <img alt="TypeScript 5" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
   <img alt="Django" src="https://img.shields.io/badge/Django-REST%20%2B%20Channels-092E20?logo=django&logoColor=white">
@@ -54,12 +54,15 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard or one touch screen, as a single match or a full local tournament.
+- **Play now.** A visitor can try a match against the computer from the landing page, without an account.
 - **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you.
 - **Phones and tablets.** Every screen fits a phone or a tablet, upright or on its side, and every game mode has touch controls.
 - **Your browser.** Chrome, Edge, Firefox and Safari. If a browser can't draw 3D, the game says so and explains what to change.
 - **Play from a terminal.** `make play` opens the game in a terminal window, against people who play in their browser. See the [terminal guide](docs/terminal.md).
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.
+- **English, French and Arabic.** Change the language from any page. Arabic turns the whole layout from right to left.
+- **For players with low vision or none.** High contrast, text up to 150%, screen reader support, every page usable from the keyboard, and tones that let you follow the ball by ear.
 
 ### Connect
 
@@ -88,10 +91,16 @@ flowchart LR
     Browser["Browser"] -->|HTTPS / WSS| Nginx["Nginx + ModSecurity"]
     Terminal["Terminal"] -->|HTTPS / WSS| Nginx
     Nginx -->|pages| Next["Next.js + Three.js"]
-    Nginx -->|"/api, /ws"| Django["Django REST + Channels"]
+    Nginx -->|"/api, /ws"| Django
+    subgraph Django["Django REST + Channels"]
+        Accounts["accounts"]
+        Social["social"]
+        Games["games"]
+        Statistics["statistics"]
+    end
     Django --> Postgres[("PostgreSQL")]
     Django <--> Redis[("Redis")]
-    Django -->|tournament scores| Chain["Ethereum test chain"]
+    Games -->|tournament scores| Chain["Ethereum test chain"]
     Vault["Vault"] -.->|secrets| Django
     Django -.->|metrics| Monitoring["Prometheus + Grafana"]
     Django -.->|container logs| Logging["Filebeat + ELK"]
@@ -99,7 +108,7 @@ flowchart LR
 
 | Layer | Technology |
 | --- | --- |
-| Front end | Next.js 14, React 18, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
+| Front end | Next.js 15, React 19, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
 | Back end | Django, Django REST Framework, Channels, Simple JWT, drf-spectacular |
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
 | Blockchain | Solidity, web3.py, Anvil (local test chain) |
@@ -107,9 +116,9 @@ flowchart LR
 | Security | ModSecurity with the OWASP Core Rule Set, HashiCorp Vault |
 | Observability | Prometheus, Alertmanager, Grafana, Elasticsearch, Logstash, Kibana, Filebeat |
 
-The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end and a PostgreSQL database.
+The diagram shows the full Docker Compose stack. The live demo runs only the front end, the back end with its four services in one process, and a PostgreSQL database.
 
-The [architecture guide](docs/architecture.md) covers the match lifecycle, the WebSocket messages and the data model. The [theme guide](docs/theme.md) covers the colors, components, sounds and motion.
+The [architecture guide](docs/architecture.md) covers the services, the match lifecycle, the WebSocket messages and the data model. The [theme guide](docs/theme.md) covers the colors, components, sounds and motion.
 
 ## Getting started
 
@@ -166,14 +175,17 @@ To try the app with sample users and matches, run `make data-generator`.
 ```text
 .
 ├── app/
-│   ├── back-end/          Django project
+│   ├── back-end/          Django project, run as four services
+│   │   ├── ft_transcendence/ settings, the services and their calls
 │   │   ├── authentication/   accounts, OAuth, 2FA
 │   │   ├── game/             matches, tournaments, achievements
 │   │   ├── party/            the lobby: parties of friends
+│   │   ├── guests/           matches without an account
 │   │   ├── career/           ranks, match history, badges
 │   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
+│   │   ├── stats/            the numbers of each match and rank
 │   │   ├── compu_ai/         statistics and score forecast
 │   │   ├── blockchain/       smart contract for tournament scores
 │   │   └── privacy/          data export, anonymization, account deletion
@@ -194,7 +206,7 @@ To try the app with sample users and matches, run `make data-generator`.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): request flow, match lifecycle, WebSocket messages, data model
+- [Architecture](docs/architecture.md): request flow, the four services, match lifecycle, WebSocket messages, data model
 - [Terminal](docs/terminal.md): playing from a terminal, its keys and how it works
 - [Security](docs/security.md): the firewall, its rules and exceptions, and the vault
 - [Configuration](docs/configuration.md): every environment variable, with values for local use

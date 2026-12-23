@@ -2,6 +2,7 @@ import React from 'react';
 
 import styles from './PlayerCard.module.css';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 interface Player {
   name: string;
@@ -19,11 +20,11 @@ interface Player {
 
 const PlayerCard: React.FC<Player> = ({ name, imageUrl, stats, index, boxShadowsWinner }: Player) => {
   const figures = [
-    ['Wins', stats.win_games],
-    ['Losses', stats.lose_games],
-    ['Matches', stats.total_games],
-    ['Points', stats.scores],
-    ['Minutes', Math.round(stats.total_minutes)],
+    [t('card.wins'), stats.win_games],
+    [t('card.losses'), stats.lose_games],
+    [t('card.matches'), stats.total_games],
+    [t('card.points'), stats.scores],
+    [t('card.minutes'), Math.round(stats.total_minutes)],
   ];
   const side = index === 1 ? styles.left : index === 2 ? styles.right : '';
 
@@ -32,7 +33,7 @@ const PlayerCard: React.FC<Player> = ({ name, imageUrl, stats, index, boxShadows
       <div className={styles.inner}>
         <Avatar className="" src={imageUrl} />
         <div className={styles.info}>
-          <h2 title={name}>{name || 'Player'}</h2>
+          <h2 title={name}>{name || t('common.player')}</h2>
           {/* Local players have no saved record */}
           {stats.total_games > 0 && (
             <dl>

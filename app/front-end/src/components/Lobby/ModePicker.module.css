@@ -133,6 +133,7 @@
   }
 
   .label strong {
-    font-size: 1.05rem;
+    /* The longest name fits, however large the text is */
+    font-size: min(1.05rem, 4.9vw);
   }
 }

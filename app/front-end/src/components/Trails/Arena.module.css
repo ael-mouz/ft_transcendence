@@ -47,7 +47,7 @@
 
 .who strong {
   font-size: 0.95rem;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--tall));
 }
 
 .status {

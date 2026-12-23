@@ -76,7 +76,7 @@ const sprite = (map: THREE.Texture, width: number, height: number) => {
 
 export function createLabel(name: string, color: string) {
   const map = draw(512, 96, (context) => {
-    context.font = '700 56px Tektur, sans-serif';
+    context.font = '700 56px Tektur, Changa, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.lineWidth = 12;

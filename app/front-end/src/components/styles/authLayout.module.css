@@ -29,9 +29,15 @@
   max-width: 440px;
 }
 
-.brand {
-  display: inline-block;
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 40px;
+}
+
+.brand {
   font-size: 1.7rem;
   color: var(--text);
   text-decoration: none;
@@ -84,7 +90,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 60%, var(--bg));
+  background: linear-gradient(var(--to-end), transparent 60%, var(--bg));
 }
 
 @media (max-width: 860px) {

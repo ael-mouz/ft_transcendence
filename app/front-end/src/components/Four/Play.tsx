@@ -85,9 +85,7 @@ function Stopped({ match: { phase, problem, matchId, restart }, isRoom }: { matc
   return (
     <div className={`${game.fill} ${game.searching} ${game.still}`} role="alert">
       <p className={game.overlayTitle}>{t(isMissed ? 'match.found.missedTitle' : 'four.lost.title')}</p>
-      <p className={game.note}>
-        {isMissed ? t('match.found.missed') : problem ? `${problem}.`.replace('..', '.') : t('four.lost.text')}
-      </p>
+      <p className={game.note}>{isMissed ? t('match.found.missed') : problem ?? t('four.lost.text')}</p>
       <div className={game.actions}>
         {canRetry && (
           <button type="button" className="button" onClick={restart}>
@@ -200,7 +198,9 @@ function OnTable({ match, onSearch }: { match: Four; onSearch?: () => void }) {
               </Link>
             </div>
           ) : (
-            <p className={game.count}>{countdown}</p>
+            <p className={game.count} aria-live="off">
+              {countdown}
+            </p>
           )}
         </div>
       )}

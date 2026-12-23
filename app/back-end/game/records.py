@@ -34,17 +34,18 @@ NO_STATS = {
 
 BALL_SPEEDS = {0: 0.05, 1: 0.1, 2: 0.15}
 
+# How the table looks until a player changes it.
+DEFAULT_TABLE = {
+    "table_color": "#161625",
+    "ball_color": "#ffffff",
+    "paddle_color": "#ff4655",
+    "table_position": "6,8,0",
+}
+
 
 def get_table(user):
     table = GameTable.objects.filter(user=user).first()
-    return table or GameTable.objects.create(
-        user=user,
-        table_color="#161625",
-        ball_color="#ffffff",
-        paddle_color="#ff4655",
-        game_difficulty=1,
-        table_position="6,8,0",
-    )
+    return table or GameTable.objects.create(user=user, game_difficulty=1, **DEFAULT_TABLE)
 
 
 def get_stats(user):

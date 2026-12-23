@@ -30,8 +30,6 @@ UPDATES_WHEN_BUSY = 15
 SECONDS_TO_RETURN = 20
 PAUSE_SECONDS = 20
 PAUSES_PER_PLAYER = 2
-# A practice match waits for its player this long.
-PRACTICE_PAUSE_SECONDS = 600
 # A player without a WebSocket is present while they keep calling the API.
 API_PRESENCE_SECONDS = 20
 
@@ -47,6 +45,8 @@ class Mode:
     intro: tuple = (5, 3, 2)
     # Seconds between the end of an interruption and the next ball.
     resume_seconds: int = 5
+    # A practice match waits for its player this long.
+    practice_pause_seconds: int = 600
     ranked: bool = True
     saved: bool = True
 
@@ -260,10 +260,14 @@ class LiveMatch:
         if seat.connection:
             await deliver(seat.connection, encode(message))
 
+    async def details_of(self, seat):
+        """The table and the statistics of a player."""
+        return await records.get_player_details(seat.user)
+
     async def welcome(self, user_id):
         """Tell a player which seat is theirs and how their table looks."""
         seat = self.seats_of(user_id)[0]
-        details = await records.get_player_details(seat.user)
+        details = await self.details_of(seat)
         if seat.connection:
             message = {
                 "action": "connection_ack",
@@ -516,7 +520,7 @@ class LiveMatch:
         if self.is_practice:
             await self.send({"action": "pause"})
             checks_per_second = 5
-            for _ in range(PRACTICE_PAUSE_SECONDS * checks_per_second):
+            for _ in range(self.rules.practice_pause_seconds * checks_per_second):
                 if not self.is_paused or self.is_stopped or self.everyone_is_away():
                     break
                 await asyncio.sleep(1 / checks_per_second)

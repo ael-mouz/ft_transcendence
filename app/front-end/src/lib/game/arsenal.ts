@@ -1,3 +1,4 @@
+import { contrastIsHigh } from '@/lib/preferences';
 import { t } from '@/lib/text';
 
 /* Everything a player can choose or pick up in a match: styles, arenas, characters with their attacks, and orbs. The
@@ -45,6 +46,17 @@ export const arenas: Record<ArenaId, ArenaLook> = {
   frosthollow: { background: '#0d1f31', table: '#1b4260', glow: '#a8ecff', accent: '#ffffff', light: '#e2f6ff' },
   tidegate: { background: '#02191b', table: '#07383a', glow: '#2fe0bd', accent: '#f0c35a', light: '#c9fff2' },
 };
+
+const highContrastLook: ArenaLook = {
+  background: '#000000',
+  table: '#000000',
+  glow: '#ffffff',
+  accent: '#ff8cf5',
+  light: '#ffffff',
+};
+
+/** The colors of an arena, or the same strong ones everywhere when the player asked for high contrast. */
+export const lookOf = (arena: ArenaId) => (contrastIsHigh() ? highContrastLook : arenas[arena]);
 
 export const arenaIds = Object.keys(arenas) as ArenaId[];
 

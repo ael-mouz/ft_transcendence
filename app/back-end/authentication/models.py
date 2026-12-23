@@ -5,6 +5,7 @@ from django.contrib.auth.models import (
     AbstractBaseUser,
     BaseUserManager,
 )
+from django.utils.translation import gettext_lazy
 
 
 class UserManager(BaseUserManager):
@@ -28,12 +29,14 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 only_alphabet_validator = RegexValidator(
-    regex=r"^[a-zA-Z]*$", message="Only alphabetic characters are allowed."
+    regex=r"^[a-zA-Z]*$", message=gettext_lazy("Only alphabetic characters are allowed.")
 )
 
 reg_validator = RegexValidator(
     regex="^[a-zA-Z0-9_ ]*$",
-    message="Username or display name can only contain alphanumeric characters and underscores.",
+    message=gettext_lazy(
+        "Username or display name can only contain alphanumeric characters and underscores."
+    ),
     code="invalid_username",
 )
 

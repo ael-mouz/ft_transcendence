@@ -24,10 +24,15 @@ const backgrounds: Record<CharacterId, string> = {
 /** The characters as the screens before and after a match show them. */
 export const characters: Character[] = characterIds.map((id) => ({
   id,
-  name: characterText(id).name,
+  // Read while a screen renders, because the words depend on the language of the visitor
+  get name() {
+    return characterText(id).name;
+  },
   image: looks[id].portrait,
   color: backgrounds[id],
-  attack: attackText(looks[id].attack),
+  get attack() {
+    return attackText(looks[id].attack);
+  },
 }));
 
 export const characterOf = (id?: string | null) => characters.find((character) => character.id === id);

@@ -13,6 +13,7 @@ import usePageData from '@/lib/pageData';
 import showErrors from '@/utils/showErrors';
 import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
+import { t } from '@/lib/text';
 
 interface MonthlyStats {
   months: string[];
@@ -88,7 +89,7 @@ export default function MyProfile() {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success('Bio saved.');
+        toast.success(t('profile.bioSaved'));
         reload();
         setModalShow(false);
       } else {
@@ -102,7 +103,7 @@ export default function MyProfile() {
   return (
     <>
       {failed && <ErrorScreen code={errorFor(status)} />}
-      {!failed && !profile && <Loader size="page" label="Loading your profile" />}
+      {!failed && !profile && <Loader size="page" label={t('profile.loading')} />}
       {profile && (
         <ProfileView
           isMe
@@ -110,13 +111,13 @@ export default function MyProfile() {
           actions={
             <>
               <button type="button" className="button" onClick={() => router.push('/game')}>
-                Play
+                {t('profile.play')}
               </button>
               <button type="button" className="button quiet" onClick={() => setModalShow(true)}>
-                Edit bio
+                {t('profile.editBio')}
               </button>
               <button type="button" className="button quiet" onClick={() => router.push('/settings')}>
-                Settings
+                {t('profile.settings')}
               </button>
             </>
           }
@@ -125,14 +126,14 @@ export default function MyProfile() {
       <Modal show={modalShow} onHide={() => setModalShow(false)} centered aria-labelledby="edit-bio">
         <Modal.Header closeButton closeVariant="white">
           <Modal.Title id="edit-bio" as="h2" className="panel-title">
-            Edit bio
+            {t('profile.editBio')}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-4">
           <Form noValidate validated={validated} onSubmit={handleSubmit}>
             <div className="mb-3">
               <label className="field-label" htmlFor="quote">
-                Quote
+                {t('profile.quote')}
               </label>
               <Form.Control
                 className="text-input"
@@ -142,11 +143,11 @@ export default function MyProfile() {
                 onChange={(e) => setQuote(e.target.value)}
                 defaultValue={profile?.quote || ''}
               />
-              <Form.Control.Feedback type="invalid">Add a quote.</Form.Control.Feedback>
+              <Form.Control.Feedback type="invalid">{t('profile.quoteMissing')}</Form.Control.Feedback>
             </div>
             <div className="mb-4">
               <label className="field-label" htmlFor="intro">
-                About you
+                {t('profile.intro')}
               </label>
               <Form.Control
                 className="text-input"
@@ -156,14 +157,14 @@ export default function MyProfile() {
                 onChange={(e) => setIntro(e.target.value)}
                 defaultValue={profile?.intro || ''}
               />
-              <Form.Control.Feedback type="invalid">Write a few words about yourself.</Form.Control.Feedback>
+              <Form.Control.Feedback type="invalid">{t('profile.introMissing')}</Form.Control.Feedback>
             </div>
             <div className="d-flex justify-content-end gap-2">
               <button type="button" className="button quiet" onClick={() => setModalShow(false)}>
-                Cancel
+                {t('common.cancel')}
               </button>
               <button type="submit" className="button">
-                Save
+                {t('common.save')}
               </button>
             </div>
           </Form>
