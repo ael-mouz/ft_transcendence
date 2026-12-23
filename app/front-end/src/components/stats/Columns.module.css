@@ -37,6 +37,10 @@
   clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
 }
 
+.lost .plot i {
+  background: var(--red);
+}
+
 .columns li:hover i {
   filter: brightness(1.2);
 }
