@@ -1,6 +1,5 @@
 'use client';
 
-import { useId } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Dropdown from 'react-bootstrap/Dropdown';
@@ -13,20 +12,20 @@ import { t } from '@/lib/text';
 import styles from './AccountMenu.module.css';
 
 interface Props {
+  /** The same on the server and in the browser. The frame shows this menu twice, each with its own. */
+  id: string;
   name: string;
   image: string | null;
 }
 
 /** The player's picture, and what belongs to the player and not to a page. */
-export default function AccountMenu({ name, image }: Props) {
-  // The menu makes up a name of its own otherwise, and another one on the server
-  const menuId = useId();
+export default function AccountMenu({ id, name, image }: Props) {
   const router = useRouter();
   const item = `dropdown-item ${styles.item}`;
 
   return (
     <Dropdown className={styles.account} autoClose="outside">
-      <Dropdown.Toggle id={menuId} as="button" type="button" bsPrefix={styles.toggle} title={t('nav.account')}>
+      <Dropdown.Toggle id={id} as="button" type="button" bsPrefix={styles.toggle} title={t('nav.account')}>
         <span className={styles.picture}>
           <Avatar src={image} width={40} height={40} alt="" />
         </span>

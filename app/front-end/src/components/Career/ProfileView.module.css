@@ -137,4 +137,8 @@
   .rank strong {
     font-size: 1rem;
   }
+
+  [data-text='large'] .small .rank {
+    display: none;
+  }
 }

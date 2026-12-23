@@ -110,7 +110,7 @@ def award(user, name, date=None):
             title="Achievement unlocked",
             message=details["title"],
             image_url=f"{BADGES}/{details['image']}",
-            link=f"{settings.FRONTEND_HOST}/achievements",
+            link=f"{settings.FRONTEND_HOST}/profile?tab=badges",
         )
 
 
