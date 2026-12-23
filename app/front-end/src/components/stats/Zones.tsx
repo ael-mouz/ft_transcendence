@@ -25,7 +25,8 @@ export default function Zones({ title, counts, conceded = false }: Props) {
   return (
     <figure className={`${styles.zones} ${conceded ? styles.conceded : ''}`}>
       <figcaption>{title}</figcaption>
-      <ol>
+      {/* The sides are those of the paddle, in every language */}
+      <ol dir="ltr">
         {counts.map((count, index) => {
           const share = formatShare(total ? Math.round((100 * count) / total) : 0);
           return (
@@ -40,7 +41,7 @@ export default function Zones({ title, counts, conceded = false }: Props) {
           );
         })}
       </ol>
-      <div className={styles.ends} aria-hidden>
+      <div className={styles.ends} dir="ltr" aria-hidden>
         <span>{t(places[0])}</span>
         <span>{t(places[2])}</span>
         <span>{t(places[4])}</span>

@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import getFormattedDateTime from '@/utils/getFormattedDateTime';
 import StyleField from './StyleField';
 import { LocalTournamentProps } from '@/lib/game/Tournament';
+import { t } from '@/lib/text';
 
 interface getInputProps {
   type: string;
@@ -18,7 +19,7 @@ interface getInputProps {
 function InputRange({ id, updatePlayersList }: { id: string; updatePlayersList: (key: string, val: string) => void }) {
   return (
     <div className="field">
-      <label htmlFor="myRange">Ball speed</label>
+      <label htmlFor="myRange">{t('ballSpeed.label')}</label>
       <input
         type="range"
         min="0"
@@ -29,9 +30,9 @@ function InputRange({ id, updatePlayersList }: { id: string; updatePlayersList: 
         id="myRange"
       />
       <div className="range-labels">
-        <span>Slow</span>
-        <span>Medium</span>
-        <span>Fast</span>
+        <span>{t('ballSpeed.slow')}</span>
+        <span>{t('ballSpeed.medium')}</span>
+        <span>{t('ballSpeed.fast')}</span>
       </div>
     </div>
   );
@@ -120,15 +121,13 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
           if (playersName[k]) {
             const [key1, value1] = playersName[k];
             if (value1 && value0 && key0 !== key1 && value0 === value1) {
-              toast.error(
-                `${key0.replace('player_', 'Player ')} and ${key1.replace('player_', 'player ')} have the same name.`,
-              );
+              toast.error(t('tournaments.sameName', { one: Number(key0.slice(7)), two: Number(key1.slice(7)) }));
               return false;
             }
           }
         }
         if (value0.length < 3) {
-          toast.error(`${key0.replace('player_', 'Player ')} needs a name of at least 3 characters.`);
+          toast.error(t('tournaments.shortName', { number: Number(key0.slice(7)) }));
           return false;
         }
       }
@@ -149,24 +148,24 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
       try {
         tournaments = JSON.parse(data);
       } catch (error) {
-        toast.error('Your saved tournaments couldn’t be read.');
+        toast.error(t('tournaments.unreadable'));
         return;
       }
     }
     if (tournaments.length >= 5) {
-      toast.error('You can keep 5 local tournaments. Delete one to make room.');
+      toast.error(t('tournaments.tooMany'));
       return;
     }
     for (const key in tournaments) {
       if (tournaments[key].tournament_name === players['tournament_name']) {
-        toast.error('You already have a tournament with that name.');
+        toast.error(t('tournaments.nameTaken'));
         return;
       }
     }
     players['date'] = getFormattedDateTime();
     tournaments.push(players);
     localStorage.setItem('tournaments', JSON.stringify(tournaments));
-    toast.success(`${players['tournament_name']} is ready to play.`);
+    toast.success(t('tournaments.ready', { name: players['tournament_name'] }));
     setRerender((prev: number) => (prev += 1));
   };
 
@@ -182,18 +181,18 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
     {
       type: 'text',
       id: 'tournament_name',
-      label: 'Tournament name',
+      label: t('field.tournament_name'),
     },
     ...Array.from({ length: 8 }, (_, i) => ({
       type: 'text',
       id: `player_${i + 1}`,
-      label: `Player ${i + 1}`,
+      label: t('common.playerNumber', { number: i + 1 }),
     })),
   ];
 
   return (
     <form className={`panel ${styles.form}`} onSubmit={handleSubmit}>
-      <h2 className="panel-title">New local tournament</h2>
+      <h2 className="panel-title">{t('tournaments.newLocal')}</h2>
       <GetInput {...inputData[0]} inputLength={30} updatePlayersList={updatePlayersList} />
       <InputRange id="difficulty" updatePlayersList={updatePlayersList} />
       <StyleField onChange={(style) => updatePlayersList('style', style)} />
@@ -203,7 +202,7 @@ function LocalTournamentForm({ setRerender }: { setRerender: React.Dispatch<Reac
         ))}
       </div>
       <button className="button" type="submit">
-        Create tournament
+        {t('tournaments.create')}
       </button>
     </form>
   );

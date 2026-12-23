@@ -16,6 +16,7 @@ import requests
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils.asyncio import async_unsafe
+from django.utils.translation import gettext_lazy
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from rest_framework.exceptions import APIException
@@ -32,7 +33,9 @@ class ServiceDown(APIException):
     """Views that don't catch it answer with this status and text."""
 
     status_code = 503
-    default_detail = "A part of the game can't be reached right now. Try again in a minute."
+    default_detail = gettext_lazy(
+        "A part of the game can't be reached right now. Try again in a minute."
+    )
 
 
 def operation(function):

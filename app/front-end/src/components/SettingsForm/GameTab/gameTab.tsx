@@ -5,6 +5,7 @@ import { GetColorInput, GetListInput, GetInputRange, Props } from '../form-compo
 import GameContainer from '@/components/PongGame/GameContainer';
 import { defaultColors, tableViews } from '@/lib/game/tableView';
 import Cookies from 'js-cookie';
+import { t } from '@/lib/text';
 
 function GenerateInputFields() {
   const { updateField, currentAccoutValues, oldAccountValues } = useContext<SettingsProps>(FormContext);
@@ -13,22 +14,22 @@ function GenerateInputFields() {
   const inputProps = [
     {
       inputId: 'table_color',
-      labelText: 'Table color',
+      labelText: t('settings.tableColor'),
       value: currentAccoutValues['table_color'],
     },
     {
       inputId: 'ball_color',
-      labelText: 'Ball color',
+      labelText: t('settings.ballColor'),
       value: currentAccoutValues['ball_color'],
     },
     {
       inputId: 'paddle_color',
-      labelText: 'Paddle color',
+      labelText: t('settings.paddleColor'),
       value: currentAccoutValues['paddle_color'],
     },
     {
       inputId: 'table_position',
-      labelText: 'Camera',
+      labelText: t('settings.camera'),
       opt: ['default', 'horizantal', 'vertical'],
     },
   ];
@@ -64,7 +65,7 @@ function GenerateInputFields() {
             updateField(inputProps[2].inputId, '#ff4655');
           }}
         >
-          Default colors
+          {t('settings.defaultColors')}
         </button>
         <button
           type="button"
@@ -87,7 +88,7 @@ function GenerateInputFields() {
             );
           }}
         >
-          Saved colors
+          {t('settings.savedColors')}
         </button>
       </div>
     </>

@@ -1,5 +1,6 @@
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
+import { t } from '@/lib/text';
 
 const isBase64 = (str: string): boolean => {
   if (typeof str !== 'string') {
@@ -15,7 +16,7 @@ const isBase64 = (str: string): boolean => {
 
 const handleImageUpload = async (file: string): Promise<string | null> => {
   if (!isBase64(file)) {
-    toast.error('That image can’t be read. Try another one.');
+    toast.error(t('settings.pictureUnreadable'));
     return null;
   }
 

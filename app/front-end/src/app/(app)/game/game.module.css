@@ -22,7 +22,7 @@
   font-size: clamp(3.5rem, 8vw, 8rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
 }
 
 .searching,
@@ -50,7 +50,7 @@
   font-size: clamp(3rem, 2rem + 5vw, 7rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.88;
+  line-height: calc(0.88 * var(--tall));
   text-transform: uppercase;
 }
 
@@ -78,7 +78,7 @@
   font-stretch: 75%;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
 }
 
 .note {

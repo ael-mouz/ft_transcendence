@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
 import Wordmark from '@/components/Wordmark/Wordmark';
 import styles from './styles/authLayout.module.css';
 
@@ -17,9 +18,12 @@ export default function AuthLayout({ title, subtitle, children }: Props) {
       </div>
       <div className={styles.side}>
         <div className={styles.content}>
-          <Link href="/" className={styles.brand}>
-            <Wordmark />
-          </Link>
+          <div className={styles.head}>
+            <Link href="/" className={styles.brand}>
+              <Wordmark />
+            </Link>
+            <LanguageSwitch className="button quiet small" />
+          </div>
           <h1 className="page-title">{title}</h1>
           <p className={styles.subtitle}>{subtitle}</p>
           {children}

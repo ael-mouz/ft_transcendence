@@ -1,5 +1,6 @@
 import { backend } from '@/lib/backend';
 import { deletePictures, playerOf } from '@/lib/pictures';
+import { getText } from '@/lib/serverText';
 
 const actions = ['anonymize', 'delete'];
 
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
       cache: 'no-store',
     });
   } catch (error) {
-    return Response.json({ error: 'The server can’t be reached.' }, { status: 503 });
+    return Response.json({ error: getText()('upload.unreachable') }, { status: 503 });
   }
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) return Response.json(answer, { status: response.status });

@@ -1,5 +1,5 @@
 import type { ArenaId, CharacterId, Style } from '@/lib/game/arsenal';
-import { t } from '@/lib/text';
+import { currentLocale, t } from '@/lib/text';
 
 /* The answers of the back end's "stats" app, and how to write their numbers. */
 
@@ -274,43 +274,58 @@ export const profilePath = (player: string) => `profile/${encodeURIComponent(pla
 
 export const none = '–';
 
-const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const formats: Partial<Record<string, Intl.NumberFormat>> = {};
 
-export const formatNumber = (value: number | null | undefined) => (value == null ? none : number.format(value));
+/** In the language of the player, with at most one digit after the point, or exactly "digits". */
+const write = (value: number, digits?: number) =>
+  (formats[`${currentLocale()} ${digits}`] ??= new Intl.NumberFormat(currentLocale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits ?? 1,
+  })).format(value);
 
-export const formatHits = (count: number | null | undefined) =>
-  count == null ? none : count === 1 ? t('stats.hit') : t('stats.hits', { count: number.format(count) });
+export const formatNumber = (value: number | null | undefined) => (value == null ? none : write(value));
 
-export const formatShare = (value: number | null | undefined) => (value == null ? none : `${number.format(value)}%`);
+export const formatHits = (count: number | null | undefined) => (count == null ? none : t('stats.hits', { count }));
+
+export const formatShare = (value: number | null | undefined) =>
+  value == null ? none : t('unit.percent', { value: write(value) });
 
 // The game's table is 10 units long, and a real one 2.74 m. Distances and speeds are told at real size.
 const metres = 0.274;
 
 export const formatSpeed = (value: number | null | undefined) =>
-  value == null ? none : `${(value * metres * 3.6).toFixed(1)} km/h`;
+  value == null ? none : t('unit.speed', { value: write(value * metres * 3.6, 1) });
 
 export const formatDistance = (value: number | null | undefined) => {
   if (value == null) return none;
   const length = value * metres;
-  return length >= 1000 ? `${(length / 1000).toFixed(1)} km` : `${number.format(Math.round(length))} m`;
+  return length >= 1000
+    ? t('unit.kilometres', { value: write(length / 1000, 1) })
+    : t('unit.metres', { value: write(Math.round(length)) });
 };
 
-export const formatSeconds = (value: number | null | undefined) => (value == null ? none : `${number.format(value)} s`);
+export const formatSeconds = (value: number | null | undefined) =>
+  value == null ? none : t('unit.seconds', { value: write(value) });
 
 /** 45 s, 2:05 or 3 h 20 min */
 export function formatDuration(value: number | null | undefined) {
   if (value == null) return none;
   const seconds = Math.round(value);
-  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 60) return t('unit.seconds', { value: seconds });
   if (seconds < 3600) return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   const minutes = Math.round(seconds / 60);
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return t('unit.hours', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
 
 /* The server writes dates too, so they need the zone of the player: see useTimeZone. */
 
-export const formatDay = (value: string, timeZone: string) =>
-  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone });
+export const formatDay = (value: string, timeZone: string, withYear = true) =>
+  new Date(value).toLocaleDateString(currentLocale(), {
+    month: 'short',
+    day: 'numeric',
+    year: withYear ? 'numeric' : undefined,
+    timeZone,
+  });
 
 export const formatMoment = (value: string, timeZone: string, dateStyle: 'medium' | 'long' = 'long') =>
-  new Date(value).toLocaleString('en-US', { dateStyle, timeStyle: 'short', timeZone });
+  new Date(value).toLocaleString(currentLocale(), { dateStyle, timeStyle: 'short', timeZone });

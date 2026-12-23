@@ -96,7 +96,7 @@ fieldset:disabled .choice:not(:has(input:checked)) {
 
 .any b {
   flex: 1;
-  margin-left: -10px;
+  margin-inline-start: -10px;
   transform: skewX(-14deg);
 }
 

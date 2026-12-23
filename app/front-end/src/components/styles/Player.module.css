@@ -2,7 +2,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 4px 8px 8px;
+  padding-block: 8px;
+  padding-inline: 8px 4px;
   border-radius: var(--radius);
 }
 
@@ -27,7 +28,7 @@
 .online::after {
   content: '';
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: 13px;
   height: 13px;

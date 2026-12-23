@@ -7,6 +7,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
+from django.utils.translation import gettext
 
 from .confirmation import check_two_fa_code
 from .models import User
@@ -91,7 +92,7 @@ class UserSignInSerializer(serializers.Serializer):
     def validate(self, data):
         user = authenticate(email=data.get("email"), password=data.get("password"))
         if not user:
-            error = {"error": "Wrong email or password."}
+            error = {"error": gettext("Wrong email or password.")}
             raise serializers.ValidationError(error)
         user.save(update_fields=["last_login"])
         data["user"] = user
@@ -118,10 +119,10 @@ class User2FASerializer(serializers.Serializer):
             user = None
         if user is None:
             raise serializers.ValidationError(
-                {"error": "Your sign-in has expired. Please sign in again."}
+                {"error": gettext("Your sign-in has expired. Please sign in again.")}
             )
         if not check_two_fa_code(user, data["otp"]):
-            raise serializers.ValidationError({"error": "Invalid 2FA code."})
+            raise serializers.ValidationError({"error": gettext("Invalid 2FA code.")})
         data["user"] = user
         return data
 
@@ -150,7 +151,7 @@ class SocialAuthSerializer(serializers.Serializer):
                 email = verified[0]["email"] if verified else None
                 if not email:
                     raise serializers.ValidationError(
-                        "No verified email on this GitHub account"
+                        gettext("No verified email on this GitHub account")
                     )
                 first_name, _, last_name = (user_info.get("name") or "").partition(" ")
                 get_or_create_social_user(
@@ -163,10 +164,10 @@ class SocialAuthSerializer(serializers.Serializer):
                 data["email"] = email
                 return data
             except requests.exceptions.RequestException as e:
-                error = f"Failed to fetch user data from GitHub : {e}"
+                error = gettext("Failed to fetch user data from %s") % "GitHub"
                 raise serializers.ValidationError(error)
             except IntegrityError as e:
-                raise serializers.ValidationError("Email already exists") from e
+                raise serializers.ValidationError(gettext("Email already exists")) from e
         elif platform == "google":
             try:
                 url = "https://www.googleapis.com/oauth2/v1/userinfo?alt=json"
@@ -184,10 +185,10 @@ class SocialAuthSerializer(serializers.Serializer):
                 data["email"] = email
                 return data
             except requests.exceptions.RequestException as e:
-                error = f"Failed to fetch user data from Google : {e}"
+                error = gettext("Failed to fetch user data from %s") % "Google"
                 raise serializers.ValidationError(error)
             except IntegrityError as e:
-                raise serializers.ValidationError("Email already exists") from e
+                raise serializers.ValidationError(gettext("Email already exists")) from e
         elif platform == "42":
             try:
                 url = "https://api.intra.42.fr/v2/me"
@@ -211,8 +212,8 @@ class SocialAuthSerializer(serializers.Serializer):
                 data["email"] = email
                 return data
             except requests.exceptions.RequestException as e:
-                raise serializers.ValidationError("Failed to fetch user data from 42")
+                raise serializers.ValidationError(gettext("Failed to fetch user data from %s") % "42")
             except IntegrityError as e:
-                raise serializers.ValidationError("Email already exists") from e
+                raise serializers.ValidationError(gettext("Email already exists")) from e
         else:
             return None

@@ -2,6 +2,7 @@
 
 import { toast } from 'react-toastify';
 import { MatchRow } from './table';
+import { t } from '@/lib/text';
 
 const convertToCSV = (player: string, matches: MatchRow[]) =>
   [
@@ -13,7 +14,7 @@ const convertToCSV = (player: string, matches: MatchRow[]) =>
 
 export const ExportCSV = (player: string, data: MatchRow[], filename: string = 'data.csv') => {
   if (data.length === 0) {
-    toast.info('No matches in that period to export.');
+    toast.info(t('dashboard.noMatches'));
     return;
   }
 

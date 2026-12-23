@@ -13,10 +13,14 @@ import useStep from '@/lib/useStep';
 import styles from '@/app/(app)/game/game.module.css';
 
 const defaultImage = '/assets/images/gameProfiles/default_profile.png';
-const names: [string, string] = ['Player 1', 'Player 2'];
+const getNames = (): [string, string] => [
+  t('common.playerNumber', { number: 1 }),
+  t('common.playerNumber', { number: 2 }),
+];
 
 /** Two people at one keyboard. They choose their characters one after the other. */
 export default function Local() {
+  const names = getNames();
   const { step, round, go } = useStep<'first' | 'second' | 'versus' | 'match'>('first');
   const [first, setFirst] = useState<string | null>(null);
   const [second, setSecond] = useState<string | null>(null);

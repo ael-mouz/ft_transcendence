@@ -1,6 +1,7 @@
 import React from 'react';
 import styles from './styles/user_chat.module.css';
 import Avatar from '@/components/Avatar/Avatar';
+import { t } from '@/lib/text';
 
 interface Users {
   id: number;
@@ -51,7 +52,12 @@ export default function UserChat({
 
   return (
     <div className={`${styles.row} ${selected ? styles.selected : ''}`} onClick={updateState}>
-      <button type="button" className={styles.picture} aria-label={`About ${username}`} onClick={openAbout}>
+      <button
+        type="button"
+        className={styles.picture}
+        aria-label={t('chat.aboutName', { name: username })}
+        onClick={openAbout}
+      >
         <Avatar src={image_url} height={46} width={46} alt="" />
       </button>
       <button
@@ -62,9 +68,11 @@ export default function UserChat({
       >
         <span className={styles.top}>
           <span className={`truncate ${styles.name}`}>{username}</span>
-          <span className={styles.time}>{waiting_msg ? <b className={styles.fresh}>New</b> : time}</span>
+          <span className={styles.time}>{waiting_msg ? <b className={styles.fresh}>{t('chat.new')}</b> : time}</span>
         </span>
-        <span className={`truncate ${styles.last}`}>{last_message}</span>
+        <span className={`truncate ${styles.last}`}>
+          <bdi>{last_message}</bdi>
+        </span>
       </button>
     </div>
   );

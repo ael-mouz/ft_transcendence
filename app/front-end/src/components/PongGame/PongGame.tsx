@@ -16,6 +16,7 @@ import Energy from './Energy';
 import TableControls from './TableControls';
 import createEffects from './effects';
 import createTable, { Table } from './table';
+import { writtenName } from '@/lib/serverWords';
 
 interface Player {
   name: string;
@@ -254,10 +255,15 @@ const PongGame: React.FC<Props> = ({
   if (isPractice) board.reverse();
 
   return (
-    <div className={styles.table}>
+    <div className={styles.table} dir="ltr">
       <div className={styles.scoreboard}>
         {board.map(({ name, imageUrl, score, seat }) => (
-          <BoardItem key={seat} championName={name || `Player ${seat}`} score={score} imageSrc={imageUrl} />
+          <BoardItem
+            key={seat}
+            championName={writtenName(name) || t('common.playerNumber', { number: seat })}
+            score={score}
+            imageSrc={imageUrl}
+          />
         ))}
         {board.map(({ seat, energy }) => energy && <Energy key={`energy-${seat}`} {...energy} />)}
       </div>

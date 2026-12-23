@@ -30,6 +30,7 @@ import {
 } from '@/lib/stats';
 import { readAccess } from '@/lib/session';
 import { useSignedIn } from '@/lib/signedIn';
+import { writtenName } from '@/lib/serverWords';
 import { t, type TextKey } from '@/lib/text';
 import { colorOfPlace, Goals, Lives } from './Four';
 import styles from './styles.module.css';
@@ -48,7 +49,8 @@ export default function Match({ id }: { id: string }) {
   const isFour = match.game === 'four' && placing !== null;
   const goals = match.goals ?? [];
   const placeOf = (player: MatchSeat) => (placing?.indexOf(player.seat) ?? 0) + 1;
-  const players = isFour ? [...match.players].sort((one, other) => placeOf(one) - placeOf(other)) : match.players;
+  const named = match.players.map((player) => ({ ...player, name: writtenName(player.name) }));
+  const players = isFour ? named.sort((one, other) => placeOf(one) - placeOf(other)) : named;
   const kind = [
     isFour && t('four.record.kind'),
     match.tournament
