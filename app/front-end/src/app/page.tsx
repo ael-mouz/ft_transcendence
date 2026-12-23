@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import ArcadeScene from '@/components/ArcadeScene/ArcadeScene';
 import ContrastToggle from '@/components/ContrastToggle';
-import LandingScene from '@/components/LandingScene/LandingScene';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
@@ -13,7 +13,7 @@ const LandingPage = async () => {
   return (
     <div className={styles.page}>
       <WakeServer />
-      <LandingScene />
+      <ArcadeScene character="lumen" slabClassName={styles.slab} tableClassName={styles.scene} />
       <header className={styles.header}>
         <Wordmark hasLogo nameClassName={styles.name} />
         <div className={styles.tools}>
