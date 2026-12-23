@@ -188,8 +188,11 @@ kbd {
   --tone: var(--red);
 }
 
-/* Menus. Bootstrap places them with transform, so they arrive with translate. */
+/* Menus. Bootstrap places them with transform, so they arrive with translate.
+   Fixed from the start, like the strategy that every menu asks for. Otherwise a menu measures its first place
+   from its button instead of the window, and opens in the wrong corner. */
 .dropdown-menu {
+  position: fixed;
   --bs-dropdown-bg: var(--surface-2);
   --bs-dropdown-border-color: var(--line-strong);
   --bs-dropdown-link-color: var(--text);

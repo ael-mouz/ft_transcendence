@@ -702,26 +702,24 @@
         "name": "Four players",
         "text": "One table, four sides"
       },
-      "computer": {
-        "name": "Computer",
-        "text": "Practice at three levels"
-      },
-      "local": {
-        "name": "Local",
-        "text": "Two players, one device"
-      },
       "hockey": {
         "name": "Air hockey",
         "text": "Mallets, a puck and goals"
       }
     },
     "solo": {
-      "duel": "One against one, first to seven. You will be paired with a player who is online now.",
-      "four": "You will be placed with other players who are online now.",
-      "computer": "You choose the level next. It doesn’t count for your rank.",
-      "local": "Play against a friend beside you.",
-      "hockey": "First to seven goals. You will be paired with a player who is online now.",
-      "hockeyComputer": "First to seven goals. You choose the level next, and it doesn’t count for your rank."
+      "duel": {
+        "online": "One against one, first to seven. You will be paired with a player who is online now.",
+        "computer": "You choose the level next. It doesn’t count for your rank.",
+        "local": "Play against a friend beside you."
+      },
+      "four": {
+        "online": "You will be placed with other players who are online now."
+      },
+      "hockey": {
+        "online": "First to seven goals. You will be paired with a player who is online now.",
+        "computer": "First to seven goals. You choose the level next, and it doesn’t count for your rank."
+      }
     },
     "together": {
       "duel": "You play against each other.",
@@ -734,9 +732,7 @@
     "waitHost": "Waiting for {name} to start",
     "waitAway": "{name} has to come back first",
     "tooMany": "{mode} is for {count} players at most. Choose another mode.",
-    "tooManyOne": "{mode} is for one player. Choose another mode.",
     "fits": "Up to {count} players",
-    "fitsOne": "One player",
     "host": "Host",
     "away": "Away",
     "playing": "In a match",
@@ -789,7 +785,12 @@
     "against": {
       "label": "Against",
       "online": "Online",
-      "computer": "Computer"
+      "computer": "Computer",
+      "local": "Local"
+    },
+    "rival": {
+      "computer": "Practice at three levels",
+      "local": "Two players, one device"
     }
   },
   "career": {

@@ -8,19 +8,9 @@ import {
   styles as matchStyles,
   styleText,
 } from '@/lib/game/arsenal';
-import type { Mode } from '@/lib/party';
-import { modes } from '@/lib/party';
+import { Against, Mode, modes } from '@/lib/party';
 import { t } from '@/lib/text';
 import styles from './Setup.module.css';
-
-const rivals = ['online', 'computer'] as const;
-
-/** Who to play against in air hockey, for a player without a party. */
-export type Against = (typeof rivals)[number];
-
-/** Where a match of air hockey starts. */
-export const hockeyAddress = (against: Against) =>
-  `${modes.hockey.href}${against === 'computer' ? '?with=computer' : ''}`;
 
 interface Props {
   mode: Mode;
@@ -42,6 +32,8 @@ interface Props {
 export default function Setup(props: Props) {
   const { mode, style, arena, onChoose, against, onChooseAgainst, isLocked, text, children } = props;
 
+  const rivals = Object.keys(modes[mode].alone) as Against[];
+
   const rule = () => {
     if (style === 'classic') return t('matchChoice.lookOnly');
     if (!arena) return t('matchChoice.anyText');
@@ -53,7 +45,18 @@ export default function Setup(props: Props) {
       <h2 className={styles.name}>{t(`lobby.mode.${mode}.name`)}</h2>
       <p className={styles.text}>{text}</p>
 
-      {against && <AgainstChoice against={against} onChoose={onChooseAgainst} />}
+      {/* The level of the computer is chosen on the page of the match */}
+      {against && rivals.length > 1 && (
+        <fieldset className="segments">
+          <legend className="visually-hidden">{t('lobby.against.label')}</legend>
+          {rivals.map((id) => (
+            <label key={id}>
+              <input type="radio" name="against" checked={against === id} onChange={() => onChooseAgainst(id)} />
+              {t(`lobby.against.${id}`)}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <fieldset className="segments" disabled={isLocked}>
         <legend className="visually-hidden">{t('matchChoice.style')}</legend>
@@ -81,25 +84,5 @@ export default function Setup(props: Props) {
 
       {children}
     </div>
-  );
-}
-
-interface AgainstProps {
-  against: Against;
-  onChoose: (against: Against) => void;
-}
-
-/* The level of the computer is chosen on the page of the match, as in Pong. */
-function AgainstChoice({ against, onChoose }: AgainstProps) {
-  return (
-    <fieldset className="segments">
-      <legend className="visually-hidden">{t('lobby.against.label')}</legend>
-      {rivals.map((id) => (
-        <label key={id}>
-          <input type="radio" name="against" checked={against === id} onChange={() => onChoose(id)} />
-          {t(`lobby.against.${id}`)}
-        </label>
-      ))}
-    </fieldset>
   );
 }

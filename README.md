@@ -27,7 +27,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/play.webp" alt="The play page with five modes, a party and online friends" width="100%"><br><sub>Play, with your party</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/play.webp" alt="The play page with three games, a party and online friends" width="100%"><br><sub>Play, with your party</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="An arcade match on the ice arena" width="100%"><br><sub>Arcade match</sub></td>
   </tr>
   <tr>
