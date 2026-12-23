@@ -23,21 +23,24 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 ## Screenshots
 
-<img src="docs/assets/screenshots/landing.webp" alt="Landing page with a 3D table and the headline First to seven wins" width="100%">
+<img src="docs/assets/screenshots/landing.webp" alt="Landing page with a character and the headline First to seven wins" width="100%">
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="Local match on a dark table with red paddles" width="100%"><br><sub>Local match</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/tournament.webp" alt="Eight-player bracket from quarter-finals to final" width="100%"><br><sub>Tournament bracket</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/play.webp" alt="The play page with five modes, a party and online friends" width="100%"><br><sub>Play, with your party</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="An arcade match on the ice arena" width="100%"><br><sub>Arcade match</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/dashboard.webp" alt="Dashboard with match history and minutes played" width="100%"><br><sub>Dashboard</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/statistics.webp" alt="Statistics page with win rate and predicted scores" width="100%"><br><sub>Statistics and score forecast</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/tournaments.webp" alt="Two open tournaments with their seats" width="100%"><br><sub>Tournaments</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/career.webp" alt="A career page with ranks, form, badges and matches" width="100%"><br><sub>Career</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/statistics.webp" alt="Win rate over time, rallies and score margins" width="100%"><br><sub>Statistics</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/match.webp" alt="A match report with the lead point by point and key moments" width="100%"><br><sub>Match report</sub></td>
   </tr>
 </table>
 
-<img src="docs/assets/screenshots/lobby.webp" alt="A party of three in the lobby, ready for light trails" width="100%">
-<img src="docs/assets/screenshots/career.webp" alt="A career page with the ranks in both games and the badges" width="100%">
+<img src="docs/assets/screenshots/friends.webp" alt="The friends page with a chat" width="100%">
 <img src="docs/assets/screenshots/terminal.webp" alt="The same match in a terminal and in the opponent's browser" width="100%">
 
 <sub>Screenshots show sample data.</sub>

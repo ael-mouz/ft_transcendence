@@ -142,7 +142,8 @@ interface BoardProps {
 }
 
 function Board({ game, players, me, hasPodium }: BoardProps) {
-  if (!players.length) return <p className="empty">{t(game === 'pong' ? 'leaderboard.empty' : 'trails.board.empty')}</p>;
+  if (!players.length)
+    return <p className="empty">{t(game === 'pong' ? 'leaderboard.empty' : 'trails.board.empty')}</p>;
 
   const first = hasPodium && players.length >= 3 ? players.slice(0, 3) : [];
   const rest = players.slice(first.length);

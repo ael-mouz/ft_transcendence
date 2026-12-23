@@ -16,9 +16,7 @@ const progressOf = ({ value, target }: Badge) => (value !== null && target ? val
 export default function Badges({ badges }: { badges: Badge[] }) {
   const known = badges.filter(isKnown);
   const unlocked = known.filter((badge) => badge.unlocked);
-  const locked = known
-    .filter((badge) => !badge.unlocked)
-    .sort((one, other) => progressOf(other) - progressOf(one));
+  const locked = known.filter((badge) => !badge.unlocked).sort((one, other) => progressOf(other) - progressOf(one));
   // One that is complete arrives after the next match
   const closest = locked.find((badge) => progressOf(badge) >= 0 && progressOf(badge) < 1);
 

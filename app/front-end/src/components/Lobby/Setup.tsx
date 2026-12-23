@@ -70,7 +70,12 @@ export default function Setup(props: Props) {
             <legend className="visually-hidden">{t('matchChoice.style')}</legend>
             {matchStyles.map((id) => (
               <label key={id}>
-                <input type="radio" name="match-style" checked={style === id} onChange={() => onChoose({ style: id })} />
+                <input
+                  type="radio"
+                  name="match-style"
+                  checked={style === id}
+                  onChange={() => onChoose({ style: id })}
+                />
                 {styleText(id).name}
               </label>
             ))}
@@ -83,7 +88,12 @@ export default function Setup(props: Props) {
                 className={styles.arena}
                 style={{ '--glow': id ? arenas[id].glow : 'var(--gold)' } as React.CSSProperties}
               >
-                <input type="radio" name="match-arena" checked={arena === id} onChange={() => onChoose({ arena: id })} />
+                <input
+                  type="radio"
+                  name="match-arena"
+                  checked={arena === id}
+                  onChange={() => onChoose({ arena: id })}
+                />
                 <span>{id ? arenaText(id).name : t('matchChoice.any')}</span>
               </label>
             ))}

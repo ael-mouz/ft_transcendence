@@ -1,6 +1,5 @@
 .header {
-  --panel-fill:
-    linear-gradient(var(--to-end), rgb(13 13 23 / 0.6), rgb(13 13 23 / 0.62)),
+  --panel-fill: linear-gradient(var(--to-end), rgb(13 13 23 / 0.6), rgb(13 13 23 / 0.62)),
     url('/assets/images/art/arena.jpg') 50% 42% / cover, var(--surface);
   display: flex;
   align-items: center;
