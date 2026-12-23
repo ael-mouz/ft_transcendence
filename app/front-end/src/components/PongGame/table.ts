@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { TableColors, createTableCamera, paint } from '@/lib/game/tableView';
-import { ArenaId, arenas } from '@/lib/game/arsenal';
+import { TableColors, createTableCamera, paint, seenColors } from '@/lib/game/tableView';
+import { ArenaId, lookOf } from '@/lib/game/arsenal';
 import createRenderer from '@/lib/game/renderer';
 import Ball from './Ball';
 import Boundary from './Boundary';
@@ -45,12 +45,13 @@ const hex = (color: string) => new THREE.Color(color).getHex();
    paddles. What a hit or a goal looks like is in effects.ts. */
 export default function createTable(
   container: HTMLElement,
-  { colors, view, from, flightSeconds, arena = 'court', onFrame }: Options,
+  { colors: chosenColors, view, from, flightSeconds, arena = 'court', onFrame }: Options,
 ): Table {
+  const colors = seenColors(chosenColors);
   const scene = new THREE.Scene();
   const scenery = createScenery(scene, arena);
   // Only the court has the player's own table color
-  const look = arenas[arena];
+  const look = lookOf(arena);
   const tableColor = look.table ?? colors.table_color;
 
   const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
@@ -104,7 +105,8 @@ export default function createTable(
     ball,
     left,
     right,
-    paint: (next) => {
+    paint: (chosen) => {
+      const next = seenColors(chosen);
       if (!look.table) {
         paint([surface.mesh, ...walls.map(({ mesh }) => mesh)], next.table_color);
         paint(

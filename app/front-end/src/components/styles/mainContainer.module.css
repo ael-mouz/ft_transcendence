@@ -1,5 +1,5 @@
 .shell {
-  --frame-left: 232px;
+  --frame-left: 14.5rem;
   --frame-right: 84px;
   display: grid;
   grid-template-columns: var(--frame-left) minmax(0, 1fr) var(--frame-right);

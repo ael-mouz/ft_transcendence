@@ -11,6 +11,7 @@ new screen should need very little CSS of its own. `index.ts` loads the files be
 | `bootstrap.css` | Bootstrap's components in this theme |
 | `toasts.css` | Pop-up messages |
 | `motion.css` | What reduced motion turns off |
+| `access.css` | High contrast, keyboard focus and larger text |
 
 ## Colors
 
@@ -80,6 +81,22 @@ them: `found`, `count`, `victory` and `defeat`.
 Players choose reduced motion under Settings, Sound and motion. Until they do, their device decides. CSS
 animations follow that choice without extra work. Effects made in JavaScript have to ask `motionIsReduced()` from
 `src/lib/preferences.ts`.
+
+## Low vision and screen readers
+
+Players choose these under Settings, Accessibility. The contrast follows their device until they do.
+
+- **High contrast** gives the color tokens other values, so a screen that uses tokens needs no extra work. A 3D scene
+  or a chart can't read them: ask `contrastIsHigh()` from `src/lib/preferences.ts`, or take the colors from
+  `lookOf()` and `chartColors`.
+- **Text size** grows everything in `rem`. Use `rem` for text and for the width of what holds it, and let rows wrap.
+  Check a new screen at 150% on a phone.
+- **What only shows on the screen**, such as a point, is read aloud with `announce()` from `src/lib/announce.ts`.
+  Text that appears on the page needs only `role="status"`.
+- **Icon buttons** need a name in `aria-label`. Pictures that say something need `alt`, and decoration gets `alt=""`.
+- **Every page** has a title from `src/lib/pageTitle.ts`. Going to another page moves the focus to its content.
+- **The sound guide** in `src/lib/game/ballGuide.ts` plays where the ball will reach the player's side: the ear says
+  which way to move, the pitch how far, and a high tone in both ears that the paddle is in place.
 
 ## Words
 

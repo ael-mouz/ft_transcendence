@@ -164,7 +164,6 @@
   background: none;
   color: var(--soft);
   font-size: 0.85rem;
-  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;

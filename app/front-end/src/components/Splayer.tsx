@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import styles from './styles/Splayer.module.css';
+import { t } from '@/lib/text';
 import Avatar from '@/components/Avatar/Avatar';
 
 interface PlayerProps {
@@ -17,6 +18,7 @@ export default function Splayer({ nickname, image, isConnected }: PlayerProps) {
         <Avatar src={image} alt="" width={44} height={44} />
       </span>
       <span className={`truncate ${styles.name}`}>{nickname}</span>
+      <span className="visually-hidden">{t(isConnected ? 'access.friend.online' : 'access.friend.offline')}</span>
     </Link>
   );
 }
