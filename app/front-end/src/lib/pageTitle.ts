@@ -1,0 +1,9 @@
+import type { Metadata } from 'next';
+import { gameName } from './brand';
+import { t, type TextKey } from './text';
+
+/** Every page has a name of its own, which is the first thing a screen reader says there. */
+export const pageTitle = (name: string): Metadata => ({ title: `${name} · ${gameName}` });
+
+/** The "generateMetadata" of a page with this name. */
+export const titled = (key: TextKey) => () => pageTitle(t(key));

@@ -51,6 +51,7 @@
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -269,6 +270,11 @@
   border-color: var(--text);
 }
 
+.text-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+
 textarea.text-input {
   height: auto;
   min-height: 46px;
@@ -283,7 +289,10 @@ textarea.text-input {
 }
 
 select.text-input {
+  overflow: hidden;
   padding-right: 38px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   appearance: none;
   background: url('/assets/images/icons/chevron.svg') right 13px center / 14px no-repeat var(--surface-2);
   cursor: pointer;

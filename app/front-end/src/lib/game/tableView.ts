@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { contrastIsHigh } from '@/lib/preferences';
 import fitTable, { Reach } from './fitTable';
 
 export interface TableColors {
@@ -10,6 +11,11 @@ export interface TableColors {
 }
 
 export const defaultColors: TableColors = { table_color: '#161625', ball_color: '#ffffff', paddle_color: '#ff4655' };
+
+const highContrastColors: TableColors = { table_color: '#000000', ball_color: '#ffe600', paddle_color: '#00e5ff' };
+
+/** High contrast comes before the player's own colors. */
+export const seenColors = (colors: TableColors) => (contrastIsHigh() ? highContrastColors : colors);
 
 /* Camera positions, as the back end stores them */
 export const tableViews = { default: '6,8,0', horizontal: '0,10,0', vertical: '1,10,0' };

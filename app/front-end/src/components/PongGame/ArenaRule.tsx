@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { announce } from '@/lib/announce';
 import { ArenaId, arenaText, arenas } from '@/lib/game/arsenal';
 import styles from './ArenaRule.module.css';
 
@@ -8,6 +9,7 @@ const SECONDS = 7;
 export default function ArenaRule({ arena, rule = arenaText(arena).rule }: { arena: ArenaId; rule?: string }) {
   const [isShown, setIsShown] = useState(true);
   useEffect(() => {
+    announce(`${arenaText(arena).name}. ${rule}`);
     const timer = setTimeout(() => setIsShown(false), SECONDS * 1000);
     return () => clearTimeout(timer);
   }, []);

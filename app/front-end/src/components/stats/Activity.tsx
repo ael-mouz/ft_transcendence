@@ -16,13 +16,19 @@ export default function Activity({ activity }: { activity: PlayerStatistics['act
     return { date, count: activity.days[date.toISOString().slice(0, 10)] ?? 0 };
   });
   const busiestDay = Math.max(...days.map(({ count }) => count), 4);
+  const total = days.reduce((sum, { count }) => sum + count, 0);
+  const active = days.filter(({ count }) => count > 0).length;
   const busiestBlock = Math.max(...activity.week.flat(), 4);
 
   return (
     <>
       <h3 className={styles.subtitle}>{t('stats.page.calendar')}</h3>
       <div className={styles.scroll}>
-        <div className={styles.calendar}>
+        <div
+          className={styles.calendar}
+          role="img"
+          aria-label={t('access.chart.calendar', { count: total, days: active })}
+        >
           {days.map(({ date, count }, index) => (
             <span
               key={index}
@@ -38,7 +44,7 @@ export default function Activity({ activity }: { activity: PlayerStatistics['act
           ))}
         </div>
       </div>
-      <p className={styles.key}>
+      <p className={styles.key} aria-hidden>
         {t('stats.page.less')}
         {[0, 1, 2, 3, 4].map((value) => (
           <span key={value} className={styles.cell} data-step={value} />
@@ -52,7 +58,7 @@ export default function Activity({ activity }: { activity: PlayerStatistics['act
       <table className={styles.week}>
         <thead>
           <tr>
-            <th />
+            <td />
             {blocks.map((hour) => (
               <th key={hour} scope="col">
                 {hour}h

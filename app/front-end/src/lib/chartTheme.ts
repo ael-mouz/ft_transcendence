@@ -1,13 +1,27 @@
 import type { ChartOptions } from 'chart.js';
-import { motionIsReduced } from './preferences';
+import { contrastIsHigh, motionIsReduced } from './preferences';
 
 /** Colors checked for contrast and color-blind separation on the panel surface. */
+const standard = { win: '#27b299', loss: '#ff4755', text: '#a9a8bd', grid: '#2f3449', surface: '#161625' };
+const strong = { win: '#57f0d3', loss: '#ff9aa1', text: '#ffffff', grid: '#8c8c8c', surface: '#000000' };
+const current = () => (contrastIsHigh() ? strong : standard);
+
 export const chartColors = {
-  win: '#27b299',
-  loss: '#ff4755',
-  text: '#a9a8bd',
-  grid: '#2f3449',
-  surface: '#161625',
+  get win() {
+    return current().win;
+  },
+  get loss() {
+    return current().loss;
+  },
+  get text() {
+    return current().text;
+  },
+  get grid() {
+    return current().grid;
+  },
+  get surface() {
+    return current().surface;
+  },
 };
 
 export const chartFont = { family: 'Tektur, system-ui, sans-serif', size: 12 };

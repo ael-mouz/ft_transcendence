@@ -200,7 +200,9 @@ function OnTable({ match, onSearch }: { match: Four; onSearch?: () => void }) {
               </Link>
             </div>
           ) : (
-            <p className={game.count}>{countdown}</p>
+            <p className={game.count} aria-live="off">
+              {countdown}
+            </p>
           )}
         </div>
       )}
