@@ -8,11 +8,14 @@
     "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
     "postCreateCommand": "services/codespaces/install.sh",
     "postStartCommand": "services/codespaces/start.sh",
-    "forwardPorts": [8000, 8001, 8002],
+    "forwardPorts": [8000, 8001, 8002, 8003, 8004, 8005],
     "portsAttributes": {
         "8000": { "label": "Game", "onAutoForward": "notify" },
         "8001": { "label": "Grafana", "onAutoForward": "silent" },
-        "8002": { "label": "Kibana", "onAutoForward": "silent" }
+        "8002": { "label": "Kibana", "onAutoForward": "silent" },
+        "8003": { "label": "Prometheus", "onAutoForward": "silent" },
+        "8004": { "label": "Alertmanager", "onAutoForward": "silent" },
+        "8005": { "label": "cAdvisor", "onAutoForward": "silent" }
     },
     "otherPortsAttributes": { "onAutoForward": "ignore" }
 }
