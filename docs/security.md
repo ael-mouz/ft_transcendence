@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-This guide covers the firewall and the vault of the Docker Compose setup. The live demo on Render has neither: Render stands in front of it and keeps its environment variables.
+This guide covers the firewall and the vault of the Docker Compose setup, also on [your own server](hosting.md). The live demo on Render has neither: Render stands in front of it and keeps its environment variables.
 
 ## Firewall
 
