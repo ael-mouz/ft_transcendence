@@ -94,7 +94,12 @@ export function Margins({ matches, compact = false }: MarginsProps) {
         const numbers = !compact && <b>{`${score}–${opponent_score}`}</b>;
         return (
           <li key={match_id} style={{ '--part': part } as React.CSSProperties}>
-            <Link href={`/match/${match_id}`} className={won ? styles.won : styles.lost} title={label} aria-label={label}>
+            <Link
+              href={`/match/${match_id}`}
+              className={won ? styles.won : styles.lost}
+              title={label}
+              aria-label={label}
+            >
               <span className={styles.half}>
                 {won && numbers}
                 {won && <i />}

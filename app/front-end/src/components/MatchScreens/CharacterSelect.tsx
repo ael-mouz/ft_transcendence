@@ -1,4 +1,8 @@
 import { useEffect } from 'react';
+import ArsenalIcon from '@/components/ArsenalIcon';
+import Slab from '@/components/Slab/Slab';
+import slab from '@/components/Slab/Slab.module.css';
+import { attackIcons, characters as looks } from '@/lib/game/arsenal';
 import { characterOf, characters, favourite } from '@/lib/game/characters';
 import { setMatchChoice } from '@/lib/game/matchChoice';
 import { t } from '@/lib/text';
@@ -42,28 +46,28 @@ export default function CharacterSelect({
 
   return (
     <form
-      className={`${styles.screen} ${locked ? styles.locked : ''}`}
-      style={{ '--color': character.color } as React.CSSProperties}
+      className={`${slab.screen} ${locked ? styles.locked : ''}`}
       onSubmit={(event) => {
         event.preventDefault();
         if (!isGuest) setMatchChoice({ character: character.id });
         onLock();
       }}
     >
-      <div className={styles.stage}>
-        <img key={character.id} src={character.image} alt="" />
-      </div>
+      <Slab character={character.id} />
 
-      <div className={styles.panel}>
+      <div className={slab.words}>
         <div className={styles.head}>
-          <h2 className={styles.title}>{title}</h2>
           {endsAt !== undefined && <Timer endsAt={endsAt} />}
+          <h2 className={styles.title}>{title}</h2>
         </div>
 
         <div className={styles.about} aria-live="polite">
           <strong className={styles.name}>{character.name}</strong>
-          <p>
-            <b>{character.attack.name}</b> {character.attack.text}
+          <p className={styles.attack}>
+            <ArsenalIcon path={attackIcons[looks[character.id].attack]} size={28} />
+            <span>
+              <b>{character.attack.name}</b> {character.attack.text}
+            </span>
           </p>
         </div>
 
@@ -79,7 +83,8 @@ export default function CharacterSelect({
                 onChange={() => onChoose(id)}
                 data-sound="select"
               />
-              <img src={image} alt={name} />
+              <img src={image} alt="" />
+              <span>{name}</span>
             </label>
           ))}
         </fieldset>
@@ -95,7 +100,6 @@ export default function CharacterSelect({
             </p>
           )}
         </div>
-        {rivalLocked !== undefined && <p className={styles.note}>{t('match.select.secret')}</p>}
       </div>
     </form>
   );

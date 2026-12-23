@@ -7,7 +7,7 @@
   },
   "guest": {
     "play": "Jouer maintenant",
-    "free": "Sans compte.",
+    "free": "Pas besoin de compte pour un match contre l’ordinateur.",
     "createAccount": "Créer un compte",
     "home": "Accueil",
     "you": "Invité",
@@ -509,9 +509,8 @@
       "title": "Choisissez votre personnage",
       "lock": "Valider",
       "locked": "Validé",
-      "rivalChoosing": "Votre adversaire choisit",
+      "rivalChoosing": "Votre adversaire choisit. Vous verrez son choix au début du match.",
       "rivalLocked": "Votre adversaire est prêt",
-      "secret": "Aucun de vous ne voit le choix de l’autre avant le début du match.",
       "second": "Joueur 2, choisissez",
       "first": "Joueur 1, choisissez"
     },
@@ -526,10 +525,7 @@
       "victory": "Victoire",
       "defeat": "Défaite",
       "won": "Victoire de {name}",
-      "level": "Niveau {level}",
-      "levelUp": "Niveau supérieur",
       "experience": "+{count} XP",
-      "rank": "Rang {rank}",
       "rankUp": "+{count}",
       "rankDown": "−{count}",
       "rankSame": "Aucun changement",
@@ -550,7 +546,12 @@
       "bracket": "Retour au tableau dans un instant.",
       "changeLevel": "Changer de niveau",
       "changeCharacter": "Changer de personnage",
-      "otherGame": "Autres matchs"
+      "otherGame": "Autres matchs",
+      "against": "contre {name}",
+      "where": "{arena}, {time}",
+      "run": "Points d’affilée",
+      "newRank": "Nouveau rang",
+      "place": "{place}ᵉ au classement."
     },
     "energy": "Énergie : {energy} sur {full}",
     "attack": "Utiliser {attack}",
@@ -1257,7 +1258,7 @@
     "headline": "Premier",
     "seven": "à sept",
     "headlineEnd": "gagne",
-    "lead": "Du ping-pong en 3D dans votre navigateur. Jouez avec un ami sur un seul appareil, trouvez un adversaire en ligne ou affrontez sept rivaux dans un tournoi à élimination directe.",
+    "lead": "Du ping-pong 3D rapide contre de vrais joueurs. Choisissez un personnage, chargez votre attaque et prenez la table.",
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
     "madeBy": "Réalisé par zmrabet, ael-mouz, mfouadi et onouakch"
@@ -1265,15 +1266,13 @@
   "auth": {
     "signIn": "Se connecter",
     "signingIn": "Connexion…",
-    "welcome": "Bon retour",
+    "welcome": "De retour",
     "welcomeDone": "Bon retour.",
-    "welcomeNote": "Connectez-vous pour revenir à la table.",
     "orWith": "ou continuer avec",
     "with": "Continuer avec {platform}",
     "newHere": "Première visite ?",
     "createLink": "Créer un compte",
-    "create": "Créez votre compte",
-    "createNote": "Choisissez un nom et commencez à jouer.",
+    "create": "Créez votre",
     "createButton": "Créer un compte",
     "creating": "Création du compte…",
     "created": "Compte créé. Bonne chance.",
@@ -1285,7 +1284,9 @@
     "digit": "Chiffre {number}",
     "codeAccepted": "Code accepté. Enregistrez les modifications pour activer l’authentification à deux facteurs.",
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "hidePassword": "Masquer le mot de passe",
+    "welcomeEnd": "à la table",
+    "createEnd": "compte"
   },
   "dashboard": {
     "greeting": "À vous de servir",

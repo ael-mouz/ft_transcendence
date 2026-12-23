@@ -1,14 +1,15 @@
 .page {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
   background:
-    linear-gradient(var(--to-end), var(--bg) 20%, rgb(13 13 23 / 0.35) 75%, rgb(13 13 23 / 0.7)),
-    linear-gradient(0deg, var(--bg), transparent 35%),
-    url('/assets/images/art/arena.jpg') 92% top / auto 155% no-repeat var(--bg);
+    linear-gradient(var(--to-end), rgb(13 13 23 / 0.96) 18%, rgb(13 13 23 / 0.6) 62%, rgb(13 13 23 / 0.4)),
+    linear-gradient(0deg, var(--bg), transparent 40%),
+    url('/assets/images/art/arena.jpg') 62% 50% / cover no-repeat var(--bg);
 }
 
 .header,
@@ -20,11 +21,11 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px clamp(20px, 5vw, 72px);
+  padding: 20px clamp(16px, 3.4vw, 64px);
 }
 
 .header {
-  font-size: 1.6rem;
+  font-size: 1.45rem;
 }
 
 .tools {
@@ -33,40 +34,33 @@
   gap: 8px;
 }
 
+.slab {
+  --from: 62%;
+  --to: 46%;
+}
+
 .hero {
   display: flex;
   flex: 1;
-  align-items: center;
-  padding: 24px clamp(20px, 5vw, 72px) 48px;
-}
-
-.scene {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: auto 0;
-  width: 62%;
-  cursor: grab;
+  align-items: flex-end;
+  padding: 24px clamp(16px, 3.4vw, 64px) clamp(16px, 4vh, 48px);
 }
 
 .copy {
-  position: relative;
-  z-index: 1;
-  max-width: 720px;
+  max-width: 47vw;
 }
 
 .headline {
   margin: 0;
-  font-size: clamp(5rem, min(22vw, 18vh), 13rem);
+  font-size: clamp(4rem, min(9.6vw, 20vh), 12rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: calc(0.8 * var(--tall));
-  letter-spacing: -0.02em;
+  line-height: calc(0.88 * var(--tall));
   text-transform: uppercase;
 }
 
 :global([dir='rtl']) .headline {
-  font-size: clamp(3rem, min(15vw, 14vh), 9rem);
-  letter-spacing: 0;
+  font-size: clamp(3rem, min(7.4vw, 14vh), 9rem);
 }
 
 .headline em {
@@ -75,8 +69,8 @@
 }
 
 .lead {
-  max-width: 46ch;
-  margin: 32px 0;
+  max-width: 36ch;
+  margin: 24px 0;
   color: var(--soft);
   font-size: 1.15rem;
   line-height: 1.55;
@@ -90,8 +84,7 @@
 
 .cta {
   min-height: 64px;
-  padding: 0 32px;
-  font-size: 1.2rem;
+  padding: 0 28px;
 }
 
 .free {
@@ -100,7 +93,9 @@
 }
 
 .footer {
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 24px;
+  max-width: 47vw;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -113,66 +108,103 @@
   color: var(--text);
 }
 
-@media (min-width: 861px) {
+/* Taller than wide: the character stands above the words */
+@media (max-aspect-ratio: 1/1) {
+  .slab {
+    --from: 46%;
+    --to: 14%;
+    top: 0;
+    height: 56vh;
+  }
+
+  .page {
+    background: var(--bg);
+  }
+
+  .hero {
+    padding-top: 26vh;
+  }
+
+  .copy {
+    max-width: none;
+  }
+
   .headline {
-    font-size: clamp(5rem, min(11.5vw, 19vh), 13rem);
+    font-size: clamp(3.4rem, 17vw, 9rem);
+  }
+
+  :global([dir='rtl']) .headline {
+    font-size: clamp(2.6rem, 13vw, 7rem);
+  }
+
+  .footer {
+    max-width: none;
   }
 }
 
-@media (max-width: 860px) and (min-height: 481px) {
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
+@media (max-width: 767px) {
+  .header {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 1.2rem;
   }
 
-  .scene {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 22vh;
-    min-height: 130px;
+  .tools {
+    gap: 2px;
   }
 
-  /* Keeps the buttons in sight on small phones */
+  .language {
+    display: none;
+  }
+
   .lead {
-    margin: 20px 0;
-    font-size: 1.05rem;
+    margin: 16px 0;
+    font-size: 1rem;
     line-height: 1.45;
   }
+
+  .actions > :global(.button) {
+    width: 100%;
+  }
 }
 
-/* The icon says enough where there is no room */
-@media (max-width: 575px) {
-  .language {
+/* The logo says enough where the name has no room, which in the longer languages is on most phones */
+@media (max-width: 359px) {
+  .name {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  :global(html:not([lang='en'])) .name {
     display: none;
   }
 }
 
 /* A phone on its side */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .header {
     padding-block: 8px;
   }
 
   .hero {
-    padding-block: 4px 20px;
-  }
-
-  .headline {
-    font-size: 3.9rem;
+    padding-block: 4px 12px;
   }
 
   .lead {
-    max-width: 38ch;
-    margin: 14px 0;
-    font-size: 1rem;
-    line-height: 1.4;
+    margin: 10px 0;
+    font-size: 0.95rem;
+    line-height: 1.35;
   }
 
   .actions > :global(.button) {
-    min-height: 50px;
-    padding: 0 28px;
+    min-height: 48px;
+    padding: 0 26px;
     font-size: 1.05rem;
+  }
+
+  .free {
+    display: none;
   }
 }

@@ -137,6 +137,8 @@ class LobbyTest(GameTestCase):
             self.assertEqual(reward["level_after"], player.level_after)
             self.assertEqual((reward["level_before"], reward["rank_before"]), (1, 0))
             self.assertIn(reward["rank_after"], (1, 2))
+            self.assertIsNone(reward["crest_before"])
+            self.assertEqual(reward["crest_after"]["tier"], "bronze")
         await self.close(alice, bob)
 
     async def test_a_rematch_needs_both_players(self):

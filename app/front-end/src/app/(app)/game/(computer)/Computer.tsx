@@ -135,6 +135,8 @@ export default function Computer({ isGuest = false }: Props) {
           fighters={fighters}
           score={[end.scores.user1, end.scores.user2]}
           summary={end.result.summary}
+          arena={arena}
+          seat={1}
           note={t(isGuest ? 'guest.practice' : 'match.result.practice')}
         >
           {isGuest && (

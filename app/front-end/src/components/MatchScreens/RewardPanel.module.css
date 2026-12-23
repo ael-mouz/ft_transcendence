@@ -1,60 +1,72 @@
 .reward {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  max-width: 626px;
+  min-height: 128px;
+  padding: 20px 24px;
+}
+
+.emblem {
+  --size: 84px;
+}
+
+.line {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 40px;
-  max-width: 560px;
-  min-height: 62px;
-}
-
-.level {
-  flex: 1 1 260px;
-}
-
-.level p,
-.rank {
-  display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin: 0;
+  gap: 4px 12px;
+  margin: 0 0 9px;
 }
 
-.level p {
-  margin-bottom: 10px;
+.line strong {
+  font-size: 1.25rem;
 }
 
-.reward strong {
-  font-size: 1.35rem;
-}
-
-.experience {
+.line b {
   margin-inline-start: auto;
-  font-weight: 700;
 }
 
-.rank {
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rank span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.note {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  line-height: calc(1.3 * var(--tall));
 }
 
-.reward .up {
+.note + .note {
+  margin-top: 2px;
+}
+
+.up {
   color: var(--jade-text);
   font-weight: 700;
 }
 
-.reward .down {
+.down {
   color: var(--red-text);
 }
 
 .waiting {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--muted);
+  text-align: center;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .reward {
+    max-width: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .reward {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .emblem {
+    --size: 62px;
+  }
 }
