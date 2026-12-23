@@ -13,7 +13,7 @@
 .selected,
 .selected:hover {
   background: linear-gradient(var(--to-end), rgb(255 71 85 / 0.16), transparent);
-  box-shadow: inset 3px 0 0 var(--red);
+  box-shadow: inset calc(3px * var(--flip)) 0 0 var(--red);
 }
 
 .picture,

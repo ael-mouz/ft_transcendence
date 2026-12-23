@@ -68,7 +68,7 @@
   font-size: clamp(4rem, 9.5vw, 9.5rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.82;
+  line-height: calc(0.82 * var(--tall));
   text-transform: uppercase;
 }
 

@@ -9,9 +9,10 @@
   gap: 22px;
 }
 
+/* On the right in every language, because the table keeps its sides */
 .leave {
   position: absolute;
-  inset-inline-end: 16px;
+  right: 16px;
   bottom: 16px;
   z-index: 2;
   display: flex;
@@ -43,14 +44,14 @@
   font-size: 3rem;
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.9;
+  line-height: calc(0.9 * var(--tall));
   text-transform: uppercase;
 }
 
 /* Above the buttons that move the paddle */
 @media (pointer: coarse) {
   .leave {
-    inset-inline-end: 12px;
+    right: 12px;
     bottom: calc(112px + env(safe-area-inset-bottom));
   }
 }
@@ -59,7 +60,7 @@
   .leave {
     top: 108px;
     bottom: auto;
-    inset-inline-end: 8px;
+    right: 8px;
   }
 
   .out {

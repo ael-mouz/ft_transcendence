@@ -41,7 +41,7 @@ function FuturePredictionGraph({ futurePredictions, isLoading }: Props) {
             options={lineOptions()}
             data={{
               labels: labelArray,
-              datasets: [{ label: 'Predicted score', data: dataArray, ...lineStyle(chartColors.win) }],
+              datasets: [{ label: t('prediction.title'), data: dataArray, ...lineStyle(chartColors.win) }],
             }}
           />
         </div>

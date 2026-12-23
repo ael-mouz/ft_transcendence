@@ -59,9 +59,14 @@
   font-size: clamp(5rem, min(22vw, 18vh), 13rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.8;
+  line-height: calc(0.8 * var(--tall));
   letter-spacing: -0.02em;
   text-transform: uppercase;
+}
+
+:global([dir='rtl']) .headline {
+  font-size: clamp(3rem, min(15vw, 14vh), 9rem);
+  letter-spacing: 0;
 }
 
 .headline em {
@@ -134,6 +139,13 @@
     margin: 20px 0;
     font-size: 1.05rem;
     line-height: 1.45;
+  }
+}
+
+/* The icon says enough where there is no room */
+@media (max-width: 575px) {
+  .language {
+    display: none;
   }
 }
 

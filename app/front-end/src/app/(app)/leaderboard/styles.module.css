@@ -45,7 +45,7 @@
   font-size: 1.9rem;
   font-stretch: 75%;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: calc(1.05 * var(--tall));
   text-transform: uppercase;
 }
 
@@ -58,7 +58,7 @@
   top: -4px;
   inset-inline-start: 0;
   font-size: 2.8rem;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
 }
 
 .meta {

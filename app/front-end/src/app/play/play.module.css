@@ -63,6 +63,7 @@
 }
 
 @media (max-width: 767px) {
+  .language,
   .keys {
     display: none;
   }

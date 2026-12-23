@@ -8,7 +8,7 @@
   font-size: clamp(2.4rem, 1.6rem + 3.6vw, 5rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 0.92;
+  line-height: calc(0.92 * var(--tall));
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -93,7 +93,7 @@
   font-size: clamp(7rem, 5rem + 9vw, 13rem);
   font-stretch: 75%;
   font-weight: 900;
-  line-height: 1;
+  line-height: calc(1 * var(--tall));
   animation: land 0.35s var(--ease-out);
 }
 
@@ -108,15 +108,16 @@
   font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
   font-stretch: 75%;
   font-weight: 850;
-  line-height: 1.1;
+  line-height: calc(1.1 * var(--tall));
   text-align: center;
   overflow-wrap: anywhere;
   transform: translateY(-50%);
 }
 
+/* On the right in every language, because the table keeps its sides */
 .leave {
   position: absolute;
-  inset-inline-end: 16px;
+  right: 16px;
   bottom: 12px;
   z-index: 2;
   display: flex;
@@ -184,7 +185,7 @@
 @media (max-width: 640px), (pointer: coarse) {
   .leave {
     top: 118px;
-    inset-inline-end: 8px;
+    right: 8px;
     bottom: auto;
   }
 
@@ -198,7 +199,7 @@
 @media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .leave {
     top: 8px;
-    inset-inline-end: 8px;
+    right: 8px;
   }
 
   .riders {

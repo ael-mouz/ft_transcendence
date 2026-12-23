@@ -39,7 +39,7 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
 - Bootstrap classes such as `btn btn-primary`, `form-control` and `nav-tabs` already match.
 
 The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers
-Latin letters only.
+Latin letters only, so Arabic ones come from Changa.
 
 ## What the browser would draw by itself
 
@@ -98,7 +98,33 @@ Players choose these under Settings, Accessibility. The contrast follows their d
 - **The sound guide** in `src/lib/game/ballGuide.ts` plays where the ball will reach the player's side: the ear says
   which way to move, the pitch how far, and a high tone in both ears that the paddle is in place.
 
-## Words
+## Words and languages
 
-New screens keep their words in `src/text/en.json` and read them with `t('sound.on')` from `src/lib/text.ts`. A
-translation will be one more file beside it. Older pages still have their words inside them.
+The game speaks English, French and Arabic. The words are in `src/text`, one file for each language, and `en.json` is
+the one to start from. A player's choice is kept in the `language` cookie. Without it, the browser's languages decide.
+
+- Read words with `t('sound.on')` from `src/lib/text.ts`, only while something renders or answers an event. At the top
+  of a file it's too early to know the language. Server components use `const t = getText()` from
+  `src/lib/serverText.ts`.
+- Put values in braces, `"Level {level}"`, and pass them along: `t('profile.level', { level })`. Words that depend on a
+  number have one text for each plural form, such as `{ "one": "{count} hit", "other": "{count} hits" }`. Arabic has up to
+  six. `<Phrase>` puts elements, such as keys, inside a sentence.
+- Write numbers, dates and units with `src/lib/stats.ts`, and months and countries with `src/lib/names.ts`.
+- `npm run check-text` finds keys and values that a language lacks. The TypeScript check knows the keys of `en.json`.
+- A new language is one more file in `src/text`, a line in `src/lib/languages.ts` and in `src/lib/serverText.ts`, and
+  one in `LANGUAGES` of the back end's settings.
+
+Messages of the back end go through `gettext("…")` and are translated in `app/back-end/locale`. After a change, run
+`python manage.py makemessages -a --no-location --no-wrap` and `python manage.py compilemessages`, and commit the `.mo`
+files too, because the servers have no compiler for them. Messages over WebSockets, and notifications, stay in English
+there, and `src/lib/serverWords.ts` translates them.
+
+### From right to left
+
+Arabic mirrors the page, so write styles with `margin-inline-start`, `inset-inline-end` and `text-align: start` instead
+of left and right. For what these can't turn around, `tokens.css` has `var(--to-end)` as the angle of a gradient and
+`var(--flip)` as a factor for `translateX`. Arabic letters are taller: write tight lines as
+`line-height: calc(0.8 * var(--tall))`.
+
+Everything on a table keeps its sides in every language, because the paddles do. Those parts have `dir="ltr"`, and
+their styles use left and right.

@@ -15,6 +15,8 @@ import Ladders from '@/components/Career/Ladders';
 import MatchList from '@/components/Career/MatchList';
 import { Career, careerPath } from '@/lib/career';
 import usePageData from '@/lib/pageData';
+import { placeName } from '@/lib/names';
+import { formatShare } from '@/lib/stats';
 import { t } from '@/lib/text';
 
 interface Profile {
@@ -46,7 +48,7 @@ interface Props {
   isMe?: boolean;
 }
 
-const share = (part: number, total: number) => (total ? ((part / total) * 100).toFixed(1) : '0.0') + '%';
+const share = (part: number, total: number) => formatShare(total ? Math.round((1000 * part) / total) / 10 : 0);
 
 /** A player's career: their ranks, matches and badges. For "my profile" and the profiles of others. */
 export default function ProfileView({ profile, actions, isMe = false }: Props) {
@@ -62,9 +64,9 @@ export default function ProfileView({ profile, actions, isMe = false }: Props) {
         <div className={styles.identity}>
           <h1 className={`page-title ${styles.name}`}>{profile.username}</h1>
           <p className={styles.meta}>
-            {fullName}
+            <bdi>{fullName}</bdi>
             {fullName && profile.location ? ', ' : ''}
-            {profile.location}
+            <bdi>{profile.location && placeName(profile.location)}</bdi>
           </p>
           <div className={styles.actions}>{actions}</div>
         </div>
@@ -102,8 +104,14 @@ function Overview({ profile }: { profile: Profile }) {
       <div className={styles.grid}>
         <section className="panel">
           <h2 className="panel-title">{t('profile.about')}</h2>
-          {profile.quote && <blockquote className={styles.quote}>{profile.quote}</blockquote>}
-          <p className={styles.intro}>{profile.intro || t('profile.noBio')}</p>
+          {profile.quote && (
+            <blockquote className={styles.quote} dir="auto">
+              {profile.quote}
+            </blockquote>
+          )}
+          <p className={styles.intro} dir="auto">
+            {profile.intro || t('profile.noBio')}
+          </p>
           <div className={styles.levelRow}>
             <span>{t('profile.level', { level: Math.floor(level) })}</span>
             <span>{t('profile.toNext', { progress })}</span>
