@@ -25,7 +25,7 @@ interface Props {
   /** Only for a player at this keyboard. */
   attackKey?: (typeof attackKeys)[keyof typeof attackKeys];
   /** On a touch screen, the attack moves down to the player's thumbs. */
-  floats?: boolean;
+  floats?: 'center' | 'left' | 'right';
 }
 
 const press = (code: string) => document.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
@@ -47,7 +47,7 @@ export default function Energy({ character, energy, effects, attackKey, floats }
     <div className={styles.energy} style={{ '--power': color } as React.CSSProperties}>
       <button
         type="button"
-        className={`${styles.attack} ${attackKey ? styles.mine : ''} ${floats ? styles.floats : ''} ${isReady ? styles.ready : ''}`}
+        className={`${styles.attack} ${attackKey ? styles.mine : ''} ${floats ? `${styles.floats} ${styles[floats]}` : ''} ${isReady ? styles.ready : ''}`}
         disabled={!attackKey || !isReady}
         title={text}
         aria-label={`${t('match.attack', { attack: name })}. ${t('match.energy', { energy, full: FULL_ENERGY })}`}

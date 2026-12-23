@@ -23,7 +23,7 @@
   text-transform: uppercase;
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .rule {
     bottom: 206px;
     padding: 8px 14px;
@@ -32,5 +32,25 @@
 
   .rule strong {
     font-size: 1.2rem;
+  }
+}
+
+/* One strip along the bottom of the table, clear of the paddles at its ends */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .rule {
+    right: 0;
+    bottom: 8px;
+    left: 0;
+    max-width: calc(100% - 240px);
+    margin: 0 auto;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .rule strong {
+    display: inline;
+    margin-right: 8px;
+    font-size: 0.95rem;
   }
 }

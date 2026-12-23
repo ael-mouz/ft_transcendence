@@ -38,7 +38,7 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
   if (gameState === 'lobby')
     return (
       <Queue isPrivate={room !== null} wasRequeued={match.wasRequeued}>
-        <Crest src={connectionInfo.user_image} level={connectionInfo.level ?? undefined} />
+        <Crest className={styles.waiting} src={connectionInfo.user_image} level={connectionInfo.level ?? undefined} />
       </Queue>
     );
 

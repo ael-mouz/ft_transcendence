@@ -84,7 +84,8 @@ export default function Computer() {
                 <span>{text}</span>
               </button>
             ))}
-            <p className={styles.note}>
+            <p className={`by-touch ${styles.note}`}>{t('touch.practice')}</p>
+            <p className={`by-key ${styles.note}`}>
               Move with <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd>, and pause with <kbd>Space</kbd>. These
               matches are practice, so they don’t change your level or rank.
             </p>

@@ -211,23 +211,32 @@
   }
 }
 
-/* Keep the near side of the table above the touch buttons */
-@media (hover: none) and (pointer: coarse) {
+/* Keep the near side of the table, and the player's own plate, above the touch buttons */
+@media (pointer: coarse) {
+  .me {
+    bottom: 104px;
+  }
+
   .canvas {
     bottom: 116px;
   }
 }
 
-@media (hover: none) and (pointer: coarse) and (max-height: 480px) {
+/* On a phone on its side, the table has the whole height and the buttons stay beside it */
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
   .canvas {
-    bottom: 48px;
+    bottom: 0;
   }
 
-  /* The table is where the attack would be, so it goes above the button on the left */
-  .me.me button {
-    bottom: calc(116px + env(safe-area-inset-bottom));
-    left: 92px;
-    width: 100px;
-    transform: none;
+  .rule {
+    top: 106px;
+    bottom: auto;
+    width: 176px;
+  }
+
+  .rule > p {
+    inset: 0 auto auto 8px;
+    max-width: 168px;
+    margin: 0;
   }
 }

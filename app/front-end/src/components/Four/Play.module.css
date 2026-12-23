@@ -48,9 +48,27 @@
 }
 
 /* Above the buttons that move the paddle */
-@media (hover: none) and (pointer: coarse) {
+@media (pointer: coarse) {
   .leave {
     right: 12px;
     bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (pointer: coarse) and (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .leave {
+    top: 108px;
+    bottom: auto;
+    right: 8px;
+  }
+
+  .out {
+    bottom: 12px;
+    gap: 8px;
+    padding: 12px 20px 14px;
+  }
+
+  .outTitle {
+    font-size: 2rem;
   }
 }

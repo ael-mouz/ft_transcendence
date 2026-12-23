@@ -134,7 +134,7 @@ const TableControls: React.FC<Props> = ({
         }}
       >
         <IoColorPalette aria-hidden="true" />
-        Adjust table
+        <span className={styles.label}>Adjust table</span>
       </button>
     </div>
   );

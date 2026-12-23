@@ -29,12 +29,19 @@ interface Props {
   onEnd: (result: MatchResult, scores: Scores) => void;
 }
 
+/* From the side, as the two players of a local match sit. A phone held upright is too narrow for that, so a player
+   alone looks along the table there. */
+const firstView = (mode: 'computer' | 'local') =>
+  mode === 'computer' && window.matchMedia('(max-width: 575px) and (orientation: portrait)').matches
+    ? tableViews.vertical
+    : tableViews.horizontal;
+
 /* A match against the computer, or between two people at this keyboard. The server runs it, like any other match. */
 export default function PracticeMatch({ match, players, characters, onEnd }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  const [view, setView] = useState<string>(() => Cookies.get('local_table_view') ?? tableViews.horizontal);
+  const [view, setView] = useState<string>(() => Cookies.get('local_table_view') ?? firstView(match.mode));
   const { webSocket, gameState, connectionInfo, scores, result, isLost } = useWebSocket(url);
 
   useEffect(() => {
@@ -105,11 +112,15 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
           <p className={styles.overlayTitle}>Paused</p>
-          <p className={styles.note}>Press Space or the pause button to go on.</p>
+          <p className={`by-key ${styles.note}`}>Press Space to go on.</p>
+          <p className={`by-touch ${styles.note}`}>Press the pause button to go on.</p>
         </div>
       )}
-      {match.mode === 'computer' && !result && (
-        <TouchControls keys={view === tableViews.horizontal ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'} />
+      {!result && (
+        <TouchControls
+          keys={view === tableViews.horizontal ? 'ArrowUp ArrowDown' : 'ArrowLeft ArrowRight'}
+          shared={match.mode === 'local'}
+        />
       )}
     </>
   );

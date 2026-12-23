@@ -1,7 +1,7 @@
 .figures {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-  gap: 0 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(152px, 100%), 1fr));
+  gap: 0 16px;
   margin: 0 0 -20px;
 }
 
@@ -314,5 +314,9 @@
 @media (max-width: 700px) {
   .wide {
     display: none;
+  }
+
+  .player {
+    max-width: 36vw;
   }
 }

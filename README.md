@@ -53,8 +53,10 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Light trails, a second game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
-- **Local play.** Two players on one keyboard, as a single match or a full local tournament.
-- **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you. Online matches and these also have touch controls for phones.
+- **Local play.** Two players on one keyboard or one touch screen, as a single match or a full local tournament.
+- **Versus computer.** Practice alone at three levels. The computer sees the table once a second and moves no faster than you.
+- **Phones and tablets.** Every screen fits a phone or a tablet, upright or on its side, and every game mode has touch controls.
+- **Your browser.** Chrome, Edge, Firefox and Safari. If a browser can't draw 3D, the game says so and explains what to change.
 - **Play from a terminal.** `make play` opens the game in a terminal window, against people who play in their browser. See the [terminal guide](docs/terminal.md).
 - **Disconnect handling.** A player who drops has 20 seconds to come back before the match is forfeited.
 - **Your table.** Choose the table, ball and paddle colours, the camera angle and the ball speed.

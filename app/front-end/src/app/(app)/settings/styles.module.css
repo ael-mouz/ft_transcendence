@@ -179,7 +179,7 @@
 }
 
 @media (max-width: 560px) {
-  .toggleRow:has(.rowButton) {
+  .toggleRow:has(.rowButton, select) {
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;

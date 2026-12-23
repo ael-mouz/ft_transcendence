@@ -96,13 +96,13 @@
 
 .text {
   min-width: 0;
-  max-width: 38vw;
+  max-width: calc(41vw - 118px);
 }
 
 .name {
   display: block;
   overflow: hidden;
-  font-size: clamp(2rem, 5.4vw, 5.6rem);
+  font-size: clamp(1.9rem, 4.6vw, 5.6rem);
   font-stretch: 75%;
   font-weight: 900;
   line-height: 0.95;

@@ -140,20 +140,6 @@
   line-height: 2;
 }
 
-.byTouch {
-  display: none;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .byTouch {
-    display: block;
-  }
-
-  .guide .byKey {
-    display: none;
-  }
-}
-
 .orbs {
   display: grid;
   gap: 9px;
@@ -214,6 +200,12 @@
   text-align: right;
 }
 
+/* The name takes the room that is left, and a long one is shortened */
+.board td:nth-child(2) {
+  width: 100%;
+  max-width: 0;
+}
+
 .mine {
   background: rgb(255 71 85 / 0.1);
 }
@@ -265,11 +257,25 @@
     --size: 76px;
   }
 
+  .rank > :last-child {
+    min-width: 0;
+  }
+
+  .figures {
+    gap: 4px 16px;
+  }
+
   .player {
     max-width: 34vw;
   }
 
   .tierName {
     display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .figures {
+    grid-template-columns: 1fr;
   }
 }

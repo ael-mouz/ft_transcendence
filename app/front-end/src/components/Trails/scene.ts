@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import createRenderer from '@/lib/game/renderer';
 import createScenery from '@/components/PongGame/scenery';
 import { arenas, orbs as orbLooks } from '@/lib/game/arsenal';
 import { motionIsReduced } from '@/lib/preferences';
@@ -63,9 +64,7 @@ export default function createScene(container: HTMLElement, { setup, colors }: O
   world.scale.setScalar(SCALE);
   scene.add(world);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.appendChild(renderer.domElement);
+  const renderer = createRenderer(container);
 
   const place = ([x, y]: readonly [number, number]) => [x - width / 2 + 0.5, y - height / 2 + 0.5] as const;
   const basic = (color: THREE.ColorRepresentation, opacity = 1) =>
