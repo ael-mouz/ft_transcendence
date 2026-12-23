@@ -75,3 +75,18 @@
     object-position: 50% 20%;
   }
 }
+
+/* On a phone on its side the levels come first */
+@media (max-height: 480px) and (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portrait {
+    display: none;
+  }
+
+  .level {
+    padding: 14px 20px;
+  }
+}

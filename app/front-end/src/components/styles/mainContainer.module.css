@@ -1,6 +1,8 @@
 .shell {
+  --frame-left: 232px;
+  --frame-right: 84px;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr) 84px;
+  grid-template-columns: var(--frame-left) minmax(0, 1fr) var(--frame-right);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -32,12 +34,14 @@
 
 @media (max-width: 1279px) {
   .shell {
-    grid-template-columns: 76px minmax(0, 1fr) 84px;
+    --frame-left: 76px;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 480px) and (max-width: 960px) {
   .shell {
+    --frame-left: 0px;
+    --frame-right: 0px;
     grid-template-rows: 56px minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
   }
@@ -54,6 +58,28 @@
 
   .sidebar,
   .rail {
+    display: none;
+  }
+}
+
+/* A phone on its side is short, so the bar stands at the left. An open keyboard makes an upright phone short too. */
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 960px) {
+  .shell {
+    --frame-left: 52px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--frame-left) minmax(0, 1fr);
+  }
+
+  .topbar {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 0;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .topbar > :not(button) {
     display: none;
   }
 }

@@ -4,6 +4,13 @@
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  /* A light edge where there are more tabs. The first two layers move along with the tabs and cover it at the ends. */
+  background:
+    linear-gradient(90deg, var(--bg) 40%, transparent) left / 40px 100% local,
+    linear-gradient(270deg, var(--bg) 40%, transparent) right / 40px 100% local,
+    linear-gradient(90deg, rgb(255 235 235 / 0.22), transparent) left / 18px 100% scroll,
+    linear-gradient(270deg, rgb(255 235 235 / 0.22), transparent) right / 18px 100% scroll;
+  background-repeat: no-repeat;
 }
 
 .tabs button,

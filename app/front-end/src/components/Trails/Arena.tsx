@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { IoFlash, IoPause } from 'react-icons/io5';
 import Avatar from '@/components/Avatar/Avatar';
 import { orbs, orbText } from '@/lib/game/arsenal';
@@ -98,7 +98,7 @@ export default function Arena({ match, setup, colors }: Props) {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const boost = (on: boolean) => () => send({ action: 'boost', seat: you[0], on });
+  const boost = (seat: number, on: boolean) => () => send({ action: 'boost', seat, on });
 
   return (
     <div className={styles.match}>
@@ -142,7 +142,7 @@ export default function Arena({ match, setup, colors }: Props) {
         )}
       </div>
 
-      <div className={styles.controls} data-sound="none">
+      <div className={`${styles.controls} ${you.length > 1 ? styles.shared : ''}`} data-sound="none">
         {isPractice && (
           <button
             type="button"
@@ -153,31 +153,33 @@ export default function Arena({ match, setup, colors }: Props) {
             <IoPause aria-hidden />
           </button>
         )}
-        {you.map((seat) => (
-          <div key={seat} className={styles.energy} style={{ '--rider': colors[seat] } as React.CSSProperties}>
-            <IoFlash aria-hidden />
-            <span className={styles.meter} title={t('trails.play.energy')}>
-              <span
-                ref={(element) => {
-                  meters.current[seat] = element;
-                }}
-              />
-            </span>
-          </div>
+        {/* As on the keyboard, the second rider is on the left */}
+        {[...you].reverse().map((seat) => (
+          <Fragment key={seat}>
+            <div className={styles.energy} style={{ '--rider': colors[seat] } as React.CSSProperties}>
+              <IoFlash aria-hidden />
+              <span className={styles.meter} title={t('trails.play.energy')}>
+                <span
+                  ref={(element) => {
+                    meters.current[seat] = element;
+                  }}
+                />
+              </span>
+            </div>
+            <button
+              type="button"
+              className={`${styles.boost} ${seat === you[0] ? '' : styles.second}`}
+              style={you.length > 1 ? ({ '--fill': colors[seat] } as React.CSSProperties) : undefined}
+              onPointerDown={boost(seat, true)}
+              onPointerUp={boost(seat, false)}
+              onPointerCancel={boost(seat, false)}
+              onPointerLeave={boost(seat, false)}
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              {t('trails.play.boost')}
+            </button>
+          </Fragment>
         ))}
-        {you.length === 1 && (
-          <button
-            type="button"
-            className={styles.boost}
-            onPointerDown={boost(true)}
-            onPointerUp={boost(false)}
-            onPointerCancel={boost(false)}
-            onPointerLeave={boost(false)}
-            onContextMenu={(event) => event.preventDefault()}
-          >
-            {t('trails.play.boost')}
-          </button>
-        )}
       </div>
     </div>
   );

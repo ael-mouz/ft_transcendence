@@ -107,30 +107,31 @@ function Guide() {
       <dl className={styles.keys}>
         <div>
           <dt>{t('trails.guide.turn')}</dt>
-          <dd className={styles.byKey}>
+          <dd className="by-key">
             <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd>
             {or}
             <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
           </dd>
-          <dd className={styles.byTouch}>{t('trails.guide.turnTouch')}</dd>
+          <dd className="by-touch">{t('trails.guide.turnTouch')}</dd>
         </div>
         <div>
           <dt>{t('trails.guide.boost')}</dt>
-          <dd className={styles.byKey}>
+          <dd className="by-key">
             {t('trails.guide.hold')} <kbd>Space</kbd>
             {or}
             <kbd>Enter</kbd>
           </dd>
-          <dd className={styles.byTouch}>{t('trails.guide.boostTouch')}</dd>
+          <dd className="by-touch">{t('trails.guide.boostTouch')}</dd>
         </div>
-        <div className={styles.byKey}>
+        <div className="by-key">
           <dt>{t('trails.guide.pause')}</dt>
           <dd>
             <kbd>P</kbd>
           </dd>
         </div>
       </dl>
-      <p className={styles.byKey}>{t('trails.guide.second')}</p>
+      <p className="by-key">{t('trails.guide.second')}</p>
+      <p className="by-touch">{t('trails.guide.secondTouch')}</p>
       <p>{t('trails.guide.energy')}</p>
       <h3>{t('trails.guide.orbs')}</h3>
       <ul className={styles.orbs}>

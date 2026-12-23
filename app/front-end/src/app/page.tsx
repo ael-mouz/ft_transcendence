@@ -31,7 +31,7 @@ const LandingPage = () => {
             wins
           </h1>
           <p className={styles.lead}>
-            3D ping pong in your browser. Play a friend on one keyboard, find an opponent online, or fight through an
+            3D ping pong in your browser. Play a friend on one device, find an opponent online, or fight through an
             eight-player knockout.
           </p>
           <div className={styles.actions}>

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TableColors, createTableCamera, paint } from '@/lib/game/tableView';
 import { ArenaId, arenas } from '@/lib/game/arsenal';
+import createRenderer from '@/lib/game/renderer';
 import Ball from './Ball';
 import Boundary from './Boundary';
 import Paddle from './Paddle';
@@ -55,9 +56,8 @@ export default function createTable(
   const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
   camera.position.set(...from);
 
-  const renderer = new THREE.WebGLRenderer();
+  const renderer = createRenderer(container);
   renderer.setSize(container.clientWidth, container.clientHeight);
-  container.appendChild(renderer.domElement);
 
   const tableCamera = createTableCamera(camera, renderer.domElement, view);
   tableCamera.show(view, flightSeconds);
@@ -78,10 +78,13 @@ export default function createTable(
   scene.add(sun);
 
   const resize = () => {
+    if (!container.clientWidth || !container.clientHeight) return;
     tableCamera.resize(container.clientWidth / container.clientHeight);
     renderer.setSize(container.clientWidth, container.clientHeight);
   };
-  window.addEventListener('resize', resize);
+  // Turning a phone changes the layout around the table too, not only the window
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
 
   let frame = 0;
   let last = performance.now();
@@ -115,7 +118,7 @@ export default function createTable(
     show: tableCamera.show,
     dispose: () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
+      observer.disconnect();
       tableCamera.dispose();
       scenery.dispose();
       scene.traverse((object) => {

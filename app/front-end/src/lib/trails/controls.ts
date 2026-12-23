@@ -29,7 +29,7 @@ interface Controls {
   onPause: () => void;
 }
 
-/* Listens to the keyboard, and to swipes on the arena. Returns a function that stops listening. */
+/* Listens to the keyboard, and to swipes on the arena: two riders have half of it each. Returns a function that stops listening. */
 export default function listen({ seats, field, isTurned, onTurn, onBoost, onPause }: Controls) {
   const [first, second = first] = seats;
   const boosting = new Set<number>();
@@ -64,20 +64,27 @@ export default function listen({ seats, field, isTurned, onTurn, onBoost, onPaus
   // A key released in another window is never reported here
   const releaseAll = () => Array.from(boosting).forEach((seat) => boost(seat, false));
 
-  let from: { id: number; x: number; y: number } | null = null;
+  // One finger steers each seat
+  const fingers = new Map<number, { id: number; x: number; y: number }>();
   const touch = ({ pointerId, clientX, clientY }: PointerEvent) => {
-    from ??= { id: pointerId, x: clientX, y: clientY };
+    const { left, width } = field.getBoundingClientRect();
+    const seat = clientX < left + width / 2 ? second : first;
+    if (!fingers.has(seat)) fingers.set(seat, { id: pointerId, x: clientX, y: clientY });
   };
+  const seatOf = (pointerId: number) => Array.from(fingers.keys()).find((seat) => fingers.get(seat)?.id === pointerId);
   const swipe = ({ pointerId, clientX, clientY }: PointerEvent) => {
-    if (from?.id !== pointerId) return;
+    const seat = seatOf(pointerId);
+    const from = seat !== undefined && fingers.get(seat);
+    if (!from) return;
     const [dx, dy] = [clientX - from.x, clientY - from.y];
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
-    turn(first, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+    turn(seat, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
     // The finger can go on to the next turn without leaving the screen
-    from = { id: pointerId, x: clientX, y: clientY };
+    fingers.set(seat, { id: pointerId, x: clientX, y: clientY });
   };
   const lift = ({ pointerId }: PointerEvent) => {
-    if (from?.id === pointerId) from = null;
+    const seat = seatOf(pointerId);
+    if (seat !== undefined) fingers.delete(seat);
   };
 
   document.addEventListener('keydown', press);
