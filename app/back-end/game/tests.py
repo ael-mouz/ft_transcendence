@@ -108,6 +108,18 @@ class SettingsTest(APITestCase):
         self.user.save()
         self.save(email="newer@example.com")
 
+    def test_an_account_without_a_password_can_use_2fa(self):
+        self.user.set_unusable_password()
+        self.user.is_local = False
+        self.user.save()
+        self.client.post("/api/control-2fa")
+        self.user.refresh_from_db()
+        self.save(is_2fa_enabled=True)
+        self.assertTrue(self.user.is_2fa_enabled)
+        self.assertIn("otp", self.save(400, is_2fa_enabled=False))
+        self.save(is_2fa_enabled=False, otp=pyotp.TOTP(self.user.two_fa_secret_key).now())
+        self.assertFalse(self.user.is_2fa_enabled)
+
     def test_guessing_the_password_in_settings_is_limited(self):
         for _ in range(MAX_FAILURES):
             self.save(400, email="new@example.com", current_password="wrong")
