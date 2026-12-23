@@ -13,7 +13,6 @@ from game.engine.computer import LEVELS
 from game.engine.live import LiveMatch
 from game.engine.pong import Pong
 from game.records import DEFAULT_TABLE, NO_STATS
-from trails.lobby import matches as trails_matches
 
 # Guests get a part of the server that players with an account can do without: this many matches at
 # once, and none at all while half of the server's places are taken. 0 turns guests away.
@@ -49,7 +48,7 @@ def _forget(match):
 
 def _is_busy():
     guests = sum(isinstance(match, GuestMatch) for match in registry.matches.values())
-    running = registry.count_running() + len(trails_matches)
+    running = registry.count_running()
     return guests >= GUEST_LIMIT or running >= registry.MATCH_LIMIT / 2
 
 

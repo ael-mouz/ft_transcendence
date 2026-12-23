@@ -78,7 +78,7 @@ class NginxTest(SimpleTestCase):
             "social": ["user_data", "chat/lobby"],
             "games": [
                 "pingpong/", "pingpong/private/", "pingpong/guest/", "pingpong/tournament/1/",
-                f"pingpong/match/{'a' * 32}/", "trails/", "party/",
+                f"pingpong/match/{'a' * 32}/", "party/",
             ],
         }
         checked = 0
@@ -93,7 +93,7 @@ class NginxTest(SimpleTestCase):
                 self.assertTrue(any(p.pattern.match(f"ws/{path}") for p in patterns), path)
             self.assertEqual(len(patterns), len(paths))
             checked += len(patterns)
-        self.assertEqual(checked, 9)
+        self.assertEqual(checked, 8)
 
     def test_the_admin_site(self):
         for model in admin.site._registry:

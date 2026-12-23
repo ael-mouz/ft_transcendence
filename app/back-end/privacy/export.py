@@ -9,7 +9,6 @@ from chat.models import Messages
 from dashboards.models import Friendship, Notification
 from game.models import GameTable, MatchPlayer, Tournaments, UserAchievements
 from hockey.models import HockeyRating
-from trails.models import TrailsRating
 
 ACCOUNT = (
     "email", "username", "display_name", "first_name", "last_name", "image_url", "location",
@@ -39,9 +38,6 @@ def export_data(user):
         "matches": get_matches(user),
         "rank_history": list(user.rank_history.values("day", "rank")),
         "air_hockey_rating": HockeyRating.objects.filter(user=user)
-        .values("rating", "best", "played", "wins")
-        .first(),
-        "light_trails_rating": TrailsRating.objects.filter(user=user)
         .values("rating", "best", "played", "wins")
         .first(),
         "achievements": list(

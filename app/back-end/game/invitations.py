@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
+from authentication.models import User
 from dashboards.models import Friendship
 from dashboards.notify import notify
 
@@ -19,6 +20,11 @@ def are_friends(user_id, other_id):
         u_one_is_blocked_u_two=False,
         u_two_is_blocked_u_one=False,
     ).exists()
+
+
+def find_friend(user, username):
+    friend = User.objects.filter(username=username).first()
+    return friend if friend and are_friends(user.id, friend.id) else None
 
 
 def can_rematch(user_id, other_id):

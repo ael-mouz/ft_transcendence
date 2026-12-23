@@ -1,13 +1,12 @@
 """The crest of a player in each game: a tier, with three divisions in all but the highest.
 
-Pong goes by the level, which only rises. The other games go by a rating, which also falls.
+Pong goes by the level, which only rises. Air hockey goes by a rating, which also falls.
 """
 
 from bisect import bisect_right
 
 from game.rating import TIERS
 from hockey.models import HockeyRating
-from trails.models import TrailsRating
 
 DIVISIONS = 3
 
@@ -46,7 +45,6 @@ def _steps(ladder):
 STEPS = {
     "pong": _steps(PONG_LADDER),
     "hockey": _steps(RATING_LADDER),
-    "trails": _steps(RATING_LADDER),
 }
 
 
@@ -68,7 +66,6 @@ def get_crest(game, value):
 def get_crests(user):
     """In each game, or None where the player has no rank yet. A first match gives them one."""
     crests = {"pong": get_crest("pong", user.level) if user.rank else None}
-    for game, ratings in (("hockey", HockeyRating), ("trails", TrailsRating)):
-        rating = ratings.objects.filter(user=user).first()
-        crests[game] = get_crest(game, rating.rating) if rating else None
+    rating = HockeyRating.objects.filter(user=user).first()
+    crests["hockey"] = get_crest("hockey", rating.rating) if rating else None
     return crests
