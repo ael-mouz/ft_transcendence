@@ -71,6 +71,28 @@ export default function Rules({ show, onClose }: { show: boolean; onClose: () =>
           </ul>
         </section>
         <section>
+          <h3>{t('lobby.mode.hockey.name')}</h3>
+          <p>{t('hockey.rules')}</p>
+          <p>{t('hockey.hold')}</p>
+          <dl className={styles.keys}>
+            <div>
+              <dt>{t('hockey.move')}</dt>
+              <dd className="by-key">
+                {t('hockey.moveMouse')} <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> {t('common.or')}{' '}
+                <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>
+              </dd>
+              <dd className="by-touch">{t('hockey.moveTouch')}</dd>
+            </div>
+            <div>
+              <dt>{t('hockey.attack')}</dt>
+              <dd className="by-key">
+                {t('hockey.attackClick')} <kbd>{t('common.enter')}</kbd> {t('common.or')} <kbd>E</kbd>
+              </dd>
+              <dd className="by-touch">{t('hockey.attackTouch')}</dd>
+            </div>
+          </dl>
+        </section>
+        <section>
           <h3>{t('lobby.mode.trails.name')}</h3>
           <p>{t('trails.guide.rules')}</p>
           <p>{t('trails.guide.energy')}</p>

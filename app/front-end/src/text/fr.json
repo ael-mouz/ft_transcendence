@@ -1689,7 +1689,8 @@
       "openings": "Premiers palets manqués",
       "saved": "Buts décisifs évités",
       "conceded": "Où les buts ont dépassé {name}",
-      "hitZones": "Où {name} a frappé le palet"
+      "hitZones": "Où {name} a frappé le palet",
+      "fastest": "Palet le plus rapide du match, {speed}"
     },
     "arena": {
       "court": "Une patinoire simple, à vos couleurs.",

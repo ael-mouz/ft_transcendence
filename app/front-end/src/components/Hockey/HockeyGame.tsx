@@ -157,7 +157,8 @@ export default function HockeyGame({ webSocket, connectionInfo, players, scores,
             shownPowers = text;
           }
 
-          const length = latest.arcade?.lengths[mine] ?? 1;
+          // How large it is, compared to a usual one
+          const length = (latest.arcade?.lengths[mine] ?? 2 * MALLET_RADIUS) / (2 * MALLET_RADIUS);
           mallet.change(length, latest.arcade ? paceOf(latest.arcade.effects[mine]) : 1);
           const isLive = motion.isRunning(now) && !motion.isReplaying;
           const place = isLive
@@ -199,7 +200,7 @@ export default function HockeyGame({ webSocket, connectionInfo, players, scores,
               right: rink.own,
               aura: new THREE.CylinderGeometry(MALLET_RADIUS + 0.12, MALLET_RADIUS + 0.12, 0.3, 32, 1, true),
               goalWidth: 2 * GOAL_REACH,
-              resize: (mesh, length) => mesh.scale.set(length, 1, length),
+              resize: (mesh, length) => mesh.scale.set(length / (2 * MALLET_RADIUS), 1, length / (2 * MALLET_RADIUS)),
             },
             arena,
           )
@@ -308,7 +309,12 @@ export default function HockeyGame({ webSocket, connectionInfo, players, scores,
         thumb="right"
       />
       {style === 'arcade' && <ArenaRule arena={arena} rule={arenaRule(arena, 'hockey')} />}
-      <div className={`${tableStyles.canvas} ${styles.canvas}`} ref={containerRef} role="img" aria-label={t('hockey.rink')} />
+      <div
+        className={`${tableStyles.canvas} ${styles.canvas}`}
+        ref={containerRef}
+        role="img"
+        aria-label={t('hockey.rink')}
+      />
       {!isOver && (
         <p className={styles.notice}>
           {notice ??

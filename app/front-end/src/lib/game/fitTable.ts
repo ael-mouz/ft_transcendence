@@ -9,7 +9,12 @@ export type Margin = [x: number, y: number];
 const usual: Margin = [1.25, 1.25];
 
 /* Vertical field of view that shows the whole table from a position, on any screen shape. */
-export default function fitTable(position: THREE.Vector3, aspect: number, [reachX, reachZ] = pongTable, [marginX, marginY] = usual) {
+export default function fitTable(
+  position: THREE.Vector3,
+  aspect: number,
+  [reachX, reachZ] = pongTable,
+  [marginX, marginY] = usual,
+) {
   const corners = [-reachX, reachX].flatMap((x) => [-reachZ, reachZ].map((z) => new THREE.Vector3(x, 0, z)));
   const camera = new THREE.PerspectiveCamera();
   camera.position.copy(position);

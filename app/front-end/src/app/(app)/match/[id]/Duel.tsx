@@ -4,7 +4,7 @@ import Slab from '@/components/Slab/Slab';
 import Avatar from '@/components/Avatar/Avatar';
 import { characterOf } from '@/lib/game/characters';
 import { formatDuration, formatHits, formatSpeed, type MatchSeat, type Point } from '@/lib/stats';
-import { t } from '@/lib/text';
+import { t, type TextKey } from '@/lib/text';
 import styles from './Duel.module.css';
 
 /* The parts of a match report that only a match between two has */
@@ -101,7 +101,7 @@ function Key({ players }: { players: Players }) {
 }
 
 /** The points that a player would tell others about, in the order they were played. */
-export function Moments({ players, points }: Props) {
+export function Moments({ players, points, fastestText }: Props & { fastestText: TextKey }) {
   const scores = { 1: 0, 2: 0 };
   const steps = points.map((point) => {
     scores[point.seat] += 1;
@@ -123,7 +123,7 @@ export function Moments({ players, points }: Props) {
   const moments = [
     turn && { ...turn, text: t('stats.moment.lead', { name: turn.by.name }) },
     { ...rally, text: t('stats.moment.rally', { name: rally.by.name, hits: formatHits(rally.hits) }) },
-    { ...fastest, text: t('stats.moment.speed', { speed: formatSpeed(fastest.top_speed) }) },
+    { ...fastest, text: t(fastestText, { speed: formatSpeed(fastest.top_speed) }) },
     { ...last, text: t('stats.moment.last', { name: last.by.name, time: formatDuration(last.seconds) }) },
   ]
     .filter((moment) => moment !== undefined)

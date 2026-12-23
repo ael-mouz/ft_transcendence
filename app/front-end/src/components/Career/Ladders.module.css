@@ -1,8 +1,8 @@
 .ladders {
   display: grid;
-  grid-template-columns: repeat(2, 190px);
+  grid-template-columns: repeat(3, 160px);
   align-items: start;
-  gap: 28px;
+  gap: 24px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -46,14 +46,14 @@
 
 @media (max-width: 1279px) {
   .ladders {
-    grid-template-columns: repeat(2, 160px);
-    gap: 20px;
+    grid-template-columns: repeat(3, 132px);
+    gap: 16px;
   }
 }
 
 @media (max-width: 1023px) {
   .ladders {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
   }
 }

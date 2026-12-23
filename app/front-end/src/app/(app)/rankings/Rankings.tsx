@@ -25,7 +25,7 @@ interface Entry {
   image: string | null;
   isOnline: boolean;
   crest: Rank;
-  /** The level in Pong, the rating in light trails. */
+  /** The level in Pong, the rating in the other games. */
   value: number;
   played: number;
   wins: number;
@@ -47,7 +47,7 @@ interface PongBoard {
   me: PongPlayer | null;
 }
 
-const boards = ['pong', 'trails', 'records'] as const;
+const boards = ['pong', 'hockey', 'trails', 'records'] as const;
 type Tab = (typeof boards)[number];
 type Game = Exclude<Tab, 'records'>;
 type Scope = 'everyone' | 'friends';
@@ -62,7 +62,7 @@ const pongEntry = ({ rank, image_url, is_online, level, ...player }: PongPlayer)
   value: level,
 });
 
-const trailsEntry = ({ position, image_url, rating, ...player }: Leaderboard['players'][number]): Entry => ({
+const ratingEntry = ({ position, image_url, rating, ...player }: Leaderboard['players'][number]): Entry => ({
   ...player,
   place: position,
   image: image_url,
@@ -107,7 +107,7 @@ export default function Rankings() {
       </div>
       {tab === 'records' && <Records />}
       {tab === 'pong' && <PongRanking key={scope} scope={scope} />}
-      {tab === 'trails' && <TrailsRanking />}
+      {(tab === 'hockey' || tab === 'trails') && <RatingRanking key={tab} game={tab} />}
     </div>
   );
 }
@@ -127,11 +127,12 @@ function PongRanking({ scope }: { scope: Scope }) {
   );
 }
 
-function TrailsRanking() {
-  const { data, status, failed } = usePageData<Leaderboard>('trails/leaderboard');
+/** The games where strangers' results move a rating. */
+function RatingRanking({ game }: { game: Exclude<Game, 'pong'> }) {
+  const { data, status, failed } = usePageData<Leaderboard>(`${game}/leaderboard`);
   if (failed) return <ErrorScreen code={errorFor(status)} />;
   if (!data) return <Loader label={t('leaderboard.loading')} />;
-  return <Board game="trails" players={data.players.map(trailsEntry)} me={data.me && trailsEntry(data.me)} hasPodium />;
+  return <Board game={game} players={data.players.map(ratingEntry)} me={data.me && ratingEntry(data.me)} hasPodium />;
 }
 
 interface BoardProps {
@@ -185,7 +186,7 @@ function Board({ game, players, me, hasPodium }: BoardProps) {
       {!me && (
         <p className="empty">
           {t(`career.unranked.${game}`)}{' '}
-          <Link href={game === 'trails' ? '/game?mode=trails' : '/game?mode=duel'}>{t('leaderboard.playNow')}</Link>
+          <Link href={`/game?mode=${game === 'pong' ? 'duel' : game}`}>{t('leaderboard.playNow')}</Link>
         </p>
       )}
     </>

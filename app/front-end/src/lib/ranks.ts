@@ -12,7 +12,7 @@ export interface Rank {
 }
 
 /** Null before the first ranked match. */
-export type Ranks = Record<'pong' | 'trails', Rank | null>;
+export type Ranks = Record<'pong' | 'hockey' | 'trails', Rank | null>;
 
 const numerals = ['', 'I', 'II', 'III'];
 
