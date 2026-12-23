@@ -1,7 +1,7 @@
 .lobby {
   display: grid;
   gap: var(--gap);
-  padding-top: 20px;
+  padding-top: 24px;
 }
 
 .head {
@@ -10,40 +10,41 @@
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: var(--gap);
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--gap);
 }
 
 .actions {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px 24px;
-  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px 12px;
 }
 
 .actions > :global(.hero) {
-  grid-column: 2;
-  min-width: 260px;
+  flex: 1;
+  min-height: 70px;
+  padding: 0 24px;
 }
 
 .leave {
-  grid-row: 1;
-  grid-column: 3;
-  justify-self: end;
+  min-height: 0;
 }
 
 .note {
-  grid-column: 1 / -1;
-  min-height: 1.5em;
+  flex-basis: 100%;
   margin: 0;
   color: var(--soft);
-  text-align: center;
 }
 
-.more {
-  justify-self: start;
+.note:empty {
+  display: none;
 }
 
 .moved {
@@ -61,50 +62,58 @@
 }
 
 @media (max-width: 1279px) {
-  .columns {
+  .lobby {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lobby > :not(.columns, .about),
+  .columns > :first-child,
+  .about > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The friends stand beside the rank, and the last matches under both */
+  .columns,
+  .about {
+    display: contents;
+  }
+
+  .about > :first-child {
+    order: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .lobby {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* The button stays at hand while the friends and the setup are scrolled */
+/* The button stays at hand while everything else is scrolled */
 @media (max-width: 767px) {
   .lobby {
-    padding-bottom: 150px;
+    gap: 14px;
+    padding-top: 16px;
+    padding-bottom: 130px;
   }
 
   .actions {
     position: fixed;
-    inset-inline-end: 0;
-    bottom: 0;
-    inset-inline-start: 0;
+    inset-inline: 0;
+    bottom: var(--frame-bottom);
     z-index: 5;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    padding: 10px 14px;
     border-top: 1px solid var(--line);
     background: var(--surface);
   }
 
   .actions > :global(.hero) {
-    grid-row: 2;
-    grid-column: 1;
     min-width: 0;
-    padding: 0 16px;
-  }
-
-  .actions > :global(.hero):last-child,
-  .actions > :global(.hero):not(:has(~ .leave)) {
-    grid-column: 1 / -1;
-  }
-
-  .leave {
-    grid-row: 2;
-    grid-column: 2;
-    min-height: 64px;
   }
 
   .note {
-    grid-row: 1;
+    order: -1;
     font-size: 0.9rem;
+    text-align: center;
   }
 }

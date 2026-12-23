@@ -4,7 +4,7 @@ import { highlightsPath } from '@/lib/stats';
 import MyProfile from './MyProfile';
 import { titled } from '@/lib/pageTitle';
 
-export const generateMetadata = titled('career.nav');
+export const generateMetadata = titled('nav.career');
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab = tabOf((await searchParams).tab);

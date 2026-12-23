@@ -5,6 +5,22 @@
 // cookies set by the back end reach the browser. WebSockets connect to the back end directly.
 const backendOrigin = process.env.BACKEND_ORIGIN?.replace(/\/$/, '');
 
+// Addresses from before the five pages. Notifications and bookmarks still hold them.
+const movedPages = [
+  { source: '/dashboard', destination: '/game' },
+  { source: '/game/trails', destination: '/game?mode=trails' },
+  { source: '/game/Tournament', destination: '/tournaments' },
+  { source: '/leaderboard', destination: '/rankings' },
+  {
+    source: '/statistics',
+    has: [{ type: 'query', key: 'player', value: '(?<player>.+)' }],
+    destination: '/profile/:player?tab=statistics',
+  },
+  { source: '/statistics', destination: '/profile?tab=statistics' },
+  { source: '/chat', destination: '/friends' },
+  { source: '/achievements', destination: '/profile?tab=badges' },
+];
+
 const nextConfig = {
   ...(backendOrigin && {
     env: {
@@ -14,6 +30,9 @@ const nextConfig = {
   }),
   async rewrites() {
     return backendOrigin ? [{ source: '/backend/:path*', destination: `${backendOrigin}/:path*` }] : [];
+  },
+  async redirects() {
+    return movedPages.map((page) => ({ ...page, permanent: false }));
   },
   // Pictures, fonts and models have no version in their name, so browsers keep them for a day and then
   // go on showing them while they look for a newer one.

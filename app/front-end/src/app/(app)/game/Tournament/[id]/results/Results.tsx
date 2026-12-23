@@ -43,7 +43,7 @@ export default function Results({ id }: { id: string }) {
       )}
       <div className={styles.below}>
         {matches && <TournamentProof proof={proof} matches={matches} />}
-        <Link href="/game/Tournament" className={`button quiet ${styles.back}`}>
+        <Link href="/tournaments" className={`button quiet ${styles.back}`}>
           {t('tournament.back')}
         </Link>
       </div>

@@ -30,7 +30,7 @@ export default function Room({ room, send }: Props) {
     <div className="page">
       <div className="page-head">
         <h1 className="page-title">{t(isHost ? 'trails.room.title' : 'trails.room.guest')}</h1>
-        <Link href="/game/trails" className="button quiet">
+        <Link href="/game?mode=trails" className="button quiet">
           {t('trails.room.leave')}
         </Link>
       </div>
@@ -86,7 +86,7 @@ function Friends({ room, send }: Props) {
       </div>
       {data && friends.length === 0 && (
         <p className="empty">
-          {t('trails.room.noFriends')} <Link href="/leaderboard">{t('trails.room.noFriendsLink')}</Link>
+          {t('trails.room.noFriends')} <Link href="/rankings">{t('trails.room.noFriendsLink')}</Link>
         </p>
       )}
       <ul className={styles.friends}>

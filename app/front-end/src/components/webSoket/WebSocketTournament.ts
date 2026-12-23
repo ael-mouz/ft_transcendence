@@ -132,11 +132,11 @@ const useWebSocketTournament = (url: string) => {
         }));
       }
       if (data.message.action === 'info') {
-        router.push('/game/Tournament');
+        router.push('/tournaments');
         toast.info(data.message.info);
       }
       if (data.message.action === 'remake') {
-        router.push('/game/Tournament');
+        router.push('/tournaments');
         toast.error(t('tournaments.reset'));
       }
     };

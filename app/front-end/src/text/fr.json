@@ -355,16 +355,33 @@
       "tab": "Records",
       "loading": "Chargement des records",
       "failed": "Les records n’ont pas pu être chargés. Rechargez la page pour réessayer.",
-      "holder": "Détenteur",
-      "record": "Record",
-      "date": "Date",
       "open": "Personne pour l’instant",
       "matches": "Matchs classés",
       "practice": "Matchs contre l’ordinateur",
       "players": "Joueurs",
       "points": "Points marqués",
       "hits": "Balles frappées",
-      "view": "Voir le match"
+      "view": "Voir le match",
+      "title": "Records de la plateforme",
+      "by": "{name}, {date}"
+    },
+    "lastMatches": {
+      "title": "Vos dix derniers",
+      "of": "Dix derniers matchs",
+      "won": "Gagnés",
+      "wonValue": "{won} sur {played}",
+      "points": "Points",
+      "empty": "Vos résultats apparaissent ici après le premier match en ligne.",
+      "all": "Toutes les statistiques",
+      "streak": "Série",
+      "run": {
+        "one": "{count} gagné",
+        "other": "{count} gagnés"
+      },
+      "runLost": {
+        "one": "{count} perdu",
+        "other": "{count} perdus"
+      }
     }
   },
   "tournament": {
@@ -814,26 +831,22 @@
     "trails": "Traînées de lumière"
   },
   "lobby": {
-    "title": "Salon",
+    "title": "Jouer",
     "modes": "Choisissez un mode",
     "party": "Votre groupe",
     "partyOf": "Groupe de {name}",
     "mode": {
       "duel": {
-        "name": "Duel",
+        "name": "Pong",
         "text": "Un contre un"
       },
       "four": {
         "name": "Quatre joueurs",
-        "text": "Chacun pour soi"
+        "text": "Une table, quatre côtés"
       },
       "trails": {
         "name": "Traînées de lumière",
         "text": "Le dernier en piste gagne"
-      },
-      "tournament": {
-        "name": "Tournoi",
-        "text": "Huit joueurs, un champion"
       },
       "computer": {
         "name": "Ordinateur",
@@ -845,10 +858,9 @@
       }
     },
     "solo": {
-      "duel": "Vous affronterez un joueur connecté en ce moment.",
+      "duel": "Un contre un, le premier à sept points. Vous affronterez un joueur connecté en ce moment.",
       "four": "Vous jouerez avec d’autres joueurs connectés en ce moment.",
       "trails": "Vous roulerez avec d’autres pilotes connectés en ce moment.",
-      "tournament": "Rejoignez un tournoi ou ouvrez le vôtre.",
       "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
       "local": "Jouez contre un ami à côté de vous."
     },
@@ -874,7 +886,7 @@
     "character": "Choisissez votre personnage",
     "characterNote": "Il vous représente ici et sera proposé en premier au début d’un match.",
     "invite": "Inviter",
-    "inviteSlot": "Inviter un ami",
+    "inviteSlot": "Place libre",
     "invited": "Invité",
     "inParty": "Dans votre groupe",
     "cancelInvite": "Annuler l’invitation de {name}",
@@ -890,7 +902,6 @@
     "movedTitle": "Votre salon est ouvert dans un autre onglet",
     "moved": "Un groupe vit dans un seul onglet à la fois.",
     "useHere": "L’utiliser ici",
-    "setup": "Réglages du match",
     "setupHost": "{name} choisit le style et l’arène.",
     "join": "Rejoindre",
     "decline": "Refuser",
@@ -906,17 +917,31 @@
       "away": "Quelqu’un du groupe est absent.",
       "busy": "Toutes les tables sont prises. Réessayez dans une minute."
     },
-    "trailsMore": "Règles, entraînement et classement des traînées de lumière",
-    "back": "Retour au salon"
+    "back": "Retour à Jouer",
+    "trails": {
+      "against": "Contre",
+      "online": "En ligne",
+      "computer": "Ordinateur",
+      "local": "Même appareil"
+    },
+    "rank": {
+      "title": "Votre rang",
+      "failed": "Votre rang ne peut pas être chargé pour l’instant.",
+      "record": "Gagnés et perdus",
+      "rate": "Taux de victoire",
+      "run": "Meilleure série",
+      "rating": "Numéro {place}, cote {rating}",
+      "level": "Numéro {place}, niveau {level}"
+    }
   },
   "career": {
-    "nav": "Carrière",
     "loadFailed": "La carrière ne peut pas être chargée pour le moment. Réessayez dans un instant.",
     "tab": {
       "label": "Carrière",
       "overview": "Vue d’ensemble",
       "matches": "Historique des matchs",
-      "badges": "Badges"
+      "badges": "Badges",
+      "statistics": "Statistiques"
     },
     "place": "{game}, numéro {place}",
     "unplaced": "{game}",
@@ -1041,20 +1066,18 @@
     }
   },
   "nav": {
-    "home": "Accueil",
     "play": "Jouer",
-    "chat": "Discussion",
-    "leaderboard": "Classement",
-    "statistics": "Statistiques",
     "settings": "Réglages",
     "signOut": "Déconnexion",
     "signedOut": "Vous êtes déconnecté.",
     "main": "Principal",
     "homeLink": "Accueil de {game}",
-    "menu": "Menu",
-    "openMenu": "Ouvrir le menu",
-    "openFriends": "Ouvrir la liste d’amis",
-    "profile": "Votre profil"
+    "profile": "Votre profil",
+    "tournaments": "Tournois",
+    "rankings": "Classement",
+    "career": "Carrière",
+    "friends": "Amis",
+    "account": "Votre compte"
   },
   "language": {
     "label": "Langue"
@@ -1204,23 +1227,22 @@
     "empty": "Jouez encore quelques matchs pour obtenir une prévision."
   },
   "leaderboard": {
-    "title": "Classement",
     "everyone": "Tout le monde",
     "friends": "Amis",
     "loading": "Chargement du classement",
-    "rank": "Rang",
+    "rank": "Place",
     "player": "Joueur",
     "level": "Niveau",
-    "wins": "Victoires",
-    "losses": "Défaites",
     "rate": "Taux de victoire",
-    "summary": {
-      "one": "Niveau {level}, {count} victoire",
-      "other": "Niveau {level}, {count} victoires"
-    },
     "empty": "Personne n’a encore joué de match en ligne.",
-    "unranked": "Vous obtenez un rang après votre premier match en ligne.",
-    "playNow": "Jouer maintenant"
+    "playNow": "Jouer maintenant",
+    "scope": "Quels joueurs",
+    "rest": "Tous les autres",
+    "all": "Toutes les places",
+    "tier": "Rang",
+    "standing": "{rank}, niveau {value}",
+    "standingRating": "{rank}, cote {value}",
+    "record": "{wins} gagnés, {losses} perdus"
   },
   "chat": {
     "title": "Discussion",
@@ -1445,18 +1467,17 @@
     "loading": "Chargement des tournois",
     "opening": "Ouverture du tournoi",
     "tab": {
-      "all": "Tous",
       "ongoing": "En cours",
       "completed": "Terminés",
-      "mine": "Mes tournois",
-      "local": "Locaux"
+      "mine": "Les miens",
+      "open": "Ouverts"
     },
     "none": {
-      "all": "Aucun tournoi ici pour l’instant.",
       "mine": "Vous n’avez pas encore créé de tournoi.",
-      "local": "Aucun tournoi local sur cet appareil.",
       "ongoing": "Aucun tournoi n’est en cours.",
-      "search": "Aucun tournoi ne porte ce nom."
+      "search": "Aucun tournoi ne porte ce nom.",
+      "open": "Aucun tournoi n’attend de joueurs. Créez-en un.",
+      "completed": "Aucun tournoi n’a encore été gagné."
     },
     "watch": "Regarder",
     "open": "Ouvrir le tableau",
@@ -1467,8 +1488,6 @@
     },
     "delete": "Supprimer le tournoi",
     "deleteName": "Supprimer {name}",
-    "newLocal": "Nouveau tournoi local",
-    "newOnline": "Nouveau tournoi en ligne",
     "create": "Créer le tournoi",
     "creating": "Création…",
     "created": "Tournoi créé.",
@@ -1494,7 +1513,38 @@
     "semiFinal": "Demi-finale",
     "final": "Finale",
     "versus": "vs",
-    "pick": "Choisissez un tournoi et appuyez sur Regarder pour le suivre en direct."
+    "pick": "Choisissez un tournoi et appuyez sur Regarder pour le suivre en direct.",
+    "hero": {
+      "first": "Huit joueurs,",
+      "second": "un vainqueur",
+      "text": "Gagnez trois matchs d’affilée pour remporter la coupe."
+    },
+    "state": {
+      "open": "Ouvert",
+      "ongoing": "En cours",
+      "finished": "Terminé",
+      "local": "Cet appareil"
+    },
+    "seatsLeft": {
+      "one": "{count} place restante",
+      "other": "{count} places restantes"
+    },
+    "seats": "{count} sur 8",
+    "by": "Créé par {name}, {date}",
+    "finished": "Terminé le {date}",
+    "onDevice": "Huit joueurs autour d’un écran",
+    "rejoin": "Votre tableau",
+    "createOwn": "Créez le vôtre",
+    "createWhere": "En ligne ou sur cet appareil",
+    "cups": "Vos coupes",
+    "where": {
+      "online": "En ligne",
+      "local": "Sur cet appareil"
+    },
+    "whereText": {
+      "online": "Chacun peut prendre l’une des huit places. Il commence quand toutes sont prises.",
+      "local": "Huit amis jouent à tour de rôle sur cet écran. Seul cet appareil le garde."
+    }
   },
   "card": {
     "wins": "Victoires",
@@ -1571,15 +1621,13 @@
   "access": {
     "skip": "Aller à la page",
     "title": {
-      "home": "Accueil",
       "play": "Jouer",
-      "chat": "Discussion",
-      "leaderboard": "Classement",
-      "statistics": "Statistiques",
       "settings": "Réglages",
       "tournaments": "Tournois",
       "signIn": "Se connecter",
-      "signUp": "Créer un compte"
+      "signUp": "Créer un compte",
+      "rankings": "Classement",
+      "friends": "Amis"
     },
     "settings": {
       "title": "Accessibilité",

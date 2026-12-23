@@ -50,7 +50,7 @@ export default function SignInPage() {
           toast.success(t('auth.welcomeDone'));
           Cookies.set('access', access, { path: '/' });
           Cookies.set('refresh', refresh, { path: '/' });
-          router.push('/dashboard');
+          router.push('/game');
         }
       } else {
         showErrors(data);

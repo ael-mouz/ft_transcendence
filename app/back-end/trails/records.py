@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
+from career.ranks import get_crest
 from game.models import Match, MatchPlayer
 
 from .engine import Trails
@@ -114,6 +115,7 @@ def describe_rating(rating, position):
         "image_url": user.image_url,
         "rating": rating.rating,
         "tier": tier_of(rating.rating),
+        "crest": get_crest("trails", rating.rating),
         "best": rating.best,
         "played": rating.played,
         "wins": rating.wins,

@@ -49,7 +49,11 @@ def play(one, two, winners, *, mode="online", days_ago=0, hits=3, **details):
         mode=mode,
         match_start=start,
         match_end=start + timedelta(minutes=2),
-        summary={"points": make_points(winners, hits), "longest_rally": hits, "top_ball_speed": 9.0},
+        summary={
+            "points": make_points(winners, hits),
+            "longest_rally": hits,
+            "top_ball_speed": 9.0,
+        },
         **{"ended_by": "score", "seconds_played": 90, "ball_speed": 6, **ranked, **details},
     )
     for seat, user in ((1, one), (2, two)):
@@ -85,7 +89,11 @@ def play_old(one, two):
     )
     for seat, user, score in ((1, one, 7), (2, two, 2)):
         MatchPlayer.objects.create(
-            match=match, seat=seat, user=user, name=user.username, score=score,
+            match=match,
+            seat=seat,
+            user=user,
+            name=user.username,
+            score=score,
             is_winner=score == 7,
         )
     return match
@@ -175,6 +183,39 @@ class StatisticsTest(APITestCase):
         self.assertEqual(data["opponents"][0]["wins"], 2)
         self.assertEqual(data["rivals"], {"rival": "bob", "favourite": "bob", "nemesis": None})
         self.assertEqual(data["averages"]["hits_per_match"], 15)
+
+    def test_points_and_time(self):
+        play(self.alice, self.bob, [1] * 7 + [2] * 2, hits=8)
+        play(self.alice, self.bob, [2] * 7, hits=1, days_ago=100)
+        data = self.get("players/alice")
+        self.assertEqual(
+            data["points"]["rallies"],
+            [
+                {"from": 0, "played": 7, "won": 0},
+                {"from": 4, "played": 0, "won": 0},
+                {"from": 7, "played": 9, "won": 7},
+                {"from": 10, "played": 0, "won": 0},
+            ],
+        )
+        self.assertEqual(data["points"]["speeds"], [{"kmh": 8, "points": 16}])
+        self.assertEqual(len(data["activity"]["time"]), 12)
+        self.assertEqual(sum(week["seconds"] for week in data["activity"]["time"]), 90)
+
+    def test_characters(self):
+        for attacks, theirs in ((1, "rusk"), (4, "rusk"), (None, "oriel")):
+            match = play(self.alice, self.bob, [1] * 7)
+            match.players.filter(seat=1).update(character="lumen", attacks=attacks, orbs=2)
+            match.players.filter(seat=2).update(character=theirs)
+        data = self.get("players/alice")
+        lumen = data["splits"]["characters"][0]
+        self.assertEqual((lumen["played"], lumen["attacks"], lumen["orbs"]), (3, 2.5, 2))
+        self.assertEqual(data["opponents"][0]["character"], "rusk")
+
+    def test_the_win_rate_over_time_covers_the_last_ten(self):
+        for won in [False] * 5 + [True] * 10:
+            play(self.alice, self.bob, [1 if won else 2] * 7)
+        rates = [match["win_rate"] for match in self.get("players/alice")["progress"]["matches"]]
+        self.assertEqual((rates[0], rates[9], rates[-1]), (0, 50, 100))
 
     def test_practice_is_kept_apart(self):
         play(self.alice, None, [1] * 7, mode="computer", level="hard")

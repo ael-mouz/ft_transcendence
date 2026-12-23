@@ -136,7 +136,7 @@ export default function Result({ match, onSearch }: { match: Four; onSearch?: ()
               {t('stats.match.summary')}
             </Link>
           )}
-          <Link href={mode === 'private' ? '/game' : '/dashboard'} className="button quiet">
+          <Link href="/game" className="button quiet">
             {t(mode === 'private' ? 'lobby.back' : 'match.result.home')}
           </Link>
         </div>

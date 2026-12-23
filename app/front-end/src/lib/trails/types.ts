@@ -1,4 +1,5 @@
 import type { ArenaId, OrbId, Style } from '@/lib/game/arsenal';
+import type { Rank } from '@/lib/ranks';
 
 /* What the server says about light trails. The words for all of it are under "trails" in src/text/en.json. */
 
@@ -136,6 +137,7 @@ export interface Standing {
   image_url: string | null;
   rating: number;
   tier: Tier;
+  crest: Rank;
   best: number;
   played: number;
   wins: number;

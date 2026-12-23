@@ -116,7 +116,7 @@ const LocalTournamentPage: NextPage = () => {
       if (!valid) {
         localStorage.removeItem('tournaments');
         toast.error(t('tournaments.openFailed'));
-        router.push('/game/Tournament');
+        router.push('/tournaments');
         return;
       }
 
@@ -145,12 +145,12 @@ const LocalTournamentPage: NextPage = () => {
           };
         });
       } else {
-        router.push('/game/Tournament');
+        router.push('/tournaments');
       }
     } catch (error) {
       localStorage.removeItem('tournaments');
       toast.error(t('tournaments.openFailed'));
-      router.push('/game/Tournament');
+      router.push('/tournaments');
     }
   }, [pathname, router, localStorage]);
 
@@ -427,7 +427,7 @@ const LocalTournamentPage: NextPage = () => {
           <div className={styles.overlay}>
             <p className={`${styles.overlayTitle} ${styles.victory}`}>{t('tournaments.champion')}</p>
             <PlayerCard {...winner} />
-            <Link href="/game/Tournament" className="button">
+            <Link href="/tournaments" className="button">
               {t('tournaments.back')}
             </Link>
           </div>

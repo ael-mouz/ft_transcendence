@@ -76,7 +76,7 @@ export default forwardRef<HTMLElement, Props>(function FriendList(
       {friends.length === 0 ? (
         <div className={styles.none}>
           <p className="empty">{t('lobby.noFriends')}</p>
-          <Link href="/leaderboard" className="button quiet small">
+          <Link href="/friends?tab=find" className="button quiet small">
             {t('lobby.findPlayers')}
           </Link>
         </div>

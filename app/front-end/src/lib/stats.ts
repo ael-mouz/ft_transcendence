@@ -9,6 +9,7 @@ export interface MatchLine {
   score: number;
   opponent_score: number;
   opponent: string | null;
+  opponent_image: string | null;
 }
 
 export interface Streak {
@@ -64,6 +65,7 @@ export interface Rivals {
 
 export interface Highlights {
   form: MatchLine[];
+  results: { played: number; wins: number };
   streak: Streak;
   this_week: { played: number; wins: number };
   play: Play | null;
@@ -154,7 +156,13 @@ export interface PlayerStatistics {
     matches: { match_id: number; date: string; level: number | null; win_rate: number }[];
     ranks: { day: string; rank: number }[];
   };
-  splits: { modes: Split<string>[]; ball_speeds: Split<number>[]; levels: Split<string>[] };
+  splits: {
+    modes: Split<string>[];
+    ball_speeds: Split<number>[];
+    levels: Split<string>[];
+    characters: Split<CharacterId>[];
+    arenas: Split<ArenaId>[];
+  };
   activity: { from: string; to: string; days: Record<string, number>; week: number[][] };
   opponents: Opponent[];
   rivals: Rivals;
