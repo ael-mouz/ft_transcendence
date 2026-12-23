@@ -5,3 +5,14 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+.wordmark:has(img) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.wordmark img {
+  width: 1.8em;
+  height: 1.8em;
+}

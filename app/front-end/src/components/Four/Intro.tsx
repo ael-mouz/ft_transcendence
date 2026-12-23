@@ -26,7 +26,7 @@ export default function Intro({ players, viewer, arena, style }: Props) {
           return (
             <li key={player.seat} className={character ? undefined : styles.plain} style={look as React.CSSProperties}>
               {character ? (
-                <img className={styles.portrait} src={character.image} alt="" />
+                <img className={styles.portrait} src={character.cutout} alt="" />
               ) : (
                 <Avatar className={styles.portrait} src={player.image_url} />
               )}

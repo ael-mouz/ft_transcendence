@@ -1,32 +1,21 @@
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow: hidden;
 }
 
-.art {
-  position: relative;
-  background: var(--surface);
-}
-
-.art img {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  object-fit: cover;
-}
-
-.side {
-  display: grid;
-  place-items: center;
-  padding: 40px 24px;
+.slab {
+  --from: 56%;
+  --to: 42%;
 }
 
 .content {
-  width: 100%;
-  max-width: 440px;
+  width: min(100%, 556px);
+  padding: 40px clamp(16px, 4vw, 56px);
 }
 
 .head {
@@ -34,18 +23,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .brand {
-  font-size: 1.7rem;
   color: var(--text);
+  font-size: 1.35rem;
   text-decoration: none;
 }
 
-.subtitle {
-  margin: 8px 0 28px;
-  color: var(--muted);
+.title {
+  max-width: 6.2em;
+  margin: 0 0 26px;
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  font-stretch: 80%;
+  font-weight: 900;
+  line-height: calc(0.92 * var(--tall));
+  text-transform: uppercase;
+}
+
+.title em {
+  display: block;
+  color: var(--red);
+  font-style: normal;
 }
 
 .form {
@@ -64,9 +64,20 @@
 }
 
 .divider {
-  margin: 28px 0 12px;
-  color: var(--muted);
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0 16px;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
 .social {
@@ -86,23 +97,44 @@
   color: var(--muted);
 }
 
-.art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--to-end), transparent 60%, var(--bg));
-}
-
-@media (max-width: 860px) {
+/* Taller than wide, a tablet has the character above the form and a phone only the form */
+@media (max-aspect-ratio: 1/1) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
+    align-items: flex-end;
   }
 
-  .art {
+  .slab {
+    --from: 52%;
+    --to: 30%;
+    height: 44vh;
+  }
+
+  .content {
+    width: 100%;
+    padding: 36px clamp(16px, 6vw, 48px) 48px;
+    margin-top: 44vh;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    align-items: center;
+  }
+
+  .slab {
     display: none;
   }
 
-  .side {
-    place-items: start center;
+  .content {
+    padding: 24px 16px;
+    margin: 0 auto;
+    border: 0;
+    background: none;
+  }
+
+  .pair {
+    gap: 16px 12px;
   }
 }

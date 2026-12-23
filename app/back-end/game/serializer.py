@@ -30,6 +30,8 @@ class TournamentsmatchesSerializer(serializers.ModelSerializer):
 
 
 class TournamentsSerializer(serializers.ModelSerializer):
+    creator = serializers.CharField(source="created_by.username", default=None, read_only=True)
+
     class Meta:
         model = Tournaments
         fields = "__all__"
@@ -56,25 +58,25 @@ class UserTournamentsSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_all_tournaments(self, obj) -> list:
-        tournaments = Tournaments.objects.all()
+        tournaments = Tournaments.objects.select_related("created_by")
         serializer = TournamentsSerializer(tournaments, many=True)
         return serializer.data
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_ongoing_tournaments(self, obj) -> list:
-        tournaments = Tournaments.objects.filter(tournament_end__isnull=True)
+        tournaments = Tournaments.objects.filter(tournament_end__isnull=True).select_related("created_by")
         serializer = TournamentsSerializer(tournaments, many=True)
         return serializer.data
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_completed_tournaments(self, obj) -> list:
-        tournaments = Tournaments.objects.filter(tournament_end__isnull=False)
+        tournaments = Tournaments.objects.filter(tournament_end__isnull=False).select_related("created_by")
         serializer = TournamentsSerializer(tournaments, many=True)
         return serializer.data
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_my_tournaments(self, obj) -> list:
-        tournaments = Tournaments.objects.filter(created_by=obj)
+        tournaments = Tournaments.objects.filter(created_by=obj).select_related("created_by")
         serializer = TournamentsSerializer(tournaments, many=True)
         return serializer.data
 
@@ -199,8 +201,8 @@ class GameSettingsSerializer(serializers.ModelSerializer):
                                     validators=[only_alphabet_validator])
     display_name = serializers.CharField(min_length=3, max_length=30, required=False,
                                         validators=[reg_validator])
-    quote = serializers.CharField(max_length=25, required=False)
-    intro = serializers.CharField(max_length=45, required=False)
+    quote = serializers.CharField(max_length=25, required=False, allow_blank=True)
+    intro = serializers.CharField(max_length=45, required=False, allow_blank=True)
     is_2fa_enabled = serializers.BooleanField(required=False)
     new_password = serializers.CharField(
         write_only=True, max_length=100, min_length=8, required=False, allow_blank=True

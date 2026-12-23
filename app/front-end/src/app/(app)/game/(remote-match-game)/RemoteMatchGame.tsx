@@ -82,7 +82,7 @@ function Match({ room, onSearch }: { room: string | null; onSearch: () => void }
               </Link>
             )}
             {/* A party meets again where it started */}
-            <Link href={room === null ? '/dashboard' : '/game'} className="button quiet">
+            <Link href="/game" className="button quiet">
               {t(room === null ? 'match.result.home' : 'lobby.back')}
             </Link>
           </>

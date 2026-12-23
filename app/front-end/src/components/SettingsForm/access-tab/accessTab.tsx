@@ -1,6 +1,6 @@
 'use client';
 
-import styles from '@/app/(app)/settings/styles.module.css';
+import styles from '@/components/SettingsForm/Settings.module.css';
 import { Preferences, TextSize, setPreferences, textSizes, usePreferences } from '@/lib/preferences';
 import { t } from '@/lib/text';
 
@@ -9,7 +9,7 @@ export default function AccessTab() {
   const { contrast, textSize, ballGuide, sound } = usePreferences();
 
   return (
-    <div className={`${styles.fields} ${styles.wide} ${styles.device}`}>
+    <div className={`${styles.fields} ${styles.device}`}>
       <p className={styles.note}>{t('deviceSettings.note')}</p>
       <div className={styles.toggleRow}>
         <div>

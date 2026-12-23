@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
-import MatchOptions from '@/components/MatchOptions/MatchOptions';
 import { useFriends } from '@/components/mainContainer';
 import type { CharacterId } from '@/lib/game/arsenal';
 import { characters } from '@/lib/game/characters';
@@ -12,17 +10,18 @@ import { getMatchChoice, setMatchChoice, useMatchChoice } from '@/lib/game/match
 import { Choice, isMode, Member, Mode, modes } from '@/lib/party';
 import { playSound } from '@/lib/sound';
 import { t } from '@/lib/text';
+import LastMatches from '@/components/stats/LastMatches';
 import CharacterPicker from './CharacterPicker';
 import FriendList from './FriendList';
 import ModePicker from './ModePicker';
 import PartyStage from './PartyStage';
+import RankPanel from './RankPanel';
 import Rules from './Rules';
+import Setup, { trailsAddress, type TrailsAgainst } from './Setup';
 import useParty from './useParty';
 import styles from './Lobby.module.css';
 
 const MODE_KEY = 'lobby-mode';
-/** The rules of these come from elsewhere: a tournament has its own form, and strangers ride the server's choice. */
-const hasOptions = (mode: Mode, isAlone: boolean) => mode !== 'tournament' && !(mode === 'trails' && isAlone);
 
 const keptMode = (): Mode => {
   try {
@@ -55,6 +54,7 @@ export default function Lobby() {
   const [isPicking, setIsPicking] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [against, setAgainst] = useState<TrailsAgainst>({ mode: 'online' });
   const friendList = useRef<HTMLElement>(null);
 
   const { party, status, send, retry } = useParty(invitation, {
@@ -126,7 +126,7 @@ export default function Lobby() {
   const isAlone = members.length < 2;
   const host = members.find(({ id }) => id === party?.host);
   const absent = members.find(({ state }) => state !== 'here');
-  const available = party?.modes ?? (Object.keys(modes) as Mode[]).filter((id) => id !== 'four');
+  const available = party?.modes.filter(isMode) ?? (Object.keys(modes) as Mode[]).filter((id) => id !== 'four');
   // The mode kept from last time may not be there any more
   const shown = available.includes(choice.mode) ? choice.mode : 'duel';
 
@@ -137,7 +137,7 @@ export default function Lobby() {
       : problem ?? (!isAlone && absent ? t('lobby.waitAway', { name: absent.name }) : null);
 
   const play = () => {
-    if (isAlone) return router.push(modes[shown].href);
+    if (isAlone) return router.push(shown === 'trails' ? trailsAddress(against, setup) : modes[shown].href);
     setIsStarting(true);
     // The answer takes everybody to the match. Without one, the button works again.
     setTimeout(() => setIsStarting(false), 5000);
@@ -173,7 +173,7 @@ export default function Lobby() {
   return (
     <div className={`page ${styles.lobby}`}>
       <div className={`page-head ${styles.head}`}>
-        <h1 className="page-title">{t('lobby.title')}</h1>
+        <h1 className="page-title in-bar">{t('lobby.title')}</h1>
         <button type="button" className="button quiet small" onClick={() => setShowRules(true)}>
           {t('rulesPage.title')}
         </button>
@@ -203,30 +203,47 @@ export default function Lobby() {
             friendList.current?.querySelector<HTMLElement>('button:enabled, a')?.focus({ preventScroll: true });
           }}
         >
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="button hero"
-              disabled={!!wait || isStarting || !members.length}
-              onClick={play}
-              data-sound="confirm"
-            >
-              {t(isStarting ? 'lobby.starting' : isAlone ? 'lobby.play' : 'lobby.start')}
-            </button>
-            <p className={styles.note} role="status">
-              {wait ?? (isAlone ? t(`lobby.solo.${shown}`) : togetherText(shown))}
-            </p>
-            {!isAlone && (
+          <Setup
+            mode={shown}
+            style={choice.style}
+            arena={choice.arena}
+            onChoose={setSetup}
+            against={isAlone && shown === 'trails' ? against : null}
+            onChooseAgainst={setAgainst}
+            isLocked={isGuest}
+            text={
+              isGuest && host
+                ? t('lobby.setupHost', { name: host.name })
+                : isAlone
+                  ? t(`lobby.solo.${shown}`)
+                  : togetherText(shown)
+            }
+          >
+            <div className={styles.actions}>
               <button
                 type="button"
-                className={`button quiet small ${styles.leave}`}
-                onClick={() => send({ action: 'leave' })}
-                data-sound="back"
+                className="button hero"
+                disabled={!!wait || isStarting || !members.length}
+                onClick={play}
+                data-sound="confirm"
               >
-                {t('lobby.leave')}
+                {t(isStarting ? 'lobby.starting' : isAlone ? 'lobby.play' : 'lobby.start')}
               </button>
-            )}
-          </div>
+              {!isAlone && (
+                <button
+                  type="button"
+                  className={`button quiet ${styles.leave}`}
+                  onClick={() => send({ action: 'leave' })}
+                  data-sound="back"
+                >
+                  {t('lobby.leave')}
+                </button>
+              )}
+              <p className={styles.note} role="status">
+                {wait}
+              </p>
+            </div>
+          </Setup>
         </PartyStage>
 
         <FriendList
@@ -240,27 +257,10 @@ export default function Lobby() {
         />
       </div>
 
-      {hasOptions(shown, isAlone) && (
-        <MatchOptions
-          style={choice.style}
-          arena={choice.arena}
-          onChoose={setSetup}
-          isTrails={shown === 'trails'}
-          isLocked={isGuest}
-          note={
-            isGuest && host
-              ? t('lobby.setupHost', { name: host.name })
-              : isAlone && shown === 'duel'
-                ? t('matchChoice.online')
-                : undefined
-          }
-        />
-      )}
-      {shown === 'trails' && isAlone && (
-        <Link href="/game/trails" className={styles.more}>
-          {t('lobby.trailsMore')}
-        </Link>
-      )}
+      <div className={styles.about}>
+        <LastMatches title={t('stats.lastMatches.title')} all="/profile?tab=statistics" />
+        <RankPanel game={shown === 'trails' ? 'trails' : 'pong'} />
+      </div>
 
       <CharacterPicker
         show={isPicking}

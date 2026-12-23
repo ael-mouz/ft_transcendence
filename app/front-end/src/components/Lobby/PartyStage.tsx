@@ -20,7 +20,7 @@ interface Props {
   onRemove: (id: number) => void;
   onChange: () => void;
   onInvite: () => void;
-  /** Under the banners: the button that starts it all. */
+  /** Beside the banners: what to play, and the button that starts it all. */
   children: React.ReactNode;
 }
 
@@ -75,6 +75,7 @@ export default function PartyStage(props: Props) {
             <button type="button" className={styles.empty} disabled={!canInvite} onClick={onInvite}>
               <IoAdd aria-hidden />
               <span>{t('lobby.inviteSlot')}</span>
+              <span className={styles.invite}>{t('lobby.invite')}</span>
             </button>
           </li>
         ))}

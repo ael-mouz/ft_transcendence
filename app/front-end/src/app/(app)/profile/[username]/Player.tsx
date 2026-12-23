@@ -8,7 +8,7 @@ import { RxDotsVertical } from 'react-icons/rx';
 import { toast } from 'react-toastify';
 import ErrorScreen from '@/components/ErrorScreen/ErrorScreen';
 import Loader from '@/components/Loader/Loader';
-import ProfileView from '@/components/profileView';
+import ProfileView from '@/components/Career/ProfileView';
 import { useGlobalContext } from '@/components/webSocket';
 import api from '@/lib/api';
 import { errorFor } from '@/lib/errors';
@@ -46,7 +46,7 @@ export default function Player({ username }: { username: string }) {
       <ErrorScreen
         code="404"
         message={t('stats.noPlayer', { name: username })}
-        link={{ href: '/leaderboard', label: t('error.players') }}
+        link={{ href: '/rankings', label: t('error.players') }}
       />
     );
   if (status === 410)
@@ -54,7 +54,7 @@ export default function Player({ username }: { username: string }) {
       <ErrorScreen
         code="404"
         message={t('privacy.deletedPlayer')}
-        link={{ href: '/leaderboard', label: t('error.players') }}
+        link={{ href: '/rankings', label: t('error.players') }}
       />
     );
   if (failed) return <ErrorScreen code={errorFor(status)} />;
@@ -117,7 +117,7 @@ export default function Player({ username }: { username: string }) {
               <button
                 type="button"
                 className="button quiet"
-                onClick={() => router.push(`/chat?username=${encodeURIComponent(username)}`)}
+                onClick={() => router.push(`/friends?username=${encodeURIComponent(username)}`)}
               >
                 {t('friends.message')}
               </button>

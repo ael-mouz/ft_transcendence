@@ -36,6 +36,10 @@ For small text on a dark panel use `--red-text` and `--jade-text`, which are lig
 - `<Crest>` frames a portrait, `<Meter>` is a gold bar that fills up, and `<Wordmark>` writes the name of the game.
 - `<RankEmblem>` draws the emblem of a rank, with more feathers for a higher tier. The picture is hidden from screen
   readers, so always write the name.
+- `<Slab>` shows a character on a leaning color, with the color from `lib/game/characters.ts`. A new character needs a
+  cutout there too: a picture with nothing behind it.
+- `components/stats` holds what the statistics are drawn with: `<Figures>` for numbers with their names, `<Columns>`
+  for bars, and `<Zones>` for the parts of a paddle.
 - Bootstrap classes such as `btn btn-primary`, `form-control` and `nav-tabs` already match.
 
 The font is Tektur, for every size of text. Its narrow width, `font-stretch: 75%`, is for large titles. It covers
@@ -53,6 +57,12 @@ Latin letters only, so Arabic ones come from Changa.
 - Every error in `src/lib/errors.ts` also has its own address, such as `/error/503`, for redirects from the back end.
   Its words are under `error` in `src/text/en.json`.
 
+## Menus and sizes
+
+`components/Frame/pages.ts` lists the five pages of the menu. They have the whole menu at the side from 1280 pixels, only
+its icons from 768, and a bar at the bottom under that. Addresses from before these pages are sent on in
+`next.config.mjs`.
+
 ## Around a match
 
 `components/MatchScreens` holds the screens before and after a match, for every kind of match:
@@ -60,8 +70,7 @@ Latin letters only, so Arabic ones come from Changa.
 - `<MatchStage>` shows the right one for a match on the server: match found, character select, versus, the table and
   the result. Pages only add the buttons of the result.
 - `<CharacterSelect>`, `<VersusIntro>` and `<MatchResult>` also work alone, as in the matches at one keyboard.
-- A slab next to a portrait has the background color of that portrait, from `lib/game/characters.ts`. That is why the
-  picture has no visible edge. A new portrait needs its color there.
+- `<RewardPanel>` shows what a ranked match changed: experience, level and place.
 
 The trail, sparks, screen shake and slow motion are in `components/PongGame`: `trail.ts`, `sparks.ts` and `effects.ts`.
 

@@ -44,7 +44,7 @@ export default function TwoFa({ value = '', token, qr, setPassOTP = () => {} }: 
               toast.success(t('auth.welcomeDone'));
               Cookies.set('access', access);
               Cookies.set('refresh', refresh);
-              router.push('/dashboard');
+              router.push('/game');
             } else {
               setPassOTP(true);
               toast.success(t('auth.codeAccepted'));

@@ -5,6 +5,8 @@ export interface Character {
   id: CharacterId;
   name: string;
   image: string;
+  /** The same picture without its background. */
+  cutout: string;
   /** The background of the portrait, so that a panel in this color continues the picture. */
   color: string;
   attack: { name: string; text: string };
@@ -29,6 +31,7 @@ export const characters: Character[] = characterIds.map((id) => ({
     return characterText(id).name;
   },
   image: looks[id].portrait,
+  cutout: `/assets/images/characters/${id}.webp`,
   color: backgrounds[id],
   get attack() {
     return attackText(looks[id].attack);

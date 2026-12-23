@@ -1,6 +1,7 @@
 import {
   CategoryScale,
   Chart,
+  Filler,
   Legend,
   LinearScale,
   LineController,
@@ -11,6 +12,6 @@ import {
 import { Line } from 'react-chartjs-2';
 
 // Only the parts that a line chart needs
-Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Legend, Tooltip);
+Chart.register(CategoryScale, LinearScale, LineController, LineElement, PointElement, Filler, Legend, Tooltip);
 
 export default Line;

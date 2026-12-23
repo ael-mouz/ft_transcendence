@@ -104,6 +104,8 @@ export default function Local() {
           fighters={[players[winner], players[1 - winner]]}
           score={[scores[winner], scores[1 - winner]]}
           summary={end.result.summary}
+          arena={choice?.arena}
+          seat={winner === 1 ? 2 : 1}
         >
           <button type="button" className="button hero" onClick={() => start('match')}>
             {t('match.result.rematch')}

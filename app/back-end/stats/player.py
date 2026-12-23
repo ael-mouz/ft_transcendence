@@ -1,13 +1,13 @@
 """Everything the pages say about how somebody plays."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import timedelta
 
 from django.core.cache import cache
 from django.db.models import Avg, F, Q, Sum
 from django.utils import timezone
 
-from game.models import MatchPlayer, Tournamentsmatches
+from game.models import Match, MatchPlayer, Tournamentsmatches
 
 from .models import PlayerMatchStats, RankHistory
 from .records import fill_match_stats
@@ -24,6 +24,12 @@ PERIODS = {"all": None, "7": 7, "30": 30, "90": 90}
 CLOSE_SCORE = 2  # Points apart, at most.
 COMEBACK = 3  # Points behind, at least.
 ACTIVITY_WEEKS = 26
+TIME_WEEKS = 12
+FORM_LENGTH = 10  # Matches behind each point of the win rate over time.
+RECENT = 100  # Matches whose points are looked at one by one.
+RALLIES = (0, 4, 7, 10)  # Hits at which each group of rallies starts.
+# The table is 10 units long, and a real one 2.74 m. The front end tells speeds the same way.
+KMH = 0.274 * 3.6
 AVERAGES_KEPT_FOR = 10 * 60
 
 STATS = [
@@ -71,8 +77,12 @@ def load_matches(user, modes, since=None):
             "level_after",
             "hit_zones",
             "conceded_zones",
+            "character",
+            "attacks",
+            "orbs",
             mode=F("match__mode"),
             level=F("match__level"),
+            arena=F("match__arena"),
             ball_speed=F("match__ball_speed"),
             ended_by=F("match__ended_by"),
             start=F("match__match_start"),
@@ -92,6 +102,7 @@ def load_matches(user, modes, since=None):
             "is_computer",
             "user_id",
             "name",
+            "character",
             username=F("user__username"),
             image=F("user__image_url"),
         )
@@ -205,9 +216,7 @@ def get_pressure(rows):
         "conceded_first": len(second),
         "conceded_first_win_rate": share(sum(row["is_winner"] for row in second), len(second)),
         "match_points": total(rows, "match_points"),
-        "match_points_won": sum(
-            row["is_winner"] and row["ended_by"] == "score" for row in rows
-        ),
+        "match_points_won": sum(row["is_winner"] and row["ended_by"] == "score" for row in rows),
         "match_points_saved": total(rows, "match_points_saved"),
         "best_run": max(row["best_run"] for row in rows),
     }
@@ -225,6 +234,7 @@ def get_records(rows):
             "value": row[field],
             "match_id": row["match_id"],
             "opponent": get_name(row["other"]),
+            "opponent_image": row["other"] and row["other"]["image"],
             "date": row["start"],
         }
 
@@ -232,9 +242,7 @@ def get_records(rows):
     return {
         "longest_rally_won": best("longest_rally_won"),
         "top_ball_speed": best("top_ball_speed"),
-        "fastest_win": best(
-            "seconds", [row for row in wins if row["ended_by"] != "forfeit"], min
-        ),
+        "fastest_win": best("seconds", [row for row in wins if row["ended_by"] != "forfeit"], min),
         "longest_match": best("seconds"),
         "biggest_comeback": best("biggest_deficit", wins),
         "best_run": best("best_run"),
@@ -249,6 +257,12 @@ def get_name(other):
     if not other:
         return None
     return other["username"] or other["name"]
+
+
+def get_usual_character(others):
+    """Whom somebody plays as most often."""
+    played = Counter(other["character"] for other in others if other["character"])
+    return played.most_common(1)[0][0] if played else None
 
 
 def get_opponents(rows, limit=20):
@@ -268,6 +282,7 @@ def get_opponents(rows, limit=20):
             "points_for": total(matches, "score"),
             "points_against": total(matches, "other_score"),
             "last_played": matches[-1]["start"],
+            "character": get_usual_character(row["other"] for row in matches),
         }
         for matches in met.values()
     ]
@@ -305,10 +320,25 @@ def get_splits(rows):
             for name, group in sorted(groups.items())
         ]
 
+    def average(field, character):
+        used = [
+            row[field] for row in rows if row["character"] == character and row[field] is not None
+        ]
+        return ratio(sum(used), len(used))
+
     return {
         "modes": split("mode", rows),
         "ball_speeds": split("ball_speed", rows),
         "levels": split("level", rows),
+        "characters": [
+            group
+            | {
+                "attacks": average("attacks", group["name"]),
+                "orbs": average("orbs", group["name"]),
+            }
+            for group in split("character", rows)
+        ],
+        "arenas": split("arena", rows),
     }
 
 
@@ -318,12 +348,48 @@ def get_activity(rows, zone):
     first = today - timedelta(days=ACTIVITY_WEEKS * 7 - 1)
     days = defaultdict(int)
     week = [[0] * 8 for _ in range(7)]  # From Monday, in blocks of three hours.
+    monday = today - timedelta(days=today.weekday())
+    weeks = {monday - timedelta(weeks=ago): 0 for ago in range(TIME_WEEKS - 1, -1, -1)}
     for row in rows:
         start = timezone.localtime(row["start"], zone)
         week[start.weekday()][start.hour // 3] += 1
         if start.date() >= first:
             days[start.date().isoformat()] += 1
-    return {"from": first, "to": today, "days": days, "week": week}
+        in_week = start.date() - timedelta(days=start.weekday())
+        if in_week in weeks:
+            weeks[in_week] += row["seconds"]
+    return {
+        "from": first,
+        "to": today,
+        "days": days,
+        "week": week,
+        "time": [{"from": day, "seconds": round(seconds)} for day, seconds in weeks.items()],
+    }
+
+
+def get_points(rows):
+    """How long the rallies last and how fast the ball gets, point by point, in recent matches."""
+    seats = {row["match_id"]: row["seat"] for row in rows if row["recorded"]}
+    recent = sorted(seats)[-RECENT:]
+    rallies = [{"from": first, "played": 0, "won": 0} for first in RALLIES]
+    speeds = Counter()
+    for match_id, points in Match.objects.filter(match_id__in=recent).values_list(
+        "match_id", "summary__points"
+    ):
+        for point in points or []:
+            rally = max(
+                (rally for rally in rallies if rally["from"] <= point["hits"]),
+                key=lambda rally: rally["from"],
+            )
+            rally["played"] += 1
+            rally["won"] += point["seat"] == seats[match_id]
+            if point["hits"] and point["top_speed"]:
+                speeds[int(point["top_speed"] * KMH)] += 1
+    return {
+        "matches": len(recent),
+        "rallies": rallies,
+        "speeds": [{"kmh": speed, "points": speeds[speed]} for speed in sorted(speeds)],
+    }
 
 
 def get_form(rows, limit=10):
@@ -334,23 +400,23 @@ def get_form(rows, limit=10):
             "score": row["score"],
             "opponent_score": row["other_score"],
             "opponent": get_name(row["other"]),
+            "opponent_image": row["other"] and row["other"]["image"],
         }
         for row in rows[-limit:]
     ]
 
 
 def get_progress(user, rows, since=None, limit=100):
-    """Level and win rate after each match, and rank by day."""
-    wins = 0
+    """The level and the win rate of the last matches after each match, and the rank by day."""
     matches = []
     for number, row in enumerate(rows, start=1):
-        wins += row["is_winner"]
+        last = rows[max(0, number - FORM_LENGTH) : number]
         matches.append(
             {
                 "match_id": row["match_id"],
                 "date": row["start"],
                 "level": row["level_after"],
-                "win_rate": share(wins, number),
+                "win_rate": share(sum(row["is_winner"] for row in last), len(last)),
             }
         )
     ranks = RankHistory.objects.filter(user=user)
@@ -423,6 +489,7 @@ def get_player_statistics(user, mode="ranked", period="all", zone=None):
         "results": get_results(rows),
         "play": get_play(rows),
         "pressure": get_pressure(rows),
+        "points": get_points(rows),
         "averages": get_averages(modes),
         "records": get_records(rows),
         "form": get_form(rows),
@@ -457,6 +524,7 @@ def get_highlights(user):
     opponents = get_opponents(rows)
     return {
         "form": get_form(rows),
+        "results": {"played": len(rows), "wins": sum(row["is_winner"] for row in rows)},
         "streak": get_streaks(rows),
         "this_week": {
             "played": sum(row["start"] >= week for row in rows),
@@ -465,12 +533,7 @@ def get_highlights(user):
         "play": play,
         "records": {
             name: records[name]
-            for name in (
-                "longest_rally_won",
-                "top_ball_speed",
-                "fastest_win",
-                "biggest_comeback",
-            )
+            for name in ("longest_rally_won", "top_ball_speed", "fastest_win", "biggest_comeback")
         },
         "rivals": get_rivals(opponents),
         "tournaments": get_tournaments(user),

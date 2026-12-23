@@ -31,6 +31,7 @@ export function fightersOf({ connectionInfo: info }: Match): [Fighter, Fighter] 
       character: info.characters[0],
       level: info.level,
       rank: info.rank,
+      crest: info.crest,
     },
     {
       name: info.username2,
@@ -38,6 +39,7 @@ export function fightersOf({ connectionInfo: info }: Match): [Fighter, Fighter] 
       character: info.characters[1],
       level: info.level2,
       rank: info.rank2,
+      crest: info.crest2,
     },
   ];
   return info.index === 2 ? [fighters[1], fighters[0]] : fighters;
@@ -123,6 +125,8 @@ export default function MatchStage({ match, webSocket, note, actions }: Props) {
           fighters={fighters}
           score={seat === 2 ? [scores.user2, scores.user1] : [scores.user1, scores.user2]}
           summary={result.summary}
+          arena={connectionInfo.arena}
+          seat={seat === 2 ? 2 : 1}
           reward={reward}
           note={note}
         >

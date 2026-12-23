@@ -7,7 +7,7 @@
   },
   "guest": {
     "play": "Jouer maintenant",
-    "free": "Sans compte.",
+    "free": "Pas besoin de compte pour un match contre l’ordinateur.",
     "createAccount": "Créer un compte",
     "home": "Accueil",
     "you": "Invité",
@@ -79,7 +79,7 @@
     "practice": "Déplacez-vous avec les boutons sous la table et mettez en pause avec celui du milieu. Ces matchs sont un entraînement : ils ne changent ni votre niveau ni votre rang."
   },
   "deviceSettings": {
-    "title": "Son et animations",
+    "title": "Langue et son",
     "note": "Ces réglages sont enregistrés sur cet appareil dès que vous les changez.",
     "sounds": "Sons",
     "soundsNote": "Clics des menus, messages et résultats.",
@@ -134,7 +134,6 @@
     "deletedPlayer": "Ce joueur a supprimé son compte."
   },
   "stats": {
-    "allStatistics": "Toutes les statistiques",
     "notRecorded": "Les matchs joués à partir de maintenant affichent ces détails. Les plus anciens ne les ont pas enregistrés.",
     "loadFailed": "Ces statistiques n’ont pas pu être chargées. Rechargez la page pour réessayer.",
     "noPlayer": "Aucun joueur ne s’appelle {name}.",
@@ -191,27 +190,11 @@
       "one": "{count} point de retard",
       "other": "{count} points de retard"
     },
-    "streak": {
-      "title": "Série",
-      "wins": "{count} victoires d’affilée",
-      "losses": "{count} défaites d’affilée",
-      "win": "Dernier match gagné",
-      "loss": "Dernier match perdu",
-      "none": "Aucun match pour l’instant"
-    },
     "highlights": {
-      "title": "Temps forts",
       "form": {
         "one": "Dernier match",
         "other": "{count} derniers matchs, le plus récent à droite"
-      },
-      "week": "Cette semaine",
-      "weekValue": "{wins} sur {played} gagnés",
-      "bestStreak": "Plus longue série de victoires",
-      "rival": "Adversaire le plus fréquent",
-      "trophies": "Tournois gagnés",
-      "trophiesValue": "{won} sur {played}",
-      "empty": "Les temps forts apparaissent après le premier match en ligne."
+      }
     },
     "page": {
       "title": "Statistiques",
@@ -222,7 +205,7 @@
       "overview": "Vue d’ensemble",
       "style": "Style de jeu",
       "opponents": "Adversaires",
-      "records": "Records",
+      "records": "Records personnels",
       "history": "Matchs",
       "empty": "Aucun match ici pour l’instant. Jouez-en un ou choisissez d’autres matchs ci-dessus.",
       "winRate": "Taux de victoire",
@@ -238,7 +221,7 @@
       "closeNote": "décidés par deux points ou moins",
       "forfeits": "Gagnés ou perdus par forfait",
       "experience": "Expérience gagnée",
-      "progress": "Progression",
+      "progress": "Évolution",
       "progressLevel": "Niveau",
       "progressRate": "Taux de victoire",
       "progressRank": "Rang",
@@ -259,7 +242,30 @@
       "tournamentsPlayed": "Joués",
       "semiFinals": "Demi-finales atteintes",
       "finals": "Finales atteintes",
-      "tournamentsWon": "Gagnés"
+      "tournamentsWon": "Gagnés",
+      "results": "Résultats",
+      "view": "Type de statistiques",
+      "wonOf": "{won} matchs sur {played}",
+      "wonCount": "{count} gagnés",
+      "lostCount": "{count} perdus",
+      "longestStreak": "Meilleure série",
+      "rateNote": "Sur les dix matchs avant chaque point. La ligne en tirets marque 50 %.",
+      "rally": "Durée des échanges",
+      "rallyNote": "Points gagnés selon le nombre de frappes. {count} derniers matchs.",
+      "whenWin": "Quand vous gagnez",
+      "whenWinOf": "Quand il ou elle gagne",
+      "first": "Premier point gagné",
+      "second": "Premier point perdu",
+      "ahead": "Trois points d’avance",
+      "behind": "Trois points de retard",
+      "closeMatch": "Deux points d’écart ou moins",
+      "margins": "Écarts au score",
+      "lastCount": "{count} derniers matchs",
+      "busiest": "Surtout le {day}, {hour}",
+      "weekTime": "Temps de jeu par semaine",
+      "weekTimeNote": "Minutes dans ces matchs, 12 dernières semaines.",
+      "weekOf": "Semaine du {day}",
+      "now": "Auj."
     },
     "style": {
       "attack": "Frappe",
@@ -292,7 +298,39 @@
       "matchPoints": "Balles de match pour gagner",
       "matchPointsSaved": "Balles de match sauvées",
       "outOf": "{part} sur {whole}",
-      "discipline": "Pauses et connexions perdues"
+      "discipline": "Pauses et connexions perdues",
+      "shape": "Votre profil de jeu",
+      "shapeOf": "Son profil de jeu",
+      "measure": "Mesure",
+      "you": "Vous",
+      "everyone": "Tous les joueurs",
+      "axis": {
+        "hits": "Frappes",
+        "speed": "Vitesse",
+        "movement": "Déplacement",
+        "rally": "Échange",
+        "winners": "Coups gagnants",
+        "returns": "Retours"
+      },
+      "table": "Où ça se joue sur la table",
+      "passed": "Points encaissés",
+      "touched": "Frappes de balle",
+      "weakest": "La plupart des points passent ici : {place}, {share}.",
+      "arcade": "Attaques et orbes",
+      "attacks": "attaques",
+      "orbs": "orbes",
+      "won": "gagnés",
+      "arcadeNote": "Les attaques et les orbes sont des moyennes par match arcade.",
+      "arcadeEmpty": "Jouez un match arcade pour comparer les personnages.",
+      "matchPointsWon": "Balles de match gagnées",
+      "leadsKept": "Avances gardées",
+      "comebacksShort": "Remontées",
+      "firstWon": "Gagnés après le premier point",
+      "longWon": "Longs échanges gagnés",
+      "speeds": "Vitesse des balles",
+      "speedsNote": "Balle la plus rapide de chaque point, en km/h. {count} derniers matchs.",
+      "share": "{value} des points",
+      "more": "Autres chiffres"
     },
     "opponents": {
       "opponent": "Adversaire",
@@ -303,15 +341,19 @@
       "empty": "Aucun adversaire ici pour l’instant.",
       "rival": "Rival",
       "rivalNote": "le plus de matchs",
-      "favourite": "Adversaire préféré",
+      "favourite": "Favori",
       "favouriteNote": "battu le plus nettement",
       "nemesis": "Bête noire",
-      "nemesisNote": "les défaites les plus nettes"
+      "nemesisNote": "les défaites les plus nettes",
+      "each": "Bilan contre chaque adversaire",
+      "won": "Gagnés",
+      "lost": "Perdus",
+      "score": "{wins} gagnés, {losses} perdus"
     },
     "match": {
       "loading": "Chargement du match",
       "notFound": "Ce match n’existe pas.",
-      "summary": "Résumé du match",
+      "summary": "Rapport du match",
       "forfeit": "Gagné par forfait",
       "duration": "Temps de jeu",
       "rally": "Plus long échange",
@@ -320,14 +362,10 @@
       "ball": "Vitesse de la balle au service",
       "headToHead": "Entre ces deux joueurs, en classé",
       "timeline": "Évolution du score",
-      "timelineTime": "à {time} du match",
-      "points": "Point par point",
+      "timelineTime": "{time} de match",
       "noPoints": "Aucun point n’a été joué avant la fin du match.",
       "notRecorded": "Ce match a été joué avant que le jeu n’enregistre chaque point.",
-      "scorer": "Gagné par",
-      "score": "Score",
       "hits": "Échange",
-      "length": "Durée",
       "ballSpeed": "Balle la plus rapide",
       "compare": "Côte à côte",
       "hitsTotal": "Frappes",
@@ -337,7 +375,7 @@
       "openings": "Premières balles manquées",
       "late": "Touches tardives",
       "run": "Plus de points d’affilée",
-      "lead": "Plus grande avance",
+      "lead": "L’avance, point par point",
       "saved": "Balles de match sauvées",
       "distance": "Distance parcourue",
       "pauses": "Pauses",
@@ -349,22 +387,51 @@
       "playAgain": "Jouer un match",
       "orbs": "Orbes attrapés",
       "attacks": "Attaques utilisées",
-      "character": "Personnage"
+      "character": "Personnage",
+      "biggestLead": "Plus grande avance",
+      "moments": "Moments clés",
+      "rallies": "Chaque échange",
+      "ralliesNote": "Les frappes de chaque point, dans la couleur de son gagnant.",
+      "pointFor": "Point pour {name}"
     },
     "platform": {
       "tab": "Records",
       "loading": "Chargement des records",
       "failed": "Les records n’ont pas pu être chargés. Rechargez la page pour réessayer.",
-      "holder": "Détenteur",
-      "record": "Record",
-      "date": "Date",
       "open": "Personne pour l’instant",
       "matches": "Matchs classés",
       "practice": "Matchs contre l’ordinateur",
       "players": "Joueurs",
       "points": "Points marqués",
       "hits": "Balles frappées",
-      "view": "Voir le match"
+      "view": "Voir le match",
+      "title": "Records de la plateforme",
+      "by": "{name}, {date}"
+    },
+    "lastMatches": {
+      "title": "Vos dix derniers",
+      "won": "Gagnés",
+      "wonValue": "{won} sur {played}",
+      "points": "Points",
+      "empty": "Vos résultats apparaissent ici après le premier match en ligne.",
+      "all": "Toutes les statistiques",
+      "streak": "Série",
+      "run": {
+        "one": "{count} gagné",
+        "other": "{count} gagnés"
+      },
+      "runLost": {
+        "one": "{count} perdu",
+        "other": "{count} perdus"
+      }
+    },
+    "of": "sur {count}",
+    "half": "repère à 50 %",
+    "moment": {
+      "lead": "{name} prend l’avance et la garde",
+      "rally": "Plus long échange, {hits}, gagné par {name}",
+      "speed": "Balle la plus rapide du match, {speed}",
+      "last": "{name} gagne le dernier point après {time}"
     }
   },
   "tournament": {
@@ -431,9 +498,8 @@
       "title": "Choisissez votre personnage",
       "lock": "Valider",
       "locked": "Validé",
-      "rivalChoosing": "Votre adversaire choisit",
+      "rivalChoosing": "Votre adversaire choisit. Vous verrez son choix au début du match.",
       "rivalLocked": "Votre adversaire est prêt",
-      "secret": "Aucun de vous ne voit le choix de l’autre avant le début du match.",
       "second": "Joueur 2, choisissez",
       "first": "Joueur 1, choisissez"
     },
@@ -448,10 +514,7 @@
       "victory": "Victoire",
       "defeat": "Défaite",
       "won": "Victoire de {name}",
-      "level": "Niveau {level}",
-      "levelUp": "Niveau supérieur",
       "experience": "+{count} XP",
-      "rank": "Rang {rank}",
       "rankUp": "+{count}",
       "rankDown": "−{count}",
       "rankSame": "Aucun changement",
@@ -472,15 +535,19 @@
       "bracket": "Retour au tableau dans un instant.",
       "changeLevel": "Changer de niveau",
       "changeCharacter": "Changer de personnage",
-      "otherGame": "Autres matchs"
+      "otherGame": "Autres matchs",
+      "against": "contre {name}",
+      "where": "{arena}, {time}",
+      "run": "Points d’affilée",
+      "newRank": "Nouveau rang",
+      "place": "{place}ᵉ au classement."
     },
     "energy": "Énergie : {energy} sur {full}",
     "attack": "Utiliser {attack}",
     "attackKey": {
       "left": "E",
       "right": "Entrée"
-    },
-    "attackShort": "Attaque"
+    }
   },
   "arsenal": {
     "style": {
@@ -608,24 +675,8 @@
   },
   "trails": {
     "name": "Traînées de lumière",
-    "pitch": "Le deuxième jeu. De deux à quatre pilotes, le dernier en piste gagne.",
-    "intro": "Pilotez votre lumière, coupez la route aux autres et restez le dernier en piste. De deux à quatre pilotes, trois manches pour gagner.",
     "back": "Retour aux traînées de lumière",
-    "find": "Trouver un match",
-    "loading": "Chargement des traînées de lumière",
     "you": "vous",
-    "rank": {
-      "title": "Votre rang",
-      "none": "Jouez un match en ligne pour obtenir un rang.",
-      "rating": "Cote de {rating}",
-      "place": "{place} au classement",
-      "best": "Meilleure cote",
-      "played": "Matchs classés",
-      "wins": "Victoires",
-      "takedowns": "Rivaux éliminés",
-      "rounds": "Manches gagnées",
-      "time": "Temps de pilotage"
-    },
     "tier": {
       "bronze": "Bronze",
       "silver": "Argent",
@@ -646,22 +697,12 @@
       "hard": "Surrégime"
     },
     "setup": {
-      "title": "Préparez votre propre match",
-      "note": "Seuls les matchs en ligne changent votre rang.",
-      "arena": "Arène",
-      "any": "Surprise",
-      "anyRule": "Une arène différente à chaque fois.",
-      "style": "Style",
       "level": "Niveau de l’ordinateur",
       "rivals": "Pilotes de l’ordinateur",
       "guest": "Nom du deuxième pilote",
-      "guestDefault": "Invité",
-      "computer": "Rouler contre l’ordinateur",
-      "private": "Ouvrir un salon pour des amis",
-      "local": "À deux sur cet appareil"
+      "guestDefault": "Invité"
     },
     "style": {
-      "arcade": "Des orbes à attraper et une règle pour chaque arène.",
       "classic": "Un terrain vide. Pas d’orbes, pas de règles d’arène."
     },
     "arena": {
@@ -678,19 +719,14 @@
       "shrink": "Les rivaux perdent la moitié de leur traînée."
     },
     "guide": {
-      "title": "Comment piloter",
       "turn": "Tourner",
       "boost": "Turbo",
-      "pause": "Pause, à l’entraînement",
       "turnTouch": "Balayez l’arène",
       "boostTouch": "Maintenez le bouton turbo",
-      "or": "ou",
-      "hold": "Maintenez",
       "rules": "Chaque pilote laisse un mur de lumière. Touchez un mur ou une traînée, même la vôtre, et vous êtes éliminé de la manche.",
       "energy": "Le turbo consomme de l’énergie. Roulez tout près de la traînée d’un rival pour la recharger trois fois plus vite.",
       "second": "Sur un seul clavier, le premier pilote a les flèches et Entrée, le second W A S D et Espace.",
-      "secondTouch": "Sur un seul écran, le premier pilote balaie la moitié droite et le second la gauche.",
-      "orbs": "Orbes"
+      "secondTouch": "Sur un seul écran, le premier pilote balaie la moitié droite et le second la gauche."
     },
     "queue": {
       "title": "Recherche de pilotes",
@@ -756,18 +792,12 @@
       "retry": "Réessayer"
     },
     "history": {
-      "title": "Derniers matchs",
       "empty": "Vos matchs apparaîtront ici.",
-      "place": "{place} sur {count}",
-      "more": "Voir les matchs plus anciens"
+      "place": "{place} sur {count}"
     },
     "board": {
-      "title": "Meilleurs pilotes",
       "empty": "Personne n’a encore de rang. Le premier match en ligne décidera du leader.",
-      "position": "Rang",
-      "player": "Pilote",
-      "rating": "Cote",
-      "wins": "Victoires"
+      "rating": "Cote"
     },
     "match": {
       "title": "Match",
@@ -794,8 +824,6 @@
     "arena": "Arène",
     "any": "Surprise",
     "anyText": "Une arène différente à chaque fois.",
-    "online": "En ligne, vous rencontrez des joueurs qui ont choisi le même style, et celui qui attend depuis le plus longtemps décide de l’arène.",
-    "anyClassic": "Le court simple, sauf si vous choisissez une arène.",
     "lookOnly": "Seulement l’apparence. Le mode classique n’a pas de règles d’arène."
   },
   "rules": {
@@ -814,26 +842,22 @@
     "trails": "Traînées de lumière"
   },
   "lobby": {
-    "title": "Salon",
+    "title": "Jouer",
     "modes": "Choisissez un mode",
     "party": "Votre groupe",
     "partyOf": "Groupe de {name}",
     "mode": {
       "duel": {
-        "name": "Duel",
+        "name": "Pong",
         "text": "Un contre un"
       },
       "four": {
         "name": "Quatre joueurs",
-        "text": "Chacun pour soi"
+        "text": "Une table, quatre côtés"
       },
       "trails": {
         "name": "Traînées de lumière",
         "text": "Le dernier en piste gagne"
-      },
-      "tournament": {
-        "name": "Tournoi",
-        "text": "Huit joueurs, un champion"
       },
       "computer": {
         "name": "Ordinateur",
@@ -845,10 +869,9 @@
       }
     },
     "solo": {
-      "duel": "Vous affronterez un joueur connecté en ce moment.",
+      "duel": "Un contre un, le premier à sept points. Vous affronterez un joueur connecté en ce moment.",
       "four": "Vous jouerez avec d’autres joueurs connectés en ce moment.",
       "trails": "Vous roulerez avec d’autres pilotes connectés en ce moment.",
-      "tournament": "Rejoignez un tournoi ou ouvrez le vôtre.",
       "computer": "Vous choisissez ensuite le niveau. Cela ne compte pas pour votre rang.",
       "local": "Jouez contre un ami à côté de vous."
     },
@@ -874,7 +897,7 @@
     "character": "Choisissez votre personnage",
     "characterNote": "Il vous représente ici et sera proposé en premier au début d’un match.",
     "invite": "Inviter",
-    "inviteSlot": "Inviter un ami",
+    "inviteSlot": "Place libre",
     "invited": "Invité",
     "inParty": "Dans votre groupe",
     "cancelInvite": "Annuler l’invitation de {name}",
@@ -890,7 +913,6 @@
     "movedTitle": "Votre salon est ouvert dans un autre onglet",
     "moved": "Un groupe vit dans un seul onglet à la fois.",
     "useHere": "L’utiliser ici",
-    "setup": "Réglages du match",
     "setupHost": "{name} choisit le style et l’arène.",
     "join": "Rejoindre",
     "decline": "Refuser",
@@ -906,17 +928,31 @@
       "away": "Quelqu’un du groupe est absent.",
       "busy": "Toutes les tables sont prises. Réessayez dans une minute."
     },
-    "trailsMore": "Règles, entraînement et classement des traînées de lumière",
-    "back": "Retour au salon"
+    "back": "Retour à Jouer",
+    "trails": {
+      "against": "Contre",
+      "online": "En ligne",
+      "computer": "Ordinateur",
+      "local": "Même appareil"
+    },
+    "rank": {
+      "title": "Votre rang",
+      "failed": "Votre rang ne peut pas être chargé pour l’instant.",
+      "record": "Gagnés et perdus",
+      "rate": "Taux de victoire",
+      "run": "Meilleure série",
+      "rating": "Numéro {place}, cote {rating}",
+      "level": "Numéro {place}, niveau {level}"
+    }
   },
   "career": {
-    "nav": "Carrière",
     "loadFailed": "La carrière ne peut pas être chargée pour le moment. Réessayez dans un instant.",
     "tab": {
       "label": "Carrière",
       "overview": "Vue d’ensemble",
       "matches": "Historique des matchs",
-      "badges": "Badges"
+      "badges": "Badges",
+      "statistics": "Statistiques"
     },
     "place": "{game}, numéro {place}",
     "unplaced": "{game}",
@@ -952,18 +988,13 @@
       "rate": "Taux de victoire",
       "time": "Temps de jeu"
     },
-    "victory": "Victoire",
-    "defeat": "Défaite",
     "forfeit": "terminé plus tôt",
-    "against": "Contre",
     "deleted": "Joueur supprimé",
     "open": "Ouvrir le match du {date}",
-    "experience": "+{count} XP",
     "empty": "Aucun match pour l’instant.",
     "emptyFilter": "Aucun match de ce type. Changez les filtres pour en voir d’autres.",
     "older": "Voir les matchs plus anciens",
     "allMatches": "Tous les matchs",
-    "allBadges": "Tous les badges",
     "badge": {
       "all": "Tous",
       "match": "Match",
@@ -974,7 +1005,36 @@
       "locked": "Verrouillé",
       "progress": "{value} sur {target}",
       "share": "{share} % des joueurs l’ont",
-      "shareNone": "Personne ne l’a encore"
+      "shareNone": "Personne ne l’a encore",
+      "short": "{count} sur {total}",
+      "closest": "{name} est le plus proche : {value} sur {target}.",
+      "complete": "Tous les badges sont à vous."
+    },
+    "form": "Forme",
+    "level": "Niveau {level}",
+    "wonLost": "Victoires et défaites",
+    "byCharacter": "Victoires par personnage",
+    "byArena": "Par arène",
+    "noChoice": "Jouez un match classé pour comparer personnages et arènes.",
+    "column": {
+      "result": "Résultat",
+      "opponent": "Adversaire",
+      "score": "Score",
+      "character": "Personnage",
+      "match": "Match",
+      "arena": "Arène",
+      "gain": "XP",
+      "date": "Date"
+    },
+    "export": {
+      "title": "Exporter en CSV",
+      "matches": "Matchs",
+      "minutes": "Minutes jouées",
+      "day": "Aujourd’hui",
+      "month": "Ce mois-ci",
+      "year": "Cette année",
+      "noMatches": "Aucun match à exporter sur cette période.",
+      "noMinutes": "Aucun temps de jeu à exporter sur cette période."
     }
   },
   "four": {
@@ -1041,20 +1101,18 @@
     }
   },
   "nav": {
-    "home": "Accueil",
     "play": "Jouer",
-    "chat": "Discussion",
-    "leaderboard": "Classement",
-    "statistics": "Statistiques",
     "settings": "Réglages",
     "signOut": "Déconnexion",
     "signedOut": "Vous êtes déconnecté.",
     "main": "Principal",
     "homeLink": "Accueil de {game}",
-    "menu": "Menu",
-    "openMenu": "Ouvrir le menu",
-    "openFriends": "Ouvrir la liste d’amis",
-    "profile": "Votre profil"
+    "profile": "Votre profil",
+    "tournaments": "Tournois",
+    "rankings": "Classement",
+    "career": "Carrière",
+    "friends": "Amis",
+    "account": "Votre compte"
   },
   "language": {
     "label": "Langue"
@@ -1064,9 +1122,6 @@
     "loading": "Chargement",
     "waking": "Le serveur se réveille. La première visite peut prendre une minute.",
     "close": "Fermer",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "search": "Rechercher",
     "online": "En ligne",
     "offline": "Hors ligne",
     "player": "Joueur",
@@ -1078,9 +1133,7 @@
     "enter": "Entrée",
     "today": "Aujourd’hui",
     "yesterday": "Hier",
-    "yesterdayAt": "Hier, {time}",
-    "versus": "VS",
-    "deleted": "Joueur supprimé"
+    "versus": "VS"
   },
   "unit": {
     "speed": "{value} km/h",
@@ -1089,7 +1142,8 @@
     "seconds": "{value} s",
     "hours": "{hours} h {minutes} min",
     "hour": "{hour} h",
-    "percent": "{value} %"
+    "percent": "{value} %",
+    "minutes": "{count} min"
   },
   "ballSpeed": {
     "label": "Vitesse de la balle",
@@ -1142,23 +1196,20 @@
     "headline": "Premier",
     "seven": "à sept",
     "headlineEnd": "gagne",
-    "lead": "Du ping-pong en 3D dans votre navigateur. Jouez avec un ami sur un seul appareil, trouvez un adversaire en ligne ou affrontez sept rivaux dans un tournoi à élimination directe.",
-    "createAccount": "Créer un compte",
+    "lead": "Du ping-pong 3D rapide contre de vrais joueurs. Choisissez un personnage, chargez votre attaque et prenez la table.",
     "signIn": "Se connecter",
     "madeBy": "Réalisé par zmrabet, ael-mouz, mfouadi et onouakch"
   },
   "auth": {
     "signIn": "Se connecter",
     "signingIn": "Connexion…",
-    "welcome": "Bon retour",
+    "welcome": "De retour",
     "welcomeDone": "Bon retour.",
-    "welcomeNote": "Connectez-vous pour revenir à la table.",
     "orWith": "ou continuer avec",
     "with": "Continuer avec {platform}",
     "newHere": "Première visite ?",
     "createLink": "Créer un compte",
-    "create": "Créez votre compte",
-    "createNote": "Choisissez un nom et commencez à jouer.",
+    "create": "Créez votre",
     "createButton": "Créer un compte",
     "creating": "Création du compte…",
     "created": "Compte créé. Bonne chance.",
@@ -1170,33 +1221,9 @@
     "digit": "Chiffre {number}",
     "codeAccepted": "Code accepté. Enregistrez les modifications pour activer l’authentification à deux facteurs.",
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
-  },
-  "dashboard": {
-    "greeting": "À vous de servir",
-    "record": "{wins} gagnés, {losses} perdus jusqu’ici. Le premier à sept remporte le prochain.",
-    "firstTo": "Le premier à sept l’emporte.",
-    "first": "Votre premier match vous attend. Le premier à sept l’emporte.",
-    "play": "Jouer",
-    "loading": "Chargement de vos matchs et de votre temps de jeu",
-    "minutes": "Minutes jouées",
-    "minutesPerMonth": "Minutes jouées par mois",
-    "export": "Exporter en CSV",
-    "today": "Aujourd’hui",
-    "thisMonth": "Ce mois-ci",
-    "thisYear": "Cette année",
-    "last3Months": "3 derniers mois",
-    "lastYear": "Dernière année",
-    "noMatches": "Aucun match à exporter sur cette période.",
-    "noMinutes": "Aucun temps de jeu à exporter sur cette période."
-  },
-  "history": {
-    "title": "Historique des matchs",
-    "empty": "Aucun match pour l’instant. Jouez-en un et il apparaîtra ici.",
-    "result": "Résultat",
-    "opponent": "Adversaire",
-    "score": "Score",
-    "date": "Date"
+    "hidePassword": "Masquer le mot de passe",
+    "welcomeEnd": "à la table",
+    "createEnd": "compte"
   },
   "prediction": {
     "title": "Scores prévus, prochains matchs",
@@ -1204,103 +1231,84 @@
     "empty": "Jouez encore quelques matchs pour obtenir une prévision."
   },
   "leaderboard": {
-    "title": "Classement",
     "everyone": "Tout le monde",
     "friends": "Amis",
     "loading": "Chargement du classement",
-    "rank": "Rang",
+    "rank": "Place",
     "player": "Joueur",
     "level": "Niveau",
-    "wins": "Victoires",
-    "losses": "Défaites",
     "rate": "Taux de victoire",
-    "summary": {
-      "one": "Niveau {level}, {count} victoire",
-      "other": "Niveau {level}, {count} victoires"
-    },
     "empty": "Personne n’a encore joué de match en ligne.",
-    "unranked": "Vous obtenez un rang après votre premier match en ligne.",
-    "playNow": "Jouer maintenant"
+    "playNow": "Jouer maintenant",
+    "scope": "Quels joueurs",
+    "rest": "Tous les autres",
+    "all": "Toutes les places",
+    "tier": "Rang",
+    "standing": "{rank}, niveau {value}",
+    "standingRating": "{rank}, cote {value}",
+    "record": "{wins} gagnés, {losses} perdus"
   },
   "chat": {
-    "title": "Discussion",
     "pick": "Choisissez un ami pour commencer à discuter.",
-    "about": "À propos de ce joueur",
-    "aboutName": "À propos de {name}",
-    "loadingPlayer": "Chargement de ce joueur",
-    "rank": "Rang",
-    "score": "Score",
-    "wins": "Victoires",
-    "losses": "Défaites",
-    "matches": "Matchs",
-    "minutes": "Minutes jouées",
-    "viewProfile": "Voir le profil",
     "search": "Rechercher des amis",
     "noMessages": "Aucun message",
     "loadingFriends": "Chargement de vos amis",
     "noMatch": "Aucun ami ne porte ce nom.",
-    "noFriends": "Ajoutez un ami pour commencer à discuter.",
     "disconnected": "La discussion est déconnectée. Rechargez la page pour vous reconnecter.",
-    "opening": "Ouverture de la discussion",
     "unavailable": "Cette discussion n’est pas disponible.",
-    "challenge": "Défier",
     "hello": "Aucun message. Dites bonjour.",
     "writeTo": "Écrire à {name}",
     "message": "Message",
     "send": "Envoyer",
-    "new": "Nouveau"
+    "you": "Vous : {message}",
+    "matchIn": "{game}, {arena}"
   },
   "friends": {
     "title": "Amis",
-    "find": "Rechercher",
-    "requests": "Demandes",
-    "blocked": "Bloqués",
-    "findOne": "Rechercher un ami",
-    "noMatch": "Aucun ami ne porte ce nom.",
     "none": "Pas encore d’amis. Ajoutez-en un pour jouer.",
     "addFriend": "Ajouter un ami",
-    "close": "Fermer la liste d’amis",
     "searchPlayers": "Rechercher un joueur par nom d’utilisateur",
     "searchHint": "Recherchez un nom d’utilisateur pour ajouter quelqu’un.",
-    "searchRequests": "Rechercher dans les demandes",
     "noRequests": "Aucune demande en attente.",
-    "searchBlocked": "Rechercher dans les joueurs bloqués",
     "noneBlocked": "Personne n’est bloqué.",
     "add": "Ajouter",
-    "remove": "Retirer",
     "removeFriend": "Retirer des amis",
     "block": "Bloquer",
     "unblock": "Débloquer",
     "accept": "Accepter",
     "acceptRequest": "Accepter la demande",
     "decline": "Refuser",
-    "cancel": "Annuler",
     "cancelRequest": "Annuler la demande",
     "requestSent": "Demande envoyée",
     "message": "Message",
     "challenge": "Défier",
-    "challengeOffline": "Défier (hors ligne)",
     "viewProfile": "Voir le profil",
-    "options": "Options pour {name}",
     "moreOptions": "Plus d’options pour {name}",
     "unavailable": "Ce joueur ne peut pas être contacté.",
     "challengeFailed": "Le défi n’a pas pu être envoyé. Réessayez.",
     "done": {
       "added": "Ami ajouté.",
-      "removed": "Ami retiré.",
-      "blocked": "Joueur bloqué.",
-      "unblocked": "Joueur débloqué.",
       "sent": "Demande d’ami envoyée.",
       "declined": "Demande d’ami refusée.",
       "cancelled": "Demande d’ami annulée.",
       "nowFriend": "{name} fait maintenant partie de vos amis.",
       "noFriend": "{name} ne fait plus partie de vos amis.",
       "isBlocked": "Vous avez bloqué {name}.",
-      "isBlockedNote": "Vous avez bloqué {name}. Vous pouvez annuler cela sur son profil.",
-      "blockFailed": "Impossible de bloquer {name}. Réessayez.",
       "isUnblocked": "Vous avez débloqué {name}.",
       "invited": "Invitation envoyée à {name}."
-    }
+    },
+    "tab": {
+      "chats": "Discussions",
+      "requests": "Demandes",
+      "blocked": "Bloqués"
+    },
+    "received": "Vous a envoyé une demande",
+    "sent": "En attente d’une réponse",
+    "isFriend": "Déjà ami(e)",
+    "noPlayer": "Aucun joueur n’a un nom qui commence ainsi.",
+    "loadFailed": "Impossible de charger vos amis pour l’instant. Réessayez dans un moment.",
+    "back": "Toutes les discussions",
+    "unread": "{count} nouveaux"
   },
   "notification": {
     "title": "Notifications",
@@ -1353,34 +1361,16 @@
     "loading": "Chargement de votre profil",
     "loadingOther": "Chargement de ce profil",
     "play": "Jouer",
-    "editBio": "Modifier la bio",
-    "settings": "Réglages",
-    "bioSaved": "Bio enregistrée.",
-    "quote": "Citation",
-    "quoteMissing": "Ajoutez une citation.",
-    "intro": "À propos de vous",
-    "introMissing": "Écrivez quelques mots sur vous.",
     "own": "Votre profil",
-    "about": "À propos",
-    "noBio": "Pas encore de bio.",
-    "level": "Niveau {level}",
-    "toNext": "{progress} % vers le suivant",
-    "progress": "Progression vers le niveau suivant",
-    "matches": "Matchs",
-    "played": "Joués",
-    "score": "Score",
-    "won": "Gagnés",
-    "lost": "Perdus",
     "duels": "Vous contre ce joueur",
     "noBadges": "Aucun débloqué pour l’instant.",
     "latest": "Derniers matchs",
-    "noMatches": "Aucun match pour l’instant."
+    "edit": "Modifier"
   },
   "settings": {
     "title": "Réglages",
     "account": "Compte",
     "security": "Sécurité",
-    "game": "Jeu",
     "loading": "Chargement de vos réglages",
     "saveChanges": "Enregistrer",
     "saved": "Réglages enregistrés.",
@@ -1388,7 +1378,6 @@
     "pictureFailed": "L’image n’a pas pu être envoyée : rien n’a été enregistré.",
     "pictureUnreadable": "Cette image est illisible. Essayez-en une autre.",
     "passwords": "Les deux mots de passe ne correspondent pas.",
-    "picture": "Votre photo de profil",
     "changePicture": "Changer l’image",
     "chooseCountry": "Choisissez un pays",
     "reset": "Réinitialiser",
@@ -1397,7 +1386,12 @@
     "paddleColor": "Couleur des raquettes",
     "camera": "Caméra",
     "defaultColors": "Couleurs par défaut",
-    "savedColors": "Couleurs enregistrées"
+    "savedColors": "Couleurs enregistrées",
+    "table": "Table",
+    "undo": "Annuler les changements",
+    "pictureNote": "JPG, PNG, GIF ou WebP, 10 Mo au maximum",
+    "quote": "Citation, 25 caractères au maximum",
+    "intro": "Présentation, 45 caractères au maximum"
   },
   "upload": {
     "unreachable": "Impossible de joindre le serveur.",
@@ -1440,23 +1434,21 @@
   "tournaments": {
     "title": "Tournois",
     "one": "Tournoi",
-    "local": "Tournoi local",
     "search": "Rechercher un tournoi",
     "loading": "Chargement des tournois",
     "opening": "Ouverture du tournoi",
     "tab": {
-      "all": "Tous",
       "ongoing": "En cours",
       "completed": "Terminés",
-      "mine": "Mes tournois",
-      "local": "Locaux"
+      "mine": "Les miens",
+      "open": "Ouverts"
     },
     "none": {
-      "all": "Aucun tournoi ici pour l’instant.",
       "mine": "Vous n’avez pas encore créé de tournoi.",
-      "local": "Aucun tournoi local sur cet appareil.",
       "ongoing": "Aucun tournoi n’est en cours.",
-      "search": "Aucun tournoi ne porte ce nom."
+      "search": "Aucun tournoi ne porte ce nom.",
+      "open": "Aucun tournoi n’attend de joueurs. Créez-en un.",
+      "completed": "Aucun tournoi n’a encore été gagné."
     },
     "watch": "Regarder",
     "open": "Ouvrir le tableau",
@@ -1467,8 +1459,6 @@
     },
     "delete": "Supprimer le tournoi",
     "deleteName": "Supprimer {name}",
-    "newLocal": "Nouveau tournoi local",
-    "newOnline": "Nouveau tournoi en ligne",
     "create": "Créer le tournoi",
     "creating": "Création…",
     "created": "Tournoi créé.",
@@ -1494,7 +1484,38 @@
     "semiFinal": "Demi-finale",
     "final": "Finale",
     "versus": "vs",
-    "pick": "Choisissez un tournoi et appuyez sur Regarder pour le suivre en direct."
+    "pick": "Choisissez un tournoi et appuyez sur Regarder pour le suivre en direct.",
+    "hero": {
+      "first": "Huit joueurs,",
+      "second": "un vainqueur",
+      "text": "Gagnez trois matchs d’affilée pour remporter la coupe."
+    },
+    "state": {
+      "open": "Ouvert",
+      "ongoing": "En cours",
+      "finished": "Terminé",
+      "local": "Cet appareil"
+    },
+    "seatsLeft": {
+      "one": "{count} place restante",
+      "other": "{count} places restantes"
+    },
+    "seats": "{count} sur 8",
+    "by": "Créé par {name}, {date}",
+    "finished": "Terminé le {date}",
+    "onDevice": "Huit joueurs autour d’un écran",
+    "rejoin": "Votre tableau",
+    "createOwn": "Créez le vôtre",
+    "createWhere": "En ligne ou sur cet appareil",
+    "cups": "Vos coupes",
+    "where": {
+      "online": "En ligne",
+      "local": "Sur cet appareil"
+    },
+    "whereText": {
+      "online": "Chacun peut prendre l’une des huit places. Il commence quand toutes sont prises.",
+      "local": "Huit amis jouent à tour de rôle sur cet écran. Seul cet appareil le garde."
+    }
   },
   "card": {
     "wins": "Victoires",
@@ -1571,15 +1592,13 @@
   "access": {
     "skip": "Aller à la page",
     "title": {
-      "home": "Accueil",
       "play": "Jouer",
-      "chat": "Discussion",
-      "leaderboard": "Classement",
-      "statistics": "Statistiques",
       "settings": "Réglages",
       "tournaments": "Tournois",
       "signIn": "Se connecter",
-      "signUp": "Créer un compte"
+      "signUp": "Créer un compte",
+      "rankings": "Classement",
+      "friends": "Amis"
     },
     "settings": {
       "title": "Accessibilité",
@@ -1612,16 +1631,11 @@
       "attackReady": "{attack} : attaque prête."
     },
     "chart": {
-      "when": "Date",
-      "calendar": "Matchs joués : {count}. Jours avec un match : {days}."
+      "when": "Date"
     },
     "chat": {
       "log": "Messages avec {name}",
       "you": "Vous"
-    },
-    "friend": {
-      "online": "en ligne",
-      "offline": "hors ligne"
     },
     "bracket": {
       "out": "éliminé"

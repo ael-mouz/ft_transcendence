@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import LandingScene from '@/components/LandingScene/LandingScene';
 import ContrastToggle from '@/components/ContrastToggle';
 import InterfaceSounds from '@/components/InterfaceSounds';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
+import Slab from '@/components/Slab/Slab';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
 import Wordmark from '@/components/Wordmark/Wordmark';
@@ -14,9 +14,10 @@ const LandingPage = async () => {
   return (
     <div className={styles.page}>
       <WakeServer />
+      <Slab character="lumen" className={styles.slab} />
       <InterfaceSounds />
       <header className={styles.header}>
-        <Wordmark />
+        <Wordmark hasLogo nameClassName={styles.name} />
         <div className={styles.tools}>
           <LanguageSwitch className="button quiet small" labelClassName={styles.language} />
           <ContrastToggle />
@@ -27,14 +28,11 @@ const LandingPage = async () => {
         </div>
       </header>
       <main className={styles.hero}>
-        <LandingScene />
         <div className={styles.copy}>
           <h1 className={styles.headline}>
             {t('landing.headline')}
             <br />
-            <em>{t('landing.seven')}</em>
-            <br />
-            {t('landing.headlineEnd')}
+            <em>{t('landing.seven')}</em> {t('landing.headlineEnd')}
           </h1>
           <p className={styles.lead}>{t('landing.lead')}</p>
           <div className={styles.actions}>

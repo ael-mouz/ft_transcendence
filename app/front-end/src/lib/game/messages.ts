@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Rank } from '@/lib/ranks';
 import { playSound } from '@/lib/sound';
 import type { ArenaId, CharacterId, Style } from './arsenal';
 
@@ -42,6 +43,8 @@ export interface ConnectionInfo {
   rank: number | null;
   level2: number | null;
   rank2: number | null;
+  crest: Rank | null;
+  crest2: Rank | null;
 }
 
 /** What players do between finding each other and the match. */
@@ -61,6 +64,9 @@ export interface Reward {
   level_after: number;
   rank_before: number;
   rank_after: number;
+  /** The tier and division. Null before the first ranked match. */
+  crest_before: Rank | null;
+  crest_after: Rank | null;
 }
 
 export interface Rematch {
@@ -131,6 +137,8 @@ const unknown: ConnectionInfo = {
   rank: null,
   level2: null,
   rank2: null,
+  crest: null,
+  crest2: null,
 };
 
 const noLobby: LobbyState = { endsAt: 0, accepted: [], picks: {} };
@@ -242,6 +250,8 @@ export default function useMatchMessages() {
           rank: message.rank,
           level2: message.level2,
           rank2: message.rank2,
+          crest: message.crest,
+          crest2: message.crest2,
         }));
         break;
       case 'load_game':

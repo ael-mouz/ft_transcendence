@@ -16,6 +16,8 @@ function checkData(dataAPI: UserInfoTypes) {
     country: '',
     city: '',
     image_url: '',
+    quote: '',
+    intro: '',
     new_password: '',
     repeat_password: '',
     is_2fa_enabled: false,
@@ -87,7 +89,7 @@ const validateInput = (
     return rgx.test(email) && email.length >= 8;
   };
 
-  const toCheck: string[] = ['first_name', 'last_name', 'nickname'];
+  const toCheck: string[] = ['username', 'display_name', 'first_name', 'last_name'];
   let isValid: boolean = true;
 
   toCheck.map((key) => {

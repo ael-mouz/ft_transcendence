@@ -278,7 +278,7 @@ class SocialAuthExchangeView(SocialAuthView):
         if user.is_active:
             refresh = RefreshToken.for_user(user)
             access_token = refresh.access_token
-            response = HttpResponseRedirect(settings.FRONTEND_HOST + "/dashboard")
+            response = HttpResponseRedirect(settings.FRONTEND_HOST + "/game")
             response.set_cookie("access", access_token)
             response.set_cookie("refresh", refresh)
             return response

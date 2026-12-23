@@ -39,6 +39,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font);
+  font-stretch: 86%;
   accent-color: var(--red);
   -webkit-font-smoothing: antialiased;
 }
@@ -54,7 +55,14 @@ a {
 
 button {
   color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
   font-family: inherit;
+  font-stretch: inherit;
 }
 
 :focus-visible {
@@ -102,6 +110,17 @@ button {
   line-height: calc(1 * var(--tall));
   text-transform: uppercase;
   text-wrap: balance;
+}
+
+/* On a phone the bar at the top already names these pages */
+@media (max-width: 767px) {
+  .page-title.in-bar:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* Numbers and names that a player earned */

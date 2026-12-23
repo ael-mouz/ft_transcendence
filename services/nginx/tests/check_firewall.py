@@ -85,18 +85,18 @@ access = tokens["access"]
 signed_in = {"Authorization": f"Bearer {access}", "Cookie": f"access={access}; refresh={tokens['refresh']}"}
 
 scripts = set()
-for page in ("/", "/sign-in", "/sign-up", "/dashboard", "/game", "/chat", "/statistics", "/leaderboard",
-             "/achievements", "/settings", f"/profile/{name}", "/chat?username=o-brien", "/admin/login/?next=/admin/",
-             "/game/Tournament", "/game/Tournament/1", "/match/1", "/api/schema/swagger/"):
+for page in ("/", "/sign-in", "/sign-up", "/game", "/tournaments", "/rankings", "/profile",
+             "/profile?tab=statistics", "/friends", "/settings", f"/profile/{name}", "/friends?username=o-brien",
+             "/admin/login/?next=/admin/", "/game/Tournament/1", "/match/1", "/api/schema/swagger/"):
     answer = send("GET", page, headers=signed_in)
     allowed(page, answer, 200)
     scripts.update(re.findall(r"/_next/static/[^\"\\\\? ]+\.(?:js|css)", answer[1]))
 for script in sorted(scripts):
     allowed(script, send("GET", script), 200)
 check("the scripts of pages with a name were found", any("%5B" in script for script in scripts), (len(scripts), ""))
-allowed("page change inside the app", send("GET", "/statistics?_rsc=1abcd", headers={
-    **signed_in, "RSC": "1", "Next-Url": "/dashboard",
-    "Next-Router-State-Tree": quote('["",{"children":["(app)",{"children":["dashboard",{"children":["__PAGE__",{}]}]}]},null,null,true]'),
+allowed("page change inside the app", send("GET", "/rankings?_rsc=1abcd", headers={
+    **signed_in, "RSC": "1", "Next-Url": "/game",
+    "Next-Router-State-Tree": quote('["",{"children":["(app)",{"children":["game",{"children":["__PAGE__",{}]}]}]},null,null,true]'),
 }), 200)
 for path in ("dashboard", "profile", f"profile/{name}", "friends", "friends?scope=friends", "leaderboard", "messages",
              "notifications", "tournaments", "achievements", "game-settings", "statistics/me", "statistics/platform",
