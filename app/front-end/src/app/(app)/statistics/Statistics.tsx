@@ -10,6 +10,7 @@ import MatchHistory from '@/components/table';
 import { errorFor } from '@/lib/errors';
 import usePageData from '@/lib/pageData';
 import { statisticsPath, type PlayerStatistics } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 import Opponents from './Opponents';
 import Overview from './Overview';
@@ -26,7 +27,7 @@ export default function Statistics() {
   const [mode, setMode] = useState<string>('ranked');
   const [period, setPeriod] = useState<string>('all');
   const [tab, setTab] = useState(tabNames[0]);
-  const { data, status, failed } = usePageData<PlayerStatistics>(statisticsPath(player, mode, period));
+  const { data, status, failed } = usePageData<PlayerStatistics>(statisticsPath(useTimeZone(), player, mode, period));
 
   // While other matches load, the ones before stay on the page
   const last = useRef<{ player: string | null; data: PlayerStatistics } | null>(null);

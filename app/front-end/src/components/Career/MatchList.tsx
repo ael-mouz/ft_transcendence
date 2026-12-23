@@ -4,13 +4,15 @@ import { toast } from 'react-toastify';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
 import Change from '@/components/Trails/Change';
+import When from '@/components/When/When';
 import Figures from '@/components/stats/Figures';
 import api from '@/lib/api';
 import { CareerMatch, CareerMatches, careerPath, games, matchModes, results } from '@/lib/career';
 import { arenaText } from '@/lib/game/arsenal';
 import { characterOf } from '@/lib/game/characters';
 import usePageData from '@/lib/pageData';
-import { formatDuration, formatNumber, formatShare } from '@/lib/stats';
+import { formatDuration, formatMoment, formatNumber, formatShare } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t, TextKey } from '@/lib/text';
 import styles from './MatchList.module.css';
 
@@ -121,7 +123,7 @@ const covers = { pong: 'online', four: 'four', trails: 'trails' };
 function Row({ match }: { match: CareerMatch }) {
   const { game, mode, won, others, place, rating, experience, tournament } = match;
   const character = characterOf(match.character);
-  const date = new Date(match.date).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+  const date = formatMoment(match.date, useTimeZone(), 'medium');
   const kind = [
     t(`career.game.${game}`),
     tournament ? tournament.name : t(`career.mode.${mode}`),
@@ -184,7 +186,7 @@ function Row({ match }: { match: CareerMatch }) {
         )}
       </div>
       <div className={styles.when}>
-        <time dateTime={match.date}>{date}</time>
+        <When date={match.date} length="medium" />
         <span>{facts.join(', ')}</span>
       </div>
     </li>

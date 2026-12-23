@@ -1,4 +1,5 @@
-import { backend, playerOf, uploadPicture } from '@/lib/pictures';
+import { backend } from '@/lib/backend';
+import { playerOf, uploadPicture } from '@/lib/pictures';
 
 // Cloudinary's free plan refuses images over 10 MB. Base64 makes a file a third longer.
 const maxLength = Math.ceil((10 * 1024 * 1024 * 4) / 3) + 100;

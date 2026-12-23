@@ -8,6 +8,7 @@ import { formatRecord } from '@/components/stats/records';
 import statStyles from '@/components/stats/stats.module.css';
 import usePageData from '@/lib/pageData';
 import { formatDay, formatNumber, type PlatformStatistics } from '@/lib/stats';
+import { useTimeZone } from '@/lib/timeZone';
 import { t } from '@/lib/text';
 import styles from './styles.module.css';
 
@@ -32,6 +33,7 @@ const totalNames = {
 
 /** What everybody has done together, and who did it best. */
 export default function Records() {
+  const timeZone = useTimeZone();
   const { data, failed } = usePageData<PlatformStatistics>('statistics/platform');
   if (failed) return <p className="empty">{t('stats.platform.failed')}</p>;
   if (!data) return <Loader label={t('stats.platform.loading')} />;
@@ -77,7 +79,9 @@ export default function Records() {
                       <span className={statStyles.quiet}>{t('stats.platform.open')}</span>
                     )}
                   </td>
-                  <td className={`${statStyles.wide} ${statStyles.quiet}`}>{record && formatDay(record.date)}</td>
+                  <td className={`${statStyles.wide} ${statStyles.quiet}`}>
+                    {record && formatDay(record.date, timeZone)}
+                  </td>
                 </tr>
               );
             })}

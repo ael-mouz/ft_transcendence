@@ -1,3 +1,4 @@
+import { backend } from '@/lib/backend';
 import { v2 as cloudinary } from 'cloudinary';
 
 /** Only for the Next.js server, which holds the Cloudinary keys. */
@@ -7,9 +8,6 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   secure: true,
 });
-
-// Under Docker Compose, the Next.js server reaches Django by its service name.
-export const backend = (process.env.BACKEND_ORIGIN || 'http://back-end:8000').replace(/\/$/, '');
 
 const folder = 'profile';
 
