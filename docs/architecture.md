@@ -8,13 +8,46 @@ Nginx is the entry point for the application. It terminates TLS, checks every re
 
 | Path | Destination |
 | --- | --- |
-| `/ws/*` | Django Channels (WebSockets) |
+| `/ws/*` | The back end, over WebSockets |
 | `/api/upload` | Next.js route that uploads pictures of signed-in users to Cloudinary |
 | `/api/player-data` | Next.js route that anonymizes or deletes an account, with its pictures in Cloudinary |
-| `/api/*`, `/admin/*`, `/static/*`, `/media/*` | Django |
+| `/api/*`, `/admin/*`, `/static/*`, `/media/*` | The back end |
 | everything else | Next.js |
 
-The back end is one ASGI application. HTTP requests go to Django REST Framework views, and WebSocket connections go through a JWT middleware that reads the access token from the `token` query parameter.
+In the back end, HTTP requests go to Django REST Framework views, and WebSocket connections go through a JWT middleware that reads the access token from the `token` query parameter.
+
+## The four services
+
+Under Docker Compose, the back end is four containers. Each has one task, its own tables and its own addresses.
+
+| Service | Task | Applications |
+| --- | --- | --- |
+| `accounts` | Who the players are: sign-in, settings, personal data | `authentication`, `privacy` |
+| `social` | What happens between players: friends, presence, notifications, chat | `dashboards`, `chat` |
+| `games` | Everything that is played, and the scores on the blockchain | `game`, `trails`, `party`, `guests`, `blockchain` |
+| `statistics` | What the matches say about the players | `stats`, `compu_ai`, `career` |
+
+```mermaid
+flowchart LR
+    Nginx["Nginx"] -->|by address| Accounts["accounts"] & Social["social"] & Games["games"] & Statistics["statistics"]
+    Accounts & Games -->|"HTTP, /internal/"| Social
+    Accounts & Social -->|"HTTP, /internal/"| Games
+    Accounts & Games -->|"HTTP, /internal/"| Statistics
+    Accounts & Social & Games & Statistics --> Postgres[("PostgreSQL")]
+    Accounts & Social & Games --> Redis[("Redis")]
+```
+
+They are one Django project and one image. `BACKEND_SERVICE` says which part of it a container runs, and [`services.py`](../app/back-end/ft_transcendence/services.py) says what belongs to each part. Without this variable, one process runs all four, which is how the live site and the tests work.
+
+- **Addresses.** Nginx finds the service in [`services.conf`](../services/nginx/services.conf). Inside Docker, the front end uses `http://back-end:8000`, which is Nginx too. Each service also has the admin pages of its own tables.
+- **Requests between services.** `call("games.save_table", ...)` runs that function of the `operations.py` in `games`, over HTTP when it is another container. `tell(...)` is for what can be left out, such as a notification: a service that is down is ignored. Requests carry a token that only the services know, and Nginx doesn't let visitors reach `/internal/`. See [`calls.py`](../app/back-end/ft_transcendence/calls.py).
+- **Redis** carries messages to the pages that players have open, whichever service holds the connection.
+- **Data.** There is one PostgreSQL database, with a user for each service. A service can only change its own tables, and PostgreSQL refuses the rest. The exceptions are a few columns of the player, listed in `services.py`. Services read each other's tables directly, except private ones such as messages, so a change to a table can concern more than one service. [`rights.py`](../app/back-end/ft_transcendence/rights.py) sets the rights at every start.
+- **When one is down**, the others go on. A match is still saved without `social`, but its notifications are lost. An account can't be deleted until all four are back. If a service stops in the middle of that, the player asks again and the rest is deleted.
+
+`back-end-setup` runs before the services at every start: it migrates the database, sets the rights and ends. After a change to the Python code, run `docker compose restart accounts social games statistics`.
+
+To see that a new table, address or call works across the services, run the tests and [`check_services.py`](../services/nginx/tests/check_services.py), which plays a match between two new players on the running site and deletes them again.
 
 ## Sign-in
 
@@ -33,7 +66,7 @@ Players find these in the Privacy tab of their settings. Each one needs the conf
 | Delete | Everything goes, except matches against other people. Those keep pointing at an empty account named "Deleted player" and a number, so the history and statistics of the opponents don't change. When there are no such matches, the account's row is deleted too. |
 | Clear this device | The settings saved in the browser are removed. |
 
-A player in a running match or tournament has to finish it first. A new table that points at players must be added to [`erase.py`](../app/back-end/privacy/erase.py) and [`export.py`](../app/back-end/privacy/export.py), and a test fails until it is.
+A player in a running match or tournament has to finish it first. A new table that points at players must be added to [`erase.py`](../app/back-end/privacy/erase.py) and [`export.py`](../app/back-end/privacy/export.py), and a test fails until it is. Each service deletes from its own tables, in the `forget_player()` of its `operations.py`.
 
 ## Back-end applications
 
@@ -46,7 +79,7 @@ A player in a running match or tournament has to finish it first. A new table th
 | `career` | The rank in each game, the history of all matches, and badges with how rare they are |
 | `chat` | Direct messages between friends |
 | `dashboards` | Profiles, friendships, presence, notifications, match history |
-| `compu_ai` | Player statistics and the Prophet score forecast |
+| `stats`, `compu_ai` | Player statistics and the Prophet score forecast |
 | `privacy` | Download of a player's data, anonymization and account deletion |
 | `blockchain` | Smart contract for tournament scores, and the results page that checks them |
 
@@ -161,7 +194,7 @@ sequenceDiagram
 - **Disconnect.** The match waits 20 seconds for the player to return. After that, the opponent wins. If both players leave, the match ends without a result.
 - **Speed.** The ball speed is a setting with three levels. In an online match, the player who opened the room sets it.
 
-Active rooms are held in the memory of the back-end process, so matches do not survive a restart and the back end runs as a single process.
+Active rooms are held in the memory of the process that runs `games`, so matches do not survive a restart, and there is only ever one such process.
 
 ## Tournaments
 
@@ -206,8 +239,8 @@ flowchart LR
 To read the chain without the website, for example in an evaluation:
 
 ```bash
-docker exec back-end python manage.py tournament_scores      # all tournaments
-docker exec back-end python manage.py tournament_scores 3    # one of them
+docker exec games python manage.py tournament_scores      # all tournaments
+docker exec games python manage.py tournament_scores 3    # one of them
 ```
 
 After a change to the contract, compile it with `npm ci && npm run build` in [`blockchain/compiler`](../app/back-end/blockchain/compiler). The tests run the compiled contract on a chain in memory, and need `tools/configs/requirements-tests.txt`.
@@ -272,6 +305,6 @@ The [`stats`](../app/back-end/stats) app calculates everything on the statistics
 
 ## Observability
 
-**Metrics.** Prometheus scrapes Django, PostgreSQL, Redis and the containers (through cAdvisor). Grafana starts with a dashboard for each. Alertmanager sends email when a service is down, or when CPU, memory, latency or error rates cross the limits in [`alert_rules.yml`](../services/prometheus-grafana/prometheus/alert_rules.yml).
+**Metrics.** Prometheus scrapes the four services of the back end, PostgreSQL, Redis and the containers (through cAdvisor). Grafana starts with a dashboard for each. Alertmanager sends email when a service is down, or when CPU, memory, latency or error rates cross the limits in [`alert_rules.yml`](../services/prometheus-grafana/prometheus/alert_rules.yml).
 
 **Logs.** Filebeat collects container logs and sends them through Logstash to Elasticsearch, with one index per container per day. Logstash reads the level of each line and the parts of each Nginx request, and hides sign-in tokens. What the firewall stopped has its own two tables in the dashboard. Logs are archived, then deleted after 7 days. Kibana starts with a dashboard of traffic and errors. The limits are in the [configuration guide](configuration.md#logging). Traffic between these services uses TLS certificates generated at first start.

@@ -23,7 +23,7 @@ Variables marked with 🔒 are secrets. Write them in `.env` like the others: th
 | `POSTGRES_HOST` | `data-base` |
 | `POSTGRES_PORT` | `5432` |
 | `POSTGRES_DB` | `<database name>` |
-| `POSTGRES_USER` | `<user>` |
+| `POSTGRES_USER` | `<user>`, who prepares the database. The services of the back end have their own users. |
 | 🔒 `POSTGRES_PASSWORD` | `<password>` |
 
 ### Django

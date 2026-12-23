@@ -2,6 +2,7 @@ import asyncio
 import random
 from unittest import mock
 
+from asgiref.sync import sync_to_async
 from django.test import AsyncClient, SimpleTestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
@@ -356,6 +357,26 @@ class ComputerTest(SimpleTestCase):
         games = [self.play("hard")[0] for _ in range(12)]
         self.assertGreater(sum(game.players[2].orbs for game in games), 2)
         self.assertGreater(sum(game.players[2].attacks for game in games), 2)
+
+
+class EventLoopTest(SimpleTestCase):
+    def test_a_match_that_a_request_started_can_still_save_after_it(self):
+        async def run():
+            request_is_over = asyncio.Event()
+
+            async def match():
+                await request_is_over.wait()
+                return await sync_to_async(lambda: "saved")()
+
+            started = await sync_to_async(registry.on_event_loop)(
+                lambda: [asyncio.create_task(match())]
+            )
+            request_is_over.set()
+            return await started[0]
+
+        # Not an async test: Django would keep a thread for the database open around it, and hide
+        # the problem.
+        self.assertEqual(asyncio.run(run()), "saved")
 
 
 class MatchApiTest(GameTestCase):

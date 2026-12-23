@@ -17,7 +17,7 @@ from rest_framework import status
 from rest_framework.generics import GenericAPIView
 from django.db.models import F, Q
 from django.utils.translation import gettext
-from game.achievements import award_reached
+from ft_transcendence.calls import tell
 from .notify import notify, push
 from .utils import get_ranked_players, get_records
 from django.contrib.auth.models import AnonymousUser
@@ -186,7 +186,7 @@ class AcceptFriendshipView(APIView):
                 action_by=user_from.username,
             )
             for user in (user_from, user_accept):
-                award_reached(user, "squad")
+                tell("games.award_reached", user_id=user.id, names=["squad"])
             return Response({'success': gettext('Friendship accepted')}, status=status.HTTP_200_OK)
         except Friendship.DoesNotExist:
             return Response({'error': gettext('Friendship does not exist')}, status=status.HTTP_400_BAD_REQUEST)

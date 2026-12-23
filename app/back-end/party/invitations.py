@@ -1,7 +1,7 @@
 from django.conf import settings
 
-from dashboards.models import Notification
 from dashboards.notify import notify
+from ft_transcendence.calls import tell
 
 LINK = "/game?party="
 
@@ -9,9 +9,12 @@ LINK = "/game?party="
 def invite(user, friend, party_id):
     """Tell a friend that a party waits for them. The newest invitation replaces older ones."""
     link = f"{settings.FRONTEND_HOST}{LINK}"
-    Notification.objects.filter(
-        user=friend, action_by=user.username, link__startswith=link
-    ).delete()
+    tell(
+        "social.forget_invitations",
+        user_id=friend.id,
+        link_start=link,
+        action_by=user.username,
+    )
     notify(
         friend,
         title="Party invite",
@@ -25,4 +28,4 @@ def invite(user, friend, party_id):
 
 def forget_invitation(user, party_id):
     """The notification of an answered invitation has no use any more."""
-    Notification.objects.filter(user=user, link__endswith=f"{LINK}{party_id}").delete()
+    tell("social.forget_invitations", user_id=user.id, link_end=f"{LINK}{party_id}")

@@ -154,6 +154,9 @@ msgstr "يمكنك دعوة الأصدقاء فقط"
 msgid "Too many matches are running. Try again in a minute."
 msgstr "مباريات كثيرة جارية الآن. أعد المحاولة بعد دقيقة."
 
+msgid "A part of the game can't be reached right now. Try again in a minute."
+msgstr "تعذّر الوصول إلى جزء من اللعبة الآن. أعد المحاولة بعد دقيقة."
+
 msgid "This can't be done now"
 msgstr "لا يمكن فعل ذلك الآن"
 

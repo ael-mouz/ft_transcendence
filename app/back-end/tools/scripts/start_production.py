@@ -1,7 +1,8 @@
-"""Prepare the database and start the server on a hosting platform.
+"""Start the server: one service, or all of them in one process on a hosting platform.
 
-Everything runs in one process. Starting Django once keeps wake-ups short on small servers, and
-live matches are held in memory, so there must never be a second server process.
+Without BACKEND_SERVICE it also prepares the database, as init.py does for separate services. Starting
+Django once for both keeps wake-ups short on small servers. Live matches are held in memory, so there
+must never be a second process with the games service.
 """
 
 import os
@@ -19,15 +20,18 @@ from daphne.cli import CommandLineInterface
 from django.core.management import call_command
 
 from authentication.models import User
+from ft_transcendence.services import CURRENT, runs
 
 
 def main():
-    call_command("migrate", interactive=False)
-    # Adds the achievements that do not exist yet when it is imported.
-    import achievements  # noqa: F401
+    if CURRENT is None:
+        call_command("migrate", interactive=False)
+        # Adds the achievements that do not exist yet when it is imported.
+        import achievements  # noqa: F401
 
-    # Nobody is connected yet, so clear online counters left by an unclean shutdown.
-    User.objects.filter(is_online__gt=0).update(is_online=0)
+    if runs("social"):
+        # Nobody is connected yet, so clear online counters left by an unclean shutdown.
+        User.objects.filter(is_online__gt=0).update(is_online=0)
 
     CommandLineInterface().run(
         ["-b", "0.0.0.0", "-p", os.environ.get("PORT", "8000"), "--proxy-headers",
