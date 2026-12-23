@@ -57,7 +57,6 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
 - **Four at one table.** On a square table everyone guards one side with five lives, and the last player left wins. Four people meet through the queue, and computers can take the empty places.
 - **Air hockey, a second game.** Strike the puck with a round mallet you move freely in your half, with a mouse, the keyboard or a finger. It has online matches, computer opponents, arcade arenas and attacks, and its own rank.
-- **Light trails, a third game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard or one touch screen, as a single match or a full local tournament.
@@ -191,7 +190,6 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── guests/           matches without an account
 │   │   ├── career/           ranks, match history, badges
 │   │   ├── hockey/           air hockey: rules, computer opponent, rank
-│   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
 │   │   ├── stats/            the numbers of each match and rank
