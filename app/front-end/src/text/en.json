@@ -1053,6 +1053,8 @@
     "welcomeDone": "Welcome back.",
     "orWith": "or continue with",
     "with": "Continue with {platform}",
+    "notSetUp": "Not set up yet: {platforms}",
+    "separator": ", ",
     "newHere": "New here?",
     "createLink": "Create an account",
     "create": "Create your",

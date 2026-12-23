@@ -19,6 +19,7 @@ interface Props {
   value?: string | boolean;
   inputLength?: number;
   index?: number;
+  isDisabled?: boolean;
   setValues?: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -176,7 +177,14 @@ function GetInputRange() {
   );
 }
 
-function GetInput({ inputType = 'text', placeholder = '', inputId = '', labelText = '', inputLength }: Props) {
+function GetInput({
+  inputType = 'text',
+  placeholder = '',
+  inputId = '',
+  labelText = '',
+  inputLength,
+  isDisabled = false,
+}: Props) {
   const { updateField, currentAccoutValues, oldAccountValues } = useContext<SettingsProps>(FormContext);
   const [isPasswordHidden, setIsPasswordHidden] = useState<boolean>(true);
   const [isRepeatHidden, setIsRepeatHidden] = useState<boolean>(true);
@@ -219,11 +227,12 @@ function GetInput({ inputType = 'text', placeholder = '', inputId = '', labelTex
             : { defaultValue: currentAccoutValues[inputId] as string, placeholder: placeholder as string })}
           className="text-input"
           id={inputId}
+          disabled={isDisabled}
           maxLength={inputLength}
           autoComplete="off"
           onChange={(e: ChangeEvent<HTMLInputElement>) => updateField(inputId, e.target.value)}
         />
-        {isPassword && (
+        {isPassword && !isDisabled && (
           <button
             type="button"
             className={`icon-button ${styles.reveal}`}

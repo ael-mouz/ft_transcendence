@@ -91,11 +91,7 @@ export default function SignUp() {
         </button>
       </form>
       <p className={styles.divider}>{t('auth.orWith')}</p>
-      <div className={styles.social}>
-        <SocialAuth className="button quiet" platform="google" />
-        <SocialAuth className="button quiet" platform="github" />
-        <SocialAuth className="button quiet" platform="42" />
-      </div>
+      <SocialAuth />
       <p className={styles.switch}>
         {t('auth.haveAccount')} <Link href="/sign-in">{t('auth.signIn')}</Link>
       </p>

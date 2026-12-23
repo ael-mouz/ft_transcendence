@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ContrastToggle from '@/components/ContrastToggle';
+import LandingScene from '@/components/LandingScene/LandingScene';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
-import Slab from '@/components/Slab/Slab';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import WakeServer from '@/components/WakeServer';
 import Wordmark from '@/components/Wordmark/Wordmark';
@@ -13,7 +13,7 @@ const LandingPage = async () => {
   return (
     <div className={styles.page}>
       <WakeServer />
-      <Slab character="lumen" className={styles.slab} />
+      <LandingScene />
       <header className={styles.header}>
         <Wordmark hasLogo nameClassName={styles.name} />
         <div className={styles.tools}>
