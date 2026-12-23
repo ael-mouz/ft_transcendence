@@ -1,5 +1,4 @@
 import AuthChecker from '@/components/authChecker';
-import InterfaceSounds from '@/components/InterfaceSounds';
 import MainContainer from '@/components/mainContainer';
 import { WebSocketProvider } from '@/components/webSocket';
 
@@ -7,7 +6,6 @@ import { WebSocketProvider } from '@/components/webSocket';
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthChecker>
-      <InterfaceSounds />
       <WebSocketProvider>
         <MainContainer>{children}</MainContainer>
       </WebSocketProvider>

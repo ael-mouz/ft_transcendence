@@ -3,9 +3,13 @@ import { preferencesKey as key } from './motionScript';
 
 /** Choices that belong to this device rather than to the account. */
 export interface Preferences {
+  /** Everything that can be heard, the music too. */
   sound: boolean;
-  /** From 0 to 100. */
+  /** Of the sound effects, from 0 to 100. */
   volume: number;
+  music: boolean;
+  /** From 0 to 100. */
+  musicVolume: number;
   motion: 'device' | 'reduced' | 'full';
   contrast: 'device' | 'high' | 'standard';
   /** In percent of the usual size. */
@@ -20,6 +24,8 @@ export type TextSize = (typeof textSizes)[number];
 const defaults: Preferences = {
   sound: true,
   volume: 60,
+  music: true,
+  musicVolume: 50,
   motion: 'device',
   contrast: 'device',
   textSize: 100,

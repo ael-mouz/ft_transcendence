@@ -6,6 +6,7 @@ import { Motion, OwnPaddle } from '@/lib/game/motion';
 import { paceOf } from '@/lib/game/paces';
 import useReplay from '@/lib/game/useReplay';
 import createBallGuide from '@/lib/game/ballGuide';
+import { useMatchMusic } from '@/lib/music';
 import { motionIsReduced } from '@/lib/preferences';
 import { t } from '@/lib/text';
 import type { ConnectionInfo, Scores } from '@/lib/game/messages';
@@ -46,6 +47,7 @@ const PongGame: React.FC<Props> = ({
   isOver = false,
   onReplayed,
 }: Props) => {
+  useMatchMusic();
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<Table | null>(null);
   const replay = useReplay(isOver, onReplayed);

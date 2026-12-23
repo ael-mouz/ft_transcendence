@@ -8,6 +8,7 @@
     "start": "next start",
     "watch": "tsc --watch",
     "tsc": "next typegen && tsc --noEmit",
+    "make-music": "node scripts/music/make.mjs",
     "check-text": "node scripts/check-text.mjs",
     "format": "prettier --write ./**/*.{tsx,ts,css}",
     "check": "prettier --check ./**/*.{tsx,ts,css}"
