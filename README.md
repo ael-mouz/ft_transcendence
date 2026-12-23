@@ -108,7 +108,7 @@ flowchart LR
 
 | Layer | Technology |
 | --- | --- |
-| Front end | Next.js 15, React 18, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
+| Front end | Next.js 15, React 19, TypeScript, Three.js, Bootstrap, Chart.js, Recharts |
 | Back end | Django, Django REST Framework, Channels, Simple JWT, drf-spectacular |
 | Data | PostgreSQL, Redis (Channels layer), Cloudinary (avatars) |
 | Blockchain | Solidity, web3.py, Anvil (local test chain) |
