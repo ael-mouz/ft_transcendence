@@ -37,23 +37,11 @@
 .slab {
   --from: 62%;
   --to: 46%;
-  --scenery: linear-gradient(250deg, rgb(255 70 85 / 0.5), transparent 55%),
-    linear-gradient(0deg, rgb(13 13 23 / 0.55), transparent 45%),
-    url('/assets/images/art/arena.jpg') 88% top / auto 130% no-repeat var(--bg);
 }
 
-/* The table floats in front of the slab. Behind the words, so that they stay in reach. */
 .scene {
-  position: absolute;
   inset-block: 0;
-  inset-inline: auto 0;
-  z-index: -1;
   width: 50%;
-  cursor: grab;
-}
-
-.scene:active {
-  cursor: grabbing;
 }
 
 .hero {

@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import ArcadeScene from '@/components/ArcadeScene/ArcadeScene';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
-import Slab from '@/components/Slab/Slab';
 import Wordmark from '@/components/Wordmark/Wordmark';
 import styles from './styles/authLayout.module.css';
 
@@ -8,15 +8,16 @@ interface Props {
   title: string;
   /** The last words of the title, in red. */
   titleEnd: string;
+  /** Shown where 3D can't be drawn. */
   character: string;
   children: React.ReactNode;
 }
 
-/** The form, beside a character. */
+/** The form, beside the arcade table. */
 export default function AuthLayout({ title, titleEnd, character, children }: Props) {
   return (
     <main className={styles.layout}>
-      <Slab character={character} className={styles.slab} />
+      <ArcadeScene character={character} slabClassName={styles.slab} tableClassName={styles.table} />
       <div className={styles.content}>
         <div className={styles.head}>
           <Link href="/" className={styles.brand}>
