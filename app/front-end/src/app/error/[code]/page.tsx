@@ -8,8 +8,12 @@ export const generateStaticParams = () => errorCodes.map((code) => ({ code }));
 /** Any other code is an unknown page. */
 export const dynamicParams = false;
 
-export const generateMetadata = ({ params }: { params: { code: ErrorCode } }) => titled(`error.${params.code}.title`)();
+interface Props {
+  params: Promise<{ code: ErrorCode }>;
+}
 
-export default function ErrorPage({ params }: { params: { code: ErrorCode } }) {
-  return <ErrorScreen code={params.code} fullscreen retry={false} />;
+export const generateMetadata = async ({ params }: Props) => titled(`error.${(await params).code}.title`)();
+
+export default async function ErrorPage({ params }: Props) {
+  return <ErrorScreen code={(await params).code} fullscreen retry={false} />;
 }

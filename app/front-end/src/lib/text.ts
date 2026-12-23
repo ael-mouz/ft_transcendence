@@ -29,7 +29,7 @@ function speech(): Speech {
 
 /**
  * The words of the interface, from src/text, in the language of the visitor. Call it while rendering or in answer
- * to an event, never at the top of a file. Server components use getText() from lib/serverText.ts.
+ * to an event, never at the top of a file. Server components use await getText() from lib/serverText.ts.
  */
 export const t = (key: TextKey, values?: Values) => speech().translate(key, values);
 

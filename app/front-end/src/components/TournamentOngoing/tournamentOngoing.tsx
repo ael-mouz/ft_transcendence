@@ -88,7 +88,7 @@ function connectToSocket({ pageUrl, setData }: connectSocketTypes) {
   };
 }
 
-function RenderUpcomingMatches({ round, setmatchToRenderLive }: RenderUpcomingMatchesTypes): JSX.Element {
+function RenderUpcomingMatches({ round, setmatchToRenderLive }: RenderUpcomingMatchesTypes): React.JSX.Element {
   return (
     <div className={styles.matches}>
       {Object.keys(round).map((key) => (
@@ -104,7 +104,7 @@ function RenderUpcomingMatches({ round, setmatchToRenderLive }: RenderUpcomingMa
 
 const rounds = ['quarter_final', 'semi_final', 'final'] as const;
 
-function TournamentOngoing({ pageUrl }: { pageUrl: string }): JSX.Element {
+function TournamentOngoing({ pageUrl }: { pageUrl: string }): React.JSX.Element {
   const [currentOptionTab, setcurrentOptionTab] = useState<(typeof rounds)[number]>('quarter_final');
   const [matchToRenderLive, setmatchToRenderLive] = useState<string>('match1');
   const [data, setData] = useState<LiveMatchesTypes>(initData);

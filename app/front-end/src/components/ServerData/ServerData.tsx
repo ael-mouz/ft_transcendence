@@ -26,8 +26,8 @@ function readPlayer(access: string | undefined): number | null {
   }
 }
 
-function readTimeZone(): string {
-  const timeZone = cookies().get('timezone')?.value || 'UTC';
+async function readTimeZone(): Promise<string> {
+  const timeZone = (await cookies()).get('timezone')?.value || 'UTC';
   try {
     new Intl.DateTimeFormat('en-US', { timeZone });
     return timeZone;
@@ -37,13 +37,13 @@ function readTimeZone(): string {
 }
 
 async function loadAnswers(load: Props['load']): Promise<SentAnswers | null> {
-  const access = cookies().get('access')?.value;
+  const access = (await cookies()).get('access')?.value;
   const userId = readPlayer(access);
   // Inside the app, links ask for the page without its HTML. The browser may already hold the data then.
-  const isFirstPage = headers().get('accept')?.includes('text/html');
+  const isFirstPage = (await headers()).get('accept')?.includes('text/html');
   if (userId === null || !isFirstPage) return null;
 
-  const timeZone = readTimeZone();
+  const timeZone = await readTimeZone();
   const answers: SentAnswers['answers'] = {};
   const signal = AbortSignal.timeout(patience);
 

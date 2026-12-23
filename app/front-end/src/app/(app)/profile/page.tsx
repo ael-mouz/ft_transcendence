@@ -6,8 +6,8 @@ import { titled } from '@/lib/pageTitle';
 
 export const generateMetadata = titled('career.nav');
 
-export default function ProfilePage({ searchParams }: { searchParams: { tab?: string } }) {
-  const tab = tabOf(searchParams.tab);
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const tab = tabOf((await searchParams).tab);
   return (
     <ServerData
       load={(get) =>
