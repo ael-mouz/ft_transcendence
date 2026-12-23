@@ -7,9 +7,26 @@ export interface Preferences {
   /** From 0 to 100. */
   volume: number;
   motion: 'device' | 'reduced' | 'full';
+  contrast: 'device' | 'high' | 'standard';
+  /** In percent of the usual size. */
+  textSize: TextSize;
+  /** Tells by ear where the ball is. */
+  ballGuide: boolean;
 }
 
-const defaults: Preferences = { sound: true, volume: 60, motion: 'device' };
+export const textSizes = [100, 115, 130, 150] as const;
+export type TextSize = (typeof textSizes)[number];
+
+const defaults: Preferences = {
+  sound: true,
+  volume: 60,
+  motion: 'device',
+  contrast: 'device',
+  textSize: 100,
+  ballGuide: false,
+};
+/** Changes on the device that the page has to follow. */
+const deviceChoices = ['(prefers-reduced-motion: reduce)', '(prefers-contrast: more)'];
 const listeners = new Set<() => void>();
 let current: Preferences | undefined;
 
@@ -48,7 +65,11 @@ export function resetPreferences() {
 }
 
 function apply() {
-  document.documentElement.dataset.motion = motionIsReduced() ? 'reduced' : 'full';
+  const { dataset, style } = document.documentElement;
+  const { textSize } = getPreferences();
+  dataset.motion = motionIsReduced() ? 'reduced' : 'full';
+  dataset.contrast = contrastIsHigh() ? 'high' : 'standard';
+  style.fontSize = textSize > 100 ? `${textSize}%` : '';
   listeners.forEach((listener) => listener());
 }
 
@@ -59,17 +80,24 @@ export function motionIsReduced() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** For colors chosen in JavaScript. Style sheets use the tokens, which [data-contrast='high'] changes. */
+export function contrastIsHigh() {
+  const { contrast } = getPreferences();
+  if (contrast !== 'device') return contrast === 'high';
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-contrast: more)').matches;
+}
+
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
     window.addEventListener('storage', onStorage);
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', apply);
+    deviceChoices.forEach((choice) => window.matchMedia(choice).addEventListener('change', apply));
   }
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
       window.removeEventListener('storage', onStorage);
-      window.matchMedia('(prefers-reduced-motion: reduce)').removeEventListener('change', apply);
+      deviceChoices.forEach((choice) => window.matchMedia(choice).removeEventListener('change', apply));
     }
   };
 }

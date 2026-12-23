@@ -7,3 +7,4 @@ import './components.css';
 import './bootstrap.css';
 import './toasts.css';
 import './motion.css';
+import './access.css';

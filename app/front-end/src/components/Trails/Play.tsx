@@ -180,7 +180,9 @@ function Countdown({ number, seconds, target }: { number: number; seconds: numbe
   return (
     <div className={styles.countdown} role="status">
       <p>{t('trails.play.round', { number })}</p>
-      <strong key={left}>{Math.max(left, 1)}</strong>
+      <strong key={left} aria-live="off">
+        {Math.max(left, 1)}
+      </strong>
       <p>{t('trails.play.go', { target })}</p>
     </div>
   );

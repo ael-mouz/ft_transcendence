@@ -2,6 +2,9 @@ import ServerData from '@/components/ServerData/ServerData';
 import { careerPath, tabOf } from '@/lib/career';
 import { highlightsPath } from '@/lib/stats';
 import MyProfile from './MyProfile';
+import { titled } from '@/lib/pageTitle';
+
+export const generateMetadata = titled('career.nav');
 
 export default function ProfilePage({ searchParams }: { searchParams: { tab?: string } }) {
   const tab = tabOf(searchParams.tab);
