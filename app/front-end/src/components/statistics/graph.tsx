@@ -4,6 +4,7 @@ import { chartColors, lineOptions, lineStyle } from '@/lib/chartTheme';
 import { PredictionsData } from '@/lib/StatisticsPageTypes/StatisticsPageTypes';
 import Loader from '@/components/Loader/Loader';
 import styles from '@/app/(app)/statistics/styles.module.css';
+import { t } from '@/lib/text';
 
 interface Props {
   futurePredictions: NonNullable<PredictionsData['future_predictions']>;
@@ -30,10 +31,10 @@ function FuturePredictionGraph({ futurePredictions, isLoading }: Props) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2 className="panel-title">Predicted score, next matches</h2>
+        <h2 className="panel-title">{t('prediction.title')}</h2>
       </div>
       {isLoading ? (
-        <Loader label="Working out your prediction" />
+        <Loader label={t('prediction.loading')} />
       ) : dataArray.length > 0 ? (
         <div className={styles.chart}>
           <LineChart
@@ -45,7 +46,7 @@ function FuturePredictionGraph({ futurePredictions, isLoading }: Props) {
           />
         </div>
       ) : (
-        <p className="empty">Play a few more matches to get a prediction.</p>
+        <p className="empty">{t('prediction.empty')}</p>
       )}
     </section>
   );

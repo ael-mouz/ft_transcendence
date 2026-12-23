@@ -117,9 +117,9 @@ function Guide() {
         <div>
           <dt>{t('trails.guide.boost')}</dt>
           <dd className="by-key">
-            {t('trails.guide.hold')} <kbd>Space</kbd>
+            {t('trails.guide.hold')} <kbd>{t('common.space')}</kbd>
             {or}
-            <kbd>Enter</kbd>
+            <kbd>{t('common.enter')}</kbd>
           </dd>
           <dd className="by-touch">{t('trails.guide.boostTouch')}</dd>
         </div>

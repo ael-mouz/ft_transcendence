@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { TableColors, defaultColors, tableViews } from '@/lib/game/tableView';
 import { saveTable } from '@/lib/game/tableSettings';
 import styles from './TableControls.module.css';
+import { t } from '@/lib/text';
 
 interface Props {
   colors: TableColors;
@@ -16,9 +17,9 @@ interface Props {
 }
 
 const colorFields = [
-  { key: 'table_color', label: 'Table' },
-  { key: 'ball_color', label: 'Ball' },
-  { key: 'paddle_color', label: 'Paddles' },
+  { key: 'table_color', label: 'table.table' },
+  { key: 'ball_color', label: 'table.ball' },
+  { key: 'paddle_color', label: 'table.paddles' },
 ] as const;
 
 const viewNames = Object.keys(tableViews) as (keyof typeof tableViews)[];
@@ -40,7 +41,7 @@ const TableControls: React.FC<Props> = ({
     const changes = pending.current;
     pending.current = {};
     if (Object.keys(changes).length > 0) {
-      saveTable(changes).catch(() => toast.error('Cannot save your table'));
+      saveTable(changes).catch(() => toast.error(t('table.saveFailed')));
     }
   };
 
@@ -80,7 +81,7 @@ const TableControls: React.FC<Props> = ({
     <div className={styles.controls} ref={rootRef}>
       {open && (
         <div className={styles.menu} id="table-controls">
-          <div className={styles.views} role="group" aria-label="Camera">
+          <div className={styles.views} role="group" aria-label={t('settings.camera')}>
             {viewNames.map((name) => (
               <button
                 key={name}
@@ -92,7 +93,7 @@ const TableControls: React.FC<Props> = ({
                   if (saveView) save({ current_table_view: tableViews[name] });
                 }}
               >
-                {name}
+                {t(`camera.${name}`)}
               </button>
             ))}
           </div>
@@ -106,7 +107,7 @@ const TableControls: React.FC<Props> = ({
                     value={colors[key]}
                     onChange={(event) => changeColors({ [key]: event.target.value })}
                   />
-                  {label}
+                  {t(label)}
                 </label>
               ))}
           </div>
@@ -118,9 +119,9 @@ const TableControls: React.FC<Props> = ({
               changeColors(defaultColors);
             }}
           >
-            Default colors
+            {t('settings.defaultColors')}
           </button>
-          <p className={styles.hint}>Drag the table to turn it. Scroll or pinch to zoom.</p>
+          <p className={styles.hint}>{t('table.hint')}</p>
         </div>
       )}
       <button
@@ -134,7 +135,7 @@ const TableControls: React.FC<Props> = ({
         }}
       >
         <IoColorPalette aria-hidden="true" />
-        <span className={styles.label}>Adjust table</span>
+        <span className={styles.label}>{t('table.adjust')}</span>
       </button>
     </div>
   );

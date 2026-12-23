@@ -34,7 +34,7 @@ export default function VersusIntro({ fighters, arena, style = 'arcade' }: Props
       {fighters.map((fighter, index) => (
         <Side key={index} fighter={fighter} side={index === 0 ? styles.first : styles.second} />
       ))}
-      <p className={styles.versus}>VS</p>
+      <p className={styles.versus}>{t('common.versus')}</p>
       {arena && (
         <p className={styles.arena}>
           <strong>{arenaText(arena).name}</strong>

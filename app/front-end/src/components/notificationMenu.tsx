@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import api from '@/lib/api';
 import Notification from './Notification';
 import styles from './styles/notification.module.css';
+import { t } from '@/lib/text';
 
 interface Props {
   notifications: any[];
@@ -15,7 +16,7 @@ export default function NotificationMenu({ notifications }: Props) {
   // The server then tells this page that the list has changed
   const clear = async () => {
     const { ok } = await api('notifications', 'DELETE');
-    if (!ok) toast.error('Your notifications could not be cleared. Try again.');
+    if (!ok) toast.error(t('notification.clearFailed'));
   };
 
   return (
@@ -24,7 +25,7 @@ export default function NotificationMenu({ notifications }: Props) {
         as="button"
         type="button"
         bsPrefix={`icon-button ${styles.toggle}`}
-        aria-label={`Notifications, ${count} new`}
+        aria-label={t('notification.count', { count })}
       >
         <RiNotification4Fill />
         {count > 0 && <span className={styles.count}>{count > 99 ? '99+' : count}</span>}
@@ -33,9 +34,9 @@ export default function NotificationMenu({ notifications }: Props) {
         {notifications.length > 0 ? (
           <>
             <div className={styles.head}>
-              <h2 className="panel-title">Notifications</h2>
+              <h2 className="panel-title">{t('notification.title')}</h2>
               <button type="button" className="button quiet small" onClick={clear}>
-                Clear all
+                {t('notification.clear')}
               </button>
             </div>
             {notifications.map((notification) => (
@@ -43,7 +44,7 @@ export default function NotificationMenu({ notifications }: Props) {
             ))}
           </>
         ) : (
-          <p className="empty">You’re all caught up.</p>
+          <p className="empty">{t('notification.empty')}</p>
         )}
       </Dropdown.Menu>
     </Dropdown>

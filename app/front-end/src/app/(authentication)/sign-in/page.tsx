@@ -11,6 +11,7 @@ import Link from 'next/link';
 import SocialAuth from '../../../components/socialAuth';
 import TwoFa from '../../../components/twoFa';
 import showErrors from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 export default function SignInPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function SignInPage() {
         if (is_2fa_enabled == 'True') {
           setTwoFaToken(two_fa_token);
         } else {
-          toast.success('Welcome back.');
+          toast.success(t('auth.welcomeDone'));
           Cookies.set('access', access, { path: '/' });
           Cookies.set('refresh', refresh, { path: '/' });
           router.push('/dashboard');
@@ -61,29 +62,29 @@ export default function SignInPage() {
     }
   };
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to get back to the table.">
+    <AuthLayout title={t('auth.welcome')} subtitle={t('auth.welcomeNote')}>
       {twoFaToken && <TwoFa token={twoFaToken} qr={false} />}
       <form className={styles.form} onSubmit={signInPost}>
         <label className="field">
-          <span>Email</span>
+          <span>{t('field.email_name')}</span>
           <input className="text-input" type="email" autoComplete="email" name="email" required />
         </label>
         <label className="field">
-          <span>Password</span>
+          <span>{t('field.password')}</span>
           <input className="text-input" type="password" autoComplete="current-password" name="password" required />
         </label>
         <button className="button" type="submit" disabled={isBusy}>
-          {isBusy ? 'Signing in…' : 'Sign in'}
+          {isBusy ? t('auth.signingIn') : t('auth.signIn')}
         </button>
       </form>
-      <p className={styles.divider}>or continue with</p>
+      <p className={styles.divider}>{t('auth.orWith')}</p>
       <div className={styles.social}>
         <SocialAuth className="button quiet" platform="google" />
         <SocialAuth className="button quiet" platform="github" />
         <SocialAuth className="button quiet" platform="42" />
       </div>
       <p className={styles.switch}>
-        New here? <Link href="/sign-up">Create an account</Link>
+        {t('auth.newHere')} <Link href="/sign-up">{t('auth.createLink')}</Link>
       </p>
     </AuthLayout>
   );

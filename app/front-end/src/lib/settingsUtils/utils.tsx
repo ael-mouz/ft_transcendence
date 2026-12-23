@@ -2,6 +2,8 @@ import { SettingsProps, UserInfoTypes } from '@/lib/settings-types/gameSettingsT
 import { toast } from 'react-toastify';
 import Cookies from 'js-cookie';
 import { serverUnreachable } from '@/utils/notify';
+import { fieldName } from '@/utils/showErrors';
+import { t } from '@/lib/text';
 
 function checkData(dataAPI: UserInfoTypes) {
   const shouldExist: UserInfoTypes = {
@@ -91,13 +93,13 @@ const validateInput = (
   toCheck.map((key) => {
     // An account can have no name, for example after signing in with GitHub
     if (currentAccoutValues[key] === '' && oldAccountValues[key] !== '') {
-      toast.error(`${key.charAt(0).toUpperCase()}${key.slice(1).replace('_', ' ')} can’t be empty.`);
+      toast.error(t('field.empty', { field: fieldName(key) }));
       isValid = false;
     }
   });
 
   if ('email' in currentAccoutValues && !validateEmail(currentAccoutValues['email'] as string)) {
-    toast.error('Enter a valid email address.');
+    toast.error(t('field.email'));
     isValid = false;
   }
 
@@ -106,7 +108,7 @@ const validateInput = (
     'repeat_password' in currentAccoutValues &&
     currentAccoutValues['new_password'] !== currentAccoutValues['repeat_password']
   ) {
-    toast.error('The two passwords don’t match.');
+    toast.error(t('settings.passwords'));
     isValid = false;
   }
   return isValid;

@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { toast } from 'react-toastify';
+import { t } from '@/lib/text';
 
 interface GameData {
   month: number;
@@ -34,7 +35,7 @@ interface ExportCSVProps {
 
 export const ExportMinutes = (data: GameData[], filename: string = 'data.csv') => {
   if (!data || Object.keys(data).length === 0) {
-    toast.info('No play time in that period to export.');
+    toast.info(t('dashboard.noMinutes'));
     return;
   }
 

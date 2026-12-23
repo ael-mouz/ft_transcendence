@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { sessionExpired } from '@/utils/notify';
 import Cookies from 'js-cookie';
+import { t } from '@/lib/text';
 
 type RouterType = ReturnType<typeof useRouter>;
 
@@ -34,13 +35,13 @@ function signOut(router: RouterType) {
 
         if (response.ok) {
           deleteTokensAndRedirect();
-          toast.success('Signed out.');
+          toast.success(t('nav.signedOut'));
           return;
         }
       } catch (error) {
         // The tokens on this device are gone either way
         deleteTokensAndRedirect();
-        toast.success('Signed out.');
+        toast.success(t('nav.signedOut'));
       }
     };
 

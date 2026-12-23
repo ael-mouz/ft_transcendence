@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '@/lib/text';
 import styles from './Hints.module.css';
 
 interface Hint {
@@ -8,6 +9,12 @@ interface Hint {
   anchor: Element;
   /** A field that was filled in wrong, rather than a name or an explanation. */
   problem: boolean;
+}
+
+/** Browsers explain a wrong field in their own language, which can be another one than that of the page. */
+function problemOf({ validity, validationMessage }: HTMLInputElement) {
+  if (validity.valueMissing) return t('field.missing');
+  return validity.typeMismatch ? t('field.email') : validationMessage;
 }
 
 const delay = 400;
@@ -64,7 +71,7 @@ export default function Hints() {
       setTimeout(() => (announced = false));
       const field = event.target as HTMLInputElement;
       field.focus();
-      setHint({ text: field.validationMessage, anchor: field, problem: true });
+      setHint({ text: problemOf(field), anchor: field, problem: true });
     };
 
     const clear = () => {

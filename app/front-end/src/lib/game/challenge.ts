@@ -1,6 +1,8 @@
 import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { matchChoiceQuery } from './matchChoice';
+import { fromServer } from '@/lib/serverWords';
+import { t } from '@/lib/text';
 
 /* Invites a friend to a private match, then opens its page to wait for them. */
 export default function challenge(friendId: number, open: (url: string) => void) {
@@ -13,8 +15,8 @@ export default function challenge(friendId: number, open: (url: string) => void)
   socket.onmessage = (event) => {
     const { message } = JSON.parse(event.data);
     if (message.action === 'generated') open(`/game/RemoteMatchGame/?room=${message.room_name}`);
-    else if (message.action === 'error') toast.error(`${message.error}.`);
+    else if (message.action === 'error') toast.error(fromServer(message.error));
     socket.close();
   };
-  socket.onerror = () => toast.error('The challenge could not be sent. Try again.');
+  socket.onerror = () => toast.error(t('friends.challengeFailed'));
 }

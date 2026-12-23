@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import Avatar from '@/components/Avatar/Avatar';
 import Loader from '@/components/Loader/Loader';
 import challenge from '@/lib/game/challenge';
+import { currentLocale, t } from '@/lib/text';
 interface Users {
   id: number;
   username: string;
@@ -58,15 +59,15 @@ interface Message {
 }
 
 const formatTime = (timestamp: string) =>
-  new Date(timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  new Date(timestamp).toLocaleTimeString(currentLocale(), { hour: 'numeric', minute: '2-digit' });
 
 function formatDay(timestamp: string) {
   const date = new Date(timestamp);
   const today = new Date();
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-  if (date.toDateString() === today.toDateString()) return 'Today';
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return date.toLocaleDateString('en-US', {
+  if (date.toDateString() === today.toDateString()) return t('common.today');
+  if (date.toDateString() === yesterday.toDateString()) return t('common.yesterday');
+  return date.toLocaleDateString(currentLocale(), {
     month: 'long',
     day: 'numeric',
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
@@ -125,7 +126,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   const sendMessage = () => {
     if (inputValue.trim() !== '') {
       if (chatSocketRef.current?.readyState !== WebSocket.OPEN) {
-        toast.error('Chat is disconnected. Reload the page to reconnect.');
+        toast.error(t('chat.disconnected'));
         return;
       }
       chatSocketRef.current?.send(
@@ -152,11 +153,11 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
   const router = useRouter();
 
   if (isLoading && searchedChat?.username !== selectedChat) {
-    return <Loader size="page" label="Opening the chat" />;
+    return <Loader size="page" label={t('chat.opening')} />;
   }
 
   if (searchedChat === undefined) {
-    return <p className="empty">This chat isn’t available.</p>;
+    return <p className="empty">{t('chat.unavailable')}</p>;
   }
 
   const conversation = (messages ?? []).filter(
@@ -170,15 +171,15 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
         <div className={styles.who}>
           <p className={`truncate ${styles.name}`}>{searchedChat.username}</p>
           <p className={searchedChat.is_online ? styles.online : styles.offline}>
-            {searchedChat.is_online ? 'Online' : 'Offline'}
+            {searchedChat.is_online ? t('common.online') : t('common.offline')}
           </p>
         </div>
         <button type="button" className="button small" onClick={() => challenge(searchedChat.id, router.push)}>
-          <FaTableTennisPaddleBall aria-hidden /> Challenge
+          <FaTableTennisPaddleBall aria-hidden /> {t('chat.challenge')}
         </button>
       </header>
       <div className={styles.log} ref={chatLogRef}>
-        {conversation.length === 0 && <p className="empty">No messages yet. Say hello.</p>}
+        {conversation.length === 0 && <p className="empty">{t('chat.hello')}</p>}
         {conversation.map((message, index) => {
           const day = formatDay(message.timestamp);
           return (
@@ -198,8 +199,8 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
         <textarea
           className="text-input"
           rows={1}
-          placeholder={`Message ${searchedChat.username}`}
-          aria-label="Message"
+          placeholder={t('chat.writeTo', { name: searchedChat.username })}
+          aria-label={t('chat.message')}
           maxLength={512}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
@@ -210,7 +211,7 @@ export default function ChatMessages({ selectedChat, setChatUsers, messages, cha
             }
           }}
         />
-        <button type="button" className={`button ${styles.send}`} aria-label="Send" onClick={sendMessage}>
+        <button type="button" className={`button ${styles.send}`} aria-label={t('chat.send')} onClick={sendMessage}>
           <IoIosSend size="1.5em" />
         </button>
       </div>

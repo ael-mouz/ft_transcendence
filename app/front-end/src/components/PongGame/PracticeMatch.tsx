@@ -12,6 +12,7 @@ import { tableViews } from '@/lib/game/tableView';
 import styles from '@/app/(app)/game/game.module.css';
 import PongGame from './PongGame';
 import pauseStyles from './PracticeMatch.module.css';
+import { t } from '@/lib/text';
 
 export type ComputerLevel = 'easy' | 'medium' | 'hard';
 
@@ -53,7 +54,7 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     api<{ id: string; error?: string[] }>('matches', 'POST', { ...choice, ...match }).then(({ ok, data }) => {
       if (!isCurrent) return;
       if (!ok || !data) {
-        setProblem(data?.error?.[0] ?? 'The server could not start the match.');
+        setProblem(data?.error?.[0] ?? t('practice.notStarted'));
         return;
       }
       const host = process.env.NEXT_PUBLIC_BACKEND_WS_HOST;
@@ -75,11 +76,11 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
   if (problem || (isLost && !result))
     return (
       <div className={styles.overlay} role="alert">
-        <p className={styles.overlayTitle}>{problem ? 'No match' : 'Connection lost'}</p>
-        <p className={styles.note}>{problem ?? 'The match stopped because the server was out of reach.'}</p>
+        <p className={styles.overlayTitle}>{problem ? t('practice.noMatch') : t('practice.lost')}</p>
+        <p className={styles.note}>{problem ?? t('practice.lostNote')}</p>
         <div className={styles.actions}>
           <button type="button" className="button" onClick={() => setAttempt((old) => old + 1)}>
-            Start again
+            {t('practice.again')}
           </button>
         </div>
       </div>
@@ -90,7 +91,7 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
     return (
       <div className={`${styles.fill} ${styles.searching}`} role="status">
         <Rally />
-        <p className={styles.overlayTitle}>Get ready</p>
+        <p className={styles.overlayTitle}>{t('practice.ready')}</p>
       </div>
     );
 
@@ -111,9 +112,9 @@ export default function PracticeMatch({ match, players, characters, onEnd }: Pro
       />
       {gameState === 'pause' && (
         <div className={`${styles.overlay} ${pauseStyles.paused}`} role="status">
-          <p className={styles.overlayTitle}>Paused</p>
-          <p className={`by-key ${styles.note}`}>Press Space to go on.</p>
-          <p className={`by-touch ${styles.note}`}>Press the pause button to go on.</p>
+          <p className={styles.overlayTitle}>{t('practice.paused')}</p>
+          <p className={`by-key ${styles.note}`}>{t('practice.pausedKey')}</p>
+          <p className={`by-touch ${styles.note}`}>{t('practice.pausedTouch')}</p>
         </div>
       )}
       {!result && (

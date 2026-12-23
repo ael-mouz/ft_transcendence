@@ -49,14 +49,14 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
       }
       setRerenderLocalTourn((prev: number) => (prev += 1));
     } catch (error) {
-      toast.error('Your saved tournaments couldn’t be read, so they were cleared.');
+      toast.error(t('tournaments.cleared'));
       localStorage.removeItem('tournaments');
     }
   }
 
   // Tournaments created without a cover used to get a banner from Steam
   const cover = imageUrl?.includes('steamstatic.com') ? defaultCover : imageUrl;
-  const label = { WATCH: 'Watch', GO: 'Open bracket' }[buttonText] ?? 'Join';
+  const label = { WATCH: t('tournaments.watch'), GO: t('tournaments.open') }[buttonText] ?? t('tournaments.join');
   const mainButton = (
     <button type="button" className="button small" onClick={() => setTournamentID(id)}>
       {label}
@@ -73,7 +73,7 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
       </h2>
       <p className={styles.meta}>
         <span>{date}</span>
-        <span>{participantsJoined} of 8 players</span>
+        <span>{t('tournaments.players', { count: participantsJoined })}</span>
       </p>
       <div className={styles.seats} aria-hidden>
         {Array.from({ length: 8 }, (_, i) => (
@@ -94,8 +94,8 @@ const TournamentCard: React.FC<TournamentCardProps> = ({
           <button
             type="button"
             className="icon-button"
-            aria-label={`Delete ${name}`}
-            title="Delete tournament"
+            aria-label={t('tournaments.deleteName', { name })}
+            title={t('tournaments.delete')}
             onClick={() => deleteLocalTournament()}
           >
             <IoTrashOutline />
