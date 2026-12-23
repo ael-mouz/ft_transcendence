@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import ContrastToggle from '@/components/ContrastToggle';
-import InterfaceSounds from '@/components/InterfaceSounds';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
 import Slab from '@/components/Slab/Slab';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
@@ -15,7 +14,6 @@ const LandingPage = async () => {
     <div className={styles.page}>
       <WakeServer />
       <Slab character="lumen" className={styles.slab} />
-      <InterfaceSounds />
       <header className={styles.header}>
         <Wordmark hasLogo nameClassName={styles.name} />
         <div className={styles.tools}>

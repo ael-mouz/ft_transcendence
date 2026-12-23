@@ -28,6 +28,7 @@ import {
   SERVE_STEPS,
   stayHome,
 } from '@/lib/hockey/rink';
+import { useMatchMusic } from '@/lib/music';
 import { motionIsReduced } from '@/lib/preferences';
 import { t } from '@/lib/text';
 import styles from './HockeyGame.module.css';
@@ -62,6 +63,7 @@ const firstView = () =>
 
 /** A match of air hockey, as one of the two players sees it: their own goal is always in front of them. */
 export default function HockeyGame({ webSocket, connectionInfo, players, scores, isOver = false, onReplayed }: Props) {
+  useMatchMusic();
   const areaRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const rinkRef = useRef<Rink | null>(null);

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import ContrastToggle from '@/components/ContrastToggle';
-import InterfaceSounds from '@/components/InterfaceSounds';
 import LanguageSwitch from '@/components/LanguageSwitch/LanguageSwitch';
 import SoundToggle from '@/components/SoundToggle/SoundToggle';
 import Wordmark from '@/components/Wordmark/Wordmark';
@@ -17,7 +16,6 @@ export default async function PlayPage() {
 
   return (
     <div className={styles.page}>
-      <InterfaceSounds />
       <header className={styles.header}>
         <Link href="/" className={styles.brand}>
           <Wordmark />

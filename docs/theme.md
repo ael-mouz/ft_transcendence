@@ -76,14 +76,20 @@ The trail, sparks, screen shake and slow motion are in `components/PongGame`: `t
 
 ## Sounds
 
-`src/lib/sound.ts` makes every sound in the browser, so there are no audio files. Play one with
+`src/lib/sound.ts` makes every sound effect in the browser, without audio files. Play one with
 `playSound('hit')`. The mute button and the volume are already taken into account.
 
 Buttons, links, switches and pop-up messages get their sound without any code. To change one, put
-`data-sound="confirm"` on it or around it. `data-sound="none"` keeps it quiet.
+`data-sound="confirm"` on it or around it. `data-sound="none"` keeps it quiet. Pointing at a control ticks softly, and
+`data-hover-sound` makes that louder for something large.
 
 In a match, `PongGame/effects.ts` plays the ball and the points, and `lib/game/messages.ts` plays what is around
 them: `found`, `count`, `victory` and `defeat`.
+
+The music was made for the game, so it needs no licence or credit. `scripts/music/tracks.mjs` holds the notes of its two
+tracks and `band.mjs` the instruments. After a change, `npm run make-music` writes the files in `public/assets/music`.
+`src/lib/music.ts` chooses what plays: a table on the screen calls `useMatchMusic()`, and everywhere else the menu track
+plays. Players turn it off or change its volume under Settings, Language and sound. It goes quieter under the sound guide.
 
 ## Motion
 
