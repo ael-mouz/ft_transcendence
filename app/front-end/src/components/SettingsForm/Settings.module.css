@@ -1,23 +1,74 @@
+.layout {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+/* The parts of the settings: a list beside them, two rows above them on a tablet, one row that scrolls on a phone */
+.menu {
+  display: grid;
+  gap: 4px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: calc(1.1 * var(--tall));
+  text-align: start;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.menu button:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.menu button[aria-pressed='true'] {
+  background: linear-gradient(calc(90deg * var(--flip)), rgb(255 71 85 / 0.4), rgb(255 71 85 / 0.08));
+  box-shadow: inset calc(3px * var(--flip)) 0 var(--red);
+  color: var(--text);
+}
+
+.menu button:focus-visible {
+  outline-offset: -3px;
+}
+
+.menu svg {
+  flex: none;
+}
+
 .form {
   display: grid;
-  grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
-  gap: 32px 40px;
-  padding: clamp(20px, 3vw, 36px);
+  gap: 24px;
+  padding: 24px 20px 20px;
 }
 
 .picture {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 20px;
 }
 
-.picture img {
-  width: 200px;
-  height: 224px;
-  object-fit: cover;
-  clip-path: var(--hexagon);
+.crest {
+  --size: 132px;
+}
+
+.picture p {
+  margin: 0 0 10px;
 }
 
 .picture label {
@@ -30,14 +81,13 @@
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
-  gap: 20px;
+  gap: 16px;
 }
 
-.wide {
+.row {
   grid-column: 1 / -1;
-  max-width: 720px;
 }
 
 .inputWrap {
@@ -112,7 +162,7 @@
 }
 
 .device {
-  gap: 24px;
+  gap: 20px;
 }
 
 .note {
@@ -155,30 +205,74 @@
 }
 
 .presets {
+  align-self: center;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.footer:not([hidden]) {
+.footer {
   display: flex;
-  grid-column: 1 / -1;
-  justify-content: flex-end;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+  gap: 12px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1279px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    margin-top: 0;
+  }
+
+  .menu {
+    display: flex;
+    gap: 6px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .menu button {
+    flex: none;
+    gap: 10px;
+    min-height: 46px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .menu button[aria-pressed='true'] {
+    background: var(--surface-3);
+    box-shadow: inset 0 -3px var(--red);
+  }
+
   .form {
+    padding: 22px 15px 15px;
+  }
+
+  .crest {
+    --size: 104px;
+  }
+
+  .fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .preview {
-    height: 300px;
+    height: 260px;
   }
-}
 
-@media (max-width: 560px) {
+  .footer > * {
+    flex: 1;
+  }
+
   .toggleRow:has(.rowButton, select) {
     flex-direction: column;
     align-items: flex-start;

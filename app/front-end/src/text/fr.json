@@ -79,7 +79,7 @@
     "practice": "Déplacez-vous avec les boutons sous la table et mettez en pause avec celui du milieu. Ces matchs sont un entraînement : ils ne changent ni votre niveau ni votre rang."
   },
   "deviceSettings": {
-    "title": "Son et animations",
+    "title": "Langue et son",
     "note": "Ces réglages sont enregistrés sur cet appareil dès que vous les changez.",
     "sounds": "Sons",
     "soundsNote": "Clics des menus, messages et résultats.",
@@ -1509,7 +1509,6 @@
     "title": "Réglages",
     "account": "Compte",
     "security": "Sécurité",
-    "game": "Jeu",
     "loading": "Chargement de vos réglages",
     "saveChanges": "Enregistrer",
     "saved": "Réglages enregistrés.",
@@ -1517,7 +1516,6 @@
     "pictureFailed": "L’image n’a pas pu être envoyée : rien n’a été enregistré.",
     "pictureUnreadable": "Cette image est illisible. Essayez-en une autre.",
     "passwords": "Les deux mots de passe ne correspondent pas.",
-    "picture": "Votre photo de profil",
     "changePicture": "Changer l’image",
     "chooseCountry": "Choisissez un pays",
     "reset": "Réinitialiser",
@@ -1526,7 +1524,12 @@
     "paddleColor": "Couleur des raquettes",
     "camera": "Caméra",
     "defaultColors": "Couleurs par défaut",
-    "savedColors": "Couleurs enregistrées"
+    "savedColors": "Couleurs enregistrées",
+    "table": "Table",
+    "undo": "Annuler les changements",
+    "pictureNote": "JPG, PNG, GIF ou WebP, 10 Mo au maximum",
+    "quote": "Citation, 25 caractères au maximum",
+    "intro": "Présentation, 45 caractères au maximum"
   },
   "upload": {
     "unreachable": "Impossible de joindre le serveur.",
