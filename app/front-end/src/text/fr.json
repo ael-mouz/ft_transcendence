@@ -816,7 +816,7 @@
       "badges": "Badges",
       "statistics": "Statistiques"
     },
-    "place": "{place} sur {count}",
+    "place": "{game}, numéro {place}",
     "unplaced": "{game}",
     "rating": "Cote de {rating}, record {best}",
     "unranked": {
@@ -897,7 +897,8 @@
       "year": "Cette année",
       "noMatches": "Aucun match à exporter sur cette période.",
       "noMinutes": "Aucun temps de jeu à exporter sur cette période."
-    }
+    },
+    "placeOf": "{place} sur {count}"
   },
   "four": {
     "connecting": "Connexion",

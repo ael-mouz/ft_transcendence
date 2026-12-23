@@ -75,7 +75,7 @@ function Row({ match }: { match: CareerMatch }) {
         <Opponents others={others} />
       </td>
       <td className={styles.score}>
-        {place ? t('career.place', { place, count: others.length + 1 }) : `${match.score}–${others[0]?.score ?? 0}`}
+        {place ? t('career.placeOf', { place, count: others.length + 1 }) : `${match.score}–${others[0]?.score ?? 0}`}
       </td>
       <td className={styles.wide}>
         {character ? (

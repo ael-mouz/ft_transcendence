@@ -798,7 +798,7 @@
       "badges": "Badges",
       "statistics": "Statistics"
     },
-    "place": "{place} of {count}",
+    "place": "{game}, number {place}",
     "unplaced": "{game}",
     "rating": "Rating {rating}, best {best}",
     "unranked": {
@@ -879,7 +879,8 @@
       "year": "This year",
       "noMatches": "No matches in that period to export.",
       "noMinutes": "No play time in that period to export."
-    }
+    },
+    "placeOf": "{place} of {count}"
   },
   "four": {
     "connecting": "Connecting",
