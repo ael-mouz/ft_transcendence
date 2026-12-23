@@ -73,27 +73,37 @@ export default function LastMatches({ title, player, all }: Props) {
   );
 }
 
-export function Margins({ matches }: { matches: MatchLine[] }) {
+interface MarginsProps {
+  matches: MatchLine[];
+  /** Only the bars, for when there are many. */
+  compact?: boolean;
+}
+
+export function Margins({ matches, compact = false }: MarginsProps) {
   const highest = Math.max(1, ...matches.map(({ score, opponent_score }) => Math.abs(score - opponent_score)));
 
   return (
-    <ol className={styles.chart} aria-label={t('stats.highlights.form', { count: matches.length })}>
+    <ol
+      className={`${styles.chart} ${compact ? styles.compact : ''}`}
+      aria-label={t('stats.highlights.form', { count: matches.length })}
+    >
       {matches.map(({ match_id, won, score, opponent_score, opponent, opponent_image }) => {
         const result = `${t(won ? 'stats.result.win' : 'stats.result.loss')} ${score}–${opponent_score}`;
         const label = opponent ? `${result} ${t('stats.against', { name: opponent })}` : result;
         const part = Math.abs(score - opponent_score) / highest;
+        const numbers = !compact && <b>{`${score}–${opponent_score}`}</b>;
         return (
           <li key={match_id} style={{ '--part': part } as React.CSSProperties}>
             <Link href={`/match/${match_id}`} className={won ? styles.won : styles.lost} title={label} aria-label={label}>
               <span className={styles.half}>
-                {won && <b>{`${score}–${opponent_score}`}</b>}
+                {won && numbers}
                 {won && <i />}
               </span>
               <span className={styles.half}>
                 {!won && <i />}
-                {!won && <b>{`${score}–${opponent_score}`}</b>}
+                {!won && numbers}
               </span>
-              <Avatar src={opponent_image} width={30} height={30} />
+              {!compact && <Avatar src={opponent_image} width={30} height={30} />}
             </Link>
           </li>
         );

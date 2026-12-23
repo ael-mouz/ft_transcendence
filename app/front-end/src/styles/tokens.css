@@ -27,7 +27,6 @@
 
   /* Signature shape: the corner where a line ends, at the bottom, is always cut */
   --cut: 14px;
-  --cut-corner: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
   --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 
   /* The way of reading, for what logical properties can't turn around: linear-gradient(var(--to-end), …) and
@@ -51,8 +50,16 @@
 }
 
 :root[dir='rtl'] {
-  --cut-corner: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   --to-end: -90deg;
   --flip: -1;
   --tall: 1.35;
+}
+
+/* On every element, because each one may set how deep its own cut is */
+:where(*, ::before, ::after) {
+  --cut-corner: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+
+[dir='rtl'] :where(*, ::before, ::after) {
+  --cut-corner: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }

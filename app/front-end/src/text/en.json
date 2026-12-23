@@ -216,7 +216,7 @@
       "overview": "Overview",
       "style": "Play style",
       "opponents": "Opponents",
-      "records": "Records",
+      "records": "Personal records",
       "history": "Matches",
       "empty": "No matches here yet. Play one, or choose other matches above.",
       "winRate": "Win rate",
@@ -232,7 +232,7 @@
       "closeNote": "decided by two points or fewer",
       "forfeits": "Won or lost by forfeit",
       "experience": "Experience earned",
-      "progress": "Progress",
+      "progress": "Over time",
       "progressLevel": "Level",
       "progressRate": "Win rate",
       "progressRank": "Rank",
@@ -250,7 +250,30 @@
       "tournamentsPlayed": "Played",
       "semiFinals": "Reached the semi-final",
       "finals": "Reached the final",
-      "tournamentsWon": "Won"
+      "tournamentsWon": "Won",
+      "results": "Results",
+      "view": "Kind of statistics",
+      "wonOf": "{won} of {played} matches",
+      "wonCount": "{count} won",
+      "lostCount": "{count} lost",
+      "longestStreak": "Longest streak",
+      "rateNote": "Over the ten matches before each point. The dashed line is 50%.",
+      "rally": "How long the rally lasts",
+      "rallyNote": "Points won, by the number of hits. Last {count} matches.",
+      "whenWin": "When you win",
+      "whenWinOf": "When they win",
+      "first": "First point won",
+      "second": "First point lost",
+      "ahead": "Three points ahead",
+      "behind": "Three points behind",
+      "closeMatch": "Two points apart or less",
+      "margins": "Score margins",
+      "lastCount": "Last {count} matches",
+      "busiest": "Most on {day}, {hour}",
+      "weekTime": "Time played each week",
+      "weekTimeNote": "Minutes in these matches, last 12 weeks.",
+      "weekOf": "Week of {day}",
+      "now": "Now"
     },
     "style": {
       "attack": "Hitting",
@@ -283,7 +306,39 @@
       "matchPoints": "Match points to win a match",
       "matchPointsSaved": "Match points saved",
       "outOf": "{part} of {whole}",
-      "discipline": "Pauses and lost connections"
+      "discipline": "Pauses and lost connections",
+      "shape": "Your shape",
+      "shapeOf": "Their shape",
+      "measure": "Measure",
+      "you": "You",
+      "everyone": "All players",
+      "axis": {
+        "hits": "Hits",
+        "speed": "Ball speed",
+        "movement": "Movement",
+        "rally": "Rally",
+        "winners": "Winners",
+        "returns": "Returns"
+      },
+      "table": "Where it happens on the table",
+      "passed": "Points that got past",
+      "touched": "Where the ball was hit",
+      "weakest": "Most points get past here: {place}, {share}.",
+      "arcade": "Attacks and orbs",
+      "attacks": "attacks",
+      "orbs": "orbs",
+      "won": "won",
+      "arcadeNote": "Attacks used and orbs caught are averages for each arcade match.",
+      "arcadeEmpty": "Play an arcade match to see how each character does.",
+      "matchPointsWon": "Match points won",
+      "leadsKept": "Leads kept",
+      "comebacksShort": "Comebacks",
+      "firstWon": "Won after scoring first",
+      "longWon": "Long rallies won",
+      "speeds": "Speed of the balls",
+      "speedsNote": "Fastest ball of each point, in km/h. Last {count} matches.",
+      "share": "{value} of the points",
+      "more": "More figures"
     },
     "opponents": {
       "opponent": "Opponent",
@@ -294,10 +349,14 @@
       "empty": "No opponents here yet.",
       "rival": "Rival",
       "rivalNote": "most matches",
-      "favourite": "Favourite opponent",
+      "favourite": "Favourite",
       "favouriteNote": "beaten most clearly",
       "nemesis": "Nemesis",
-      "nemesisNote": "lost to most clearly"
+      "nemesisNote": "lost to most clearly",
+      "each": "Won and lost against each",
+      "won": "Won",
+      "lost": "Lost",
+      "score": "{wins} won, {losses} lost"
     },
     "match": {
       "loading": "Loading the match",
@@ -367,7 +426,9 @@
       "streak": "Streak",
       "run": "{count} won",
       "runLost": "{count} lost"
-    }
+    },
+    "of": "of {count}",
+    "half": "line at 50%"
   },
   "tournament": {
     "loading": "Opening the results",
@@ -978,8 +1039,38 @@
       "locked": "Locked",
       "progress": "{value} of {target}",
       "share": "{share}% of players have it",
-      "shareNone": "Nobody has it yet"
-    }
+      "shareNone": "Nobody has it yet",
+      "short": "{count} of {total}",
+      "closest": "{name} is the closest one: {value} of {target}.",
+      "complete": "Every badge is yours."
+    },
+    "form": "Form",
+    "level": "Level {level}",
+    "wonLost": "Won and lost",
+    "byCharacter": "Win rate by character",
+    "byArena": "By arena",
+    "noChoice": "Play a ranked match to compare your characters and arenas.",
+    "column": {
+      "result": "Result",
+      "opponent": "Opponent",
+      "score": "Score",
+      "character": "Character",
+      "match": "Match",
+      "arena": "Arena",
+      "gain": "XP",
+      "date": "Date"
+    },
+    "export": {
+      "title": "Export CSV",
+      "matches": "Matches",
+      "minutes": "Minutes played",
+      "day": "Today",
+      "month": "This month",
+      "year": "This year",
+      "noMatches": "No matches in that period to export.",
+      "noMinutes": "No play time in that period to export."
+    },
+    "more": "{name} and {count} more"
   },
   "four": {
     "connecting": "Connecting",
@@ -1088,7 +1179,8 @@
     "seconds": "{value} s",
     "hours": "{hours} h {minutes} min",
     "hour": "{hour}h",
-    "percent": "{value}%"
+    "percent": "{value}%",
+    "minutes": "{count} min"
   },
   "ballSpeed": {
     "label": "Ball speed",
@@ -1369,7 +1461,8 @@
     "duels": "You against them",
     "noBadges": "None unlocked yet.",
     "latest": "Latest matches",
-    "noMatches": "No matches yet."
+    "noMatches": "No matches yet.",
+    "edit": "Edit"
   },
   "settings": {
     "title": "Settings",

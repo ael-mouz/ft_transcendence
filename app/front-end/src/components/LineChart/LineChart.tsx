@@ -11,7 +11,9 @@ interface Props {
 
 /** Its picture says nothing to a screen reader, which gets the same numbers as a table. */
 export default function LineChart(props: Props) {
-  const { labels = [], datasets } = props.data;
+  const { labels = [] } = props.data;
+  // A line without a name is only a mark to compare with
+  const datasets = props.data.datasets.filter(({ label }) => label !== undefined);
   return (
     <>
       <Picture {...props} aria-hidden />

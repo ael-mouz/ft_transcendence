@@ -222,7 +222,7 @@
       "overview": "Vue d’ensemble",
       "style": "Style de jeu",
       "opponents": "Adversaires",
-      "records": "Records",
+      "records": "Records personnels",
       "history": "Matchs",
       "empty": "Aucun match ici pour l’instant. Jouez-en un ou choisissez d’autres matchs ci-dessus.",
       "winRate": "Taux de victoire",
@@ -238,7 +238,7 @@
       "closeNote": "décidés par deux points ou moins",
       "forfeits": "Gagnés ou perdus par forfait",
       "experience": "Expérience gagnée",
-      "progress": "Progression",
+      "progress": "Évolution",
       "progressLevel": "Niveau",
       "progressRate": "Taux de victoire",
       "progressRank": "Rang",
@@ -259,7 +259,30 @@
       "tournamentsPlayed": "Joués",
       "semiFinals": "Demi-finales atteintes",
       "finals": "Finales atteintes",
-      "tournamentsWon": "Gagnés"
+      "tournamentsWon": "Gagnés",
+      "results": "Résultats",
+      "view": "Type de statistiques",
+      "wonOf": "{won} matchs sur {played}",
+      "wonCount": "{count} gagnés",
+      "lostCount": "{count} perdus",
+      "longestStreak": "Meilleure série",
+      "rateNote": "Sur les dix matchs avant chaque point. La ligne en tirets marque 50 %.",
+      "rally": "Durée des échanges",
+      "rallyNote": "Points gagnés selon le nombre de frappes. {count} derniers matchs.",
+      "whenWin": "Quand vous gagnez",
+      "whenWinOf": "Quand il ou elle gagne",
+      "first": "Premier point gagné",
+      "second": "Premier point perdu",
+      "ahead": "Trois points d’avance",
+      "behind": "Trois points de retard",
+      "closeMatch": "Deux points d’écart ou moins",
+      "margins": "Écarts au score",
+      "lastCount": "{count} derniers matchs",
+      "busiest": "Surtout le {day}, {hour}",
+      "weekTime": "Temps de jeu par semaine",
+      "weekTimeNote": "Minutes dans ces matchs, 12 dernières semaines.",
+      "weekOf": "Semaine du {day}",
+      "now": "Auj."
     },
     "style": {
       "attack": "Frappe",
@@ -292,7 +315,39 @@
       "matchPoints": "Balles de match pour gagner",
       "matchPointsSaved": "Balles de match sauvées",
       "outOf": "{part} sur {whole}",
-      "discipline": "Pauses et connexions perdues"
+      "discipline": "Pauses et connexions perdues",
+      "shape": "Votre profil de jeu",
+      "shapeOf": "Son profil de jeu",
+      "measure": "Mesure",
+      "you": "Vous",
+      "everyone": "Tous les joueurs",
+      "axis": {
+        "hits": "Frappes",
+        "speed": "Vitesse",
+        "movement": "Déplacement",
+        "rally": "Échange",
+        "winners": "Coups gagnants",
+        "returns": "Retours"
+      },
+      "table": "Où ça se joue sur la table",
+      "passed": "Points encaissés",
+      "touched": "Frappes de balle",
+      "weakest": "La plupart des points passent ici : {place}, {share}.",
+      "arcade": "Attaques et orbes",
+      "attacks": "attaques",
+      "orbs": "orbes",
+      "won": "gagnés",
+      "arcadeNote": "Les attaques et les orbes sont des moyennes par match arcade.",
+      "arcadeEmpty": "Jouez un match arcade pour comparer les personnages.",
+      "matchPointsWon": "Balles de match gagnées",
+      "leadsKept": "Avances gardées",
+      "comebacksShort": "Remontées",
+      "firstWon": "Gagnés après le premier point",
+      "longWon": "Longs échanges gagnés",
+      "speeds": "Vitesse des balles",
+      "speedsNote": "Balle la plus rapide de chaque point, en km/h. {count} derniers matchs.",
+      "share": "{value} des points",
+      "more": "Autres chiffres"
     },
     "opponents": {
       "opponent": "Adversaire",
@@ -303,10 +358,14 @@
       "empty": "Aucun adversaire ici pour l’instant.",
       "rival": "Rival",
       "rivalNote": "le plus de matchs",
-      "favourite": "Adversaire préféré",
+      "favourite": "Favori",
       "favouriteNote": "battu le plus nettement",
       "nemesis": "Bête noire",
-      "nemesisNote": "les défaites les plus nettes"
+      "nemesisNote": "les défaites les plus nettes",
+      "each": "Bilan contre chaque adversaire",
+      "won": "Gagnés",
+      "lost": "Perdus",
+      "score": "{wins} gagnés, {losses} perdus"
     },
     "match": {
       "loading": "Chargement du match",
@@ -382,7 +441,9 @@
         "one": "{count} perdu",
         "other": "{count} perdus"
       }
-    }
+    },
+    "of": "sur {count}",
+    "half": "repère à 50 %"
   },
   "tournament": {
     "loading": "Ouverture des résultats",
@@ -999,8 +1060,38 @@
       "locked": "Verrouillé",
       "progress": "{value} sur {target}",
       "share": "{share} % des joueurs l’ont",
-      "shareNone": "Personne ne l’a encore"
-    }
+      "shareNone": "Personne ne l’a encore",
+      "short": "{count} sur {total}",
+      "closest": "{name} est le plus proche : {value} sur {target}.",
+      "complete": "Tous les badges sont à vous."
+    },
+    "form": "Forme",
+    "level": "Niveau {level}",
+    "wonLost": "Victoires et défaites",
+    "byCharacter": "Victoires par personnage",
+    "byArena": "Par arène",
+    "noChoice": "Jouez un match classé pour comparer personnages et arènes.",
+    "column": {
+      "result": "Résultat",
+      "opponent": "Adversaire",
+      "score": "Score",
+      "character": "Personnage",
+      "match": "Match",
+      "arena": "Arène",
+      "gain": "XP",
+      "date": "Date"
+    },
+    "export": {
+      "title": "Exporter en CSV",
+      "matches": "Matchs",
+      "minutes": "Minutes jouées",
+      "day": "Aujourd’hui",
+      "month": "Ce mois-ci",
+      "year": "Cette année",
+      "noMatches": "Aucun match à exporter sur cette période.",
+      "noMinutes": "Aucun temps de jeu à exporter sur cette période."
+    },
+    "more": "{name} et {count} autres"
   },
   "four": {
     "connecting": "Connexion",
@@ -1112,7 +1203,8 @@
     "seconds": "{value} s",
     "hours": "{hours} h {minutes} min",
     "hour": "{hour} h",
-    "percent": "{value} %"
+    "percent": "{value} %",
+    "minutes": "{count} min"
   },
   "ballSpeed": {
     "label": "Vitesse de la balle",
@@ -1396,7 +1488,8 @@
     "duels": "Vous contre ce joueur",
     "noBadges": "Aucun débloqué pour l’instant.",
     "latest": "Derniers matchs",
-    "noMatches": "Aucun match pour l’instant."
+    "noMatches": "Aucun match pour l’instant.",
+    "edit": "Modifier"
   },
   "settings": {
     "title": "Réglages",

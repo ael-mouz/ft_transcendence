@@ -80,6 +80,15 @@
   margin-top: 8px;
 }
 
+/* Taller bars, in place of the scores and faces */
+.compact {
+  --bar: 96px;
+}
+
+.compact .half {
+  height: calc(var(--bar) + 4px);
+}
+
 @media (max-width: 575px) {
   .half b {
     font-size: 0.8rem;

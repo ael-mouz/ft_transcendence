@@ -239,7 +239,7 @@
       "overview": "نظرة عامة",
       "style": "أسلوب اللعب",
       "opponents": "الخصوم",
-      "records": "الأرقام القياسية",
+      "records": "الأرقام الشخصية",
       "history": "المباريات",
       "empty": "لا مباريات هنا بعد. العب واحدة، أو اختر مباريات أخرى من الأعلى.",
       "winRate": "نسبة الفوز",
@@ -255,7 +255,7 @@
       "closeNote": "حُسمت بفارق نقطتين أو أقل",
       "forfeits": "فوز أو خسارة بالانسحاب",
       "experience": "الخبرة المكتسبة",
-      "progress": "التقدّم",
+      "progress": "مع مرور الوقت",
       "progressLevel": "المستوى",
       "progressRate": "نسبة الفوز",
       "progressRank": "الترتيب",
@@ -279,7 +279,30 @@
       "tournamentsPlayed": "الملعوبة",
       "semiFinals": "بلوغ نصف النهائي",
       "finals": "بلوغ النهائي",
-      "tournamentsWon": "المكسوبة"
+      "tournamentsWon": "المكسوبة",
+      "results": "النتائج",
+      "view": "نوع الإحصائيات",
+      "wonOf": "{won} من {played} مباراة",
+      "wonCount": "{count} فوز",
+      "lostCount": "{count} خسارة",
+      "longestStreak": "أطول سلسلة",
+      "rateNote": "على مدى المباريات العشر قبل كل نقطة. الخط المتقطع هو 50%.",
+      "rally": "طول التبادل",
+      "rallyNote": "النقاط المكسوبة حسب عدد الضربات. آخر {count} مباراة.",
+      "whenWin": "متى تفوز",
+      "whenWinOf": "متى يفوز",
+      "first": "الفوز بالنقطة الأولى",
+      "second": "خسارة النقطة الأولى",
+      "ahead": "التقدم بثلاث نقاط",
+      "behind": "التأخر بثلاث نقاط",
+      "closeMatch": "فارق نقطتين أو أقل",
+      "margins": "فوارق النقاط",
+      "lastCount": "آخر {count} مباراة",
+      "busiest": "الأكثر يوم {day}، {hour}",
+      "weekTime": "وقت اللعب كل أسبوع",
+      "weekTimeNote": "الدقائق في هذه المباريات خلال آخر 12 أسبوعًا.",
+      "weekOf": "أسبوع {day}",
+      "now": "الآن"
     },
     "style": {
       "attack": "الضرب",
@@ -312,7 +335,39 @@
       "matchPoints": "نقاط حسم المباراة",
       "matchPointsSaved": "نقاط الحسم المُنقذة",
       "outOf": "{part} من {whole}",
-      "discipline": "التوقفات وانقطاعات الاتصال"
+      "discipline": "التوقفات وانقطاعات الاتصال",
+      "shape": "ملفك في اللعب",
+      "shapeOf": "ملفه في اللعب",
+      "measure": "القياس",
+      "you": "أنت",
+      "everyone": "كل اللاعبين",
+      "axis": {
+        "hits": "الضربات",
+        "speed": "سرعة الكرة",
+        "movement": "الحركة",
+        "rally": "التبادل",
+        "winners": "الضربات الرابحة",
+        "returns": "الردود"
+      },
+      "table": "أين يحدث ذلك على الطاولة",
+      "passed": "النقاط التي مرت",
+      "touched": "مواضع ضرب الكرة",
+      "weakest": "معظم النقاط تمر من هنا: {place}، {share}.",
+      "arcade": "الهجمات والكرات السحرية",
+      "attacks": "هجمات",
+      "orbs": "كرات",
+      "won": "فوز",
+      "arcadeNote": "الهجمات والكرات المستخدمة هي متوسطات لكل مباراة أركيد.",
+      "arcadeEmpty": "العب مباراة أركيد لترى أداء كل شخصية.",
+      "matchPointsWon": "نقاط المباراة المكسوبة",
+      "leadsKept": "الحفاظ على التقدم",
+      "comebacksShort": "العودة من التأخر",
+      "firstWon": "الفوز بعد التسجيل أولًا",
+      "longWon": "التبادلات الطويلة المكسوبة",
+      "speeds": "سرعة الكرات",
+      "speedsNote": "أسرع كرة في كل نقطة بالكيلومتر في الساعة. آخر {count} مباراة.",
+      "share": "{value} من النقاط",
+      "more": "أرقام أخرى"
     },
     "opponents": {
       "opponent": "الخصم",
@@ -323,10 +378,14 @@
       "empty": "لا خصوم هنا بعد.",
       "rival": "الغريم",
       "rivalNote": "أكثر المباريات",
-      "favourite": "الخصم المفضّل",
+      "favourite": "المفضل",
       "favouriteNote": "أوضح انتصار عليه",
       "nemesis": "العقدة",
-      "nemesisNote": "أوضح خسارة أمامه"
+      "nemesisNote": "أوضح خسارة أمامه",
+      "each": "الفوز والخسارة أمام كل خصم",
+      "won": "فوز",
+      "lost": "خسارة",
+      "score": "{wins} فوز، {losses} خسارة"
     },
     "match": {
       "loading": "جارٍ تحميل المباراة",
@@ -396,7 +455,9 @@
       "streak": "السلسلة",
       "run": "{count} فوز",
       "runLost": "{count} خسارة"
-    }
+    },
+    "of": "من {count}",
+    "half": "العلامة عند 50%"
   },
   "tournament": {
     "loading": "جارٍ فتح النتائج",
@@ -1022,8 +1083,38 @@
       "locked": "مقفل",
       "progress": "{value} من {target}",
       "share": "يملكه {share}% من اللاعبين",
-      "shareNone": "لا يملكه أحد بعد"
-    }
+      "shareNone": "لا يملكه أحد بعد",
+      "short": "{count} من {total}",
+      "closest": "الأقرب هو {name}: {value} من {target}.",
+      "complete": "كل الشارات أصبحت لك."
+    },
+    "form": "المستوى",
+    "level": "المستوى {level}",
+    "wonLost": "انتصارات وهزائم",
+    "byCharacter": "نسبة الفوز حسب الشخصية",
+    "byArena": "حسب الساحة",
+    "noChoice": "العب مباراة مصنفة لمقارنة الشخصيات والساحات.",
+    "column": {
+      "result": "النتيجة",
+      "opponent": "الخصم",
+      "score": "النقاط",
+      "character": "الشخصية",
+      "match": "المباراة",
+      "arena": "الساحة",
+      "gain": "الخبرة",
+      "date": "التاريخ"
+    },
+    "export": {
+      "title": "تصدير CSV",
+      "matches": "المباريات",
+      "minutes": "دقائق اللعب",
+      "day": "اليوم",
+      "month": "هذا الشهر",
+      "year": "هذه السنة",
+      "noMatches": "لا توجد مباريات لتصديرها في هذه الفترة.",
+      "noMinutes": "لا يوجد وقت لعب لتصديره في هذه الفترة."
+    },
+    "more": "{name} و{count} آخرون"
   },
   "four": {
     "connecting": "جارٍ الاتصال",
@@ -1136,7 +1227,8 @@
     "seconds": "{value} ث",
     "hours": "{hours} س {minutes} د",
     "hour": "{hour}:00",
-    "percent": "{value}%"
+    "percent": "{value}%",
+    "minutes": "{count} دقيقة"
   },
   "ballSpeed": {
     "label": "سرعة الكرة",
@@ -1417,7 +1509,8 @@
     "duels": "أنت ضد هذا اللاعب",
     "noBadges": "لم يُفتح أي وسام بعد.",
     "latest": "آخر المباريات",
-    "noMatches": "لا مباريات بعد."
+    "noMatches": "لا مباريات بعد.",
+    "edit": "تعديل"
   },
   "settings": {
     "title": "الإعدادات",

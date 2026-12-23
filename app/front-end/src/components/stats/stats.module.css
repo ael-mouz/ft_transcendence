@@ -1,11 +1,10 @@
-/* Numbers with their names, each in a cell of one frame. The gaps are the lines. */
+/* Numbers with their names, each in a cell of one frame. The lines run in the gaps. */
 .figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
   gap: 1px;
   padding: 1px;
   margin: 0;
-  background: var(--line);
 }
 
 /* Numbers line up even when the name of one takes two lines */
@@ -16,6 +15,7 @@
   gap: 6px;
   padding: 14px 16px;
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .figures dt {
