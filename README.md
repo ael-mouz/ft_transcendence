@@ -13,7 +13,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-ff4655"></a>
 </p>
 
-**ft_transcendence** is a multiplayer Pong platform that runs in the browser. Players meet in real-time 3D matches or eight-player knockout tournaments, chat with friends, earn achievements and follow their progress on a statistics dashboard.
+**ft_transcendence** is a multiplayer Pong and air hockey platform that runs in the browser. Players meet in real-time 3D matches or eight-player knockout tournaments, chat with friends, earn achievements and follow their progress on a statistics dashboard.
 
 It is the final project of the [42](https://42.fr) common core, built by a team of four.
 
@@ -27,7 +27,7 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/play.webp" alt="The play page with five modes, a party and online friends" width="100%"><br><sub>Play, with your party</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/play.webp" alt="The play page with six modes, a party and online friends" width="100%"><br><sub>Play, with your party</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/game.webp" alt="An arcade match on the ice arena" width="100%"><br><sub>Arcade match</sub></td>
   </tr>
   <tr>
@@ -53,7 +53,8 @@ It is the final project of the [42](https://42.fr) common core, built by a team 
 - **Online matches.** The server runs the ball, paddles and score, and streams the state to both players over WebSockets. First to 7 wins.
 - **Arcade or classic.** Arcade matches have four arenas that change the rules, five kinds of power-ups, and eight characters with one attack each. Classic is plain Pong.
 - **Four at one table.** On a square table everyone guards one side with five lives, and the last player left wins. Four people meet through the queue, and computers can take the empty places.
-- **Light trails, a second game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
+- **Air hockey, a second game.** Strike the puck with a round mallet you move freely in your half, with a mouse, the keyboard or a finger. It has online matches, computer opponents, arcade arenas and attacks, and its own rank.
+- **Light trails, a third game.** Two to four riders steer a line of light and the last one riding wins. It has its own matchmaking, private rooms, computer opponents, match history and rank.
 - **Tournaments.** Eight players, single elimination, with quarter-finals, semi-finals and a final. Matches in progress can be followed live.
 - **Scores nobody can change.** The results of each online tournament are copied to a smart contract on an Ethereum test network, and the results page checks them against it.
 - **Local play.** Two players on one keyboard or one touch screen, as a single match or a full local tournament.
@@ -186,6 +187,7 @@ To try the app with sample users and matches, run `make data-generator`.
 │   │   ├── party/            the lobby: parties of friends
 │   │   ├── guests/           matches without an account
 │   │   ├── career/           ranks, match history, badges
+│   │   ├── hockey/           air hockey: rules, computer opponent, rank
 │   │   ├── trails/           light trails: rules, matchmaking, rank
 │   │   ├── chat/             direct messages
 │   │   ├── dashboards/       profiles, friends, notifications
