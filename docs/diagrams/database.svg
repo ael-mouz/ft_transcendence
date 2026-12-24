@@ -1,0 +1,456 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1488" width="1600" height="1488" role="img" aria-labelledby="title desc">
+<title id="title">Val Pong database</title>
+<desc id="desc">The tables of the game, grouped by the service that owns them: accounts, social, games and statistics. Each row names a column, its type and the table it refers to.</desc>
+<style>@font-face{font-family:Tektur;src:url(data:font/woff2;base64,d09GMgABAAAAAEr8ABMAAAAAoowAAEqNAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoRWG6kaHIR0P0hWQVKJOQZgP1NUQVSBJgCETi+BABEICtEwuSQLg3oAMIGSWgE2AiQDh24EIAWGDAeHQgwHGzOTNWzXG4DuAOg/LSXnkQhh49CAZnDJyECwcQACOefN/v8TkhMZg2nA/quaBVWCKsFOa/TQpIajRYEjzSFT1mCbD+QMXTxuBI/xfIOGukk2u5QMQYZ9sJWzyoWHfd7dmBy4kkpRs3bIqPy279+kGbzVKNcHvUiRD160WDwXGa/CKpq+TW+t3ucogsf7S7tc2/7/YC3q7nE0dymVUiltPQPbRv4kJy9BvH//Vd3n3qcBEf2ZCGvEIDMp2ghAtimj3QhSLPbfk057/2/RarWqrCrSIoQAGYQMChZNPosaDncOt47dhzSGw10Ul9IYQkjDtRHOQzjSOCYhpgTX4RJwkUWJLXeAqhatzKruHQ4L4XEKpXjh3Qt98392/8Ko3P2S6gAFLKqPNvCmhTyBJtANNG/i+d97s2eeJm//f3Kzv5a1bAdEUAeTzhZi2UIKnIhlrMi8KMUZZbSHBFIgTTeYdFJgj6RoLG2jJh33R/IlB9IwrRLtpHa2dfh/Xmd5nmzP7IYYNQEAB5YUWFKAvKn+txQA6ggr7lIhlkQOkMP3zjv3mUNQN1BVG/cTQ9prU0pT+Pj87ITc86AnHIIRm0ZzVsgIlfxlgOSI5Fz91H61sadIF8yLmB1inZAi9pCDUAIHSRErYh0WREdmsb9MJrMK1q/OYHDNvC+yDsMM//UuF+6qr2KLiQcR/6t/3Xc/r0HuOhfEgqWYpAw5ZhaxRXIMi1gQCxYgRTJDsMc0Rfz//6af7XPuvVXSNaihAgo4QAqQQlQl23oOkgPkgAMKkMP3VJUsPbtRAVIy415ZHn7LA+QBz4cHSAHygAf0o8AdcK/X1eB+Vf9HM/Wf7tYwBvmSCagwBhnWsIUNbGATay93G6ALkAqkggpbuILKtxrJVoBUCKkQYhVoC7QBuX5rODdvDApMYA3fIMPc1bquoKBL54BSui1wSisKe/9PGoF0i0jI0gIBAEAPVbU74CDKV8j0YcmwJd/KsNgdhSIcUdVUzC89ZRhf1c1tW9f2NyQ3JCBRir831Sr9D40mPzgOENeAu2fAs+BZqm4rF3Tep9Zlv//vRv/+H004ctjdIHdgyBHMGBCgZkGCmiUISkWZM85Go4umNmqQYyiOppaURiUOtZ5nbHyRNeFmU5udcdEF2dVEG8QXBjaIL0iDg+dzmdL9+05X+reSjjyHPEaeABSAw8jedVlRhFzXTi2olLKABpAQYGZolIYrISQ8DAbHw2SHg8C42qr7sd/7ljODoG/GCUGLXEMNse1+rZ9DX/sgaziyXGRZlCB6IldypSeX7Pl/xyKbIjox5kKAQtM68l9j7X8Quw7Hd15maJT8NCBF3GCH+U8kEFQ2XuyBMAaWBfmnaZCZCiAfWwVZIxHk4n+eiM8zhF4BBATiJ1gQXwDxPhCvAfE4EGcB/gXuAm4CDgamYAQCCFixusJK1RWBhRFAQmqyfJCMemng5vd6zuy6YnpzPRqK4+BlM5ljhcmQZhUQKUyB7CuJ5BEABgYArgz2VYCMRqASvlVdr8Dw70ab4w7m/6a4jvGA+dKONeoBxnG9zyxGW/iXcT6GI8dDiFtstNVoKzTuQGusf6NVwOrxMyw2B6m9GW0A/sNlptjYsSv9xs1R/rHXBTLRDZ1KhgYJyBWpOrH1u/4zkpJj7YziI6rmV6DSQUY+rpIOnUZAIv4tkwqbNPt0uZuce9lokt/k+OPhZsgDVVelgx6fAVTFX9CzBj3RR1V00BueEa168tRI1ZuJzu2pGaj+lRlAJgAwAHD2luve8mCbDaTPqKcqxTOVOTWFiRBIvmSRLUjEAQUCAv4HDAT0+zcY8Qq37Fh7C4sZ0z9JCGAiXy1y/99iE+ScutYkkHymxoog6ryZoQADElBDGoRE+acjTgcKbqfP/acpYMKgZCtpIvm3vwgc54vy4UAEkBJy7ejnE+3b9JpNOT+CaFb2Z/6n47VIKlRTnBYk6rvNMoBp1hn4uDBfHo5rnWSIxHpeZTbbYqttdtipwg2k9dU8nIl3XSlTKnZGNhWFIYauwQNjlKZOxhWIXK0XEQyJHKP9c9i/rjaBDNDv2UEUpLrrVeBj7j3XV/daB6484dKG5rt3W7de9iGVuVnf0PZJf/92AsbNqBe0Y3kffPvunMBK1QFqXZtLV/SjrPPnzHYMNdfqa944/sM/3to8FOjD9SNvV+h07k1Sma4fJ/f5mx9NXztnLlcTXkk1zPa40JK+dSvoX5DNw9v92+/fh87/eodwGE1KRklFTUPPIFikeAmSpBhplFQfmmeBhRZbarni032NorwmCyCOJIg05GhPq5gUhWKQIWmFVaSKRgbFFEbRg3E8YCdsOG/rcap0FyqD8SEOBSnj4PRgR5/oy0aD0yT5UoGPu+afoIPeDB/33vYI44ANxnKTJQHDm2PhCGZEKyJVMZkSlIqolKVWkkYpeqUZVCZYsUhlxKvch4rMU2SBIgsVWazIUkWWK1LscatsiJTBixrGSVxGytmmUjuUs1OlKuZFkIwvBSvyUtakIDoHU2CfU80x6vwCjiuoazzHn0pDjphmKacxrb2DGjrRHFp6tLbXRptUkKKqy0ziASVBu+vqOJPp6xwTZAZ+HljAQhazlOUZS3AGEbShjx3B5eOUQBIpjGQUqaRnd4TYLeiqAYMg5rnmqACG8QaPN8LmFJbiAS7+njBC7bUYro74GKoCCoiBkiDUPiHtk0AKIxlFKuk+0zKPBX4hWMxSli9eXw328lJGRaAu+zWPoBTRg0lXzXgbMWxPL1FNZMvTpV8wQYIliRRGMorUNH1wTaQqZwjKqMgpKsbAqymBLYp8TuqgDuqgDuqgDupgaBMYC6aDe4hEN7lGZbG5/6jnFCNRuk8H9lw5x5iYR6c+EBgCEgLSI4IXOYfhYchpUMM11A1iRd4Gd2vKMfozBMhXgTYfBPITEEKvPv3IDP1x5krl75jd5YxnXGMfy+hGRpLEm/b1Ydva2Npe6DetwP9+Z9e1sMsmp3M7uWOa1sQ6aq2hitL4XXy5m7tpSn2u5UyqczS7483HmZszmZwxSYsztgjhQ6I39tntXVus99rYa/WM1R51txtd46e56xKXONs8c/To0q5FnTJcLQlv9Ol2V4sfm4M6RGSmdg2AFvY0WhgBIlxpfFjMQ0Rmcw+J2bDn3wAwv+rpA3q/JXZe9ZpSO4OzvH1lSa6tzr1kLnfRkfFf2EpvoJf7vPFcz7/bgXzV0w3nulfeXH+6brM0Y/fMOGvHoSNYWLM0PVrV3jpsxnrLyUncpeNyjHBOubgaLK4Z6bJqZtRgT44u5+8KUzq3rs6Li04G4a3GrRH02IwlgEXV7EH4p6uOERZFkn3av2uUWnIwgBbiico+tpRpLqWI2VXvRIgFeyCF2QFF8GTaEVFCjlNl+cr8WiLbKxZs4sIhTSFe1bnayVsLnQrCDKJ54yQHPtZCX+pMjxCdYRxdWwP7KU8bNCbLjT8zRnTkiqkyldnOs5MvOSyTM3wsmbGIzJo4XhkDEx86sa9NqZC4eWSnbEz3r6mrypBZMRydhQlSVNNOZTJ+bb5i45SY/IVR4rgmdurEExtCfpYcfpVMaVuYWJjr7+0mywhjTZBqkmkyzTZXjoUKjFXo36ZYZZUZ9+8wc0dnYYC1+uG5mkx55r6g0Tnb5wNeCJy/6cYZJ0XYLeyceHGqwcRAu9rS+l5oVfe2tJ92fnObVqfeuaWqYjwwznSlJfW5kKrsTWk+zfxMTXYSz70Gy7DNQf3et9mG5F6y2q3cb7mF5pt387JV/TdrhvHtyvzPVhWbRs7eCPImNld/07xvQlq/el4SD+h36s1HmTee6J/pMGByocNc02RHb6FV9jfAjlCxyQfHvCxQbE5BmjYzimJqyh7lK257XEzBKDdWG0/AWELjEnIEsNHZAcldebeQa+oZi0BcsafytXD5SE2THQJjL/W3W1qF8MZptIhhQRFM9c0NBNX0yXcvkZDFPKUg4ni/iK4MWTShSJlCFT3cSEyOHULmjB+Yl1qgJJ4apJW4V0gLg5ncfxdAVfKKsA9V2QjEFFskRhE/XynX0u6beUlKkahUkUirIrIWcMX+MaddGMDYbY+u5EDHTCvMcnJeSLH9gXumSdCEQ9vW7e78+ESAkH5xGWHiFK/vlSRL1mR/3G43Y00KUFVMUuAaKFvEl4EvU5Q7Jd/QUFZBchA3A+HBUALeYYl9FVMGz26InJzAADEUGNGPg0lM0MGAP7U5bKMsDhooz8U2EaErAP4FdRpB7C5s5KLa4a4RCzPGLe4aZsiZg80FMB04l/AsPhbBJCZy0jxG5rNgsgFbsFLRIpwIIO1c+jwYBAkTzczvbzXZ+2CNKWjdWDJqR6pgmhyw6cM86FI6RkGjFnCdNM3sSyBWuhAu4pJJ0pSGhwNHBYOtkgQhMYE6mhkhQCQNstHM26DgvA0f9rvUW99m81h4ZkTOvH++7p23wFsQzbHiFplRdylkuGqYp0R5HhiSKFuqe3rQEUlum+OWy5LJPaKi5H0MVudWgGxjG91/cEkqoSmlVuSGsmllsXRZCuXevLyq/6uc4naX10M3ZVD3X7zENrobnReZN/7Ss5FS0Qbwb/60PvnmIF25QnpdRFnKFq3JG9zlI1gsIMSQAScJGVNfwUtUguffkE7lB/tMqtSL+lrfhs7U56y8TrsmhWzsCOUuuCKTYzL9rn8X++DdzTNPPPV8yUVnnJNjbaatHMm6O9I8NuASeWBSElBKbrPwKxn+yTUYxAhkU+Bzw0eHzeEtw4uHJ2OhWADof0BApyCgZwGghwFAIjGPix3xyp748l6ZSKau6xVhj5OucGGymZZEyWb4J2OALnl2qdH8yVNZQ94e+AScwvW74FFyHYZPbmHNhgieB/It+iFBBMtHHVtugxNsFifFY/Il48tpSCtGmIVo4u5nDwr4LKREE71WidBt4EzIijg9h60w9pgGNT3E2VlFkT3oI3g55QDCP5YHNqfYh/EUm3zQzlHITZumCxAR2w0Al1+JyGQaXvnbsHSMTk0uRQgMOJgnO+UD9JLCx73yR+wGKvjx1gAGnUiNKzhDBO4CBsaflAgGHEzw3f+ylkAROFaF44TKjcqKtFK0iiHLZw82Kg3CCEBOY+MpkpM1OMYeYQ2uLuWbsMNXKNbHbFeAdEDqTsZL+YdF1QvPtoWHCyY6E/kVurzx/Hb00MDEUQDWrFUZr8f3eGxvmVoLSMChOwy7T7fOPbtDB3TgwdAJW3SaaXtr43B8YnqAvnU8hHf9Lue5GwrkbZkKOMxdJU7AGfYsfg3gzKlzfPouJb7gFvNaNfHoDSCQWvQDDz69nEotYDURdGb9OwfmEwPr4Sv/DH6HBrjyTN7YEQGiIojikiXXbMsUQYCYCaPB9D6zYMo1cRkK8kUa1GDQbqAQ0+NMjNFz8+oJnrp1WvrV0wlzZAZRPk/OkJzPSV2EzOTfOwfzoDCGS5JqurlWWeeUIbTNf6U2jenM3SKCJMREWIf9iM3fZoNZMFvMEeYPzMnmDOpETAzdEzvMtKiHhrBarGRpZphntUpnIs7c3GT5YCAawXzgl1lnNn5uTnPS2utB1YOqtf92lu0Gv4dLkHTw9f4/4L+3/nv61TL+Lde4nq/jI97KO3wTd1lutyCLhp2+cxaQbOA04CLgKusc1H25Y6t2/vcaym1x0v3Ru85ms51qHeCxRpvVGq21zpBBw0y6+VM02WW/VvvUa9GgQ7WN7rrntgeaHfLE97psN+Z/ntlrxAUXPeR12G7PnbfHjpj64qtvXvDxCIiJCElIKcgpqWioaenImIBmWAjnD5FGZVhY2cL8vILiosKS0oryyqqa6tq6sqYYc7cEvL8kOsK0tGbdGqv06tdnAAJmwzAejWt11sT2aX1BDNre2w1Ab76FGCImxWL2eIJfgxN2mrSnAV4ITg+11eqM1A1NXakhs9bg37/NxJ9AdACj2cC07UB7B8iLAPRAwggIhg4kjn3cMGBj7In3ZbqS6mhp5qCdj6HMybFvKsmh17MZQ3ECWB+wHcZpGAJm+9XR164nw64j0iH9dCmXdSU+NK1Zg1nYTBmEDYlJkumZDH0FZ8n76JKYOs6YFsqtSrMtjZdEoZmkXfKyOznMZARTHBESRMhOnC2p0rRyls48ISDKLs7078hR0M/aRu/kXjB4rqEF/XVL43505uXy6VOSZCkGFM9cMpe10aelNj3RtllqXCP2lE2J8+89Z9E6EKmbbNO47gW/oFfP1AYdOayC0LDFO5RZQkcPRfuSjz72lmWUd5w1Vhv4AzEqcCi2ceZPLiotAyb4IUHUYOWtC0og0Ql6/6OWKEqwKfDZCdyU++g4kdGcShBnXoi9ui+xhIypQKQEuaCABUWj+MFKqdKveGB30G4K2WVX9VYt9DwQh96H3CNBW6mej4u2172aiyTb9ogHLGzhtzouJM5pi6DhzpPkwtZxK2MHTKUQorTs9rW8k1Hud16V1cnhoTfWAIOkxd6Q59dkEJwVDU4GBffIg5JTBEMJAnxO3JnX4gsepQ+keZjB04OIU7D8V6S2VgQYtOESGr5TpPjonAFCMaPUQOsspAifGVKBciIzTI/dWyybkfCN9p/QamQVm3wKxyrM6mzKMcbWNqWEPIrNXYpnGcSxQKVlDhn35LreFB1lNVynEhkPx4RWpvyeAhM6FGTsIFkmUNJmPCM2fXOHQ6idnmwDhhUNonDtacXveLtxk1PMe9xMNilBKJmSAesHTx/kHwpALvWznK7WESJa+aEvZ378mR/5n36g1R7bPeoHuE4QGQWznJJaJFmbV6DoRc0FFqSZF7mk2+ZB+hEY04rr5QyykHTAZgZGkCgAXVIo1yzxI15ewTnI9gikuz4VJzkceYKDzjzIRWrwUn/fSa1ceSNQQLmZKg+hkBq7LswLjbLJT8J/UnbXNy4V7iTig9zd7ZPBMsvJ+FGSF7fWVamRRcIO2MNcdtpDoOSyLSnuChahVroqw5IMgtUX9Dy1opb0xhD4Vlnx0O8ZYy4iUi6ZFCEye2k2Xlrs0FSJPCilrYfjql85MLHne7nu8b73/oGNhzh8RJuu85sS8STUQVsNN5p42E0oXaLYjtSF+n9bG0p7u+y2tkKC2zm1/prcjqSN3bk9KQZ8B+kIXfAbBldAZvnYigxSnMhfVDzH9daISiaPSmeLv0Pr6eBuwKKNfneC8wRllN4o5vGDQZJqngqdZNNpGpCcTBa5jJ07JHBf7TOWy1UHyMW50Fk0Ze4hQ0mwf+/fOaf7UK1YMGqXS5AnUCwbJ1CmERTnAr7pO2qVKCgONZ7lJDxuKPAfqoEoZfdhOogcZNtS8l0qNzFd56j+1kDWpkQfi19eZfD33N3C321jv8OKiilAp6z+goJrVV2O8QMpcPtUKXiXzVg93sB1SqtcfhZ86maRfU1xSDnNnPI3njMIPJ7YmBiWggx5YAmZRb6hX4qYZRnSlD002hOjA6jCmEuS+ZhHS0LiXndyA9f8WpBHNEg2oai4XVMU1lim89o0iLilb7sZ09sZWH9tD1l9liMMLenhcCsT9oFJxxYF0a4QV0Cz9dpE7unqnmp7rmbe4OP6YKL1OoQddf5qowXTemQdiX5TC7Q6UPE7jPJpfJSOIIx6QqARQO1O+ZAc0/yiOTz14osk0SuCuOJygIjAtqIhR8NFyQi1RFYmta6e3XUIELvuIZNXjuQ+KxqRijlkCPx8UCdqxEp+G5QJat1LlRIYBFTolBgk0IeMgZGtg/YHi3ncC/ikh/JKMBO6V0KSko/3iO9yxs2/mXFPrzkxq0d0U9PJLii5m2MYqpJmgytPdksvbiwZN9YocnKpjV5w3kq4/qFazIhB7WO5SW4z5Rm67jrtSPziyJRlRt4/qjnBpDt4Ai2gHYKkpKq/ixe/5fkolxtSUefdw+PruG1DA2jqNeGlbgiFoCEdiAgdpaPVjyAMcOmos6BVqzO8gPxgwyInWaSVFP9jBJeAk0fnOvVUfCCsR9+ZUbL98zLmJUwOxZJdCZXkAyxP3nfPC9c2WR68kHbI88AXqSVTStGV5AYgnnxSE1pnREaSHLT62oV2BDIWPNO61hQCt+IgnJUMyGDVBsQ6XW2Pz+CWFG08ZhKaDkySxIbWxYG4pORDvhPkSwNpRgaLiCQFpXsXrVYLtRKRBBxJ9jFI3ZPcA3EcFUcuQxQCkblUcr3T4Z/o8z30R2ofze32c0yrqPvT+dcNd6Ea6yotvXInH3ov0760GyH0SpAnC8tIaBXmtUE1v5PY2EaRHg06AiS4FzcdWbus97k1Vpusb5RKrNhCxrcHokCjZklyNMvogP0tsfkb7i5cef7mBxvyY0npXWHxYSO4EJw8OmepXeIDEW2fWwPKVz4uY17O5FAsX/NHJXWCbkbvfGY+uPveNTfVrF9Tk3/XCdHiog4KXQpHqEAQdtu5Hcm9E9FEH40c9pjpPciPo+tiENKTn/7yigpaqDkgR+f0CR/Yv+KH+rftXDuEupAQ7X+sM/vdpiHJ+Rm/WbJ/2pEx+fS0GZof+a7eZWkrw7oJ+hAdGAkHmYPFPPpdaXko74dYJuos+TL1IStI+HClIQRhLPV5b8H4NePfLuA609oyCEsNLGWezwfZs3fOXnj/RmwW6YKfflSHZW9CtZgAY02Fe+WKhnQu31q5iGvl6tv8fcJXxQe/kopekaQHef7jqPsqrqNKMoEzvIwMBLHqpg5oDBoQmdP5x1gqvEEVlVFlwA5dRrzPIvOOqOIY4+58+v7QEzu3LKbTS62KI9w2ZLvJf5h/CGiIva0Sl1lvy9YHoC02v3TGMb3D/1RIVQcrJJoTUjmeI2cq4fDUU8+jrfzn0NJv9Jd0jhKEHR0YPYDswGk5q4jM3wT6hKZeH9pXiPAyVIa/sRDvdMZ/0ee2+G7aqV6zYHMnq0F03k25ySm+IDJvoDYAn0AhqIkyqUDqNRwkQYEQ7f+VYO1frMy1i6cYlxTEZ4Ho/AWSnPlAfG53bGgpJuUe/DSCAJd+dCMIcz98cA/kh7w8Z6IHWM8tOO76BePVlmp4f3RSTT0cdQ1T/ODTt9KOhoIpkmZaSCD7JTrOl4DHleca1AlttS6Z6+d2wGm0v4mWgPlO1OnvQz2L7qIh2Uz9jn6nJravWCFcD9EJ9M1lOG6Qyq4vypvr5d77baVacJlJENxH8Qk493X83694I6HAg/9SGLr390NIlvdbWsjFIxa83S8gyUyUKdEsp7SKryGa7hb62z7dPjiv/2rO59Ok8fFM4vxXX6MTQfOJ/eLMtIQEtsXuvpJ3HMmatAYLL3h8+eunE2bkTZgQxcPuUNKR7iXET8SEXcRNOZtWJHFnU7gJUo3RFUpicxOhWozGoA+ZAv2MIVmDfK2hHdtFRSCs6HT8qAO5CYK3FK/Ciyuuw2dCBm8nsv08/K2tUtED4PdMCFbyejUOykXZQaV1XzrN+4og3MjxhipFGFjgOxqR1W7A8Yn7Mc0laC4NdbnXWjTtlA+DJCe07aSHaFaU6RdTaApBPJCKtt4ii+VO6IeEf5y/96t+URKAXjRoEMWhQfQByg4zi3ojNuSA3u5/76FBXyMyeeuku4nxH5CtdVzqjTmQ7U3v54EJ1WP6y+2m8CxQf3xqPw7vH07wefLG4MfbkMSrfHxlcPL+YOhdkm46Ex+f80m6YOBrNweH+dfvgNSY8oDUX8iI1GktlZuL18KUZk40Yg//OCKzyvRw4Jgzb41BtMNZukRRSVUGJ7uzQXjZV8Z/GwvK1dXtoeExZYjyWALRpl5/iRX+SfAvXkaVkTX5uOP6aa0J2eCb1Am8FxTjRf4Rl5zJh5kpp27gr0QjXqV3xM8Nr3yvGH3MWTJTdechjTzQtY22Uzd8Vrz1Vpgc5YvajMzLt4srLl6MwOPzgCQeHT/m/oUkmxZSC48hW7fbX6ncaTMg/IQUGsaFOQs7+wpW536nRrj8+QkvjWSozrsQLfQRROYFeeUr3wlYQDRRaCm39eOat8l5hBBxl8yfTVmHDViLX8pepmvH5rq5hbVzy2od6eTmm6d+uRhEWpakFL8sKhTucsAfPFjrdCLw15S4G90HX2RJtwD/W6lcCvzzAnNxihnWrpYoErgdF5tmBRyvQMdx0bpOIFvEF8Q4obAeCNoABgvGLJQFRMVtPEXbV5HPtp4CjAVAqgOBrr5Kwc81lPcF7HV0CKfybUgDagCvPCbGX8ODxhvBwNCzyGS7UU1aeDTjib5EX6I/0f/qHvv4gLacu/NZu5V+ku5jPutfRo/8tU6hxh9rBHYIlFZbJFXGZdihZqsrnuhL9CX6E/2v6lZA5QUuVSSjz7Qr075d4OydRN+pLxL9p/o/azdeeQnTY5s8c4mWuiuLgNOyu8KydXZhW6GbMj0YFdjdVtKVPDvafjs78URfoi/Rn+h/Vbc9VJv02TumhGB0YLuqVTLVOHAlbaIv0ZfoT/S/qlupOUfB4LvCs3VExcwzpSrrteDEWSDv/dmO1ACLw6bUm/RYPAdGNiNh4iWQQ/A2jgoNXot25v57SjYeJyLyh+zRX+LML/5zrnhDRP1R/cluo8F+2mSpmmpDur/fALYWpBpPF64+X4Vu8VEl03VEdV9tnrjP5D3ORe0AXAPMBIu33QLzQV7ReThBLk+rr25R3wer7qnGzk2pjfZ6DPobdyWGwbUkRIfAsYgDubHzvk5ALkqrukV9r+YubSSm3nmgFsWEvG7pASVAKY/TVHjLPfxwsSnviYnkXl/qh9xQs4VNGuXAVWiULJzX9UZMSWa+LklZ0xfqFvW9mqs2qusZF84jdW6Gvlbdor5XcwlAb51ZOy6pwoxlTiuhCXGeiSZUFNRflQ+Qzx1NT0rOYKYRruEqHJGPnb/LaFW8rxtpJQZ062ECbIHDyRV2iYY/zGKr8560aKKT6/+K3eQspiX/vsMp4lg2XshOarITBCQC5Ex4B8ilAKbLsFyNzqDRMMdY6hf+z8HEZ2L25VYCDe/C1vTxMOTwmT5HpmWBWr9L99Be2f9/eJjjEOtjX5yOzpTlm5+sSns+LEUNKq/NdaButrLvvaXtfakf9AswHoxwhBpLsAnN+B5/zH6qpmbOUM82d1RyHldxG7t4jJd5n33yulTVQlcVy6Eb+lMvzb7d9cFKz7PRNd7t//uS77lvvVn/Zdv5yLECW1GNOAy8xywu8l8GgzGZMYNBMzYwrIxdjIOMC4xhxktmIPNzZg7TwjzHHGO+Yb3HwlgCVj7LwmplnWDdCWOHZYfpwraGdYWdCvuRPYmdwM5nV7AXsTexW9l72Hb2Sfbr8MhwVfiO8KPh58NfcqZzyjgOzlOuiLuLezciIIIdkRahjdgb8SaSGzkn0hp5LmpSVGHU1qjuqCfYeCwRW471YPd5sbz5vAbekFT05schL6zgah5mgj+5SKnWkdXSVEfJRatK/SklfVN9+hF/qEITm+JQPI9ll49rXvpmrau82YqP+6wNf7FR2IVKYVb4FdrrwxqCh0sQ4BZEwgwcaCBQwPDGVjlzaOXMKVBgAsEEgBUMVNy87FKBPsjgnxx5MmXkgtgJUTTfGHT+ddCqW/c3Sgibz9z/H48BVvIgiqBR9ZHvZETesC/EYOEj7vM9kpQEHJvoakQcyTUiYNFHWIECDgiCADhgo1kFzLFEeHQkBG19FjAzETHXonpv5M3Iu1kHUHE2RTSGEbEJDDy3IMJ6YSsoNgZRANxUY4Zv1UxbZ7uJXX5Nwd5er26Me5vYqLHQHg2I5yl9bH+9L05CQL/HeiQnGDDImLXdGSTj+pIUwtbGO7sYJgNN5krAQclYAdZrolkpSiuurUhV75T0u6GjJCXImMVGWv7RC3DMjwVWyH1B1C07n7i4WpsJRMxMzNYiDYp8alyMrhXBe5VC4yBhDe9yAQxKAyvN8C0bWRtpf1v37vhqb+QnMpkJrry6Pkop6LaAhODlTKxdxqi85ewbyDaRooK/ojFIRlpAjhpaHrSBRry4deMhRIiwbrSaC4xHA+AYAGdxxwywWuUgpQgmPklH1FrX01+z6MljHNdaNwSbHOxnTe3vAXCIME/DCLZ1PFhcCQPFnuyi6WK1of+EtFhSCQzs+fU4NrrjDzXlMcqn+wI29F5aKjOxyIAhDZWYyG4XowWK4JX9x1aZWDCFGAQMsPehw3AGZiqVPZVw/SgYOYwwEtLBBOAuNzAP1grJ2RdIlRT7xxaXe4cPwbrv+0Fc8VFJfz/KyZla59R1xz/9W6lSEq9bDZRZrNmuYGOAuAJ/lRAEGgiua5RiQqIGMhHTWWfV2CfM3VxNCExbKkq/osW593z13NlstrM8sE2ztFUfCUZkZoCZtYJ8GYam1IE7YJPBhA2gMBeE952uB+Qs/8f9+k6TreotfAiiUG5aRPTqvm8ft+xxX9yxpoYuTsmyKtRqVTSP2/fsBzVWOVbqyluMhQf6ezw9/e0HtEQAP8KgwBpa/SgbmgFC9/lmo6s9juIhIMHBFwLBDgIMQ3jFhgtNda3UBO1dWiUbiqf7hoHTksacz5BI2I0XlcjnEX+AFPE//pJVX1zA05hVWeyG6BBhUKuIvau0HyAcoC/70lsDjYIHT9LYZQ3qEoNMU6cVqhqpqSkZRMykyAcrWjA3THwiyKjIVIMg9rjosf2Ifz3fLw78W8UtkfYwDkCDhBxcEhwUysNhJNvYsDqllWajhwAdaH0jElyWzQTVY24s3u3XZ97NUNDNqt6r6xkTi3Q4GFPfHupXCVdx1cVwmZuaVSa1O1JcEFtw3QZ9yCIOu5wNfMtSNsnLkWUHY2sJwqstMTom3++dw+5VoySzu1TxBSgAkqrq2jqc0QgwxSlEghlsFXFN8Rd14o5gGRceL9Cl61RaZILxGklXzS6Zrxe+/fpC1/nY8OlxNmajGbl59Nbz1bTa6qURiUqCKaVhAfUx/MxCBbdN5hCFw0DRLQC+NaFVoJu48rz8roCJN8/l3OkNs0xJkpLqLU56D+73NrENpj2enqysN8hIQGl3reNTcDiYI/XQ6x95AZpVI+4J3IZ8QI0w06mZoq8bAzOYkdn4TfK6GV2xSOG9N6LHGLDl7ic4ZQufE2VTZM3ie76qsWwmU9y88zZ32qv/++PQ1/XRo6PtCsgcJltrV7kBQIsrrO+E5DBbBoexBFgOXbFIW5WpIxGIvhRa3QJyivBebBByxmXsxjQUVoBiuQNGraE6CkgIg8BE1/BujprN/qwBTMwIWk9H+lJyvrjA/sCAQOfyQNwbg7hY/Lth2QX6IHBp6jn88qeUJNv0r04J0WDNq7yZDZCUSoN16kOLQe6+sAkfYCHmYhxJaWpqmzwIdaMAOggGeWS0o6+u2XSdvbWgw+IsOCQ7htgBUSdkRIg5lpub1n/r/OF9sccnWPujbgYCkhoJKZsjZrFL24BqoF/0SiNwALfh4C1MrOfS8VD0wnV4mgdgBX3AOvBOfqtouo7TfV2jrvPljSqs2Pb/s3euw78+/g0XMMRvrH/v1shNayetUpaRbVcoDCt65uZSumIXdAJkMXCwj8FV/sQy4AndlygwGxjaaAiCYCfVUro6uwv5rVVXyrdoueGJjyryjXN/Pzr2pS1/r0VuJ+E5feXcWlCoPkzYly5ymFNXX6wKEC/khAgLCpALhVUTFLBeEnZA0W5+rscgtR3I+mzJewhFrt+LgxsZZIPNIFSiNZWg2xDgwCFC0QJ9thXGxjGVQ7O2zxTTa5G6El9WeosDBL2Mba4+C2XeInHNY91PKfNG6GfTwB2464M6i0Wvg2YGZHrJ+lwxVuJjXhOYgs3sMkEfCLKVzi6Fr2tHI0k5DpCqmUjBmbZqVnum/aXtmjwIbcivGuPMCtMfWD/JAp19kmsG6EMMKtpwx75I0fo66bNOR9SvgR4hXfiqNsQ51Q4MhB+HbIgpA1HAwI+qKaLsufknUiRHRkSzcZxtrc317CYlOywrkkYMI965DaJJF0IgRIRYG4GIhRbPjP5RbRLs8LRSqiDoSEls8+keZuIbncXpZrEpv7nZtQnAjUzkgClleHOic8Sov1OdIgV0iaSv8UsFKeiQOGu0QQEtDmABgEyeENcCT3VP/lJkB2yAKppEni0AM2uZaEGEmSv3Yjuiw4dj1t7TX8pRky6UUhAEYIud/ebh69N6I461KCrejOIc6AImsvRetJ/jtlqilA3TNAyKPY0LGdOVG0CweCAHntnLgiLqFHWxJSgLQEzfGBHztp9F9d6QI1ABy/ZuDBymAQIUqAQlHRaa13sUPRykifxF0feZSghYG5U/Nv+XETWHbH88TbKVvzRICKsaZ+LbN9x/9NL2/wSynWn6+J8jiioqfc4uW/AKz7ANFt6hmmNu3WJlAInZByJyGyZQ5IWP5PzeCJbmAZHIl2jQozDGaaSaVFdaOS2hyria1roEkkrBgHue3VAcOSNgD3Jp4V3qxlZCTPe/DdgDhYiNI3JcIySDEv4MqQSXkVqZsH9UDiAteMCEF/Uhz2xYiThg3YAXrGAEK9UN9wITp7iBk3MLr66EFDEQ8ma1JiMZ+eaQ22z8OgndVz0jkWlHUgAsNgnnkKMIP/ob/d2+aJH66v1FFyZECUMKVJiHajI5WUqUKStDlqTq2yueBZAIL8vbu0Zs1JmOGSytiMjMSr4+itGmk+UBbMh3RGljNkVikE8pENdHFAwRMv5KFCwGRfcDkVIemec4giiRaAg7AKhkBQGNAAMOoqFXSlwz9DTLw+cfu7lSWpiEjigmkgEpUGoxnzXMZu8ezlj/5SMHje73HTMhYyL4NRyQJ3wHP0VQeoeCChwQ47JZdN1XhqSgF3RjinSP0Fq+cdXYoB9sjEKUnEmJQJeBKi1tYEa7RZfDGIsYejdPMqGg4Amb0LEKwIMKtFXi9+uzfr+p9tnD7uGXOcUmeZfC4yWE9RJZDWyeUqFap3N/GmsXO3Ad1+jziDBJSTOtqm2TdBi2O/nnZ/rR3potmw4x0iYp2t5xmROHwDmSTYpMFd1+F3fE3n6ndr9r919GzYjt0DlJTaFSUu+MI5IHH9DeLe1seSOwH1fwGW9xEtu4dDh0saomm7VtfH+OIabOkDV2+a7/+a87rlmgWX1znt7rhzOLgz97DNGj1Tutb0ob/1G7d0La4/m4vSaHFZnDb6GVK/3N2/rCCxU988VLKa/swh68ho19+IRaHOELp4MHr9tjlmzap/tA593EM+7sfFmf/Tsd1+m/DKQUonFOSUpfl60zvf/+ZdFOXLWlHFzcuLeCU76/jvvoQyVE1dpJ/RkdRHEb12hTzC5jPumiBsV3ZpQxhAJ+jn4va/VCWP7skdK+/JVAIPZo9KYTNgHMxr1QNxDYDjoa8aVL0HHGXMXsA0EE4lZMxImt6upmDaz0HY1V/JZ+tkQqrIQu6jMLeWAvrww/iRgFL9XqC+/3QRIcNekwhgcREv9DOrJYjbAPHLonEDAuskjTMIapYNNziB9gsNgvHvpdUFOv6xMNRYH6U20w4Vih8MbiAhBvEbGa09m1+N9W3lreU+njC+LJkVsdLVfj/89ch+yzn+7tGY3c/vXXv66EsLnqmt3SbY+kYWPcskVRofJB1scDuhymu+CR7flhSUEH37GRfrIdkLutBSfEXz1nHaxcAOhwNJro8QpHWo9GasR64dLjn0WD4d5ZxtM0ENuglxtFkaMp8AsiVg2PTT/pRMGJcG0XHMwM+eaXwPWsyXv3ZQjQ+16da2hQINGpQt/Tx9D4Mj+Jkj2zRReH3chfRax0nbDS9SyprcT+3ExjjUwIg2/BlYreP1ukS+LEX1AL3xrioIMQCM2LgvZ6hWa3auVvjfhmiN7utixQWtrb2xrL0/WzbQAJJWMScv1pCef7s8COxAgScDTIVQZ0dWAxIi1x02Ese1+KvuNFTEU2lZzUysMIKSpqha5ShM887uibzO9ms499HVsEOY4tOeLk0rnxmT7jjgj6xVofnL9CdZx/UgVZwk+2obUDclBHEXXeceb3ZKYDCxa1wRMySeGKOoT8FN47I5D2iKkHCm4o5EthvZBTchEHP/Yyxqq/lMPtgQeBmlRxvhn9ElCBE6fzACsi9FjeTLM9yCbkjxWR8XuZEZ4uPQOmP/xHRsAzGaYUwQSgLQHnAsQXyvYAK6Qgx2tkC8Q2A+U+xgd+eDi8YCE57UvbyxMV1+YAiDdg885Kmpjw61TXF8KdNC1PiCBSP2c00/6CTCpGeJj++/mBCatPL8wtik5uWhOHBSuq1spaHx0GD0vxMBu/BubPImDl2txJB7gCrsfDIc5m2XaOCe5XxaHnHNbgfurXoIAHMAAw9l7Ehdmv7YUgCGAD7ZcBWkGES6/QlK9RLpIucL5pKQQPrJcjNv3OD9QDZPjE+WqHS32f1TBWmpTkyV33Fz1EQQWjQxYeBpgDUcIPwKfYYDzt04jhpy7Syy26TAeLOF5gCrihEcdGnMlMZL7wvp98WU9N1zIyA6HIzequD51714CJRTo0mcSYBMEKp7uqUy7jMV3Rc8wSmsXrnTdgTNutbTVyqINr8SFvWWlmdQOeoGoTnJ/k/Z47v/aeK4iB/KCrj3nu0kClWE/z2+JR4yxCX3TrG+j3Q3K9MxEMKPiTzM9Fmes1Q1+shO+CsqtI1SiJlrZe4nDOnWjVSzlv8+/PV9Tl2chcuhK3JhZCB6VpaRyQRPHeHj+LIQu7QCnslDsvteFkR2qdaFFJRpGkUI4udD9lrcE3CgmVFKsLfLDQMXizo09iW7XZE68Z5W2zT7MmXhxupPiHf7i588nfehr4hMzIxzdRfby6jxwJwYnHW3JwkDXmM5l3wGUGf7l9kaclqbU9FTjIJ1j4RGeW0SXChvcgHkeB4h9EplTSUuEYjRJaoOHwMau9n5G5IV529rfbBfSv1WeALyPoULZkPL7Bslpvcx2q+Y/1Q8TR5I339wWJ/ip+Uvdoo3KeC9SrH5mbcU2Ug+di/jfSH94uUMd8fofFRmeEUATz5YdNfwIPfnwZPD2MV1ziizqHekg/iviIsdlBuhwi+bsMfQ0f4KaM+IKfpw2xwniUWYusK1E9imjkdZ7dXpO71BBmW4fwUIz+bEaMKIjOiDGwn6oniHQIXWPFoIP6m8TAjBMwoEgGd5Jt56lcZdIQJVcdJ+5akJ/JVJOruxTcMJhJtGHD/gMRqLJTE2Jon4VP5kIwJLFyfc2yzj331FOse/kdjIECCiir9HPef0Kr/kaTR2j9K30AYXZyMgNwacbAQCoYCFqcYjZMH6FixHHY0wBwXQ0QyxjiyTa3eePh7pnBFbhZXQj3gPbf3jDFNVLaq45WSd2ktQ+cbkL+R4h8t0jC6O6NmxFBhFgyVZwTXzqNoo0xbNW++/QPIFd1wYDDhQwP1mugLNXW/f1YLK3cmiSS9U7yJUQfJCJtKkc9ef6ONMZiBLEvA8TVChWAvbDF3pFw9M7RKTJNFxSASlBQ9KPOEaU+HNmX15cnEjDbSouLK4kgmb2KjJYeePLs8nqEbfscFDe5MQYWf/qjXr3UfNfcsmVkqQMuMat5XCaTW7a4mLFK9a7ZShVFpskHhn3+U8LmgRkelnA2pkgb3FgpsPVrgO+zdevzlz68e8Cuf+9lLocb46+JYaxcedmLDVUEJaFcSlAzcZfOm6j565Z8DGqwQtDjZAcHf/AHN990UDy9vHI3J1X+DHzJIV9yYC/C4eEUPMgTkR/U4xqWddpp17/W4o0XfJMG46Fhhmwtbx789m9/93tNkrzIat0DhiAuldV846VsqdtJNLY5UfczWUP6Wp1kZGRJqLN/FgM9xZwa3R8Z2K4PFzeC0AZ4kAM3ABmzYtOFfqdHNFNsI+8I1W0OicgoI1LUap3OW+Ym4zOqeOO8Tqoz5GniXrfEFcXbNmSSNy6xioCHFfnoYxdobz/zrzdYIOTSwWU7cfK3shrSm95Sibwd7Js5QWb7Z7sjtwSm3DcxwsMPPZytNGKGsQMHMEz5jluY3WmUpFqcVH2SNy2yvVjLtJfxzaIBZNs5aGwG7ZdxFKhDC8OKEBVDYPQZdHJ29mBv3XJOi9FeN2tAFKeU6ViFLBseTcJeZEncXOuDe2+ZUaXSqaVT6ejNWaaiFse5wFIXst4YCwuCgy6xZCI0QrbMUodV97I2b8idSzYWYx09/epcnBn35NCJOR9bgq+Ar3tML0aCghIiSUw6RcDsoCZwZzJs7rupB1dCSdiLRz2Vn+3LuO/90DACCR7ci8D3lhlVxYAaw5DRKk0fdO8z9omKldgcG3qbh4WIeC5S9AutGqTlwYxSHlgyOW4OZgdBlgF9VJSgmNKAyFTJHGSYBZL7wZu43DRegxjCeeD4vO7BimwATDgFSkegMVw8yAMyYjh1l0lROIHOsIokWmQfDgAl5NW+Ug4utfsNMPqnHh0pOFc9PLBCzE55l4YqhbxtidmwWZTsA9PQP+uCyarihVLzgLVzEDaplmW1uCNdT73VUBaIkl8WGLicUlR+tDGGanyf5MtgtsyrU7YQeAMBK9nJCAYu1OGyyZXMJhb3sYUK7AgC0ZSnwBSQhc2W0+lGx7/LFLFtLwEFCnvbXTLPohmlSgpaJWwhKKALz+K2GIYDScjHPUDGL6QoJVLGeBixCiiTAJdr2c6EyGuZTLb40bFiVmE6oSKlEAmYbTFY8qHCZdI5W0mPdXS0hWNuVJJaGZgBsgx0pElG1ekWfu8jppqesbPtefevQPx+6mCwkFRTm+0NSrTkzdO4GEkAfaADFaKwQFqwIl1lKfEqunY7nn5MPALR3G17CF9NT2udLcRxN/6xRqZb/8rfXwoxUSSMdIJ7QHCYLWyX3yjkmWzZvPlQnIflddSAtluyJgQhUuQQ3F0zK6dCSBxXkFWowNfE/MRVb7zBBxjPuQ0fm1NlTEpuGja4xxUKNNBAD8DncEdy1sEWwhSEdW0ayEFV9tIff118la7iXHVE18jxMq8daBX3+2NzFfodO2tydYJlfTiGWLL2Qmixx7CADyAKojoll37v97z/k/evwqVLK1Uldu/zcYbh4WqjRxk5q4Z6geEHxoKTjJEXGGXXxr/++sn4K39P9jn99CTzHa3BfPBVkxGf/+H91ctVz4s/L7NJJf/w+Y6ktWspvSziUT377MLGmtU5G4ppchi+9sKfT6uvX5bvPGY+fvGv/7PR2Nqmbmu1kL5to9F1Xdv6IIp96eByc05JSmrBA+t1pJsSXEerXjEBvewwF45BA6CPPOTnlCqlFly23T4to0IlflEFuGmfNCfLt25pIt13WYlVpBiL5gpTqvtqJ20zv7Zf/+pXjY1rNuSbc7vyF65+/6B76aFK2hPfNg/MxZpF5ylL7TYnd2+BZwkmUSy/0kS6bxgCzkmZ+nCF8RFfUYpmLBaE9SD1HJgwbpDqmGO6UHN9Upo16IJf64XSCryuh6GaH5EtirPQY/sZkWl1wZnxseuuGxvLUlTTwbQ8IIZVCECNaffoSxwdraAjGpdEDbLp5upjmqadXjrAoFuSUZLkpOvl7ne33r+/0zsjB6cXx5ZeOveouGB9qifWGsjPDn8keOgWPD3J97lixKbzmLXavnGzOOhBhEsr8EOI4SAiQWEFnpJiRNaIw3uhFOeEWGbtYSVP4IBRi7IFpm2eFfxSWxaIygAohqPRqp75/EDCodd0SQJyeHwcLNl8/pcOIo+6pJTwvn3kO288dc/oX7Ev+EMN2aFvIymE1BqXLr3iGF8tWjRHgpPNhyxxNK8b1+nTwMOcfJxzmDuVub53t0GKpMbdw+1OT6rq/POF4BglJc6Ej/Kk/Nf5xD88ZOy7jhkPUgKrORNTRkj6VNDw73yIoT56ga5+SEd/2t+nG39vXVXT3E8s7aN6o5FpRtz01SEo6KeIpjz1ygr+EmWXqrQ+KKrAlxZ4NcwzqQrETMd47Wzq7kkkV/91V9u6vn3eAl6iIDA1umNKYeg/E9muc1eKrxxjMa8AySIO6c3XTkOoPW7sH44dD4DMEXAARiXsNawVGx62s//R+ihTL/R1hNdg14iB4RXuwqEvGqcZwmYd8kJR6xj6GDOxqk33OxbNTnA5Ks3v/rCQT3ua93ypMRaydUXzS9MrqrIUeXstjZbbKIDxLoKWqDWdqLSiEyLs9Xk0RwNhyicuACBmscOsPO1e+0EsvTYcCKGsli+vj0QFP/yh16wFCVaRnAh7Xbvo6PD/Up48xDuOlh2pcyvcHPCKnY/aC3W9+qixGyL+yBJ+O9+xPDsApHCFfv7tqBqirjPjAO9f0UIVTbobY9EhQeDZgMWIMSRONzNqh68qS8TFb5jX9/x1QHt+iwTHuz1tgIgCVoX8TDkSW+hlCNPhTqhn6iNQTmRet7IWekJHLaw8uFOlFmAzKfDjEAyhMlioBq7Z1oQJNHVCHEGeeWDe3ZChysrMiv3zP3ga24qeaMboYWYXoddlmidNGSH30NfpIwNzWziPSHi9rStROgzfghRF3+uJRttCZkozZaIAcnxThrGG5PlMW4tLpxPo8KNnng3V6nGA4/lhwHWw5A8F+FEYMS4TAmYLBBGCbEOw9NSMz1f10x9Vc866gNf8FWQIhB11p7jk7I7ePNcq6BCn/98Ye+/je75jSHHHpBLeUmA6oYhlOEDB2V/SYkMyuKehx77yZp1ShE928szj06+5e2YJ/wlKRBqw3+YiYADoo+KAK0gTFUjVDDUjNXQpVRPTQ2KLR47BlYXApn3AxBHITXQQga/bugSPopLwpckFnXSjadq6VfzCEwJv3f+pvLydjJRKYQspJsTUBOy8QSjhveeHepyje4vdGWIQ1zrBCjkol5HSkPxXJM7eszn3nsxRaPvWq5U8P0Ydt528A0Mr6nTa2tAu85+7gT46VbOkf9mWP+qVA1k9p5lZputsznSpx0kezay8WQOB5pPKHvhZTh4reCrIQHQDkrTynDYlki4PhwABdD1KCFtoCidSvFpAaL5lcDZwzUwAwInT04lLce1Tne90Gg3FUaRt52QpTR/N6WDwA5hSEQjAjRRP0cMka5wfW5LMEms8l0Dpucw/uJfmjQyD28r1jl4/bqsJNM1siM2Z5nF/ZxIowgclSDdQMBkLXOWyOr5aqJVLva6IFzYK0Vl+fbMB43fUSZvo1cOS1AlJ0nvTwqcJIy/iI1n3oSLxg8AVxBaqaDS009qCp/ia06z07bCAQAjlTGPs4VG87XomEb//De+ulJaJgrytZPuxRmkra9Ox9OD+lvq4pivzqOT0M0QkU0rldQEp71rNlsnggxBVQ7VARCnKsquD9U1vgBOsIKn+AjKkXh8OP7CQ89xTeS8yd3ysOrbRikb793N8yjQNQ/Dav9pkPAIYAaEeBJJ9TUfgEU0SZ3nl3cSSlHg8eIoN+SIR0yfN9tX3m+xzJUSoNrQPLVgd3XRPrPPuSri6ELV+7SGibDYSFRJ6BV2SoRZQX7RE68qJgm4q9Rd2PbbZvbf1HJtrjIjwb2xC7GRiojY8PRG0tt6vKYMMCAQdoODU11SKR0aYonbkDAVKeWzzoXyI1/pvj5UBQfpfsX2zZPqAMAiBK5NbbrlsaH1w8FPExSaZaO+BQeAbiSPrUDz7bixCcaZncwnk+Us0AxDmMn9T+CDZK6eEp6drAxqywu/yla94v1PJ15wArqDbFH231vbKTsfj/7KzBBmy3LfQjKDDnudsGp9FGjxHg+jSAHHAJiWmUUCJMFADQE9fl16O/BBQ3/hGkSM6w9wqBETCNWsOHiT2R9t8Lefg+VJmCHxjmEsgAT2SrLuIw0dvvfwUYHYZMm7bd8AR+6QH/xwotGQJB2aKzC/OQxBb+rDMnwxuPwmRKod+HsAZIRLhaAhoY80p7rDddbLZzB/b5o+LhVNJkjGlg2fC7SG2TiZVo+Z30catakHMH10/87d4vJcbfCqaPBpl5NU8V6NHQVwQz0C2eAITOeiDBwuWtrZQ3oGpGymQUgo76W6iewpcPXM28RKCQGS2M9GkqfbGCAB4RYGfMSq2RKQ8EkoKYSdqsXIIclfcIG0vU2e/9NLZHG665Hpoir0H45uTzH49ewr80ryi+QsMTOZetHf3Z2BDcdbAGog0+YYJXUb9FyQZANvCtmW1W9ns3zRL/kPHxPomMuEoSttvsCeKZgSlTidIeT8Tut2v7/RLZ0PS1w8NaUywCVjKHtiiN/aU5qgSjXEaTHBvKNjAVqsF1A0pFwLFwGjrVUbX4NVS8hDaigc/zQEp2AFK8Qc1Hv9GMf/w810i1eWrYqnlxTvJyKm1+40vjo6TkRfHEVpVFGT116jgR39fg2a//rNvSns+bcallZCLm798Tim/qY+98vcfo4uZye1VtV2yFVW9YoBpT1OobiCQcTAchQcH22qhFiwnaz+qh4HXHuXnmKdR9LO+f70oo2mABRzIynyOgPT7afQg6Jdf5B5z/UTRZ92eKJIe5YvZ4jzSuvrD27/g75nNMkE7rNjUv2WH87rvXf6xAvC3x3KhCO6cJfzULTPkMZztxwZDcAaAH+nN/RyYO7iSoMBq+lPoE+F5sZRwRxBlz94LI1TEmmt74vR3N61YEShFIklGsJRS9b05oJR5vXzegQNSIEopNzk5S+ZpVyFS/Ghm6/Qg0s3PWZTKgPprJHtbrFs0TsbjjvBQhyuA0h0yK+xdpKhVkFCCPYX4xth7UqD4zZav5GMtSENGF1p0Ydr+t+B0fgBAEUMsdgrFzl0zCNXJUjYrcXCshJjOS7SvuqwPWg5RY4ew99Oau2y9MFFX90ctp1fJ8xt8uY2Zku2/NtrfX2ztWmtPHyvmdoeOvAAqQFUrpIFJiJiVl1AkOHmEZyH8PSh9Xw72ccW0ImHKmkCpsrnbdrxvPRLcWBxLitm22rH0C92l03V/seOCm4RVtXFOyWqJJWr2sioQd1y2NUHj91Gi0bZ/4rfWv1eLsi2bTKWDuQv37qU0cbVaPikKCZOcnIuVsLCW7DzPjl/kAkMZGorTVXz+DjVvLeIz88WUwKNDOHwCUZ67MIOsNKQ9+Zvuo0hXbG4QUIMEpGV8DggOC8voiUYXiC/BvLsbRoAWzSchr2tglyzbZOD27n8/qKIkVAoMxLd3tQlB3tukxXE0laJdTooiSqUEOw3I4S4jJZSqwGeFlMN0OYtKejCqZjKXnr0OPlv6Prt2vQsCIkSsGKWC4K7jWapcZH1SDupylhI2AjZK4geDDwQmeUuDS6kOB7ghzdmZqEIFxc4VEIMUxEu9+vChu+EVD6K1tx8OhdkRsbnTA4EGXTg/l+75O4VBBDSIdiNORo8S2WDAQmi5YuG7Ytx5XSNaevOgglRiSHaUlDmxjIIcxCAfRK734eB+bjqd2bp7c9HEadOYtbmOIujXrKRsowkTozEKjCpgQpP7DOyQxvdDJHJmcUIhp08uJWvoDrDjCgGwgoaA21HNNzu636XBC3/d08QKMJjKbJYSnu+0WojGmK5KR0nw8tOPO832OQUxJXUbvp1AxAWNgBUE20KYXKHQruFMCgUULu7mUCSs9S3tyAvVX9MqxQkCpCpgMSPVBYWlhO8IgASJqDopS8l3F4jrp+mzrGrO3kyPvcr5iPLlFGPATAJGiUKE1GC0xDzWTLmjN1FKge/FliKinQAeJHeUbvP7VDUbda0Y1iPMXNRORPPgxDeXEZfEQbI6tv1G7LyYetJ94dvdzIEz2LJararQ6Gexu7NOjq7RZo4xt0s20p5KYoTVNy5aNjyHGO3YMcy+f9k72LAypzW06RtP2vtP5xb7iUXKxr0/ItZc8qD6S6KaWLOpvmPHqkUhHXf4wFUcAgIAorUV6E+Hb1nafcyP1c88FIBPH8v2Ar563m/MlRQ9vhEbH8BgLsBnOWXH910gBQb1dgf5JzMQggTI2+BzP+70KkTAasiAZNiKKgbGGWJyKrYswh0j7sbZ38BeAdgKXi8WfqKc+TaTF3hLX7Kc96ST6oaSEImicdk4ynK+77m1GMbP3Ew7zJ2amqL06WjzR+IMk1mQtGxZoK9LUoVQlpW5EA63U9l2gtWI2GrY3Mo0uMJxhmpS0iIGoA9SoTqEGKnlu+XEKNOO0gj1asbqOF8HViFokW1VbBdpfaUrrO21tE95wyVBArgDkb9NsM0urEp/OWSQi9dkBPI4d7lj95g30gLmsagmTTFH6uHHhbwAPy5EHu40D3s3TlyDXT+vlu0KbMI25dU4h4/npCk4nYTw5GPj4x+r2qXJgNDia7ESyLHlg5hvZk2Fk1sDazXWnnJ/G0mBQiemg4bRCpx6b6cCBNUJMbYNYjTPiniCM9qwxe4IdQUzmRgj10ltFvwoIWaDyjew1T2dVmDzYRdJou3FSuunC6pDNpoUnsNGyEfV2H1TexcqDfY6Bw5YCJPhK/t3wHFoqJWRVW8hJNpo8ldCwL/i0CwoyIpsvjfPk/GcTgzgoShdP4RwUQSTxRIEZ7iQjGFASfYQzaihZFx2NkQDq5wIOMWH4V4kLuUKLCjMJAFGHg5U0kiDbGJHzMwHZlnqfGbzx5EwjWxGfG4DCxdJnGsKBhtAvxyz48ZJ9YMhUcqKQTNjC7s04wwu04cSMJbJdufTylyekWIIw2DrRCaqdH4WEl1IuwCVpAhN5xIxuRZ3dScVaUVNLJHBpHmujsUxpbmaNoEmkXiXYrtpWaXTJYBzy2C27uoGBZfmU8uxXzxiPA3Vy+DGMGcu8+Yl9Ho9JKaro1rvphY1ip1VLQdZzROwGwixqsHFhLOE1EKMqZ3Edf7glEcqyuVBg8ZBJNc0zyzIlmxrvLWFOms695apPLar+1LrXnb4XwvN+vjAWPehR/XP9cRTzzxHs7Cy1fH/qZxc3Dy8fPwCgkKSUtIysnLyCopKyiqqauoamlraOrp6+gaGRj5C3hC8J4IUc5K3ZC+9wsD++Y+l+oz4QPOJ7gvDd6avFr5ZAqs9CEQiCtFIBIsU+9VKv1vlN6sttsZZa+3xuXPO2+K2ddqs18priRJP+dzwjD8YJAYlORPBSaQvWFRhUa64qsEll/1Xnf/4Vg0Jzj94zDaXyiiPzJFG4YKLvjfPJidUKJMulRRto83Ewmyz1XZBeGoaWjp6BsGMwSIJ4pAUyZAcKVSqMoh+A/4OnlovPBfAhFoNMr36XGMWItS+0FIdOr4jUm5D6Dlohw5/2OmeTvfDYLBGTQqGaDZUi2FaDTfCSG0OM8roJxUrWtettrPcJE9LGErlYvI6N4OmwX5z12E+fyh87ToyFWS1OzzuhDVmpUs/JU7+Kkb68dILx1hht6eNZSBPlzeJrYuTBVEyxhm0oLxCRyu22E36NluKJn37FQpS9DJzHufhAjylDpdiiUXm7DaXGC/u2l9scv04zsTj7jsmTv4nKNqnnjw/+RnYyOLc4X7BiYEkJrC9rs15wWMsLgYTNZVzBhtLv7Tu+x6w+86OtECjs3V9sk+OhoypmyVqsuGCVLFf6U8jEWveP2xnGs7Uo5mm4aWpnji6mEyt73T/5zo=) format('woff2');font-weight:400 900;font-stretch:75% 100%}text{font-family:Tektur,'Arial Narrow',Arial,sans-serif}.n{font-stretch:85%;letter-spacing:.6px}.t{font-stretch:75%}.l{paint-order:stroke;stroke:#0d0d17;stroke-width:6px;stroke-linejoin:round}</style>
+<defs><path id="i-key" d="M7 7a5 5 0 1 1-.1 10A5 5 0 0 1 7 7zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM11 10.500h12v3h-2v3h-3v-3h-7z"/><marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ff4755"/></marker><marker id="a-jade" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27b299"/></marker><marker id="a-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#c9a86a"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5aa9ff"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a78bfa"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a9a8bd"/></marker></defs>
+<rect width="1600" height="1488" rx="14" fill="#0d0d17"/>
+<text x="40" y="62" font-size="38" fill="#ffebeb" font-weight="800" class="t">DATABASE</text>
+<text x="40" y="90" font-size="16" fill="#a9a8bd" font-weight="400">One PostgreSQL database. Each group holds the tables that one service owns, and other services can change only a few columns of the player.</text>
+<use href="#i-key" transform="translate(1106 48) scale(0.667)" fill="#c9a86a"/>
+<text x="1130" y="61" font-size="14.5" fill="#d9ced4" font-weight="400">Primary key</text>
+<text x="1238" y="61" font-size="14.5" fill="#f0dba6" font-weight="700">u</text>
+<text x="1254" y="61" font-size="14.5" fill="#d9ced4" font-weight="400">Unique</text>
+<text x="1328" y="61" font-size="14.5" fill="#ff858d" font-weight="600">→ table</text>
+<text x="1390" y="61" font-size="14.5" fill="#d9ced4" font-weight="400">Points at another table</text>
+<path d="M40 120H370V772L352 790H40Z" fill="#161625" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M58 151l5-14h5l-5 14z" fill="#ff4755"/>
+<text x="76" y="151" font-size="17" fill="#ffebeb" font-weight="700" class="n">ACCOUNTS</text>
+<g>
+<path d="M56 164H354V760L342 772H56Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M56 164h298" stroke="#ff4755" stroke-width="3"/>
+<text x="68" y="192" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="346">authentication_users</text>
+<text x="86" y="218" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(67 207) scale(0.542)" fill="#c9a86a"/>
+<text x="342" y="218" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="86" y="239" font-size="13.5" fill="#d9ced4" font-weight="400">first_name</text>
+<text x="342" y="239" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="260" font-size="13.5" fill="#d9ced4" font-weight="400">last_name</text>
+<text x="342" y="260" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="281" font-size="13.5" fill="#d9ced4" font-weight="400">display_name</text>
+<text x="73" y="281" font-size="13" fill="#f0dba6" font-weight="700" text-anchor="middle">u</text>
+<text x="342" y="281" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="302" font-size="13.5" fill="#d9ced4" font-weight="400">username</text>
+<text x="73" y="302" font-size="13" fill="#f0dba6" font-weight="700" text-anchor="middle">u</text>
+<text x="342" y="302" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="323" font-size="13.5" fill="#d9ced4" font-weight="400">email</text>
+<text x="73" y="323" font-size="13" fill="#f0dba6" font-weight="700" text-anchor="middle">u</text>
+<text x="342" y="323" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="344" font-size="13.5" fill="#d9ced4" font-weight="400">password</text>
+<text x="342" y="344" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="365" font-size="13.5" fill="#d9ced4" font-weight="400">image_url</text>
+<text x="342" y="365" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="386" font-size="13.5" fill="#d9ced4" font-weight="400">location</text>
+<text x="342" y="386" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="407" font-size="13.5" fill="#d9ced4" font-weight="400">quote</text>
+<text x="342" y="407" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="428" font-size="13.5" fill="#d9ced4" font-weight="400">intro</text>
+<text x="342" y="428" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="449" font-size="13.5" fill="#d9ced4" font-weight="400">score</text>
+<text x="342" y="449" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="86" y="470" font-size="13.5" fill="#d9ced4" font-weight="400">xp</text>
+<text x="342" y="470" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="86" y="491" font-size="13.5" fill="#d9ced4" font-weight="400">level</text>
+<text x="342" y="491" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="86" y="512" font-size="13.5" fill="#d9ced4" font-weight="400">rank</text>
+<text x="342" y="512" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="86" y="533" font-size="13.5" fill="#d9ced4" font-weight="400">date_joined</text>
+<text x="342" y="533" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="86" y="554" font-size="13.5" fill="#d9ced4" font-weight="400">last_login</text>
+<text x="342" y="554" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="86" y="575" font-size="13.5" fill="#d9ced4" font-weight="400">is_local</text>
+<text x="342" y="575" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="86" y="596" font-size="13.5" fill="#d9ced4" font-weight="400">is_staff</text>
+<text x="342" y="596" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="86" y="617" font-size="13.5" fill="#d9ced4" font-weight="400">is_active</text>
+<text x="342" y="617" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="86" y="638" font-size="13.5" fill="#d9ced4" font-weight="400">is_online</text>
+<text x="342" y="638" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="86" y="659" font-size="13.5" fill="#d9ced4" font-weight="400">is_superuser</text>
+<text x="342" y="659" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="86" y="680" font-size="13.5" fill="#d9ced4" font-weight="400">is_2fa_enabled</text>
+<text x="342" y="680" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="86" y="701" font-size="13.5" fill="#d9ced4" font-weight="400">two_fa_secret_key</text>
+<text x="342" y="701" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="86" y="722" font-size="13.5" fill="#d9ced4" font-weight="400">failed_checks</text>
+<text x="342" y="722" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="86" y="743" font-size="13.5" fill="#d9ced4" font-weight="400">locked_until</text>
+<text x="342" y="743" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<path d="M384 120H1230V1147L1212 1165H384Z" fill="#161625" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M402 151l5-14h5l-5 14z" fill="#27b299"/>
+<text x="420" y="151" font-size="17" fill="#ffebeb" font-weight="700" class="n">GAMES</text>
+<g>
+<path d="M400 164H662V592L650 604H400Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M400 164h262" stroke="#27b299" stroke-width="3"/>
+<text x="412" y="192" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="654">Matches</text>
+<text x="430" y="218" font-size="13.5" fill="#ffebeb" font-weight="600">match_id</text>
+<use href="#i-key" transform="translate(411 207) scale(0.542)" fill="#c9a86a"/>
+<text x="650" y="218" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="430" y="239" font-size="13.5" fill="#d9ced4" font-weight="400">game</text>
+<text x="650" y="239" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="260" font-size="13.5" fill="#d9ced4" font-weight="400">mode</text>
+<text x="650" y="260" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="281" font-size="13.5" fill="#d9ced4" font-weight="400">summary</text>
+<text x="650" y="281" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">json</text>
+<text x="430" y="302" font-size="13.5" fill="#d9ced4" font-weight="400">ended_by</text>
+<text x="650" y="302" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="323" font-size="13.5" fill="#d9ced4" font-weight="400">level</text>
+<text x="650" y="323" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="344" font-size="13.5" fill="#d9ced4" font-weight="400">ball_speed</text>
+<text x="650" y="344" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="430" y="365" font-size="13.5" fill="#d9ced4" font-weight="400">seconds_played</text>
+<text x="650" y="365" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="430" y="386" font-size="13.5" fill="#d9ced4" font-weight="400">arena</text>
+<text x="650" y="386" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="407" font-size="13.5" fill="#d9ced4" font-weight="400">style</text>
+<text x="650" y="407" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="428" font-size="13.5" fill="#ffebeb" font-weight="600">user_one</text>
+<text x="650" y="428" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="430" y="449" font-size="13.5" fill="#ffebeb" font-weight="600">user_two</text>
+<text x="650" y="449" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="430" y="470" font-size="13.5" fill="#d9ced4" font-weight="400">score_user_one</text>
+<text x="650" y="470" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="430" y="491" font-size="13.5" fill="#d9ced4" font-weight="400">score_user_two</text>
+<text x="650" y="491" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="430" y="512" font-size="13.5" fill="#d9ced4" font-weight="400">match_start</text>
+<text x="650" y="512" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="430" y="533" font-size="13.5" fill="#d9ced4" font-weight="400">match_end</text>
+<text x="650" y="533" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="430" y="554" font-size="13.5" fill="#d9ced4" font-weight="400">tackle_user_one</text>
+<text x="650" y="554" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="430" y="575" font-size="13.5" fill="#d9ced4" font-weight="400">tackle_user_two</text>
+<text x="650" y="575" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+</g>
+<g>
+<path d="M400 618H662V815L650 827H400Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M400 618h262" stroke="#27b299" stroke-width="3"/>
+<text x="412" y="646" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="654">GameTable</text>
+<text x="430" y="672" font-size="13.5" fill="#ffebeb" font-weight="600">user</text>
+<text x="650" y="672" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="430" y="693" font-size="13.5" fill="#ffebeb" font-weight="600">game_table</text>
+<use href="#i-key" transform="translate(411 682) scale(0.542)" fill="#c9a86a"/>
+<text x="650" y="693" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="430" y="714" font-size="13.5" fill="#d9ced4" font-weight="400">table_color</text>
+<text x="650" y="714" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="735" font-size="13.5" fill="#d9ced4" font-weight="400">ball_color</text>
+<text x="650" y="735" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="756" font-size="13.5" fill="#d9ced4" font-weight="400">paddle_color</text>
+<text x="650" y="756" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="777" font-size="13.5" fill="#d9ced4" font-weight="400">table_position</text>
+<text x="650" y="777" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="798" font-size="13.5" fill="#d9ced4" font-weight="400">game_difficulty</text>
+<text x="650" y="798" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+</g>
+<g>
+<path d="M400 841H662V996L650 1008H400Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M400 841h262" stroke="#27b299" stroke-width="3"/>
+<text x="412" y="869" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="654">ScoreContracts</text>
+<text x="430" y="895" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(411 884) scale(0.542)" fill="#c9a86a"/>
+<text x="650" y="895" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="430" y="916" font-size="13.5" fill="#d9ced4" font-weight="400">chain_id</text>
+<text x="650" y="916" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="430" y="937" font-size="13.5" fill="#d9ced4" font-weight="400">owner</text>
+<text x="650" y="937" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="958" font-size="13.5" fill="#d9ced4" font-weight="400">transaction</text>
+<text x="650" y="958" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="430" y="979" font-size="13.5" fill="#d9ced4" font-weight="400">address</text>
+<text x="650" y="979" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+</g>
+<g>
+<path d="M676 164H938V634L926 646H676Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M676 164h262" stroke="#27b299" stroke-width="3"/>
+<text x="688" y="192" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="930">MatchPlayers</text>
+<text x="706" y="218" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(687 207) scale(0.542)" fill="#c9a86a"/>
+<text x="926" y="218" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="706" y="239" font-size="13.5" fill="#ffebeb" font-weight="600">match_id</text>
+<text x="926" y="239" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Matches</text>
+<text x="706" y="260" font-size="13.5" fill="#d9ced4" font-weight="400">seat</text>
+<text x="926" y="260" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="706" y="281" font-size="13.5" fill="#ffebeb" font-weight="600">user_id</text>
+<text x="926" y="281" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="706" y="302" font-size="13.5" fill="#d9ced4" font-weight="400">name</text>
+<text x="926" y="302" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="706" y="323" font-size="13.5" fill="#d9ced4" font-weight="400">is_computer</text>
+<text x="926" y="323" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="706" y="344" font-size="13.5" fill="#d9ced4" font-weight="400">score</text>
+<text x="926" y="344" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="365" font-size="13.5" fill="#d9ced4" font-weight="400">hits</text>
+<text x="926" y="365" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="386" font-size="13.5" fill="#d9ced4" font-weight="400">is_winner</text>
+<text x="926" y="386" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="706" y="407" font-size="13.5" fill="#d9ced4" font-weight="400">top_ball_speed</text>
+<text x="926" y="407" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="706" y="428" font-size="13.5" fill="#d9ced4" font-weight="400">paddle_distance</text>
+<text x="926" y="428" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="706" y="449" font-size="13.5" fill="#d9ced4" font-weight="400">pauses</text>
+<text x="926" y="449" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="706" y="470" font-size="13.5" fill="#d9ced4" font-weight="400">disconnects</text>
+<text x="926" y="470" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="706" y="491" font-size="13.5" fill="#d9ced4" font-weight="400">experience_gained</text>
+<text x="926" y="491" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="512" font-size="13.5" fill="#d9ced4" font-weight="400">level_after</text>
+<text x="926" y="512" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="706" y="533" font-size="13.5" fill="#d9ced4" font-weight="400">hit_zones</text>
+<text x="926" y="533" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">json</text>
+<text x="706" y="554" font-size="13.5" fill="#d9ced4" font-weight="400">conceded_zones</text>
+<text x="926" y="554" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">json</text>
+<text x="706" y="575" font-size="13.5" fill="#d9ced4" font-weight="400">character</text>
+<text x="926" y="575" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="706" y="596" font-size="13.5" fill="#d9ced4" font-weight="400">attacks</text>
+<text x="926" y="596" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="706" y="617" font-size="13.5" fill="#d9ced4" font-weight="400">orbs</text>
+<text x="926" y="617" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+</g>
+<g>
+<path d="M676 660H938V836L926 848H676Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M676 660h262" stroke="#27b299" stroke-width="3"/>
+<text x="688" y="688" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="930">HockeyRatings</text>
+<text x="706" y="714" font-size="13.5" fill="#ffebeb" font-weight="600">user_id</text>
+<use href="#i-key" transform="translate(687 703) scale(0.542)" fill="#c9a86a"/>
+<text x="926" y="714" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="706" y="735" font-size="13.5" fill="#d9ced4" font-weight="400">rating</text>
+<text x="926" y="735" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="756" font-size="13.5" fill="#d9ced4" font-weight="400">best</text>
+<text x="926" y="756" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="777" font-size="13.5" fill="#d9ced4" font-weight="400">played</text>
+<text x="926" y="777" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="798" font-size="13.5" fill="#d9ced4" font-weight="400">wins</text>
+<text x="926" y="798" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="819" font-size="13.5" fill="#d9ced4" font-weight="400">updated_at</text>
+<text x="926" y="819" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<g>
+<path d="M676 862H938V996L926 1008H676Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M676 862h262" stroke="#27b299" stroke-width="3"/>
+<text x="688" y="890" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="930">UserAchievements</text>
+<text x="706" y="916" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(687 905) scale(0.542)" fill="#c9a86a"/>
+<text x="926" y="916" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="937" font-size="13.5" fill="#ffebeb" font-weight="600">user_id</text>
+<text x="926" y="937" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="706" y="958" font-size="13.5" fill="#ffebeb" font-weight="600">achievement_id</text>
+<text x="926" y="958" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Achievements</text>
+<text x="706" y="979" font-size="13.5" fill="#d9ced4" font-weight="400">achive_date</text>
+<text x="926" y="979" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<g>
+<path d="M676 1022H938V1135L926 1147H676Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M676 1022h262" stroke="#27b299" stroke-width="3"/>
+<text x="688" y="1050" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="930">Achievements</text>
+<text x="706" y="1076" font-size="13.5" fill="#ffebeb" font-weight="600">achievement_id</text>
+<use href="#i-key" transform="translate(687 1065) scale(0.542)" fill="#c9a86a"/>
+<text x="926" y="1076" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="706" y="1097" font-size="13.5" fill="#d9ced4" font-weight="400">achievement_name</text>
+<text x="693" y="1097" font-size="13" fill="#f0dba6" font-weight="700" text-anchor="middle">u</text>
+<text x="926" y="1097" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="706" y="1118" font-size="13.5" fill="#d9ced4" font-weight="400">achievement_type</text>
+<text x="926" y="1118" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+</g>
+<g>
+<path d="M952 164H1214V424L1202 436H952Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M952 164h262" stroke="#27b299" stroke-width="3"/>
+<text x="964" y="192" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1206">Tournaments</text>
+<text x="982" y="218" font-size="13.5" fill="#ffebeb" font-weight="600">tournament_id</text>
+<use href="#i-key" transform="translate(963 207) scale(0.542)" fill="#c9a86a"/>
+<text x="1202" y="218" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="982" y="239" font-size="13.5" fill="#d9ced4" font-weight="400">tournament_name</text>
+<text x="969" y="239" font-size="13" fill="#f0dba6" font-weight="700" text-anchor="middle">u</text>
+<text x="1202" y="239" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="982" y="260" font-size="13.5" fill="#d9ced4" font-weight="400">tournament_start</text>
+<text x="1202" y="260" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="982" y="281" font-size="13.5" fill="#d9ced4" font-weight="400">tournament_end</text>
+<text x="1202" y="281" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+<text x="982" y="302" font-size="13.5" fill="#d9ced4" font-weight="400">crated_by_me</text>
+<text x="1202" y="302" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="982" y="323" font-size="13.5" fill="#ffebeb" font-weight="600">created_by_id</text>
+<text x="1202" y="323" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="982" y="344" font-size="13.5" fill="#d9ced4" font-weight="400">image_url</text>
+<text x="1202" y="344" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="982" y="365" font-size="13.5" fill="#d9ced4" font-weight="400">game_difficulty</text>
+<text x="1202" y="365" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="982" y="386" font-size="13.5" fill="#d9ced4" font-weight="400">style</text>
+<text x="1202" y="386" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="982" y="407" font-size="13.5" fill="#d9ced4" font-weight="400">participantsJoined</text>
+<text x="1202" y="407" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+</g>
+<g>
+<path d="M952 450H1214V584L1202 596H952Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M952 450h262" stroke="#27b299" stroke-width="3"/>
+<text x="964" y="478" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1206">TournamentsMatches</text>
+<text x="982" y="504" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(963 493) scale(0.542)" fill="#c9a86a"/>
+<text x="1202" y="504" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="982" y="525" font-size="13.5" fill="#ffebeb" font-weight="600">tournament_id</text>
+<text x="1202" y="525" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Tournaments</text>
+<text x="982" y="546" font-size="13.5" fill="#ffebeb" font-weight="600">match_id</text>
+<text x="1202" y="546" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Matches</text>
+<text x="982" y="567" font-size="13.5" fill="#d9ced4" font-weight="400">tournament_round</text>
+<text x="1202" y="567" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+</g>
+<g>
+<path d="M952 610H1214V786L1202 798H952Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M952 610h262" stroke="#27b299" stroke-width="3"/>
+<text x="964" y="638" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1206">ScoreRecords</text>
+<text x="982" y="664" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(963 653) scale(0.542)" fill="#c9a86a"/>
+<text x="1202" y="664" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="982" y="685" font-size="13.5" fill="#ffebeb" font-weight="600">contract_id</text>
+<text x="1202" y="685" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ ScoreContracts</text>
+<text x="982" y="706" font-size="13.5" fill="#ffebeb" font-weight="600">tournament_id</text>
+<text x="1202" y="706" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Tournaments</text>
+<text x="982" y="727" font-size="13.5" fill="#d9ced4" font-weight="400">transaction</text>
+<text x="1202" y="727" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="982" y="748" font-size="13.5" fill="#d9ced4" font-weight="400">block</text>
+<text x="1202" y="748" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="982" y="769" font-size="13.5" fill="#d9ced4" font-weight="400">recorded_at</text>
+<text x="1202" y="769" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<g>
+<path d="M952 812H1214V946L1202 958H952Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M952 812h262" stroke="#27b299" stroke-width="3"/>
+<text x="964" y="840" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1206">PlayerSecrets</text>
+<text x="982" y="866" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(963 855) scale(0.542)" fill="#c9a86a"/>
+<text x="1202" y="866" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="982" y="887" font-size="13.5" fill="#ffebeb" font-weight="600">tournament_id</text>
+<text x="1202" y="887" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ Tournaments</text>
+<text x="982" y="908" font-size="13.5" fill="#ffebeb" font-weight="600">user_id</text>
+<text x="1202" y="908" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="982" y="929" font-size="13.5" fill="#d9ced4" font-weight="400">secret</text>
+<text x="1202" y="929" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+</g>
+<path d="M1244 120H1560V861L1542 879H1244Z" fill="#161625" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1262 151l5-14h5l-5 14z" fill="#5aa9ff"/>
+<text x="1280" y="151" font-size="17" fill="#ffebeb" font-weight="700" class="n">SOCIAL</text>
+<g>
+<path d="M1260 164H1544V466L1532 478H1260Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1260 164h284" stroke="#5aa9ff" stroke-width="3"/>
+<text x="1272" y="192" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1536">Notification</text>
+<text x="1290" y="218" font-size="13.5" fill="#ffebeb" font-weight="600">notification_id</text>
+<use href="#i-key" transform="translate(1271 207) scale(0.542)" fill="#c9a86a"/>
+<text x="1532" y="218" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="1290" y="239" font-size="13.5" fill="#ffebeb" font-weight="600">user</text>
+<text x="1532" y="239" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="1290" y="260" font-size="13.5" fill="#d9ced4" font-weight="400">image_url</text>
+<text x="1532" y="260" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="281" font-size="13.5" fill="#d9ced4" font-weight="400">message</text>
+<text x="1532" y="281" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="302" font-size="13.5" fill="#d9ced4" font-weight="400">title</text>
+<text x="1532" y="302" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="323" font-size="13.5" fill="#d9ced4" font-weight="400">link</text>
+<text x="1532" y="323" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="344" font-size="13.5" fill="#d9ced4" font-weight="400">is_chat_notif</text>
+<text x="1532" y="344" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="365" font-size="13.5" fill="#d9ced4" font-weight="400">is_friend_notif</text>
+<text x="1532" y="365" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="386" font-size="13.5" fill="#d9ced4" font-weight="400">is_tourn_notif</text>
+<text x="1532" y="386" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="407" font-size="13.5" fill="#d9ced4" font-weight="400">is_match_notif</text>
+<text x="1532" y="407" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="428" font-size="13.5" fill="#d9ced4" font-weight="400">action_by</text>
+<text x="1532" y="428" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="449" font-size="13.5" fill="#d9ced4" font-weight="400">notification_date</text>
+<text x="1532" y="449" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<g>
+<path d="M1260 492H1544V668L1532 680H1260Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1260 492h284" stroke="#5aa9ff" stroke-width="3"/>
+<text x="1272" y="520" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1536">Friendship</text>
+<text x="1290" y="546" font-size="13.5" fill="#ffebeb" font-weight="600">freindship_id</text>
+<use href="#i-key" transform="translate(1271 535) scale(0.542)" fill="#c9a86a"/>
+<text x="1532" y="546" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="1290" y="567" font-size="13.5" fill="#ffebeb" font-weight="600">user_from</text>
+<text x="1532" y="567" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="1290" y="588" font-size="13.5" fill="#ffebeb" font-weight="600">user_to</text>
+<text x="1532" y="588" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="1290" y="609" font-size="13.5" fill="#d9ced4" font-weight="400">is_accepted</text>
+<text x="1532" y="609" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="630" font-size="13.5" fill="#d9ced4" font-weight="400">u_one_is_blocked_u_two</text>
+<text x="1532" y="630" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+<text x="1290" y="651" font-size="13.5" fill="#d9ced4" font-weight="400">u_two_is_blocked_u_one</text>
+<text x="1532" y="651" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+</g>
+<g>
+<path d="M1260 694H1544V849L1532 861H1260Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1260 694h284" stroke="#5aa9ff" stroke-width="3"/>
+<text x="1272" y="722" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1536">Messages</text>
+<text x="1290" y="748" font-size="13.5" fill="#ffebeb" font-weight="600">messages_id</text>
+<use href="#i-key" transform="translate(1271 737) scale(0.542)" fill="#c9a86a"/>
+<text x="1532" y="748" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="1290" y="769" font-size="13.5" fill="#ffebeb" font-weight="600">user_one_id</text>
+<text x="1532" y="769" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="1290" y="790" font-size="13.5" fill="#ffebeb" font-weight="600">user_two_id</text>
+<text x="1532" y="790" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="1290" y="811" font-size="13.5" fill="#d9ced4" font-weight="400">message_content</text>
+<text x="1532" y="811" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">text</text>
+<text x="1290" y="832" font-size="13.5" fill="#d9ced4" font-weight="400">message_date</text>
+<text x="1532" y="832" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">timestamp</text>
+</g>
+<path d="M40 810H370V1000L352 1018H40Z" fill="#161625" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M58 841l5-14h5l-5 14z" fill="#a78bfa"/>
+<text x="76" y="841" font-size="17" fill="#ffebeb" font-weight="700" class="n">STATISTICS</text>
+<g>
+<path d="M56 854H354V988L342 1000H56Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M56 854h298" stroke="#a78bfa" stroke-width="3"/>
+<text x="68" y="882" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="346">RankHistory</text>
+<text x="86" y="908" font-size="13.5" fill="#ffebeb" font-weight="600">id</text>
+<use href="#i-key" transform="translate(67 897) scale(0.542)" fill="#c9a86a"/>
+<text x="342" y="908" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bigint</text>
+<text x="86" y="929" font-size="13.5" fill="#ffebeb" font-weight="600">user_id</text>
+<text x="342" y="929" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ users</text>
+<text x="86" y="950" font-size="13.5" fill="#d9ced4" font-weight="400">day</text>
+<text x="342" y="950" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">date</text>
+<text x="86" y="971" font-size="13.5" fill="#d9ced4" font-weight="400">rank</text>
+<text x="342" y="971" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+</g>
+<path d="M1244 899H1560V1404L1542 1422H1244Z" fill="#161625" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1262 930l5-14h5l-5 14z" fill="#a78bfa"/>
+<text x="1280" y="930" font-size="17" fill="#ffebeb" font-weight="700" class="n">STATISTICS</text>
+<g>
+<path d="M1260 943H1544V1392L1532 1404H1260Z" fill="#212437" stroke="#3b4058" stroke-width="1.5"/>
+<path d="M1260 943h284" stroke="#a78bfa" stroke-width="3"/>
+<text x="1272" y="971" font-size="16.5" fill="#ffebeb" font-weight="700" data-max="1536">PlayerMatchStats</text>
+<text x="1290" y="997" font-size="13.5" fill="#ffebeb" font-weight="600">player_id</text>
+<use href="#i-key" transform="translate(1271 986) scale(0.542)" fill="#c9a86a"/>
+<text x="1532" y="997" font-size="13" fill="#ff858d" font-weight="600" text-anchor="end">→ MatchPlayers</text>
+<text x="1290" y="1018" font-size="13.5" fill="#d9ced4" font-weight="400">points</text>
+<text x="1532" y="1018" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1039" font-size="13.5" fill="#d9ced4" font-weight="400">points_won</text>
+<text x="1532" y="1039" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1060" font-size="13.5" fill="#d9ced4" font-weight="400">rally_hits</text>
+<text x="1532" y="1060" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="1290" y="1081" font-size="13.5" fill="#d9ced4" font-weight="400">rally_seconds</text>
+<text x="1532" y="1081" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="1290" y="1102" font-size="13.5" fill="#d9ced4" font-weight="400">longest_rally_won</text>
+<text x="1532" y="1102" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">int</text>
+<text x="1290" y="1123" font-size="13.5" fill="#d9ced4" font-weight="400">long_rallies</text>
+<text x="1532" y="1123" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1144" font-size="13.5" fill="#d9ced4" font-weight="400">long_rallies_won</text>
+<text x="1532" y="1144" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1165" font-size="13.5" fill="#d9ced4" font-weight="400">winners</text>
+<text x="1532" y="1165" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1186" font-size="13.5" fill="#d9ced4" font-weight="400">openings</text>
+<text x="1532" y="1186" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1207" font-size="13.5" fill="#d9ced4" font-weight="400">openings_missed</text>
+<text x="1532" y="1207" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1228" font-size="13.5" fill="#d9ced4" font-weight="400">late_touches</text>
+<text x="1532" y="1228" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1249" font-size="13.5" fill="#d9ced4" font-weight="400">fastest_point</text>
+<text x="1532" y="1249" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">float</text>
+<text x="1290" y="1270" font-size="13.5" fill="#d9ced4" font-weight="400">best_run</text>
+<text x="1532" y="1270" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1291" font-size="13.5" fill="#d9ced4" font-weight="400">biggest_lead</text>
+<text x="1532" y="1291" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1312" font-size="13.5" fill="#d9ced4" font-weight="400">biggest_deficit</text>
+<text x="1532" y="1312" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1333" font-size="13.5" fill="#d9ced4" font-weight="400">match_points</text>
+<text x="1532" y="1333" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1354" font-size="13.5" fill="#d9ced4" font-weight="400">match_points_saved</text>
+<text x="1532" y="1354" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">smallint</text>
+<text x="1290" y="1375" font-size="13.5" fill="#d9ced4" font-weight="400">scored_first</text>
+<text x="1532" y="1375" font-size="13" fill="#a9a8bd" font-weight="400" text-anchor="end">bool</text>
+</g>
+<text x="40" y="1458" font-size="14.5" fill="#a9a8bd" font-weight="400">Not shown: the tables Django adds by itself for sessions, permissions, the admin log and sign-in tokens.</text>
+</svg>
